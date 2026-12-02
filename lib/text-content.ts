@@ -845,6 +845,14 @@ export const TEXT_CONTENT = {
             name: "Daily Hub",
             clickMessage: "Opening your Daily Hub dashboard..."
         },
+        'traveler-camp': {
+            name: "Traveler camp",
+            clickMessage: "Friendly travelers rest by the crackling campfire, sharing road tales and raising toasts."
+        },
+        'dragon-hatchery': {
+            name: "Dragon hatchery",
+            clickMessage: "Warm runic braziers glow around the sanctuary nest, nurturing your slumbering dragon egg."
+        },
         fisherman: {
             name: "Fisherman",
             clickMessage: "You cast your line into the water and feel a tug. Reeling it in, you catch a fish with gold coins in its mouth!"

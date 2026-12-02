@@ -56,6 +56,8 @@ import { SwordStaffOrbCard, SwordStaffSectionHeader } from '@/components/ui/swor
 import { getUserPreference, setUserPreference } from '@/lib/user-preferences-manager'
 import { AscensionPrestigeCard } from '@/components/character/AscensionPrestigeCard'
 import { getPrestigeData } from '@/lib/level-utils'
+import { DRAGON_BREEDS, DragonBreedId } from '@/lib/dragon-hatchery'
+import { WhelpSprite } from '@/components/dragon-hatchery-visual'
 
 
 // Character progression types
@@ -154,6 +156,17 @@ export default function CharacterPage() {
   const [showApothecaModal, setShowApothecaModal] = useState(false)
   const [activePotionPerks, setActivePotionPerks] = useState<{ name: string, effect: string, expiresAt: string }[]>([])
   const [activeTab, setActiveTab] = useState("titles")
+  const [hatchedDragons, setHatchedDragons] = useState<DragonBreedId[]>([])
+
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      const params = new URLSearchParams(window.location.search);
+      const tabParam = params.get('tab');
+      if (tabParam && ['titles', 'perks', 'strengths', 'pets'].includes(tabParam)) {
+        setActiveTab(tabParam);
+      }
+    }
+  }, []);
 
   // Guardian Pet Affections State & Persistence
   const [petAffections, setPetAffections] = useState<Record<string, number>>({
@@ -161,6 +174,10 @@ export default function CharacterPage() {
     'sage-owl': 70,
     'spirit-sprite': 60,
     'grove-fox': 50,
+    'hatchery-sapphire-whelp': 60,
+    'hatchery-emerald-drake': 60,
+    'hatchery-ember-wyrm': 60,
+    'hatchery-astral-dragon': 60,
   });
 
   useEffect(() => {
@@ -168,6 +185,10 @@ export default function CharacterPage() {
       try {
         const stored = (await getUserPreference('thrivehaven_pet_affections')) as Record<string, number> | null;
         const gPref = (await getUserPreference('habit_guardian_state')) as any;
+        const hatcheryPref = (await getUserPreference('dragon_hatchery_state')) as any;
+        if (hatcheryPref && Array.isArray(hatcheryPref.hatchedBreeds)) {
+          setHatchedDragons(hatcheryPref.hatchedBreeds.filter((b: any) => typeof b === 'string' && b in DRAGON_BREEDS));
+        }
         setPetAffections((prev) => {
           const merged = { ...prev, ...(stored || {}) };
           if (gPref && gPref.selectedId && typeof gPref.affection === 'number') {
@@ -1775,10 +1796,26 @@ export default function CharacterPage() {
 
                   <div className="grid gap-6 grid-cols-1 md:grid-cols-2 lg:grid-cols-4">
                     {[
-                      { id: 'ember-drake', name: 'Ember Drake', type: 'fire', focus: 'Might & Craft', yield: '+10% gold yield', skill: 'Ember strike (45 AOE fire DMG)', image: '/images/creatures/EmberDrake.webp', borderColor: 'border-orange-500/50', glowColor: 'shadow-[0_0_20px_rgba(249,115,22,0.3)]', badgeBg: 'bg-orange-950/80 text-orange-300 border-orange-500/40' },
-                      { id: 'sage-owl', name: 'Sage Owl', type: 'water', focus: 'Knowledge & Wisdom', yield: '+10% essence yield', skill: 'Arcane gust (+35 team heal)', image: '/images/creatures/SageOwl.webp', borderColor: 'border-blue-500/50', glowColor: 'shadow-[0_0_20px_rgba(59,130,246,0.3)]', badgeBg: 'bg-blue-950/80 text-blue-300 border-blue-500/40' },
-                      { id: 'spirit-sprite', name: 'Spirit Sprite', type: 'verdant', focus: 'Vitality & Wellness', yield: '+10% exp yield', skill: 'Floral blessing (+40 def shield)', image: '/images/creatures/SpiritSprite.webp', borderColor: 'border-emerald-500/50', glowColor: 'shadow-[0_0_20px_rgba(16,185,129,0.3)]', badgeBg: 'bg-emerald-950/80 text-emerald-300 border-emerald-500/40' },
-                      { id: 'grove-fox', name: 'Grove Fox', type: 'nature', focus: 'Exploration & Castle', yield: '+10% speed & luck', skill: 'Swift pounce (+30 crit strike)', image: '/images/creatures/GroveFox.webp?v=2', borderColor: 'border-amber-500/50', glowColor: 'shadow-[0_0_20px_rgba(245,158,11,0.3)]', badgeBg: 'bg-amber-950/80 text-amber-300 border-amber-500/40' }
+                      { id: 'ember-drake', name: 'Ember Drake', type: 'fire', focus: 'Might & Craft', yield: '+10% gold yield', skill: 'Ember strike (45 AOE fire DMG)', image: '/images/creatures/EmberDrake.webp', borderColor: 'border-orange-500/50', glowColor: 'shadow-[0_0_20px_rgba(249,115,22,0.3)]', badgeBg: 'bg-orange-950/80 text-orange-300 border-orange-500/40', breedId: null as DragonBreedId | null },
+                      { id: 'sage-owl', name: 'Sage Owl', type: 'water', focus: 'Knowledge & Wisdom', yield: '+10% essence yield', skill: 'Arcane gust (+35 team heal)', image: '/images/creatures/SageOwl.webp', borderColor: 'border-blue-500/50', glowColor: 'shadow-[0_0_20px_rgba(59,130,246,0.3)]', badgeBg: 'bg-blue-950/80 text-blue-300 border-blue-500/40', breedId: null as DragonBreedId | null },
+                      { id: 'spirit-sprite', name: 'Spirit Sprite', type: 'verdant', focus: 'Vitality & Wellness', yield: '+10% exp yield', skill: 'Floral blessing (+40 def shield)', image: '/images/creatures/SpiritSprite.webp', borderColor: 'border-emerald-500/50', glowColor: 'shadow-[0_0_20px_rgba(16,185,129,0.3)]', badgeBg: 'bg-emerald-950/80 text-emerald-300 border-emerald-500/40', breedId: null as DragonBreedId | null },
+                      { id: 'grove-fox', name: 'Grove Fox', type: 'nature', focus: 'Exploration & Castle', yield: '+10% speed & luck', skill: 'Swift pounce (+30 crit strike)', image: '/images/creatures/GroveFox.webp?v=2', borderColor: 'border-amber-500/50', glowColor: 'shadow-[0_0_20px_rgba(245,158,11,0.3)]', badgeBg: 'bg-amber-950/80 text-amber-300 border-amber-500/40', breedId: null as DragonBreedId | null },
+                      ...hatchedDragons.map((bId) => {
+                        const b = DRAGON_BREEDS[bId];
+                        return {
+                          id: b.companionId,
+                          name: b.whelpName,
+                          type: b.element,
+                          focus: b.title,
+                          yield: b.bonusText,
+                          skill: `${b.skillName} (Hatchery dragon)`,
+                          image: '/images/creatures/whelp-base.webp',
+                          borderColor: b.borderClass,
+                          glowColor: 'shadow-[0_0_20px_rgba(245,158,11,0.2)]',
+                          badgeBg: b.badgeClass,
+                          breedId: bId as DragonBreedId | null,
+                        };
+                      })
                     ].map((pet) => (
                       <Card key={pet.id} className={cn("medieval-card bg-zinc-950 flex flex-col justify-between p-4 space-y-3 transition-all duration-300 hover:scale-[1.02]", pet.borderColor, pet.glowColor)}>
                         <div className="space-y-3">
@@ -1794,13 +1831,19 @@ export default function CharacterPage() {
 
                           {/* Pet Portrait Artwork Frame */}
                           <div className="relative w-full aspect-square rounded-xl overflow-hidden border border-amber-900/40 bg-gradient-to-b from-zinc-900 via-zinc-950 to-amber-950/30 group">
-                            <Image
-                              src={pet.image}
-                              alt={pet.name}
-                              fill
-                              className="object-contain p-2 transition-transform duration-500 group-hover:scale-105"
-                              unoptimized
-                            />
+                            {pet.breedId ? (
+                              <div className="w-full h-full p-3 transition-transform duration-500 group-hover:scale-105">
+                                <WhelpSprite breedId={pet.breedId} />
+                              </div>
+                            ) : (
+                              <Image
+                                src={pet.image}
+                                alt={pet.name}
+                                fill
+                                className="object-contain p-2 transition-transform duration-500 group-hover:scale-105"
+                                unoptimized
+                              />
+                            )}
                             <div className="absolute bottom-2 left-2 right-2 bg-zinc-950/90 backdrop-blur-md rounded-lg p-1.5 border border-amber-500/30 text-center">
                               <span className="text-[10px] text-amber-300 font-mono font-bold">Focus: {pet.focus}</span>
                             </div>

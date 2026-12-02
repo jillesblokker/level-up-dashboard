@@ -80,6 +80,42 @@ export const KINGDOM_TILES: KingdomTile[] = [
     cost: 10
   },
   {
+    id: 'traveler-camp',
+    name: (TEXT_CONTENT.kingdomTiles as any)['traveler-camp']?.name || 'Traveler camp',
+    timerMinutes: 30,
+    normalGoldRange: [15, 30],
+    luckyGoldAmount: 50,
+    luckyChance: 0.1,
+    clickMessage: (TEXT_CONTENT.kingdomTiles as any)['traveler-camp']?.clickMessage || 'Friendly travelers rest by the crackling campfire, sharing road tales and raising toasts.',
+    possibleItems: [
+      '/images/items/food/wooden-tankard.webp',
+      '/images/ui/cheer-horn.webp'
+    ],
+    itemType: 'food',
+    rarity: 'rare',
+    image: '/images/kingdom-tiles/TravelerCamp.webp',
+    materialCost: [{ itemId: 'material-wood', quantity: 5 }],
+    cost: 150
+  },
+  {
+    id: 'dragon-hatchery',
+    name: (TEXT_CONTENT.kingdomTiles as any)['dragon-hatchery']?.name || 'Dragon hatchery',
+    timerMinutes: 60,
+    normalGoldRange: [20, 40],
+    luckyGoldAmount: 75,
+    luckyChance: 0.12,
+    clickMessage: (TEXT_CONTENT.kingdomTiles as any)['dragon-hatchery']?.clickMessage || 'Warm runic braziers glow around the sanctuary nest, nurturing your slumbering dragon egg.',
+    possibleItems: [
+      '/images/items/artifacts/nest-base.webp',
+      '/images/items/artifacts/egg-stage1-shell.webp'
+    ],
+    itemType: 'artifact',
+    rarity: 'epic',
+    image: '/images/kingdom-tiles/DragonHatchery.webp',
+    materialCost: [{ itemId: 'material-stone', quantity: 8 }],
+    cost: 250
+  },
+  {
     id: 'well',
     name: TEXT_CONTENT.kingdomTiles.well.name,
     timerMinutes: 10,

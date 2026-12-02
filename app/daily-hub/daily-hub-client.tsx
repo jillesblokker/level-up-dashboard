@@ -47,6 +47,14 @@ const RoyalPotCard = dynamic(
   () => import('@/components/royal-pot-card').then((mod) => mod.RoyalPotCard),
   { ssr: false, loading: () => <div className="animate-pulse h-64 bg-zinc-900/60 rounded-2xl border border-amber-900/30" /> }
 )
+const RealmCampersCard = dynamic(
+  () => import('@/components/realm-campers-card').then((mod) => mod.RealmCampersCard),
+  { ssr: false, loading: () => <div className="animate-pulse h-64 bg-zinc-900/60 rounded-2xl border border-amber-900/30" /> }
+)
+const DragonHatcheryCard = dynamic(
+  () => import('@/components/dragon-hatchery-card').then((mod) => mod.DragonHatcheryCard),
+  { ssr: false, loading: () => <div className="animate-pulse h-64 bg-zinc-900/60 rounded-2xl border border-amber-900/30" /> }
+)
 import NextImage from "next/image"
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog"
 import { getCurrentChapter, getNextChapter } from "@/lib/chronicles-data"
@@ -1181,10 +1189,16 @@ export function DailyHubClient() {
                     </div>
                 </div>
 
-                {/* BENTO ROW 3 — Monthly royal pot (Duolingo-style shared community bounty) */}
+                {/* BENTO ROW 3 — Dragon hatchery (Multi-day nurturing sanctuary) */}
+                <DragonHatcheryCard />
+
+                {/* BENTO ROW 4 — Realm campers (Visiting allies resting at campfire) */}
+                <RealmCampersCard />
+
+                {/* BENTO ROW 5 — Monthly royal pot (Duolingo-style shared community bounty) */}
                 <RoyalPotCard />
 
-                {/* BENTO ROW 4 — Growth, consistency & challenges */}
+                {/* BENTO ROW 6 — Growth, consistency & challenges */}
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
                     {/* Bento Tile 3A: Weekly Challenges */}
                     <div className="lg:col-span-7 h-full">
