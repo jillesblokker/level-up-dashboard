@@ -298,7 +298,7 @@ export function RealmCampersCard() {
                       {/* Speech Bubble */}
                       <div className="p-2.5 rounded-lg bg-black/40 border border-white/5 text-[11px] text-zinc-300 italic font-sans leading-snug line-clamp-3 relative">
                         <MessageSquareQuote className="w-3 h-3 text-amber-500/50 inline mr-1 -mt-0.5" />
-                        "{camper.speech}"
+                        &ldquo;{camper.speech}&rdquo;
                       </div>
                     </div>
 
