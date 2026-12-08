@@ -2,7 +2,7 @@
 
 import { logger } from "@/lib/logger";
 
-import React, { useState, useEffect, useCallback, useMemo } from "react"
+import React, { useState, useEffect, useCallback, useMemo, useRef } from "react"
 import Image from "next/image"
 import { Tile, TileType } from '@/types/core-interfaces'
 import { cn } from '@/lib/utils'
@@ -20,6 +20,7 @@ import { notificationService } from '@/lib/notification-service';
 import { KingdomTileItem } from './KingdomTileItem'
 import { fetchWithAuth } from '@/lib/fetchWithAuth'
 import { CreatureLayer } from '@/components/creature-layer'
+import { AnimatedCharacterSprite } from '@/app/components/AnimatedCharacterSprite'
 import { useWeather } from '@/hooks/use-weather'
 import { TEXT_CONTENT } from '@/lib/text-content'
 import { formatFoodDisplayName } from '@/stores/citizensStore'
@@ -152,6 +153,101 @@ export function KingdomGridWithTimers({
   const [hoveredTile, setHoveredTile] = useState<{ x: number, y: number } | null>(null)
   const [movingTileSource, setMovingTileSource] = useState<{ x: number, y: number } | null>(null)
   const [focusCategory, setFocusCategory] = useState<string | null>(null)
+  const [kingdomPlayerPos, setKingdomPlayerPos] = useState<{ x: number; y: number } | null>(null)
+  const lastManualMoveRef = useRef<number>(0)
+
+  // Initialize main character position on Kingdom grid (prefer entrance / castle / road / non-vacant)
+  useEffect(() => {
+    if (!grid || grid.length === 0 || !grid[0]?.length) return
+    const rows = grid.length
+    const cols = grid[0].length
+
+    setKingdomPlayerPos((prev) => {
+      if (prev && prev.y >= 0 && prev.y < rows && prev.x >= 0 && prev.x < cols) {
+        return prev
+      }
+      const preferredOrder = ['entrance', 'castle', 'daily-hub', 'dailyhub', 'daily_hub', 'town-hall', 'town_hall', 'crossroad', 'straightroad', 'cornerroad', 'tsplitroad']
+      for (const targetType of preferredOrder) {
+        for (let y = 0; y < rows; y++) {
+          for (let x = 0; x < cols; x++) {
+            const t = grid[y]?.[x]?.type?.toLowerCase()
+            if (t === targetType) return { x, y }
+          }
+        }
+      }
+      for (let y = 0; y < rows; y++) {
+        for (let x = 0; x < cols; x++) {
+          const t = grid[y]?.[x]?.type?.toLowerCase()
+          if (t && t !== 'vacant' && t !== 'empty') return { x, y }
+        }
+      }
+      return { x: Math.floor(cols / 2), y: Math.floor(rows / 2) }
+    })
+  }, [grid])
+
+  // Keyboard (Arrow / WASD) movement for main character on Kingdom grid
+  useEffect(() => {
+    if (!grid || grid.length === 0 || !grid[0]?.length) return
+    const rows = grid.length
+    const cols = grid[0].length
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement | null
+      if (target && (['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName) || target.isContentEditable)) {
+        return
+      }
+      let dx = 0
+      let dy = 0
+      switch (e.key) {
+        case 'ArrowUp': case 'w': case 'W': dy = -1; break
+        case 'ArrowDown': case 's': case 'S': dy = 1; break
+        case 'ArrowLeft': case 'a': case 'A': dx = -1; break
+        case 'ArrowRight': case 'd': case 'D': dx = 1; break
+        default: return
+      }
+      e.preventDefault()
+      lastManualMoveRef.current = Date.now()
+      setKingdomPlayerPos((prev) => {
+        if (!prev) return prev
+        const nx = Math.max(0, Math.min(cols - 1, prev.x + dx))
+        const ny = Math.max(0, Math.min(rows - 1, prev.y + dy))
+        return (nx === prev.x && ny === prev.y) ? prev : { x: nx, y: ny }
+      })
+    }
+
+    window.addEventListener('keydown', handleKeyDown)
+    return () => window.removeEventListener('keydown', handleKeyDown)
+  }, [grid])
+
+  // Gentle idle patrol across Kingdom tiles when player isn't actively steering
+  useEffect(() => {
+    if (!grid || grid.length === 0 || !grid[0]?.length) return
+    const rows = grid.length
+    const cols = grid[0].length
+
+    const interval = setInterval(() => {
+      if (Date.now() - lastManualMoveRef.current < 10000) return
+      setKingdomPlayerPos((prev) => {
+        if (!prev) return prev
+        const dirs = [
+          { x: prev.x + 1, y: prev.y },
+          { x: prev.x - 1, y: prev.y },
+          { x: prev.x, y: prev.y + 1 },
+          { x: prev.x, y: prev.y - 1 },
+        ].filter((p) => p.x >= 0 && p.x < cols && p.y >= 0 && p.y < rows)
+
+        if (dirs.length === 0) return prev
+        const builtNeighbors = dirs.filter((p) => {
+          const t = grid[p.y]?.[p.x]?.type?.toLowerCase()
+          return t && t !== 'vacant' && t !== 'empty'
+        })
+        const pool = builtNeighbors.length > 0 ? builtNeighbors : dirs
+        return pool[Math.floor(Math.random() * pool.length)] || prev
+      })
+    }, 5500)
+
+    return () => clearInterval(interval)
+  }, [grid])
 
   const sanctuaryMode = useGameStore(s => s.sanctuaryMode)
   const setSanctuaryMode = useGameStore(s => s.setSanctuaryMode)
@@ -1712,6 +1808,8 @@ export function KingdomGridWithTimers({
 
   // Update tile click handler to support property placement
   const handleTileClick = (x: number, y: number, tile: Tile) => {
+    lastManualMoveRef.current = Date.now()
+    setKingdomPlayerPos({ x, y })
     if (readOnly) return;
 
     // If in placement mode, handle property placement
@@ -3072,6 +3170,27 @@ export function KingdomGridWithTimers({
               />
             );
           })
+        )}
+
+        {/* Main Character Sprite Overlay */}
+        {kingdomPlayerPos && (
+          <div
+            className="absolute pointer-events-none z-30 transition-all duration-300 ease-out flex items-center justify-center"
+            style={{
+              top: `${(kingdomPlayerPos.y / rows) * 100}%`,
+              left: `${(kingdomPlayerPos.x / cols) * 100}%`,
+              width: `${(1 / cols) * 100}%`,
+              height: `${(1 / rows) * 100}%`,
+            }}
+          >
+            <AnimatedCharacterSprite
+              playerLevel={playerLevel}
+              playerPosition={kingdomPlayerPos}
+              isOnWater={['water', 'waterway_canal', 'serene_lake'].includes(
+                (grid[kingdomPlayerPos.y]?.[kingdomPlayerPos.x]?.type || '').toLowerCase()
+              )}
+            />
+          </div>
         )}
       </div>
     );

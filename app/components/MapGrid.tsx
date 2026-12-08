@@ -239,20 +239,6 @@ const MapTile = memo(({
           )}
         </div>
       )}
-      {isPlayerHere && tile.type === 'water' && playerLevel >= 25 && (
-        <div className="absolute inset-0 flex items-center justify-center">
-          <Image
-            src="/images/tiles/pirate-ship.webp"
-            alt="Pirate Ship"
-            width={Math.floor(tileSize * 0.9)}
-            height={Math.floor(tileSize * 0.9)}
-            className="absolute z-0"
-            onError={(e) => {
-              e.currentTarget.style.display = 'none';
-            }}
-          />
-        </div>
-      )}
       {tile.hasMonster && (
         <div className="absolute inset-0 flex items-center justify-center">
           <Image
@@ -432,6 +418,9 @@ export function MapGrid({
               playerLevel={playerLevel}
               tileSize={tileSize}
               playerPosition={playerPosition}
+              isOnWater={['water', 'waterway_canal', 'serene_lake'].includes(
+                (grid[playerPosition.y]?.[playerPosition.x]?.type || '').toLowerCase()
+              )}
             />
           </div>
 
