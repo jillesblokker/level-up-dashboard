@@ -1,8 +1,8 @@
 import { logger } from "@/lib/logger";
-import { useEffect, useRef, useState, memo } from "react";
+import { useEffect, useRef, useState, memo, useCallback } from "react";
 import Image from "next/image";
 import { Tile } from "@/types/tiles";
-import { RotateCw, Trash2, ArrowRightLeft } from "lucide-react";
+import { RotateCw, Trash2, ArrowRightLeft, LocateFixed } from "lucide-react";
 import { CreatureLayer } from '@/components/creature-layer';
 import { MonsterSpawn } from "@/types/monsters";
 import { AnimatedCharacterSprite } from "./AnimatedCharacterSprite";
@@ -30,6 +30,7 @@ interface MapGridProps {
   penguinCaught?: boolean;
   monsters?: MonsterSpawn[];
   onMonsterClick?: (monster: MonsterSpawn) => void;
+  onCenterHero?: () => void;
 }
 
 const getTileImage = (tileType: string) => {
@@ -285,11 +286,95 @@ export function MapGrid({
   onMonsterClick,
   onTileMove,
   onTileRotate,
-  onTileDelete
+  onTileDelete,
+  onCenterHero
 }: MapGridProps) {
   const gridRef = useRef<HTMLDivElement>(null);
+  const cameraRafRef = useRef<number | null>(null);
+  const hasCenteredOnceRef = useRef(false);
   const [tileSize, setTileSize] = useState(80);
   const [isLoading, setIsLoading] = useState(true);
+
+  const cancelCameraAnimation = useCallback(() => {
+    if (cameraRafRef.current !== null) {
+      cancelAnimationFrame(cameraRafRef.current);
+      cameraRafRef.current = null;
+    }
+  }, []);
+
+  const animateCameraTo = useCallback(
+    (targetLeft: number, targetTop: number, immediate: boolean = false) => {
+      const el = gridRef.current;
+      if (!el) return;
+
+      cancelCameraAnimation();
+
+      const maxScrollLeft = Math.max(0, el.scrollWidth - el.clientWidth);
+      const maxScrollTop = Math.max(0, el.scrollHeight - el.clientHeight);
+      const clampedLeft = Math.max(0, Math.min(maxScrollLeft, targetLeft));
+      const clampedTop = Math.max(0, Math.min(maxScrollTop, targetTop));
+
+      if (immediate) {
+        el.scrollLeft = clampedLeft;
+        el.scrollTop = clampedTop;
+        return;
+      }
+
+      const step = () => {
+        const currentEl = gridRef.current;
+        if (!currentEl) {
+          cameraRafRef.current = null;
+          return;
+        }
+        const dx = clampedLeft - currentEl.scrollLeft;
+        const dy = clampedTop - currentEl.scrollTop;
+
+        if (Math.abs(dx) < 0.75 && Math.abs(dy) < 0.75) {
+          currentEl.scrollLeft = clampedLeft;
+          currentEl.scrollTop = clampedTop;
+          cameraRafRef.current = null;
+          return;
+        }
+
+        currentEl.scrollLeft += dx * 0.24;
+        currentEl.scrollTop += dy * 0.24;
+        cameraRafRef.current = requestAnimationFrame(step);
+      };
+
+      cameraRafRef.current = requestAnimationFrame(step);
+    },
+    [cancelCameraAnimation]
+  );
+
+  const centerOnPlayer = useCallback(
+    (options?: { immediate?: boolean; onlyIfOutsideDeadzone?: boolean }) => {
+      const el = gridRef.current;
+      if (!el || el.clientWidth === 0 || el.clientHeight === 0) return;
+
+      const charCenterX = (playerPosition.x + 0.5) * tileSize;
+      const charCenterY = (playerPosition.y + 0.5) * tileSize;
+
+      const targetLeft = charCenterX - el.clientWidth / 2;
+      const targetTop = charCenterY - el.clientHeight / 2;
+
+      if (options?.onlyIfOutsideDeadzone) {
+        const marginX = Math.min(el.clientWidth * 0.3, tileSize * 2.2);
+        const marginY = Math.min(el.clientHeight * 0.3, tileSize * 1.8);
+        const relX = charCenterX - el.scrollLeft;
+        const relY = charCenterY - el.scrollTop;
+
+        const insideX = relX >= marginX && relX <= el.clientWidth - marginX;
+        const insideY = relY >= marginY && relY <= el.clientHeight - marginY;
+
+        if (insideX && insideY) {
+          return;
+        }
+      }
+
+      animateCameraTo(targetLeft, targetTop, Boolean(options?.immediate));
+    },
+    [playerPosition.x, playerPosition.y, tileSize, animateCameraTo]
+  );
 
   // Calculate responsive tile size based on container width
   useEffect(() => {
@@ -331,34 +416,25 @@ export function MapGrid({
     }
   }, [grid]);
 
-  const handlePan = (dx: number, dy: number) => {
-    if (!gridRef.current) return;
-
-    const containerWidth = gridRef.current.clientWidth;
-    const containerHeight = gridRef.current.clientHeight;
-
-    // Calculate the new scroll position
-    const newX = (playerPosition.x * tileSize - containerWidth / 2) + dx;
-    const newY = (playerPosition.y * tileSize - containerHeight / 2) + dy;
-
-    // Scroll the grid container
-    gridRef.current.scrollTo({
-      left: newX,
-      top: newY,
-      behavior: 'smooth'
-    });
-  };
-
-  // Keep character in view when moving
+  // Smart camera: snap-center immediately on initial load, smooth-follow on subsequent moves
   useEffect(() => {
-    if (gridRef.current) {
-      handlePan(0, 0);
+    if (isLoading || !gridRef.current) return;
+
+    if (!hasCenteredOnceRef.current) {
+      hasCenteredOnceRef.current = true;
+      centerOnPlayer({ immediate: true });
+    } else {
+      centerOnPlayer({ onlyIfOutsideDeadzone: true });
     }
-  }, [playerPosition.x, playerPosition.y, tileSize]);
+  }, [isLoading, playerPosition.x, playerPosition.y, tileSize, centerOnPlayer]);
+
+  useEffect(() => {
+    return () => cancelCameraAnimation();
+  }, [cancelCameraAnimation]);
 
   // Handle touch events for mobile
-  const handleTouchStart = (e: React.TouchEvent) => {
-    // e.preventDefault(); // Removed to allow scrolling
+  const handleTouchStart = () => {
+    cancelCameraAnimation();
   };
 
   // Safety check: ensure grid is an array
@@ -383,8 +459,8 @@ export function MapGrid({
         aria-label="map-grid-scroll-area"
         style={{
           WebkitOverflowScrolling: 'touch',
-          scrollBehavior: 'smooth'
         }}
+        onWheel={cancelCameraAnimation}
         onTouchStart={handleTouchStart}
       >
         <div
@@ -586,6 +662,21 @@ export function MapGrid({
           </div>
         )}
       </div>
+
+      {/* Floating Center-on-Hero Camera Button */}
+      <button
+        type="button"
+        onClick={() => {
+          onCenterHero?.();
+          centerOnPlayer({ immediate: false });
+        }}
+        title="Center camera on hero"
+        aria-label="Center camera on hero"
+        className="absolute bottom-4 right-4 z-30 flex items-center gap-1.5 px-3 py-2 rounded-full bg-zinc-950/90 hover:bg-zinc-900 border border-amber-500/40 text-amber-300 text-xs font-serif font-bold shadow-xl backdrop-blur-md transition-all hover:scale-105 active:scale-95"
+      >
+        <LocateFixed className="w-4 h-4 text-amber-400" />
+        <span className="hidden sm:inline">Center hero</span>
+      </button>
     </div>
   );
 }

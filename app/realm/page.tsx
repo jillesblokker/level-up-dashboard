@@ -228,6 +228,18 @@ function RealmPageContent() {
     useEffect(() => { sewerModalOpenRef.current = sewerModalOpen; }, [sewerModalOpen]);
     const penguinSlideModalOpenRef = useRef(penguinSlideModalOpen);
     useEffect(() => { penguinSlideModalOpenRef.current = penguinSlideModalOpen; }, [penguinSlideModalOpen]);
+    const realmMapAnchorRef = useRef<HTMLDivElement>(null);
+
+    const scrollRealmMapIntoView = useCallback(() => {
+        if (typeof window === 'undefined' || !realmMapAnchorRef.current) return;
+        const rect = realmMapAnchorRef.current.getBoundingClientRect();
+        if (Math.abs(rect.top) > 40) {
+            window.scrollTo({
+                top: Math.max(0, window.scrollY + rect.top),
+                behavior: 'smooth',
+            });
+        }
+    }, []);
 
     useEffect(() => {
         const handleOpenSewer = () => setSewerModalOpen(true);
@@ -1566,10 +1578,15 @@ function RealmPageContent() {
                 return;
             }
 
+            const active = document.activeElement as HTMLElement | null;
+            const isTyping = Boolean(
+                active &&
+                (['INPUT', 'TEXTAREA', 'SELECT'].includes(active.tagName) || active.isContentEditable)
+            );
+            if (isTyping) return;
+
             // Open inventory with 'i' key if not in an input/textarea
             if (event.key === 'i' || event.key === 'I') {
-                const active = document.activeElement;
-                if (active && (active.tagName === 'INPUT' || active.tagName === 'TEXTAREA' || (active as HTMLElement).isContentEditable)) return;
                 if (!showInventoryRef.current) {
                     setShowInventory(true);
                     toast({
@@ -1580,9 +1597,29 @@ function RealmPageContent() {
                 return;
             }
 
+            const isArrowKey = ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(event.key);
+            const isWasdKey = ['w', 'W', 'a', 'A', 's', 'S', 'd', 'D'].includes(event.key);
+
+            // Prevent browser window scrolling on arrow keys (even when throttled!)
+            if (isArrowKey) {
+                event.preventDefault();
+            }
+
             // STRICT MODE CHECK: Only allow movement in 'move' mode
             if (gameModeRef.current !== 'move') {
                 return;
+            }
+
+            if (!isArrowKey && !isWasdKey) {
+                return;
+            }
+
+            // If still looking at the page header above the map, bring the playable map into view
+            if (realmMapAnchorRef.current) {
+                const rect = realmMapAnchorRef.current.getBoundingClientRect();
+                if (rect.top > 100) {
+                    scrollRealmMapIntoView();
+                }
             }
 
             // Movement throttling based on weather
@@ -1662,7 +1699,7 @@ function RealmPageContent() {
 
         window.addEventListener('keydown', handleKeyDown);
         return () => window.removeEventListener('keydown', handleKeyDown);
-    }, [toast, setCharacterPosition, setShowInventory, characterStats.level]); // Minimal dependencies
+    }, [toast, setCharacterPosition, setShowInventory, characterStats.level, scrollRealmMapIntoView]); // Minimal dependencies
 
     // Effect to handle landing on special tiles
     useEffect(() => {
@@ -2274,6 +2311,7 @@ function RealmPageContent() {
                 <TravelingBardWidget level={characterStats.level} displayName={(characterStats as any).display_name || 'Hero'} />
 
                 {/* Top Toolbar */}
+                <div ref={realmMapAnchorRef} />
                 {!isVisiting && (
                     <div className="flex items-center justify-between bg-zinc-800/95 backdrop-blur-md z-30 overflow-visible border-b border-zinc-700/50 sticky top-0 shadow-lg">
                         {/* On mobile, make action rows horizontally scrollable and touch-friendly */}
@@ -2532,6 +2570,7 @@ function RealmPageContent() {
                         onTileMove={handleMoveTile}
                         onTileRotate={handleRotateTile}
                         onTileDelete={handleDestroyTile}
+                        onCenterHero={scrollRealmMapIntoView}
                     />
                 </div>
                 {/* Overlay Inventory Panel */}
