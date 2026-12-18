@@ -969,10 +969,19 @@ export default function DungeonPage() {
     const playerDef = Math.round((activeFighter.stats.def + heroDefBuff) * (1 + honorMultiplier));
     let playerAtk = Math.round((activeFighter.stats.atk + (Math.floor(Math.random() * 5)) + elementalHabitBuff + buildingAtkBuff + heroAtkBuff) * (1 + mightMultiplier));
 
-    // Enemy stats
-    const enemySpd = enemyDef.stats.spd;
-    let enemyDefStat = enemyDef.stats.def;
-    let enemyAtk = enemyDef.stats.atk + (Math.floor(Math.random() * 5));
+    // Scaled enemy stats based on selected Dungeon Tier + Room Depth + 25% soft squad band
+    const activeTierId: DungeonTierId = run.tierId || selectedTierId;
+    const squadAvgLv = run.squadAvgLevel || Math.max(1, Math.round(run.party.reduce((s, p) => s + (p.level || 1), 0) / Math.max(1, run.party.length)));
+    const isBossRoom = run.currentRoom % 5 === 0 || Boolean(enemyDef.isMythic);
+    const scaledEnemy = calculateScaledEnemyStats(enemyDef, activeTierId, run.currentRoom, squadAvgLv, isBossRoom);
+    const enemySpd = scaledEnemy.spd;
+    let enemyDefStat = scaledEnemy.def;
+    let enemyAtk = scaledEnemy.atk + Math.floor(Math.random() * 4);
+
+    // Active Elemental Combo from the player's actual 3-being squad (REAL combat bonus!)
+    const benchTypes = run.party.filter(c => c.id !== activeFighter.id && c.hp > 0).map(c => c.type);
+    const activeCombo = getElementalComboBuff(activeFighter.type, benchTypes);
+    const passive = getCreaturePassive(activeFighter);
 
     if (mightMultiplier > 0) logEntries.push(`⚔️ Might habits empower your strikes! (+${Math.round(mightMultiplier * 100)}% ATK)`);
     if (honorMultiplier > 0) logEntries.push(`🛡️ Honor habits harden your defenses! (+${Math.round(honorMultiplier * 100)}% DEF)`);
@@ -982,91 +991,185 @@ export default function DungeonPage() {
       logEntries.push(`👑 Sovereign Hero Vault empowers your squad! (+${heroAtkBuff} ATK, +${heroDefBuff} DEF, +${heroSpdBuff} SPD)`);
     }
 
-    // 2. Type Multipliers
+    // 2. Type Multipliers & Capped Crit / Dodge (tactics beat RNG)
     const playerTypeMult = getMatchupMultiplier(activeFighter.type, enemyDef.type);
     const enemyTypeMult = getMatchupMultiplier(enemyDef.type, activeFighter.type);
 
-    let playerCritChance = Math.max(0, Math.min(0.5, (playerSpd - enemySpd) * 0.03));
+    let playerCritChance = Math.max(0.05, Math.min(0.35, 0.08 + (playerSpd - enemySpd) * 0.015));
+    if (passive.id === 'frost_precision' && (monsterStatus.chillTurns || 0) > 0) {
+      playerCritChance = Math.min(0.5, playerCritChance + 0.15);
+    }
     let isPlayerCrit = false;
     let playerFinalDmg = 0;
-    let enemyFinalDmg = 0;
     let healAmount = 0;
-    const isPlayerDodge = Math.random() < Math.max(0, Math.min(0.4, (playerSpd - enemySpd) * 0.02));
-    const isEnemyCrit = Math.random() < 0.05;
+    const isPlayerDodge = Math.random() < Math.max(0, Math.min(0.20, (playerSpd - enemySpd) * 0.012));
+    const isEnemyCrit = (monsterStatus.chillTurns || 0) > 0 ? false : Math.random() < (isBossRoom ? 0.12 : 0.08);
+    let nextStatusState: MonsterStatusState = { ...monsterStatus };
+    let nextPlayerFortify = playerFortify;
 
     // 3. Action Type Resolution
     if (actionType === 'potion') {
-      healAmount = 50;
-      logEntries.push(`🧪 ${activeFighter.name} drank a Health potion! Restored +50 HP!`);
+      healAmount = Math.max(50, Math.round(activeFighter.maxHp * 0.45));
+      logEntries.push(`🧪 ${activeFighter.name} drank a Health potion! Restored +${healAmount} HP!`);
     } else if (actionType === 'status') {
       const statusSpell = getStatusSpell(activeFighter.type);
       if (statusSpell.type === 'heal') {
         healAmount = Math.floor(activeFighter.maxHp * 0.35);
         logEntries.push(`💚 ${activeFighter.name} cast ${statusSpell.emoji} ${statusSpell.name}! Restored +${healAmount} HP!`);
       } else if (statusSpell.type === 'sleep') {
-        const sleepTurns = Math.floor(Math.random() * 3) + 1; // 1-3 turns of sleep!
-        setMonsterStatus(prev => ({ ...prev, sleepTurns }));
-        logEntries.push(`💤 ${activeFighter.name} cast ${statusSpell.emoji} ${statusSpell.name}! ${enemyDef.name} fell fast asleep for ${sleepTurns} turn(s)!`);
+        if ((nextStatusState.statusImmuneTurns || 0) > 0) {
+          logEntries.push(`🛡️ ${enemyDef.name} resisted ${statusSpell.name} (status immunity active)!`);
+        } else {
+          const hitChance = isBossRoom ? 0.45 : 0.75;
+          if (Math.random() < hitChance) {
+            const sleepTurns = isBossRoom ? 1 : (Math.floor(Math.random() * 2) + 1);
+            nextStatusState = { ...nextStatusState, sleepTurns, statusImmuneTurns: sleepTurns + 2 };
+            logEntries.push(`💤 ${activeFighter.name} cast ${statusSpell.emoji} ${statusSpell.name}! ${enemyDef.name} is incapacitated for ${sleepTurns} turn(s)!`);
+          } else {
+            logEntries.push(`💨 ${enemyDef.name} resisted ${statusSpell.name}!`);
+          }
+        }
       } else if (statusSpell.type === 'confusion') {
-        const confusionTurns = Math.floor(Math.random() * 2) + 1;
-        setMonsterStatus(prev => ({ ...prev, confusionTurns }));
-        logEntries.push(`💫 ${activeFighter.name} cast ${statusSpell.emoji} ${statusSpell.name}! ${enemyDef.name} became confused for ${confusionTurns} turn(s)!`);
+        const hitChance = isBossRoom ? 0.55 : 0.8;
+        if (Math.random() < hitChance) {
+          const confusionTurns = 2;
+          nextStatusState = { ...nextStatusState, confusionTurns };
+          logEntries.push(`💫 ${activeFighter.name} cast ${statusSpell.emoji} ${statusSpell.name}! ${enemyDef.name} is confused for ${confusionTurns} turns!`);
+        } else {
+          logEntries.push(`💨 ${enemyDef.name} shook off ${statusSpell.name}!`);
+        }
       }
     } else if (actionType === 'signature') {
-      const sigMove = getSignatureMoveForLevel(activeFighter.type, activeFighter.level || Math.max(1, run.currentRoom * 2), activeFighter.name);
-      playerCritChance += 0.35;
+      const sigMove = getSignatureMoveForLevel(activeFighter.type, activeFighter.level || 1, activeFighter.name);
+      playerCritChance = Math.min(0.55, playerCritChance + 0.25);
       isPlayerCrit = Math.random() < playerCritChance;
-      enemyDefStat = Math.floor(enemyDefStat * 0.6);
+      enemyDefStat = Math.floor(enemyDefStat * 0.65);
       playerAtk = Math.floor(playerAtk * sigMove.multiplier);
-      const critMult = isPlayerCrit ? 1.8 : 1.0;
-      let rawSigDmg = Math.max(1, Math.floor((playerAtk * playerTypeMult * critMult) - (enemyDefStat * 0.3)));
+      const critMult = isPlayerCrit ? 1.65 : 1.0;
+      let rawSigDmg = Math.max(1, Math.floor((playerAtk * playerTypeMult * critMult) - (enemyDefStat * 0.35)));
       if (knowledgeMultiplier > 0) {
         rawSigDmg = Math.round(rawSigDmg * (1 + knowledgeMultiplier));
       }
       playerFinalDmg = rawSigDmg;
-      setMonsterStatus(prev => ({ ...prev, burnTurns: 3 }));
+      nextStatusState = { ...nextStatusState, burnTurns: Math.max(nextStatusState.burnTurns, 2) };
 
-      logEntries.push(`🔱 ${activeFighter.name} unleashes Tier Skill ${sigMove.emoji} ${sigMove.name}! ${isPlayerCrit ? '💥 CRITICAL OVERLORD!' : ''}`);
+      logEntries.push(`🔱 ${activeFighter.name} unleashes ${sigMove.emoji} ${sigMove.name}! ${isPlayerCrit ? '💥 CRITICAL!' : ''}`);
       if (knowledgeMultiplier > 0) logEntries.push(`🔮 Knowledge habits amplify spell power! (+${Math.round(knowledgeMultiplier * 100)}% DMG)`);
-      logEntries.push(`Dealt ${playerFinalDmg} ${activeFighter.type} signature damage to ${enemyDef.name}! 🔥 Inflicted 3 Turns of Burn!`);
+      logEntries.push(`Dealt ${playerFinalDmg} ${activeFighter.type} signature damage to ${enemyDef.name}!`);
     } else if (actionType === 'elemental') {
-      const spell = getElementalSpell(activeFighter.type);
-      playerCritChance += 0.25;
+      const skill = getElementalSkill(activeFighter.type);
+      playerCritChance = Math.min(0.45, playerCritChance + 0.15);
       isPlayerCrit = Math.random() < playerCritChance;
-      enemyDefStat = Math.floor(enemyDefStat * 0.7);
-      playerAtk = Math.floor(playerAtk * 1.4);
-      const critMult = isPlayerCrit ? 1.6 : 1.0;
+      enemyDefStat = Math.floor(enemyDefStat * (1 - skill.defIgnore));
+      playerAtk = Math.floor(playerAtk * skill.multiplier);
+      const critMult = isPlayerCrit ? 1.5 : 1.0;
       let rawElemDmg = Math.max(1, Math.floor((playerAtk * playerTypeMult * critMult) - (enemyDefStat * 0.4)));
       if (knowledgeMultiplier > 0) {
         rawElemDmg = Math.round(rawElemDmg * (1 + knowledgeMultiplier));
       }
       playerFinalDmg = rawElemDmg;
-      setMonsterStatus(prev => ({ ...prev, burnTurns: 2 }));
 
-      logEntries.push(`✨ ${activeFighter.name} unleashes ${spell.emoji} ${spell.name}! ${isPlayerCrit ? '💥 CRITICAL OVERLOAD!' : ''}`);
-      if (knowledgeMultiplier > 0) logEntries.push(`🔮 Knowledge habits amplify spell power! (+${Math.round(knowledgeMultiplier * 100)}% DMG)`);
-      logEntries.push(`Dealt ${playerFinalDmg} ${activeFighter.type} elemental damage to ${enemyDef.name}! 🔥 Applied Burn DoT!`);
+      logEntries.push(`✨ ${activeFighter.name} casts ${skill.emoji} ${skill.name}! ${isPlayerCrit ? '💥 CRITICAL!' : ''}`);
+      if (skill.effect === 'burn') {
+        nextStatusState = { ...nextStatusState, burnTurns: 2 };
+        logEntries.push(`🔥 Applied Burn (2 turns) to ${enemyDef.name}!`);
+      } else if (skill.effect === 'soak') {
+        nextStatusState = { ...nextStatusState, soakTurns: 2 };
+        healAmount += Math.max(5, Math.round(activeFighter.maxHp * 0.10));
+        logEntries.push(`🌊 Soaked ${enemyDef.name} (-25% ATK for 2 turns) and restored +${healAmount} HP!`);
+      } else if (skill.effect === 'chill') {
+        nextStatusState = { ...nextStatusState, chillTurns: 2 };
+        logEntries.push(`❄️ Chilled ${enemyDef.name} (-25% heavy damage & 0% enemy crit for 2 turns)!`);
+      } else if (skill.effect === 'fortify') {
+        nextPlayerFortify = true;
+        logEntries.push(`🪨 Earth Bastion raised! Next incoming hit reduced by 30%.`);
+      } else if (skill.effect === 'leech') {
+        nextStatusState = { ...nextStatusState, leechTurns: 2 };
+        const drained = Math.max(4, Math.round(playerFinalDmg * 0.25));
+        healAmount += drained;
+        logEntries.push(`🍃 Briar Leech drained +${drained} HP and applied Thorns!`);
+      }
+      if (passive.id === 'abyssal_pressure') {
+        const tidalHeal = Math.max(3, Math.round(activeFighter.maxHp * 0.06));
+        healAmount += tidalHeal;
+        logEntries.push(`💧 Passive (${passive.name}): +${tidalHeal} HP.`);
+      }
     } else if (actionType === 'counter') {
-      logEntries.push(`🛡️ ${activeFighter.name} adopts a Counter Guard stance!`);
-      playerFinalDmg = Math.max(1, Math.floor((playerAtk * 0.85 * playerTypeMult) - (enemyDefStat * 0.4)));
-      logEntries.push(`You strike ${enemyDef.name} for ${playerFinalDmg} damage while maintaining shield defense.`);
+      logEntries.push(`🛡️ ${activeFighter.name} raises Counter Guard!`);
+      playerFinalDmg = Math.max(1, Math.floor((playerAtk * 0.75 * playerTypeMult) - (enemyDefStat * 0.4)));
+      logEntries.push(`Dealt ${playerFinalDmg} guarding strike damage while preparing to riposte.`);
     } else {
       isPlayerCrit = Math.random() < playerCritChance;
-      const critMult = isPlayerCrit ? 1.5 : 1.0;
+      const critMult = isPlayerCrit ? 1.45 : 1.0;
       playerFinalDmg = Math.max(1, Math.floor((playerAtk * playerTypeMult * critMult) - (enemyDefStat * 0.4)));
-      if (isPlayerCrit) logEntries.push(`🎯 CRITICAL STRIKE! You hit ${enemyDef.name} for ${playerFinalDmg} damage!`);
-      else logEntries.push(`⚔️ ${activeFighter.name} hits ${enemyDef.name} for ${playerFinalDmg} damage.`);
+      if (isPlayerCrit) logEntries.push(`🎯 Critical strike! ${activeFighter.name} hits ${enemyDef.name} for ${playerFinalDmg} damage!`);
+      else logEntries.push(`⚔️ ${activeFighter.name} strikes ${enemyDef.name} for ${playerFinalDmg} damage.`);
     }
 
-    // 4. Burn DoT Damage Resolution
-    let burnDmg = 0;
-    if (monsterStatus.burnTurns > 0) {
-      burnDmg = Math.max(1, Math.floor((run.currentEncounter.maxHp || 50) * 0.10));
-      logEntries.push(`🔥 ${enemyDef.name} takes ${burnDmg} Burn DoT damage!`);
-      setMonsterStatus(prev => ({ ...prev, burnTurns: Math.max(0, prev.burnTurns - 1) }));
+    // Apply Passive: Scorch Fury (+20% vs burning enemy)
+    if (playerFinalDmg > 0 && passive.id === 'wildfire_fang' && nextStatusState.burnTurns > 0) {
+      const bonus = Math.max(2, Math.round(playerFinalDmg * 0.2));
+      playerFinalDmg += bonus;
+      logEntries.push(`🔥 Passive (${passive.name}): +${bonus} bonus damage vs burning foe!`);
     }
 
-    const newMonsterHp = Math.max(0, (run.currentEncounter.hp || 0) - playerFinalDmg - burnDmg);
+    // Apply REAL Elemental Combo Bonus from Squad
+    if (playerFinalDmg > 0 && activeCombo) {
+      const comboBonus = Math.max(2, Math.round(playerFinalDmg * activeCombo.bonusDmg));
+      playerFinalDmg += comboBonus;
+      if (activeCombo.name.includes('Overgrowth')) {
+        healAmount += 5;
+      }
+      logEntries.push(`✨ ${activeCombo.name}: +${comboBonus} combo damage!`);
+    }
+
+    // Boss Phase 2 Shield absorption / break mechanic
+    if (playerFinalDmg > 0 && (nextStatusState.bossShieldHits || 0) > 0) {
+      const breaksInstantly = playerTypeMult > 1 || actionType === 'elemental' || actionType === 'signature';
+      if (breaksInstantly) {
+        nextStatusState = { ...nextStatusState, bossShieldHits: 0 };
+        logEntries.push(`💥 SHIELD SHATTERED! Super-effective / elemental power broke ${enemyDef.name}'s barrier!`);
+      } else {
+        playerFinalDmg = Math.max(1, Math.round(playerFinalDmg * 0.5));
+        const left = Math.max(0, (nextStatusState.bossShieldHits || 1) - 1);
+        nextStatusState = { ...nextStatusState, bossShieldHits: left };
+        logEntries.push(`🛡️ Boss shield halved damage (${left} hit left — use an Elemental or 2× move to shatter!).`);
+      }
+    }
+
+    // 4. Burn & Leech DoT Resolution
+    let dotDmg = 0;
+    if (nextStatusState.burnTurns > 0) {
+      const burnDmg = Math.max(2, Math.floor((run.currentEncounter.maxHp || 50) * 0.08));
+      dotDmg += burnDmg;
+      logEntries.push(`🔥 ${enemyDef.name} takes ${burnDmg} Burn damage!`);
+      nextStatusState = { ...nextStatusState, burnTurns: Math.max(0, nextStatusState.burnTurns - 1) };
+    }
+    if ((nextStatusState.leechTurns || 0) > 0) {
+      const leechDmg = Math.max(2, Math.floor((run.currentEncounter.maxHp || 50) * 0.06));
+      dotDmg += leechDmg;
+      healAmount += leechDmg;
+      logEntries.push(`🍃 Briar Leech drains ${leechDmg} HP from ${enemyDef.name}!`);
+      nextStatusState = { ...nextStatusState, leechTurns: Math.max(0, (nextStatusState.leechTurns || 1) - 1) };
+    }
+
+    const newMonsterHp = Math.max(0, (run.currentEncounter.hp || 0) - playerFinalDmg - dotDmg);
+
+    // Boss Phase 2 Trigger at <= 50% HP
+    if (isBossRoom && !nextStatusState.bossPhase2 && newMonsterHp > 0 && newMonsterHp <= (run.currentEncounter.maxHp || 100) * 0.5) {
+      nextStatusState = {
+        ...nextStatusState,
+        bossPhase2: true,
+        bossShieldHits: 2,
+        sleepTurns: 0,
+        confusionTurns: 0,
+      };
+      logEntries.push(`🌋 PHASE 2 ENRAGE! ${enemyDef.name} shrugs off crowd control and raises a 2-hit Boss Shield!`);
+    }
+
+    setMonsterStatus(nextStatusState);
+    setPlayerFortify(nextPlayerFortify);
+    setTagInCooldown((prev) => Math.max(0, prev - 1));
 
     // Apply immediate healing to player fighter if potion / status skill was used
     const partyWithPlayerHeal = run.party.map(c => {
@@ -1264,7 +1367,13 @@ export default function DungeonPage() {
               status: 'completed'
             });
           } else {
-            const nextEncounter = generateEncounter(run.currentRoom + 1);
+            const nextEncounter = generateEncounter(run.currentRoom + 1, squadAvgLv, activeTierId, run.forecast || forecast);
+            const nextEnemyDef2 = CREATURE_DATA[nextEncounter.creatureId || '001'] || DEFAULT_CREATURE;
+            const nextIsBoss = (run.currentRoom + 1) % 5 === 0 || Boolean(nextEnemyDef2.isMythic);
+            setTurnNumber(1);
+            setPlayerFortify(false);
+            setMonsterStatus({ burnTurns: 0, sleepTurns: 0, confusionTurns: 0, soakTurns: 0, chillTurns: 0, leechTurns: 0, statusImmuneTurns: 0, bossShieldHits: 0, bossPhase2: false });
+            setNextEnemyIntent(rollNextEnemyIntent(nextEncounter.difficulty || 1, nextEnemyDef2.type, 1, nextIsBoss, false, selectedCreature.type));
             setRun({
               ...run,
               party: partyWithPlayerHeal,
@@ -1289,50 +1398,93 @@ export default function DungeonPage() {
       return;
     }
 
-    // BRANCH B: Enemy Survived -> Enemy Retaliates after player attack lands
+    // BRANCH B: Enemy Survived -> Enemy Retaliates using the EXACT telegraphed intent
     setTimeout(() => {
       const enemyLogs: string[] = [];
       let enemyFinalDmg = 0;
+      let reflectedEnemyDmg = 0; // REAL damage applied to enemy HP (Riposte + Confusion + Thorns)
+      const currentIntent = nextEnemyIntent || rollNextEnemyIntent(scaledEnemy.effectiveLevel, enemyDef.type, turnNumber, isBossRoom, Boolean(nextStatusState.bossPhase2), activeFighter.type);
+      const updatedEnemyStatus: MonsterStatusState = { ...nextStatusState };
 
-      if (monsterStatus.sleepTurns > 0) {
-        enemyLogs.push(`💤 ${enemyDef.name} is fast asleep and skips its turn!`);
-        setMonsterStatus(prev => ({ ...prev, sleepTurns: Math.max(0, prev.sleepTurns - 1) }));
-      } else if (monsterStatus.confusionTurns > 0 && Math.random() < 0.5) {
-        const selfHitDmg = Math.max(1, Math.floor(enemyAtk * 0.8));
-        enemyLogs.push(`💫 ${enemyDef.name} is confused! It hurt itself in confusion for ${selfHitDmg} damage!`);
-        setMonsterStatus(prev => ({ ...prev, confusionTurns: Math.max(0, prev.confusionTurns - 1) }));
+      if (updatedEnemyStatus.sleepTurns > 0) {
+        enemyLogs.push(`💤 ${enemyDef.name} is incapacitated and skips its turn!`);
+        updatedEnemyStatus.sleepTurns = Math.max(0, updatedEnemyStatus.sleepTurns - 1);
+      } else if (updatedEnemyStatus.confusionTurns > 0 && Math.random() < 0.5) {
+        const selfHitDmg = Math.max(2, Math.floor(enemyAtk * 0.8));
+        reflectedEnemyDmg += selfHitDmg;
+        enemyLogs.push(`💫 ${enemyDef.name} is confused and hits itself for ${selfHitDmg} damage!`);
+        updatedEnemyStatus.confusionTurns = Math.max(0, updatedEnemyStatus.confusionTurns - 1);
       } else if (isPlayerDodge) {
-        enemyLogs.push(`💨 You DODGED ${enemyDef.name}'s attack!`);
+        enemyLogs.push(`💨 ${activeFighter.name} dodged ${enemyDef.name}'s ${currentIntent.moveName}!`);
       } else {
-        const smartAI = calculateSmartEnemyAction(
-          enemyLevel,
-          enemyDef.type,
-          activeFighter.hp,
-          activeFighter.maxHp,
-          battleLog.length + 1,
-          activeFighter.type
-        );
-        const enemyCritMult = isEnemyCrit ? 1.5 : 1.0;
-        let rawEnemyDmg = Math.max(1, Math.floor((enemyAtk * smartAI.multiplier * enemyTypeMult * enemyCritMult) - (playerDef * 0.4)));
-        
+        let intentMult = currentIntent.multiplier;
+        if ((updatedEnemyStatus.soakTurns || 0) > 0) {
+          intentMult *= 0.75; // Water Soak reduces enemy ATK by 25%
+        }
+        if ((updatedEnemyStatus.chillTurns || 0) > 0 && currentIntent.isHeavyWarning) {
+          intentMult *= 0.75; // Ice Chill weakens heavy telegraphs by 25%
+        }
+        const enemyCritMult = isEnemyCrit ? 1.45 : 1.0;
+        let rawEnemyDmg = Math.max(2, Math.floor((enemyAtk * intentMult * enemyTypeMult * enemyCritMult) - (playerDef * 0.35)));
+
+        // Passive: Stone Bulwark (-25% damage from heavy telegraphs)
+        if (passive.id === 'stone_bulwark' && currentIntent.isHeavyWarning) {
+          rawEnemyDmg = Math.max(1, Math.round(rawEnemyDmg * 0.75));
+          enemyLogs.push(`🪨 Passive (${passive.name}) softened heavy blow by 25%!`);
+        }
+
+        // Rock Fortify shield (-30% next hit)
+        if (nextPlayerFortify) {
+          rawEnemyDmg = Math.max(1, Math.round(rawEnemyDmg * 0.7));
+          setPlayerFortify(false);
+          enemyLogs.push(`🛡️ Earth Bastion barrier absorbed 30% damage!`);
+        }
+
         if (actionType === 'counter') {
-          enemyFinalDmg = Math.max(1, Math.floor(rawEnemyDmg * 0.4));
-          const riposteDmg = Math.max(1, Math.floor(enemyAtk * 1.2));
-          enemyLogs.push(`🛡️ Counter Guard absorbed 60% damage from ${smartAI.moveName}! Taking only ${enemyFinalDmg} damage.`);
-          enemyLogs.push(`⚡ RIPOSTE COUNTER! You hit ${enemyDef.name} back for ${riposteDmg} counter damage!`);
+          enemyFinalDmg = Math.max(1, Math.floor(rawEnemyDmg * 0.35));
+          const rockRiposteBoost = activeFighter.type === 'Rock' ? 1.4 : 1.0;
+          const riposteDmg = Math.max(3, Math.floor((enemyAtk * 0.9 + activeFighter.stats.def * 0.4) * rockRiposteBoost));
+          reflectedEnemyDmg += riposteDmg;
+          enemyLogs.push(`🛡️ Counter Guard absorbed 65% of ${currentIntent.moveName}! Took only ${enemyFinalDmg} dmg.`);
+          enemyLogs.push(`⚡ RIPOSTE COUNTER! ${activeFighter.name} struck ${enemyDef.name} back for ${riposteDmg} real damage!`);
         } else {
           enemyFinalDmg = rawEnemyDmg;
-          if (isEnemyCrit) enemyLogs.push(`⚠️ ${enemyDef.name} LANDS A CRITICAL HIT with ${smartAI.moveName} for ${enemyFinalDmg}!`);
-          else enemyLogs.push(`${enemyDef.name} executed ${smartAI.moveName} for ${enemyFinalDmg} damage.`);
+          if (isEnemyCrit) enemyLogs.push(`⚠️ ${enemyDef.name} landed a critical ${currentIntent.moveName} for ${enemyFinalDmg}!`);
+          else enemyLogs.push(`${enemyDef.name} used ${currentIntent.moveName} for ${enemyFinalDmg} damage.`);
+        }
+
+        // Grass Thorns / Grove Vitality passive reflection
+        if (enemyFinalDmg > 0 && (passive.id === 'grove_vitality' || (updatedEnemyStatus.leechTurns || 0) > 0)) {
+          const thornsDmg = Math.max(2, Math.round(enemyFinalDmg * 0.18));
+          reflectedEnemyDmg += thornsDmg;
+          enemyLogs.push(`🌿 Thorns reflected ${thornsDmg} damage back to ${enemyDef.name}!`);
         }
       }
 
-      // Apply enemy retaliation damage to active fighter in party
-      let updatedParty = partyWithPlayerHeal.map(c => {
+      // Tick down debuff durations
+      if ((updatedEnemyStatus.soakTurns || 0) > 0) updatedEnemyStatus.soakTurns = Math.max(0, (updatedEnemyStatus.soakTurns || 1) - 1);
+      if ((updatedEnemyStatus.chillTurns || 0) > 0) updatedEnemyStatus.chillTurns = Math.max(0, (updatedEnemyStatus.chillTurns || 1) - 1);
+      if ((updatedEnemyStatus.statusImmuneTurns || 0) > 0) updatedEnemyStatus.statusImmuneTurns = Math.max(0, (updatedEnemyStatus.statusImmuneTurns || 1) - 1);
+      setMonsterStatus(updatedEnemyStatus);
+
+      // Roll the NEXT synchronized enemy intent for the upcoming turn
+      const nextTurnNum = turnNumber + 1;
+      setTurnNumber(nextTurnNum);
+      setNextEnemyIntent(rollNextEnemyIntent(scaledEnemy.effectiveLevel, enemyDef.type, nextTurnNum, isBossRoom, Boolean(updatedEnemyStatus.bossPhase2), activeFighter.type));
+
+      const monsterHpAfterReflect = Math.max(0, newMonsterHp - reflectedEnemyDmg);
+
+      // Apply enemy retaliation damage to active fighter in party (with Phoenix Rebirth passive!)
+      let phoenixTriggered = false;
+      const updatedParty = partyWithPlayerHeal.map(c => {
         if (c.id === selectedCreature.id) {
           let remainingHp = c.hp;
           if (!isPlayerDodge && enemyFinalDmg > 0) {
             remainingHp = Math.max(0, remainingHp - enemyFinalDmg);
+          }
+          if (remainingHp <= 0 && passive.id === 'phoenix_rebirth' && !phoenixRevivedIds.includes(c.id)) {
+            remainingHp = Math.max(10, Math.round(c.maxHp * 0.30));
+            phoenixTriggered = true;
           }
           if (remainingHp > 0 && buildingBuffs.healingBuff > 0) {
             remainingHp = Math.min(c.maxHp, remainingHp + buildingBuffs.healingBuff);
@@ -1341,6 +1493,11 @@ export default function DungeonPage() {
         }
         return c;
       });
+
+      if (phoenixTriggered) {
+        setPhoenixRevivedIds(prev => [...prev, selectedCreature.id]);
+        enemyLogs.push(`✨ ASHEN REBIRTH! ${selectedCreature.name} rose from the flames with 30% HP!`);
+      }
 
       savePersistentPartyHp(updatedParty);
 
@@ -1354,16 +1511,60 @@ export default function DungeonPage() {
       const totalTeamHpAfterDamage = updatedParty.reduce((sum, member) => sum + member.hp, 0);
       const isTeamDefeated = totalTeamHpAfterDamage <= 0;
 
-      // Update state so the active fighter's HP bar visibly glides down!
+      // Update BOTH fighter HP and reflected enemy HP (Riposte/Confusion/Thorns)!
       setBattleLog(prev => [...prev, ...enemyLogs]);
       setRun(prev => {
         if (!prev) return prev;
         return {
           ...prev,
           party: updatedParty,
-          currentHp: totalTeamHpAfterDamage
+          currentHp: totalTeamHpAfterDamage,
+          currentEncounter: {
+            ...prev.currentEncounter,
+            hp: monsterHpAfterReflect,
+          }
         };
       });
+
+      // If Riposte/Confusion/Thorns finished off the enemy, advance cleanly!
+      if (monsterHpAfterReflect <= 0) {
+        setTimeout(() => {
+          setIsEnemyFainting(true);
+          setTimeout(() => {
+            setIsEnemyFainting(false);
+            setIsProcessing(false);
+            const scaledGold = Math.round((30 + run.currentRoom * 15) * (run.rewardMultiplier || 1));
+            const roomLoot: Loot = { type: 'gold', amount: scaledGold, name: 'Gold Coins' };
+            const updatedLoot = [...run.lootCollected, roomLoot];
+            if (run.currentRoom >= run.maxRooms) {
+              completeRun({
+                ...run,
+                party: updatedParty,
+                currentHp: totalTeamHpAfterDamage,
+                lootCollected: updatedLoot,
+                status: 'completed',
+              });
+            } else {
+              const nextEnc = generateEncounter(run.currentRoom + 1, squadAvgLv, activeTierId, run.forecast || forecast);
+              const nextDef = CREATURE_DATA[nextEnc.creatureId || '001'] || DEFAULT_CREATURE;
+              const nextBoss = (run.currentRoom + 1) % 5 === 0 || Boolean(nextDef.isMythic);
+              setTurnNumber(1);
+              setPlayerFortify(false);
+              setMonsterStatus({ burnTurns: 0, sleepTurns: 0, confusionTurns: 0, soakTurns: 0, chillTurns: 0, leechTurns: 0, statusImmuneTurns: 0, bossShieldHits: 0, bossPhase2: false });
+              setNextEnemyIntent(rollNextEnemyIntent(nextEnc.difficulty || 1, nextDef.type, 1, nextBoss, false, selectedCreature.type));
+              setRun({
+                ...run,
+                party: updatedParty,
+                currentHp: totalTeamHpAfterDamage,
+                currentRoom: run.currentRoom + 1,
+                lootCollected: updatedLoot,
+                currentEncounter: nextEnc,
+              });
+            }
+          }, 800);
+        }, 700);
+        return;
+      }
 
       if (isTeamDefeated) {
         setTimeout(() => {
@@ -1449,6 +1650,19 @@ export default function DungeonPage() {
 
   const completeRun = async (finalRun: DungeonRun) => {
     setIsProcessing(true);
+    if (finalRun.status === 'completed' && finalRun.rewardMultiplier && finalRun.rewardMultiplier > 1) {
+      const bonusGold = Math.round(60 * (finalRun.rewardMultiplier - 1));
+      if (bonusGold > 0) {
+        gainGold(bonusGold, 'dungeon-tier-bonus');
+      }
+      if (userId) {
+        const increaseAffection = useCitizensStore.getState().increaseAffection;
+        finalRun.party.forEach((member) => {
+          increaseAffection(userId, member.id, finalRun.isUnderdog ? 12 : 8);
+        });
+      }
+    }
+
     try {
       const response = await fetch('/api/dungeon-complete', {
         method: 'POST',
@@ -1856,6 +2070,17 @@ export default function DungeonPage() {
             </div>
           </div>
 
+          {/* ROW 1.5: Dungeon Depth Tier, Floor Forecast & 3-Being Tactical Squad Picker */}
+          <DungeonSquadPlanner
+            unlockedCreatures={unlockedCreatures}
+            selectedSquadIds={selectedSquadIds}
+            onToggleCreature={handleToggleSquadCreature}
+            selectedTierId={selectedTierId}
+            onSelectTier={setSelectedTierId}
+            forecast={forecast}
+            getCreatureImage={getCreatureImage}
+          />
+
           {/* ROW 2: Active Daily Bounties (6 cols) + Guardian Pet Striker (6 cols) */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
             
@@ -2145,12 +2370,24 @@ export default function DungeonPage() {
             {run.currentEncounter.type === 'monster' && enemyDef ? (
               <div className="flex flex-col items-center animate-in zoom-in-95 duration-500 w-full space-y-3">
                 
-                {/* Boss Attack Telegraph Warning Banner */}
+                {/* Synchronized Enemy Intent Telegraph Warning Banner */}
                 {(() => {
-                  const telegraph = getEnemyTelegraphAction(battleLog.length + 1, enemyDef.type);
+                  const intent = nextEnemyIntent || rollNextEnemyIntent(enemyLevel, enemyDef.type, turnNumber, run.currentRoom % 5 === 0, Boolean(monsterStatus.bossPhase2));
                   return (
-                    <div className="w-full bg-gradient-to-r from-red-950/80 via-zinc-950 to-red-950/80 border border-red-500/40 p-2.5 rounded-xl text-xs text-red-200 shadow-lg text-center font-bold flex items-center justify-center gap-2">
-                      <span>{telegraph.warningText}</span>
+                    <div className="w-full space-y-1.5">
+                      <div className={cn(
+                        "w-full border p-2.5 rounded-xl text-xs shadow-lg text-center font-bold flex items-center justify-center gap-2",
+                        intent.isHeavyWarning
+                          ? "bg-gradient-to-r from-red-950/80 via-zinc-950 to-red-950/80 border-red-500/50 text-red-200"
+                          : "bg-zinc-900/80 border-zinc-700/60 text-zinc-200"
+                      )}>
+                        <span>{intent.warningText}</span>
+                      </div>
+                      {(monsterStatus.bossShieldHits || 0) > 0 && (
+                        <div className="w-full bg-purple-950/60 border border-purple-400/50 px-2.5 py-1 rounded-lg text-[11px] text-purple-200 text-center font-mono font-bold">
+                          🛡️ Boss shield active ({monsterStatus.bossShieldHits} hits) — break with Elemental or 2× attack!
+                        </div>
+                      )}
                     </div>
                   );
                 })()}
@@ -2461,8 +2698,8 @@ export default function DungeonPage() {
                     {(() => {
                       const activeSpell = getElementalSpell(selectedCreature!.type);
                       const mult = enemyDef ? getMatchupMultiplier(selectedCreature!.type, enemyDef.type) : 1;
-                      const telegraphAction = enemyDef ? getEnemyTelegraphAction(battleLog.length + 1, enemyDef.type) : null;
-                      const telegraphWarning = Boolean(telegraphAction?.multiplier && telegraphAction.multiplier > 1.2);
+                      const telegraphAction = nextEnemyIntent || (enemyDef ? rollNextEnemyIntent(enemyLevel, enemyDef.type, turnNumber, run.currentRoom % 5 === 0, Boolean(monsterStatus.bossPhase2)) : null);
+                      const telegraphWarning = Boolean(telegraphAction?.isHeavyWarning);
 
                       let matchupLabel = "NEUTRAL (1.0x DMG)";
                       let matchupBadgeColor = "text-zinc-300 border-zinc-700 bg-zinc-900/90";
@@ -2592,7 +2829,7 @@ export default function DungeonPage() {
 
                             {/* Round Table Elemental Combo Synergy */}
                             {(() => {
-                              const benchTypes = unlockedCreatures.filter(f => f.id !== selectedCreature!.id).map(f => f.type);
+                              const benchTypes = run.party.filter(f => f.id !== selectedCreature!.id && f.hp > 0).map(f => f.type);
                               const combo = getElementalComboBuff(selectedCreature!.type, benchTypes);
                               if (!combo) return null;
                               return (

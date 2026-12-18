@@ -1,16 +1,24 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <testExecutions version="1">
+  <file path="/Users/jilles/Thrivehaven/__tests__/lib/dungeon-combat.test.ts">
+    <testCase name="Dungeon tactical combat &amp; tiered scaling engine scales trained fighter stats meaningfully with level" duration="1"/>
+    <testCase name="Dungeon tactical combat &amp; tiered scaling engine scales enemy toughness and rewards upward across Tiers I–IV and grants +35% Underdog bonus" duration="1"/>
+    <testCase name="Dungeon tactical combat &amp; tiered scaling engine gives each of the 5 elements a distinct tactical skill effect" duration="0"/>
+    <testCase name="Dungeon tactical combat &amp; tiered scaling engine assigns signature passives to mythics and elements" duration="0"/>
+    <testCase name="Dungeon tactical combat &amp; tiered scaling engine produces synchronized enemy intents including Boss Phase 2 enrage" duration="1"/>
+    <testCase name="Dungeon tactical combat &amp; tiered scaling engine generates a floor forecast with a real super-effective counter element" duration="0"/>
+  </file>
   <file path="/Users/jilles/Thrivehaven/__tests__/lib/habit-motivation-regressions.test.ts">
     <testCase name="Core habit-to-world regressions Strict calendar-date reset &amp; UUID stability does NOT match yesterday evening completions on the new calendar day (no rolling 24h leak)" duration="1"/>
     <testCase name="Core habit-to-world regressions Strict calendar-date reset &amp; UUID stability matches completions from today in the user timezone" duration="0"/>
-    <testCase name="Core habit-to-world regressions Strict calendar-date reset &amp; UUID stability keeps valid UUIDs unchanged and hashes legacy string IDs deterministically" duration="1"/>
+    <testCase name="Core habit-to-world regressions Strict calendar-date reset &amp; UUID stability keeps valid UUIDs unchanged and hashes legacy string IDs deterministically" duration="0"/>
     <testCase name="Core habit-to-world regressions Two-Minute Kindling &amp; Airship streak speed returns full rewards when not in kindling mode" duration="1"/>
-    <testCase name="Core habit-to-world regressions Two-Minute Kindling &amp; Airship streak speed scales kindling rewards to ~45% with fair minimums" duration="1"/>
+    <testCase name="Core habit-to-world regressions Two-Minute Kindling &amp; Airship streak speed scales kindling rewards to ~45% with fair minimums" duration="0"/>
     <testCase name="Core habit-to-world regressions Two-Minute Kindling &amp; Airship streak speed doubles Airship voyage speed at 7+ day habit streaks" duration="0"/>
-    <testCase name="Core habit-to-world regressions Dragon Hatchery stages &amp; breed focus domains advances hatchery stages accurately up to HATCH_TARGET_DAYS" duration="0"/>
-    <testCase name="Core habit-to-world regressions Dragon Hatchery stages &amp; breed focus domains defines virtue focus categories for every breed" duration="1"/>
+    <testCase name="Core habit-to-world regressions Dragon Hatchery stages &amp; breed focus domains advances hatchery stages accurately up to HATCH_TARGET_DAYS" duration="1"/>
+    <testCase name="Core habit-to-world regressions Dragon Hatchery stages &amp; breed focus domains defines virtue focus categories for every breed" duration="0"/>
     <testCase name="Core habit-to-world regressions Kingdom grid tax tile filtering excludes roads, vacant plots, and minigames from tax counts" duration="0"/>
-    <testCase name="Core habit-to-world regressions Kingdom grid tax tile filtering counts only ready producer tiles accurately" duration="0"/>
-    <testCase name="Core habit-to-world regressions SSR safety guards loadBountyProgress safely returns [] without throwing when localStorage is unavailable" duration="1"/>
+    <testCase name="Core habit-to-world regressions Kingdom grid tax tile filtering counts only ready producer tiles accurately" duration="1"/>
+    <testCase name="Core habit-to-world regressions SSR safety guards loadBountyProgress safely returns [] without throwing when localStorage is unavailable" duration="0"/>
   </file>
 </testExecutions>
