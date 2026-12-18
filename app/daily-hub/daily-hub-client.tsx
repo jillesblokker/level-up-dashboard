@@ -14,7 +14,7 @@ import { unwrapApiResponse } from "@/lib/api-response-unwrapper"
 import QuestCard from "@/components/quest-card"
 import { toast } from "sonner"
 import { HeaderSection } from "@/components/HeaderSection"
-import { ArrowLeft, ArrowRight, Loader2, TrendingUp, Sparkles, ScrollText, Flame, Map, Plus, Clock, Wind, Star } from "lucide-react"
+import { ArrowLeft, ArrowRight, ChevronDown, Loader2, TrendingUp, Sparkles, ScrollText, Flame, Map, Plus, Clock, Wind, Star } from "lucide-react"
 import { useGameStore } from "@/stores/game-store"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
@@ -797,17 +797,19 @@ export function DailyHubClient() {
 
                 {/* Habit loop guide (expandable to keep morning view clean) */}
                 <details className="group rounded-2xl border border-amber-900/40 bg-zinc-950/80 p-4 transition-all shadow-xl">
-                    <summary className="flex cursor-pointer items-center justify-between text-xs font-serif font-bold text-amber-400">
+                    <summary className="flex cursor-pointer list-none items-center justify-between text-xs font-serif font-bold text-amber-400 [&::-webkit-details-marker]:hidden">
                         <span className="flex items-center gap-2">
                             <span>📖</span>
                             <span>Habit guide</span>
                         </span>
-                        <span className="text-[11px] font-sans font-normal text-zinc-400 group-open:hidden">
-                            Tap to view loop
+                        <span className="inline-flex items-center gap-1.5 text-[11px] font-sans font-normal text-zinc-400">
+                            <span className="group-open:hidden">Tap to view loop</span>
+                            <span className="hidden group-open:inline">Hide guide</span>
+                            <ChevronDown className="w-4 h-4 text-amber-400 transition-transform duration-200 group-open:rotate-180" />
                         </span>
                     </summary>
-                    <div className="pt-4 flex flex-col md:flex-row gap-6 items-center border-t border-amber-900/20 mt-3">
-                        <div className="flex-1 space-y-3">
+                    <div className="pt-4 flex flex-col lg:flex-row gap-6 items-center border-t border-amber-900/20 mt-3">
+                        <div className="w-full lg:w-5/12 space-y-3">
                             <div className="flex gap-3 items-center">
                                 <span className="w-6 h-6 rounded-full bg-amber-950 border border-amber-700/50 flex items-center justify-center text-xs font-bold text-amber-400 shrink-0">1</span>
                                 <span className="text-xs text-zinc-300"><strong>Daily habits:</strong> Complete routines to earn gold and essences.</span>
@@ -829,12 +831,13 @@ export function DailyHubClient() {
                                 <span className="text-xs text-zinc-300"><strong>Character stats:</strong> Level attributes and unlock titles.</span>
                             </div>
                         </div>
-                        <div className="w-full md:w-48 aspect-video md:aspect-square relative rounded-xl overflow-hidden border border-amber-900/30 shrink-0 bg-zinc-950">
+                        <div className="w-full lg:w-7/12 aspect-[16/10] sm:aspect-[16/9] min-h-[240px] sm:min-h-[320px] lg:min-h-[360px] relative rounded-xl overflow-hidden border border-amber-900/30 shrink-0 bg-zinc-950/90">
                             <NextImage
                                 src="/images/placeholders/gameplay-loop.webp"
                                 alt="Gameplay loop"
                                 fill
-                                className="object-contain p-2"
+                                sizes="(max-width: 1024px) 100vw, 58vw"
+                                className="object-contain p-2 sm:p-3"
                             />
                         </div>
                     </div>
@@ -994,7 +997,7 @@ export function DailyHubClient() {
                                 )}
 
                                 {/* Available Draughts list */}
-                                <div className="space-y-2 pt-1">
+                                <div className="flex-1 flex flex-col space-y-2.5 pt-1">
                                     <div className="flex items-center justify-between text-[11px] text-zinc-400 font-sans">
                                         <span className="font-bold text-zinc-300 tracking-wide font-mono text-[10px]">
                                             {activePerks.length === 0 ? "Possible enhancements" : "Additional draughts"}
@@ -1002,34 +1005,34 @@ export function DailyHubClient() {
                                         <span className="text-[10px] text-zinc-500 font-mono">Tap to activate</span>
                                     </div>
 
-                                    <div className="space-y-2">
+                                    <div className="grid grid-cols-1 min-[420px]:grid-cols-2 gap-3 flex-1 auto-rows-fr">
                                         {POSSIBLE_BUFFS.map(buff => (
                                             <div
                                                 key={buff.id}
                                                 className={cn(
-                                                    "p-3 rounded-xl border flex items-center justify-between gap-3 transition-all shadow-sm",
+                                                    "p-3.5 rounded-xl border flex flex-col justify-between gap-3 h-full transition-all shadow-sm",
                                                     buff.theme?.bg || "bg-zinc-900/80",
                                                     buff.theme?.border || "border-zinc-800/80 hover:border-amber-500/40"
                                                 )}
                                             >
-                                                <div className="flex items-center gap-3 min-w-0">
-                                                    <div className={cn(
-                                                        "w-10 h-10 rounded-xl flex items-center justify-center text-lg shrink-0 border",
-                                                        buff.theme?.iconBg || "bg-amber-950/40 border-amber-900/30"
-                                                    )}>
-                                                        {buff.icon}
-                                                    </div>
-                                                    <div className="min-w-0">
-                                                        <div className="flex items-center gap-2">
-                                                            <h5 className="font-bold text-xs text-white font-sans normal-case truncate">{buff.name}</h5>
-                                                            <span className={cn(
-                                                                "text-[9px] font-mono px-1.5 py-0.5 rounded border",
-                                                                buff.theme?.badge || "bg-zinc-900 text-zinc-400 border-zinc-700"
-                                                            )}>
-                                                                {buff.durationHours}h
-                                                            </span>
+                                                <div className="space-y-2.5">
+                                                    <div className="flex items-start justify-between gap-2">
+                                                        <div className={cn(
+                                                            "w-10 h-10 rounded-xl flex items-center justify-center text-lg shrink-0 border",
+                                                            buff.theme?.iconBg || "bg-amber-950/40 border-amber-900/30"
+                                                        )}>
+                                                            {buff.icon}
                                                         </div>
-                                                        <p className="text-[11px] text-zinc-300 font-sans truncate mt-0.5">
+                                                        <span className={cn(
+                                                            "text-[10px] font-mono px-2 py-0.5 rounded-md border shrink-0",
+                                                            buff.theme?.badge || "bg-zinc-900 text-zinc-400 border-zinc-700"
+                                                        )}>
+                                                            {buff.durationHours}h
+                                                        </span>
+                                                    </div>
+                                                    <div>
+                                                        <h5 className="font-bold text-xs text-white font-serif normal-case leading-snug">{buff.name}</h5>
+                                                        <p className="text-[11px] text-zinc-300 font-sans leading-snug mt-1">
                                                             {buff.effect}
                                                         </p>
                                                     </div>
@@ -1038,7 +1041,7 @@ export function DailyHubClient() {
                                                     size="sm"
                                                     onClick={() => handleActivateBuff(buff)}
                                                     disabled={activatingBuffId === buff.id}
-                                                    className="h-8 px-3.5 text-xs font-sans font-bold normal-case rounded-lg bg-amber-500/20 text-amber-200 border border-amber-500/40 hover:bg-amber-500/30 hover:text-amber-100 active:scale-95 shrink-0 transition-all shadow-sm"
+                                                    className="w-full h-9 text-xs font-sans font-bold normal-case rounded-lg bg-amber-500/20 text-amber-200 border border-amber-500/40 hover:bg-amber-500/30 hover:text-amber-100 active:scale-95 transition-all shadow-sm mt-auto"
                                                 >
                                                     {activatingBuffId === buff.id ? "Activating..." : "Activate"}
                                                 </Button>
@@ -1379,25 +1382,25 @@ function DailyChestStatusWidget() {
     return (
         <div
             className={cn(
-                "w-full rounded-2xl p-4 flex flex-col sm:flex-row items-center justify-between gap-4 transition-all duration-300",
+                "w-full flex-1 rounded-2xl p-5 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4 transition-all duration-300",
                 isReady
                     ? "bg-gradient-to-r from-amber-950/40 via-zinc-950 to-amber-950/20 border border-amber-500/50 shadow-[0_0_25px_rgba(245,158,11,0.18)]"
-                    : "bg-zinc-950/80 border border-zinc-800/80 shadow-md"
+                    : "bg-gradient-to-br from-amber-950/20 via-zinc-950 to-zinc-950 border border-amber-900/35 shadow-md"
             )}
         >
-            <div className="flex items-center gap-3.5 w-full sm:w-auto">
+            <div className="flex items-center gap-4 w-full sm:w-auto">
                 <MedievalOrbIcon
                     color={isReady ? "gold" : "green"}
                     size="md"
-                    className={isReady ? "scale-105 animate-pulse" : ""}
+                    className={isReady ? "scale-105" : ""}
                 >
                     {isReady ? "🎁" : "✓"}
                 </MedievalOrbIcon>
-                <div>
+                <div className="space-y-1">
                     <h4 className="font-bold text-sm text-white font-serif">
                         Daily chest
                     </h4>
-                    <p className="text-[11px] text-zinc-400 font-sans mt-0.5">
+                    <p className="text-xs text-zinc-400 font-sans">
                         {isReady
                             ? "Unlock creature cards and essences."
                             : `Opened today. Resets in ${timeUntilReset}.`}
@@ -1405,13 +1408,13 @@ function DailyChestStatusWidget() {
                 </div>
             </div>
 
-            <div className="w-full sm:w-auto flex flex-col sm:flex-row items-center gap-2 shrink-0">
+            <div className="w-full sm:w-44 flex flex-col items-stretch gap-2 shrink-0">
                 <Button
                     size="sm"
                     onClick={handleClaim}
                     disabled={!isReady || isClaiming}
                     className={cn(
-                        "w-full sm:w-auto text-xs font-bold tracking-wide rounded-xl px-4 py-2 flex items-center justify-center gap-1.5 transition-all",
+                        "w-full h-9 text-xs font-bold tracking-wide rounded-xl px-4 flex items-center justify-center gap-1.5 transition-all",
                         isReady
                             ? "btn-primary-cta shadow-[0_0_15px_rgba(245,158,11,0.4)] cursor-pointer"
                             : "bg-zinc-900 border border-zinc-800 text-zinc-500 cursor-not-allowed opacity-60 hover:bg-zinc-900"
@@ -1420,10 +1423,10 @@ function DailyChestStatusWidget() {
                     {isClaiming ? "Claiming..." : "Claim chest"}
                 </Button>
 
-                <Link href="/market?tab=mystic-shop" className="w-full sm:w-auto">
+                <Link href="/market?tab=mystic-shop" className="w-full">
                     <Button
                         size="sm"
-                        className="w-full sm:w-auto text-xs font-medium rounded-xl px-3 py-2 bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-zinc-300 flex items-center justify-center gap-1"
+                        className="w-full h-9 text-xs font-medium rounded-xl px-4 bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-zinc-300 flex items-center justify-center gap-1"
                     >
                         Mystic bazaar
                     </Button>
