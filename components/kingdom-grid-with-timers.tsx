@@ -14,6 +14,7 @@ import { useRouter } from "next/navigation"
 import { ScrollArea } from "@/components/ui/scroll-area"
 import dynamic from 'next/dynamic'
 import { KINGDOM_TILES, getRandomItem, getRandomGold, isLucky as isLuckyTile, getRarityColor } from '@/lib/kingdom-tiles'
+import { countReadyTaxTiles, isTaxCollectableTile } from '@/lib/kingdom-grid-helpers'
 import { useToast, toast } from '@/components/ui/use-toast';
 import { ToastAction } from '@/components/ui/toast';
 import { notificationService } from '@/lib/notification-service';
@@ -818,16 +819,7 @@ export function KingdomGridWithTimers({
   const [placementRotation, setPlacementRotation] = useState<number>(0)
 
   const readyTimersCount = useMemo(() => {
-    return tileTimers.filter(t => {
-      const tile = grid[t.y]?.[t.x];
-      const type = tile?.type?.toLowerCase() || '';
-      const ktile = KINGDOM_TILES.find(kt => kt.id === type);
-      const isNonProducer = (ktile && ktile.timerMinutes === 0) ||
-        ['vacant', 'empty', 'path', 'dirt-path', 'road', 'cobblestone', 'water', 'grass', 'crossroad', 'straightroad', 'cornerroad', 'tsplitroad', 'wall', 'fountain', 'monument', 'statue', 'waterway_canal'].includes(type) ||
-        type.includes('road') || type.includes('path') || type.includes('cobble') || type.includes('dirt');
-      const isMinigame = ['dungeon', 'dungeon-keep', 'plank-labyrinth', 'labyrinth', 'plank_labyrinth', 'fortune_teller', 'fortune-teller', 'zen-garden', 'zen_garden'].includes(type);
-      return !isNonProducer && !isMinigame && (t.isReady || Date.now() >= t.endTime);
-    }).length;
+    return countReadyTaxTiles(tileTimers, grid);
   }, [tileTimers, grid]);
 
   const handleCollectAllTaxes = useCallback(() => {
@@ -845,13 +837,7 @@ export function KingdomGridWithTimers({
 
     setTileTimers(prev => prev.map(t => {
       const tile = grid[t.y]?.[t.x];
-      const type = tile?.type?.toLowerCase() || '';
-      const ktile = KINGDOM_TILES.find(kt => kt.id === type);
-      const isNonProducer = (ktile && ktile.timerMinutes === 0) ||
-        ['vacant', 'empty', 'path', 'dirt-path', 'road', 'cobblestone', 'water', 'grass', 'crossroad', 'straightroad', 'cornerroad', 'tsplitroad', 'wall', 'fountain', 'monument', 'statue', 'waterway_canal'].includes(type) ||
-        type.includes('road') || type.includes('path') || type.includes('cobble') || type.includes('dirt');
-      const isMinigame = ['dungeon', 'dungeon-keep', 'plank-labyrinth', 'labyrinth', 'plank_labyrinth', 'fortune_teller', 'fortune-teller', 'zen-garden', 'zen_garden'].includes(type);
-      if (!isNonProducer && !isMinigame && (t.isReady || now >= t.endTime)) {
+      if (isTaxCollectableTile(tile?.type) && (t.isReady || now >= t.endTime)) {
         return { ...t, endTime: now + (30 * 60 * 1000), isReady: false };
       }
       return t;

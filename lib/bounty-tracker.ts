@@ -22,6 +22,9 @@ function getTodayKey(): string {
  * Load today's bounty progress from localStorage
  */
 export function loadBountyProgress(): BountyProgress[] {
+  if (typeof window === 'undefined' || typeof localStorage === 'undefined') {
+    return [];
+  }
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return [];
@@ -103,6 +106,9 @@ export function areAllBountiesClaimed(): boolean {
 }
 
 function saveBountyProgress(progress: BountyProgress[]): void {
+  if (typeof window === 'undefined' || typeof localStorage === 'undefined') {
+    return;
+  }
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify({
       date: getTodayKey(),

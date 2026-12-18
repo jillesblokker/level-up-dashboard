@@ -2,6 +2,7 @@ import { logger } from "@/lib/logger";
 import { NextRequest, NextResponse } from 'next/server';
 import { authenticatedSupabaseQuery } from '@/lib/supabase/jwt-verification';
 import { formatDate, getToday } from '@/lib/date-utils';
+import { toValidUUID } from '@/lib/quest-completion-helpers';
 import { grantReward } from '@/app/api/kingdom/grantReward';
 import { comprehensiveItems } from '@/app/lib/comprehensive-items';
 
@@ -40,18 +41,6 @@ export async function POST(req: NextRequest) {
             } catch (err) {
                 logger.warn('[Smart Completion] Failed to fetch streak:', err);
             }
-function toValidUUID(str: string): string {
-    if (/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(str)) {
-        return str;
-    }
-    let hash = 0;
-    for (let i = 0; i < str.length; i++) {
-        hash = ((hash << 5) - hash) + str.charCodeAt(i);
-        hash |= 0;
-    }
-    const hex = Math.abs(hash).toString(16).padStart(12, '0');
-    return `00000000-0000-4000-8000-${hex.slice(0, 12)}`;
-}
 
             const streakMultiplier = 1 + Math.min(1.0, streakDays * 0.1);
 

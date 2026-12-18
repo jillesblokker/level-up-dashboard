@@ -3,7 +3,8 @@ import { auth, getAuth } from '@clerk/nextjs/server';
 import { supabaseServer } from '@/lib/supabase/server-client';
 import { verifyClerkJWT } from '@/lib/supabase/jwt-verification';
 import { apiLogger } from '@/lib/logger';
-import { formatDate, getToday } from '@/lib/date-utils';
+import { getToday } from '@/lib/date-utils';
+import { toValidUUID, matchesStrictCalendarDate } from '@/lib/quest-completion-helpers';
 import {
   DRAGON_BREEDS,
   DragonBreedId,
@@ -90,19 +91,6 @@ async function resolveUserId(request: NextRequest): Promise<string | null> {
   return null;
 }
 
-function toValidUUID(str: string): string {
-  if (/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(str)) {
-    return str;
-  }
-  let hash = 0;
-  for (let i = 0; i < str.length; i++) {
-    hash = ((hash << 5) - hash) + str.charCodeAt(i);
-    hash |= 0;
-  }
-  const hex = Math.abs(hash).toString(16).padStart(12, '0');
-  return `00000000-0000-4000-8000-${hex.slice(0, 12)}`;
-}
-
 interface TodayHabitSummary {
   count: number;
   categories: Set<string>;
@@ -134,15 +122,8 @@ async function getTodayHabitSummary(
         .eq('user_id', userId),
     ]);
 
-    const todayUtc = new Date().toISOString().split('T')[0];
-    const matchesCalendarToday = (ts?: string | null): boolean => {
-      if (!ts) return false;
-      const d = new Date(ts);
-      if (Number.isNaN(d.getTime())) return String(ts).split('T')[0] === effectiveToday;
-      const tzDate = requestTz ? formatDate(d, requestTz) : String(ts).split('T')[0];
-      const utcDate = d.toISOString().split('T')[0];
-      return tzDate === localDate || tzDate === effectiveToday || utcDate === localDate || utcDate === todayUtc;
-    };
+    const matchesCalendarToday = (ts?: string | null): boolean =>
+      matchesStrictCalendarDate(ts, localDate, requestTz);
 
     const todayQuestRows = Array.isArray(questCompRes.data)
       ? questCompRes.data.filter((row: any) => row?.completed !== false && matchesCalendarToday(row?.completed_at || row?.created_at))
