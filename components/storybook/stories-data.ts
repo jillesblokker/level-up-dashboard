@@ -4,689 +4,652 @@ export const STORY_ADVENTURES: StoryAdventure[] = [
   {
     id: 'story-sparky-pace',
     storyNumber: 'Tale 1',
-    title: 'Sparky and the slow coach',
+    title: 'Sparky and the gentlemanly jog',
     characters: [
       { name: 'Sparky', image: '/images/creatures/Sparky.webp' },
       { name: 'Turtoisy', image: '/images/creatures/Turtoisy.webp' },
       { name: 'Leaf', image: '/images/creatures/Leaf.webp' }
     ],
     avatarImage: '/images/creatures/Sparky.webp',
-    locationName: 'Green meadow running track',
-    narrativeText: `Sparky was zipping around in circles like a little lightning bolt. Zzzt! Zip! Zoom!
+    locationName: 'South meadow bridle path',
+    narrativeText: `Sparky had announced to three sheep and a hedge that he intended to shatter the Valoreth land-speed record before elevenses. Four seconds later, he had overtaken two startled butterflies and collapsed face-first into a dandelion patch.
 
-"Look at me!" Sparky shouted. "I am the fastest runner in the whole realm!"
+"My calves," Sparky wheezed to the daisies, "have formally handed in their resignation. Tomorrow's courier trial is ruined."
 
-Ten seconds later, Sparky crashed into the grass. His sparks were gone. His little legs were shaking. "Oh no... I am out of energy already. My race is tomorrow, and I cannot even run one lap!"
+Down the gravel path came Archmage Turtoisy, travelling at the dignified velocity of an armchair on a Sunday afternoon, balancing an unspilled saucer of Earl Grey on his shell.
 
-Down the path, old Turtoisy was walking very, very slowly. He carried a heavy shell on his back, but he was smiling and breathing easily.
+"Do stop dramatising the botany, lad," Turtoisy murmured, squinting fondly at the sky. "Lightning is terribly impressive for half a second. Real travel, however, is mostly polite negotiation with your lungs."
 
-"Hello little Sparky," Turtoisy said in a warm, calm voice. "You run like a flash of lightning, but a race is long. If you want to finish, you must learn to run slowly."
-
-Leaf hopped over with a cup of cool water. "Turtoisy is right! Can you let him coach you?"`,
+Leaf strolled up carrying a pewter flask. "He does rather look like a felled kettle. Care to borrow his walking pace, Sparky?"`,
     dialogue: [
       {
         speaker: 'Sparky',
         speakerImage: '/images/creatures/Sparky.webp',
-        text: 'Sparky was zipping around in circles like a little lightning bolt. Zzzt! Zip! Zoom! "Look at me! I am the fastest runner in the whole realm!"'
-      },
-      {
-        speaker: 'Sparky',
-        speakerImage: '/images/creatures/Sparky.webp',
-        text: 'Ten seconds later, Sparky crashed into the grass. His sparks were gone and his little legs were shaking. "Oh no... I am out of energy already. My race is tomorrow, and I cannot even run one lap!"'
+        text: 'Sparky had announced a record-breaking sprint, overtook two bewildered butterflies, and immediately collapsed in a hedgerow. "My calves have formally handed in their resignation. Tomorrow\'s courier trial is ruined."'
       },
       {
         speaker: 'Turtoisy',
         speakerImage: '/images/creatures/Turtoisy.webp',
-        text: 'Down the path, old Turtoisy was walking very, very slowly with his heavy shell, smiling and breathing easily. "Hello little Sparky. You run like a flash of lightning, but a race is long. If you want to finish, you must learn to run slowly."'
+        text: 'Turtoisy ambled past with an unspilled teacup on his shell. "Lightning is terribly impressive for half a second, lad. Real travel is mostly polite negotiation with your lungs."'
       },
       {
         speaker: 'Leaf',
         speakerImage: '/images/creatures/Leaf.webp',
-        text: 'Leaf hopped over with a cup of cool water. "Turtoisy is right! Can you let him coach you?"'
+        text: 'Leaf arrived with a pewter flask of water. "He does look rather like an overturned kettle. Shall we ask Turtoisy to set the pace?"'
       }
     ],
     choices: [
       {
         id: 'choice-jog-turtoisy',
-        verb: 'Jog with Turtoisy',
-        label: 'Match his slow and steady pace without rushing',
+        verb: 'Keep Turtoisy\'s tea pace',
+        label: 'Match his absurdly modest stride without checking your pocket watch',
         characterName: 'Turtoisy',
         characterImage: '/images/creatures/Turtoisy.webp',
         virtueType: 'vitality',
         virtuePoints: 15,
         goldReward: 35,
-        lessonMoral: 'Running slowly helps you go far without running out of breath.',
-        resolutionText: `You tell Sparky to match Turtoisy's slow, easy pace.
+        lessonMoral: 'A pace humble enough to hold a conversation beats a heroic sprint that ends in a ditch.',
+        resolutionText: `Sparky agrees, looking mildly offended at the sheer lack of wind whistling past his ears.
 
-Sparky tries it. At first, he feels funny going so slow. But after five whole minutes, he realizes something amazing: he is not out of breath! He can keep jogging and talking at the same time.
+By minute four, something peculiar happens: his lungs stop filing complaints. By minute ten, they have rounded the entire southern wall, discussed the questionable state of Valerion's aqueduct valves, and overtaken three overly ambitious squirrels who bolted at the gate.
 
-"I did it!" Sparky zips with joy. "I can run for a long time if I do not sprint!"
-
-Turtoisy gives him a gentle nod and a gold medal made of polished wood.`
+"Good heavens," Sparky murmurs, upright and entirely un-fainted. "It turns out running slowly still covers ground." Turtoisy pins a tin ribbon shaped like a tortoise onto his scarf.`
       },
       {
         id: 'choice-breathe-leaf',
-        verb: 'Breathe with Leaf',
-        label: 'Take deep breaths through your nose to keep your heart calm',
+        verb: 'Regulate the bellows',
+        label: 'Breathe steadily through the nose as though inspecting a quiet museum',
         characterName: 'Leaf',
         characterImage: '/images/creatures/Leaf.webp',
         virtueType: 'wellness',
         virtuePoints: 15,
         goldReward: 30,
-        lessonMoral: 'Calm breathing gives your muscles more energy when you exercise.',
-        resolutionText: `Leaf shows Sparky how to take deep, easy breaths while jogging: in through the nose, out through the mouth.
+        lessonMoral: 'Unpanicked breathing convinces your body there is no wolf behind the hedge.',
+        resolutionText: `Leaf instructs Sparky to inhale calmly through his nose and stop huffing like an offended steam engine.
 
-Sparky's electric sparks change from wild crackles into a smooth, steady glow. His legs feel light, and he jogs across the finish line with a happy smile.`
+Sparky's erratic blue sparks settle into an even, clockwork hum. He finishes the entire meadow circuit looking surprisingly composed, even pausing near the stile to admire a beetle without needing to lie down.`
       },
       {
         id: 'choice-sprint-fast',
-        verb: 'Sprint at full speed',
-        label: 'Run as fast as possible to show off your speed',
+        verb: 'Sprint regardless',
+        label: 'Declare moderation cowardly and bolt for the horizon immediately',
         characterName: 'Sparky',
         characterImage: '/images/creatures/Sparky.webp',
         virtueType: 'might',
         virtuePoints: 10,
         goldReward: 20,
-        lessonMoral: 'If you use all your energy at once, your body needs a break.',
-        resolutionText: `Sparky zooms down the path like a rocket! For ten seconds, he is super fast.
+        lessonMoral: 'Heroics performed at full tilt generally require an afternoon nap afterward.',
+        resolutionText: `Sparky vanishes in a crackle of violet dignity. For six heroic seconds, he is undoubtedly the fastest creature in southern Valoreth.
 
-Then... pop! His sparks flicker out. He flops into the soft grass.
-
-Turtoisy slowly catches up, chuckling. He lets Sparky sit on his shell for a restful ride back home. "Rest now, little friend. Tomorrow we try the steady way."`
+At second seven, both shoes come untied and he slides gracefully into the duck pond. Turtoisy arrives nine minutes later, fishes him out with a walking stick, and offers him half a dry scone. "Splendid dash, though. Very theatrical."`
       }
     ]
   },
   {
     id: 'story-leaf-tidy',
     storyNumber: 'Tale 2',
-    title: 'Leaf cleans his messy room',
+    title: 'Leaf and the committee of clutter',
     characters: [
       { name: 'Leaf', image: '/images/creatures/Leaf.webp' },
       { name: 'Rockie', image: '/images/creatures/Rockie.webp' }
     ],
     avatarImage: '/images/creatures/Leaf.webp',
-    locationName: "Leaf's cozy cottage",
-    narrativeText: `Leaf sat on the floor with his sprout drooping down.
+    locationName: "Leaf's damp conservatory",
+    narrativeText: `Leaf was sitting on a stack of unopened alchemy bills, glaring stiffly at an untidy room as though it had insulted his grandmother.
 
-His room was a total mess. Books were open on the floor. Plant pots were piled high. Daily quest scrolls were scattered under the table.
+Three teacups, seven botany manuals, and an unlabelled sack of moss occupied every surface. Rather than move any of them, Leaf had spent forty minutes drafting a formal apology to himself for being behind schedule.
 
-"There is too much stuff everywhere," Leaf said in a small voice. "I want to clean, but it feels too big. I don't know where to start, so I am just sitting here doing nothing."
+"The whole cottage requires an architectural overhaul," Leaf sighed miserably. "One simply cannot begin before Tuesday."
 
-Just then, Rockie the stone golem looked through the window. Rockie was huge and made of smooth river stones.
+A polite shadow fell across the casement. Rockie peered in, adjusting the fresh pink daisy tucked neatly behind his granite ear.
 
-"Hello friend Leaf," Rockie rumbled in a friendly voice. "A big stone castle is built one stone at a time. You do not need to clean the whole room right now. What if you just pick up one thing?"`,
+"Pardon the intrusion, Mr Leaf," Rockie rumbled. "Stonehenge was famously erected across several centuries because nobody wanted to move the second boulder before lunch. Might we merely evict three books first?"`,
     dialogue: [
       {
         speaker: 'Leaf',
         speakerImage: '/images/creatures/Leaf.webp',
-        text: 'Leaf sat on the floor with his sprout drooping down. His room was a total mess with books and quest scrolls scattered everywhere. "There is too much stuff! I want to clean, but it feels too big and I don\'t know where to start."'
+        text: 'Leaf sat atop three botany books glaring at the floor. "The entire cottage needs an architectural overhaul. Since I cannot fix everything before tea, I have elected to sit here and sulk."'
       },
       {
         speaker: 'Rockie',
         speakerImage: '/images/creatures/Rockie.webp',
-        text: 'Rockie the river-stone golem looked through the window and rumbled warmly: "Hello friend Leaf! A big stone castle is built one stone at a time. You do not need to clean the whole room right now. What if you just pick up one thing?"'
+        text: 'Rockie leaned his mossy shoulder through the window, adjusting his pink daisy. "Stonehenge was built in phases, Mr Leaf. Might we merely rescue three innocent books before debating the furniture?"'
       }
     ],
     choices: [
       {
         id: 'choice-pick-three',
-        verb: 'Pick up 3 things',
-        label: 'Clear just your desk and put three books back on the shelf',
+        verb: 'Rescue precisely three books',
+        label: 'Clear one corner of the desk and refuse to think about the rest',
         characterName: 'Leaf',
         characterImage: '/images/creatures/Leaf.webp',
         virtueType: 'wellness',
         virtuePoints: 15,
         goldReward: 35,
-        lessonMoral: 'Starting with one tiny spot makes a big messy chore feel easy.',
-        resolutionText: `You tell Leaf: "Let's only put three books on the shelf. That is all."
+        lessonMoral: 'A table cleared of three objects quietly humiliates the rest of the mess into tidying itself.',
+        resolutionText: `With profound reluctance, Leaf carries three heavy herbals back to the oak shelf. It takes forty-two seconds.
 
-Leaf picks up one book, then another, then a third. It took less than one minute!
-
-"Hey, that was easy!" Leaf smiles. Because the desk looks nice and clean, Leaf feels happy and tidies up the rest of the room without even feeling tired.`
+To his mild irritation, the cleared corner of oak looks rather handsome. Without intending to, he nudges a stray saucer to the sink—and by the time the kettle whistles, one can actually locate the floorboards.`
       },
       {
         id: 'choice-help-rockie',
-        verb: 'Clean with Rockie',
-        label: 'Hand the heavy boxes to Rockie to sort them together',
+        verb: 'Draft Rockie as porter',
+        label: 'Hand the suspiciously heavy crates to a creature made of granite',
         characterName: 'Rockie',
         characterImage: '/images/creatures/Rockie.webp',
         virtueType: 'craft',
         virtuePoints: 15,
         goldReward: 30,
-        lessonMoral: 'Asking a friend for help turns hard work into fun team time.',
-        resolutionText: `Rockie gently lifts the heavy box of old toys and scrolls out to the garden.
+        lessonMoral: 'Delegating boulders to someone built from rock is scarcely a moral failing.',
+        resolutionText: `Rockie hoists two tea-chests of gravel and misplaced flowerpots as though they contain feathers, pausing only to rescue a worm he nearly stepped on.
 
-Together, you and Leaf sort everything into neat piles. Within ten minutes, the floor is completely clear!
-
-Leaf's cottage feels bright and sunny again. Rockie gets a big bowl of clean river pebbles as a thank-you snack.`
+Together you sort the cottage in twelve brisk minutes. Rockie accepts a polished river pebble for his collection and departs humming pleasantly.`
       },
       {
         id: 'choice-hide-bed',
-        verb: 'Shove under the bed',
-        label: 'Kick all the toys and scrolls under the bed quickly',
+        verb: 'Conceal under the eiderdown',
+        label: 'Sweep all evidence beneath the bedframe before guests look closely',
         characterName: 'Leaf',
         characterImage: '/images/creatures/Leaf.webp',
         virtueType: 'honor',
         virtuePoints: 10,
         goldReward: 20,
-        lessonMoral: 'Hiding a problem only makes it bounce back later.',
-        resolutionText: `Leaf sweeps everything under the bed with a broom. Whoosh!
+        lessonMoral: 'Furniture is remarkably poor at keeping secrets when shoved from underneath.',
+        resolutionText: `Leaf executes a sweeping manoeuvre with a hearth-broom. Everything vanishes beneath the valance.
 
-For two seconds, the room looks clean. But there is so much stuff stuffed underneath that the mattress lifts into the air like a tiny hill!
-
-Leaf laughs and pulls the toys back out. "Okay, let's actually put them in the toy chest."`
+Unfortunately, there are so many potted ferns underneath that the mattress rises six inches into the air like a suspicious soufflé, and a teapot lid clatters back onto the rug. Leaf sighs, rolls up his sleeves, and fetches the proper crate.`
       }
     ]
   },
   {
     id: 'story-flamio-sleep',
     storyNumber: 'Tale 3',
-    title: 'Flamio goes to sleep',
+    title: 'Flamio and the midnight audit',
     characters: [
       { name: 'Flamio', image: '/images/creatures/Flamio.webp' },
       { name: 'Sage Owl', image: '/images/creatures/SageOwl.webp' }
     ],
     avatarImage: '/images/creatures/Flamio.webp',
-    locationName: 'The high watchtower hearth',
-    narrativeText: `It was dark outside. The stars were shining, and everyone in town was asleep.
+    locationName: 'North watchtower hearth',
+    narrativeText: `Half past midnight hung peacefully over Castle Valoreth. The cows were asleep, the moat had stopped rippling, and even Valerion's aqueduct pipes had ceased gurgling for the night.
 
-Except for Flamio.
+Inside the watchtower fireplace, however, Flamio was briskly pacing in tight circles, reheating a cold poker with unnecessary enthusiasm.
 
-Flamio was bouncing up and down on the hearthstones. His fire was glowing bright and hot. Crackle! Pop! Spark!
+"Suppose tomorrow's smithy coal arrives damp?" Flamio hissed at the floorboards. "Suppose the bread burns? Suppose I forget which boot belongs on my left foot?!"
 
-"I cannot sleep, Sage Owl!" Flamio cried. "My head is buzzing! What if I forget my quests tomorrow? What if I miss the morning bell? What if, what if, what if?!"
+Up in the oak rafters, Sage Owl removed his brass spectacles, rubbed the bridge of his beak, and peered down like an exasperated headmaster.
 
-Up in the wooden rafters, Sage Owl closed his big book quietly. He adjusted his glasses and looked down with kind eyes.
-
-"Little flame," Sage Owl said softly. "A campfire cannot burn all night, or there will be no wood left for the morning. Your thoughts are just spinning like wheels. Let us help your flame settle down."`,
+"It is twenty past twelve, Flamio. Even King Necrion's worst ledgers never demanded furnace maintenance before sunrise. Your mind has turned into a runaway committee. Shall we adjourn it until morning?"`,
     dialogue: [
       {
         speaker: 'Flamio',
         speakerImage: '/images/creatures/Flamio.webp',
-        text: 'It was dark outside and everyone was asleep, but Flamio was bouncing on the hearthstones with crackling sparks! "I cannot sleep, Sage Owl! My head is buzzing with tomorrow\'s quests! What if, what if, what if?!"'
+        text: 'At half past midnight Flamio was rehearsing tomorrow\'s emergencies at full crackle. "Suppose the coal arrives damp? Suppose I forget my chores? Suppose an owl judges my bedtime?!"'
       },
       {
         speaker: 'Sage Owl',
         speakerImage: '/images/creatures/SageOwl.webp',
-        text: 'Up in the rafters, Sage Owl closed his big book and whispered kindly: "Little flame, a campfire cannot burn all night, or there will be no wood left for the morning. Let us help your flame settle down."'
+        text: 'Sage Owl sighed softly from the rafters. "Your thoughts have formed an unruly committee, little ember. Put tomorrow in writing and turn down the lamp before you scorch the mantelpiece."'
       }
     ],
     choices: [
       {
         id: 'choice-dim-lights',
-        verb: 'Turn off the lights',
-        label: 'Blow out the bright lanterns and take five slow breaths',
+        verb: 'Bank the coals and dim the room',
+        label: 'Shut the bright lanterns and breathe slowly until the sparks behave',
         characterName: 'Flamio',
         characterImage: '/images/creatures/Flamio.webp',
         virtueType: 'wellness',
         virtuePoints: 20,
         goldReward: 30,
-        lessonMoral: 'Turning off bright screens and lights tells your brain it is time to sleep.',
-        resolutionText: `You dim the magic lantern until the room is soft and dark. Then you tell Flamio to take five slow, quiet breaths.
+        lessonMoral: 'Darkness and slow breath persuade an over-caffeinated imagination to clock off.',
+        resolutionText: `You draw the woollen curtains over the hearth-lanterns until only amber embers remain, and count five unhurried breaths together.
 
-With each breath, Flamio's bright sparks soften into a cozy golden glow. His eyelids feel heavy.
-
-Within three minutes, a tiny snore comes from the fireplace. Flamio is fast asleep, resting up for tomorrow.`
+Denied an audience and bright light, Flamio's anxious crackles soften into a polite kettle-hum. Three minutes later, he curls neatly behind the fender and snores a tiny curl of lavender smoke.`
       },
       {
         id: 'choice-write-worries',
-        verb: 'Write on paper',
-        label: 'Write down tomorrow’s tasks on paper so your mind can rest',
+        verb: 'Post tomorrow onto parchment',
+        label: 'Write down three morning duties so the skull stops holding them',
         characterName: 'Sage Owl',
         characterImage: '/images/creatures/SageOwl.webp',
         virtueType: 'knowledge',
         virtuePoints: 15,
         goldReward: 30,
-        lessonMoral: 'Writing down what you need to do tomorrow lets your brain relax tonight.',
-        resolutionText: `Sage Owl hands Flamio a small piece of parchment and a quill.
+        lessonMoral: 'Paper has a vastly superior memory to a drowsy brain at midnight.',
+        resolutionText: `Sage Owl drops a scrap of parchment onto the flagstones.
 
-Flamio writes down his three tasks for tomorrow morning: 1. Eat breakfast. 2. Practice spells. 3. Water the garden.
-
-"Now your tasks are safe on paper," Sage Owl whispers. "You do not need to hold them in your head." Flamio curls up and falls asleep immediately.`
+Flamio scratches down three modest lines: sweep grate, test bellows, fetch porridge. Seeing the entire catastrophe contained on three inches of paper, he blinks in astonishment, folds his arms, and falls promptly asleep.`
       }
     ]
   },
   {
     id: 'story-oaky-stretch',
     storyNumber: 'Tale 4',
-    title: 'Oaky learns to stretch',
+    title: 'Oaky develops the stiffness',
     characters: [
       { name: 'Oaky', image: '/images/creatures/Oaky.webp' },
       { name: 'Dolphio', image: '/images/creatures/Dolphio.webp' }
     ],
     avatarImage: '/images/creatures/Oaky.webp',
-    locationName: 'The castle garden fountain',
-    narrativeText: `Oaky the tree guardian had been standing in the exact same spot for four hours.
+    locationName: 'Fountain terrace',
+    narrativeText: `Oaky had maintained an exemplary guard posture beside the courtyard fountain since quarter past eight—which was admirable discipline, right up until the moment a pigeon landed on his nose and he could not turn his neck to glare at it.
 
-His wooden back was completely stiff. His branches were locked tight. When he tried to turn his head to look at the flowers, his neck went:
+"Hrummm," Oaky creaked, resembling a particularly dignified wardrobe. "I have become solid oak from the elbows down. Should an enemy knight approach from the left, I shall simply have to ignore him."
 
-"CREEEAK-SNAP!"
+From the stone basin beside him, Dolphio vaulted neatly through a ring of fountain spray, landed back in the water, and inspected Oaky critically.
 
-"Ouch!" Oaky groaned. "I want to be a strong guard, but my wooden joints feel like solid stone. I can barely lift my arms!"
-
-Suddenly, Dolphio the blue dolphin leaped out of the fountain pond! Splash! He did a smooth, playful flip in the air and landed with a happy giggle.
-
-"Friend Oaky!" Dolphio clicked cheerfully. "You are standing still like a flagpole! Even trees need to bend with the wind. Have you stretched your branches today?"`,
+"You look terribly ornamental, old chap," Dolphio remarked cheerfully. "Have you considered moving your shoulders at least once before autumn?"`,
     dialogue: [
       {
         speaker: 'Oaky',
         speakerImage: '/images/creatures/Oaky.webp',
-        text: 'Oaky the tree guardian had been standing still for four hours. His wooden branches went CREEEAK-SNAP! "Ouch! I want to be a strong guard, but my wooden joints feel like solid stone. I can barely lift my arms!"'
+        text: 'Oaky had stood frozen at attention for four hours straight. "I appear to have petrified myself in the line of duty. If trouble approaches from my left flank, I shall have to handle it purely by frowning."'
       },
       {
         speaker: 'Dolphio',
         speakerImage: '/images/creatures/Dolphio.webp',
-        text: 'Dolphio the blue dolphin leaped out of the fountain pond with a cheerful splash! "Friend Oaky! Even trees need to bend with the wind. Have you stretched your branches today?"'
+        text: 'Dolphio surfaced beside the stone lip, glistening cheerfully. "Very regal, Oaky, though even drawbridges get oiled occasionally. Care to move a branch before dusk?"'
       }
     ],
     choices: [
       {
         id: 'choice-branch-stretch',
-        verb: 'Stretch your branches',
-        label: 'Reach your arms up to the sky and bend gently side to side',
+        verb: 'Perform a dignified sway',
+        label: 'Reach skyward and tilt gently side to side like a civilised willow',
         characterName: 'Oaky',
         characterImage: '/images/creatures/Oaky.webp',
         virtueType: 'vitality',
         virtuePoints: 15,
         goldReward: 35,
-        lessonMoral: 'A quick 1-minute stretch keeps your back and neck from feeling sore.',
-        resolutionText: `Dolphio shows Oaky how to stretch: arms reach high to the clouds, then sway gently to the left and to the right like a willow tree.
+        lessonMoral: 'One minute of unhurried movement spares hours of complaining to passers-by.',
+        resolutionText: `With a sound like an ancient wardrobe unlocking, Oaky lifts his wooden arms toward the clouds and sways solemnly left, then right.
 
-Oaky follows along. As he bends, the stiffness in his bark melts away with a pleasant pop.
-
-"Ahhh," Oaky sighs with relief. "My back feels ten years younger! I can stand tall and smile again."`
+Three stiff knots in his bark release in satisfying pops, scattering two acorns and one startled sparrow. "Splendid," Oaky rumbles, rotating both shoulders. "I believe I can turn toward visitors again."`
       },
       {
         id: 'choice-fountain-break',
-        verb: 'Take a water break',
-        label: 'Step away from your post to splash cool water on your face',
+        verb: 'Take a civilised water break',
+        label: 'Step down from your post and splash cool fountain water on your leaves',
         characterName: 'Dolphio',
         characterImage: '/images/creatures/Dolphio.webp',
         virtueType: 'wellness',
         virtuePoints: 15,
         goldReward: 30,
-        lessonMoral: 'Taking short water breaks during work keeps you fresh and alert.',
-        resolutionText: `Oaky steps down to the edge of the fountain. Dolphio splashes a refreshing mist of cool water across Oaky's green leaves.
+        lessonMoral: 'Even stubborn timber wilts when nobody brings a watering can.',
+        resolutionText: `Oaky steps down off his plinth while Dolphio sends a precise arc of cold spring water across his dusty crown.
 
-The cool water wakes Oaky right up! His leaves turn bright emerald green, and he feels full of energy again.`
+The dry leaves drink it in, deepening from dusty olive to crisp emerald, and Oaky admits—privately—that staring at one brick wall without water is slightly over-rated.`
       }
     ]
   },
   {
     id: 'story-penguin-walk',
     storyNumber: 'Tale 5',
-    title: 'Penguin takes daily steps',
+    title: 'Penguin and the tyranny of friction',
     characters: [
       { name: 'Penguin', image: '/images/Animals/penguin.webp' },
       { name: 'Leaf', image: '/images/creatures/Leaf.webp' }
     ],
     avatarImage: '/images/Animals/penguin.webp',
-    locationName: 'The grassy kingdom hill',
-    narrativeText: `Happy Penguin loved sliding on his tummy across the snow. Whoosh! Wheee!
+    locationName: 'Southern clover slope',
+    narrativeText: `Happy Penguin firmly believed that legs were a brief decorative afterthought designed solely for waiting in fishmonger queues. In winter he tobogganed everywhere on his waistcoat at dazzling speeds.
 
-It was fast, it was fun, and he never had to use his feet.
+Unfortunately, July had arrived unannounced.
 
-But today, Penguin was in the summer meadows. There was no snow. There was only green grass.
+Penguin launched himself onto the clover meadow with supreme confidence, travelled precisely four inches, and came to a damp halt with daisies wedged under his beak.
 
-Penguin tried to slide on his belly on the grass, but he just went "THUD" and stopped. He stood up on his little orange feet, took five steps, and sat down with a heavy sigh.
+"An outrage," Penguin declared indignantly from the turf. "Whoever upholstered this mountain in grass ought to be sacked. Walking twenty paces up an incline is sheer barbarism."
 
-"My feet are so tiny!" Penguin whined. "Walking is too hard! My legs feel like jelly!"
-
-Leaf walked over with his sturdy little roots. "Your legs are only tired because they are not used to walking yet. If you take a few steps every day, they will grow strong!"`,
+Leaf sat politely on a stone marker nearby. "Still, the orchard at the top isn't sliding down to meet us. Twenty modest steps?"`,
     dialogue: [
       {
         speaker: 'Penguin',
         speakerImage: '/images/Animals/penguin.webp',
-        text: 'Happy Penguin loved sliding on his belly across snow, but on summer grass he just went THUD! He took five wobbly steps and sat down: "My feet are so tiny! Walking is too hard! My legs feel like jelly!"'
+        text: 'Happy Penguin launched into a triumphant belly-slide on summer turf and stopped dead in four inches. "An outrage! Whoever replaced the ice with lawn ought to be summoned before the guild!"'
       },
       {
         speaker: 'Leaf',
         speakerImage: '/images/creatures/Leaf.webp',
-        text: 'Leaf walked over with his sturdy little roots and an encouraging smile: "Your legs are only tired because they are not used to walking yet. If you take a few steps every day, they will grow strong!"'
+        text: 'Leaf tapped his little root against the cobbles. "Unfortunately, the apple orchard refuses to toboggan downhill. Twenty modest steps together?"'
       }
     ],
     choices: [
       {
         id: 'choice-twenty-steps',
-        verb: 'Walk 20 steps together',
-        label: 'Hold hands with Leaf and count twenty steps up the path',
+        verb: 'March twenty brisk paces',
+        label: 'Lock flippers with Leaf and count twenty ridiculous, steady strides',
         characterName: 'Leaf',
         characterImage: '/images/creatures/Leaf.webp',
         virtueType: 'vitality',
         virtuePoints: 15,
         goldReward: 35,
-        lessonMoral: 'Doing a little bit of walking every day builds strong, healthy legs.',
-        resolutionText: `Leaf takes Penguin by the wing. "Let's count together: One, two, three..."
+        lessonMoral: 'Twenty honest steps today settle into legs capable of mountains next month.',
+        resolutionText: `With the solemnity of a regiment inspecting suspect boots, Penguin and Leaf count aloud: one, two, three—all the way to twenty.
 
-Waddle, waddle, waddle! Before Penguin knows it, they count all the way to twenty. They are already halfway up the hill!
-
-"Look at me!" Penguin chirps, flapping his wings. "I am walking! My feet actually work!"`
+By step nineteen, Penguin stops scowling at his ankles and realises he has reached the crest of the knoll without a single grass stain. "Hmph," he mutters, visibly pleased. "Barely worse than ice. Don't tell the gulls."`
       },
       {
         id: 'choice-apple-snack',
-        verb: 'Have an apple reward',
-        label: 'Walk to the apple tree and share a sweet red apple',
+        verb: 'Consult the orchard',
+        label: 'Pursue the promise of cold orchard apples waiting at the hilltop',
         characterName: 'Penguin',
         characterImage: '/images/Animals/penguin.webp',
         virtueType: 'wellness',
         virtuePoints: 15,
         goldReward: 30,
-        lessonMoral: 'Rewarding yourself with healthy habits makes exercise feel fun.',
-        resolutionText: `Leaf points to an apple tree at the top of the rise. "There are sweet red apples up there!"
+        lessonMoral: 'Dignity evaporates quickly when crisp orchard snacks await at the top of a hill.',
+        resolutionText: `Leaf casually mentions crisp honeyed apples near the upper bench.
 
-Penguin's eyes go wide. He waddles with great determination, motivated by the delicious treat. When they reach the top, they crunch on crisp apples while enjoying the view.`
+Penguin's disapproval cools at once into brisk, purposeful marching. They crest the hill together, split an apple on a mossy stone, and inspect the kingdom roofs below.`
       }
     ]
   },
   {
     id: 'story-grove-fox-vase',
     storyNumber: 'Tale 6',
-    title: 'Grove Fox and the broken vase',
+    title: 'Grove Fox and the shattered heirloom',
     characters: [
       { name: 'Grove Fox', image: '/images/creatures/GroveFox.webp' },
       { name: 'Turtoisy', image: '/images/creatures/Turtoisy.webp' }
     ],
     avatarImage: '/images/creatures/GroveFox.webp',
-    locationName: 'The grand library terrace',
-    narrativeText: `Grove Fox was practicing his stealthy leaps along the library stone terrace when his bushy tail clipped a porcelain vase.
+    locationName: 'Royal Library veranda',
+    narrativeText: `Grove Fox had been demonstrating an entirely unnecessary backward vault on the Library veranda when his tail swept a Ming-style Valoreth teapot squarely off its plinth.
 
-CRASH! The vase shattered into ten sparkling shards on the cobblestones.
+It landed with the sort of crisp porcelain crash that makes an entire wing of scholars drop their quills.
 
-Grove Fox gasped, his ears pinning flat with panic. "Oh no! Archmage Turtoisy cherished this antique! If I sweep the pieces into the rosebush, nobody will ever know it was me..."
+"Ah," whispered Grove Fox to the nine fragments. "Right. Technically the floor jumped up to meet it. If I nudge these neatly under the lavender hedge, perhaps Archmage Turtoisy will assume the pot eloped."
 
-Slow, rhythmic thuds echoed down the corridor as Turtoisy approached.
+Slow, rhythmic footsteps echoed down the oak gallery, accompanied by the gentle clink of an empty saucer.
 
-"Hiding an accident turns a small mistake into a heavy burden of guilt, little fox," Turtoisy spoke gently from the doorway. "True honor is not about never making mistakes; it is having the courage to speak the truth."`,
+"Concealing a broken teapot in a rosebush rarely fools a mage," Turtoisy called mildly before even rounding the corner. "Nor, oddly enough, does it help one's digestion."`,
     dialogue: [
       {
         speaker: 'Grove Fox',
         speakerImage: '/images/creatures/GroveFox.webp',
-        text: 'Grove Fox leaped along the terrace until his tail clipped a porcelain vase! CRASH! "Oh no! Archmage Turtoisy loved this antique! If I sweep the pieces into the bushes, nobody will ever know..."'
+        text: 'Grove Fox stared down at nine porcelain shards on the flagstones. "Technically the veranda floor leaped upward. If I nudge these beneath the lavender, perhaps nobody will miss the teapot."'
       },
       {
         speaker: 'Turtoisy',
         speakerImage: '/images/creatures/Turtoisy.webp',
-        text: 'Turtoisy walked over slowly with a warm, steady gaze: "Hiding an accident turns a small mistake into a heavy burden of guilt. True honor is having the courage to speak the truth."'
+        text: 'Turtoisy\'s slow footsteps paused at the archway. "Lavender hedges make poor alibis, lad. A candid apology mends things much quicker than subterfuge."'
       }
     ],
     choices: [
       {
         id: 'choice-confess-truth',
-        verb: 'Tell the truth to Turtoisy',
-        label: 'Step forward, admit the accident, and offer to help glue the shards together',
+        verb: 'Own up cleanly',
+        label: 'Present the shards honestly and volunteer with the golden lacquer',
         characterName: 'Turtoisy',
         characterImage: '/images/creatures/Turtoisy.webp',
         virtueType: 'honor',
         virtuePoints: 20,
         goldReward: 35,
-        lessonMoral: 'Honesty repairs trust faster than magic, turning accidents into lessons.',
-        resolutionText: `Grove Fox takes a deep breath and confesses: "Master Turtoisy, I was jumping recklessly and broke the vase. I am truly sorry."
+        lessonMoral: 'Owning a blunder early turns an awkward afternoon into golden-seamed porcelain.',
+        resolutionText: `Swallowing his pride, Grove Fox collects all nine shards into his waistcoat and lays them cleanly beside Turtoisy's chair. "I attempted an aerial pirouette, sir, and the teapot disagreed."
 
-Turtoisy smiles with immense warmth. He brings out a small jar of golden resin. Together, they mend the porcelain with gleaming golden seams.
-
-The vase is now even stronger and more radiant than before! "A repaired vessel is a mark of resilience," Turtoisy nods proudly.`
+Turtoisy chuckles fondly and fetches a tiny bottle of golden resin. An hour later the seams gleam like winter sunbeams, and the teapot pours better than before.`
       },
       {
         id: 'choice-sweep-rosebush',
-        verb: 'Sweep into the bushes',
-        label: 'Push the broken shards under the thorny roses and pretend nothing happened',
+        verb: 'Consult the rosebush',
+        label: 'Brush the pieces into the thorns and whistle nonchalantly',
         characterName: 'Grove Fox',
         characterImage: '/images/creatures/GroveFox.webp',
         virtueType: 'craft',
         virtuePoints: 10,
         goldReward: 15,
-        lessonMoral: 'Hiding the truth leaves worry in your chest until you make things right.',
-        resolutionText: `Grove Fox sweeps the shards away, but his chest aches with worry all afternoon.
+        lessonMoral: 'Stashed mistakes rattle louder inside your conscience than porcelain on stone.',
+        resolutionText: `Grove Fox flicks the porcelain under the hedge and whistles a jaunty tune—until a teacup-sized bulge ruins the symmetry of the garden and his stomach knots tightly through lunch.
 
-Unable to bear the knot in his stomach, he runs back, digs out the shards, and tells the truth.
-
-Turtoisy gives him a reassuring pat: "I saw you sweep them, little friend. But I waited because I knew your good heart would bring you back. Let us mend it together."`
+Half an hour later he trudges back, scratches his arm retrieving all nine pieces, and confesses anyway. Turtoisy merely hands over the lacquer. "I wondered how long the hedge would hold out. Pull up a stool, lad."`
       }
     ]
   },
   {
     id: 'story-montano-boulder',
     storyNumber: 'Tale 7',
-    title: 'Montano and the heavy boulder',
+    title: 'Montano and the unreasonable rock',
     characters: [
       { name: 'Montano', image: '/images/creatures/Montano.webp' },
       { name: 'Rockie', image: '/images/creatures/Rockie.webp' }
     ],
     avatarImage: '/images/creatures/Montano.webp',
-    locationName: 'The northern mountain quarry',
-    narrativeText: `Montano the horned mountain guardian was trying to hoist a colossal granite boulder twice his size to prove his strength.
+    locationName: 'North quarry yard',
+    narrativeText: `Montano had chosen the single largest slab of granite in the Iron Peaks quarry—roughly the weight of a small chapel—and decided he was going to hoist it overhead before supper to impress two passing donkeys.
 
-His hooves slipped on the gravel. His back muscles strained and twitched violently.
+His knees clicked ominously. His lower back filed a formal protest. The boulder remained calmly anchored to the geology of the northern hemisphere.
 
-"GRRR!" Montano bellowed. "I must lift this in one mighty heave, or I am weak!"
+"Ungh!" Montano grunted, stubborn as rusted iron. "Either I lift this mountain in one theatrical heave, or my honor as vanguard is besmirched!"
 
-Rockie sat nearby on a mossy ledge, calmly polishing a set of smooth training stones.
+Sitting peacefully upon a crate nearby, Rockie adjusted his daisy and cleared a gravelly throat.
 
-"Friend Montano," Rockie rumbled gently like rolling thunder. "A muscle grows strong through steady sets and correct form, not by breaking under reckless weight. If you injure your back today, you cannot train for a month. Drop the ego and lift with form!"`,
+"Speaking from professional experience as stone," Rockie observed politely, "granite does not care about theatrical dignity. Break your spine today and you'll spend three weeks sipping soup through a straw. Why not lift a stone that actually respects your vertebrae?"`,
     dialogue: [
       {
         speaker: 'Montano',
         speakerImage: '/images/creatures/Montano.webp',
-        text: 'Montano strained under a giant granite boulder with shaky hooves! "GRRR! I must lift this in one heave to prove I am strong!"'
+        text: 'Montano braced under a boulder the size of an innkeeper\'s cart. "Stand back! I shall hoist this entire cliff-face at once, or perish proudly!"'
       },
       {
         speaker: 'Rockie',
         speakerImage: '/images/creatures/Rockie.webp',
-        text: 'Rockie rumbled calmly from a stone ledge: "Friend Montano! Real strength comes from steady form, not reckless weight. Lift with control so you can grow stronger tomorrow!"'
+        text: 'Rockie tapped a smaller quarry stone gently with his knuckles. "Speaking as rock myself, Montano, boulders have no interest in bravado. Lift steady weight cleanly so you can still walk tomorrow."'
       }
     ],
     choices: [
       {
         id: 'choice-progressive-form',
-        verb: 'Lift lighter with good form',
-        label: 'Switch to a manageable stone and practice five controlled, perfect repetitions',
+        verb: 'Choose the sensible boulder',
+        label: 'Swap to a balanced stone and complete five crisp, upright lifts',
         characterName: 'Rockie',
         characterImage: '/images/creatures/Rockie.webp',
         virtueType: 'might',
         virtuePoints: 20,
         goldReward: 40,
-        lessonMoral: 'Good form and progressive overload build real strength without injury.',
-        resolutionText: `Montano rolls the colossal boulder aside and picks up a balanced stone.
+        lessonMoral: 'Consistent weight lifted cleanly outlasts one heroic strain that benches you for a fortnight.',
+        resolutionText: `Grumbling under his breath, Montano abandons the chapel-sized monolith for a balanced quarry block, sets his feet properly, and hoists five crisp repetitions with spotless posture.
 
-He engages his core, plants his hooves firmly, and performs five smooth, powerful repetitions. His muscles burn with invigorating energy!
-
-Rockie nods with a broad grin: "Now that is the form of a true citadel defender!"`
+His shoulders burn in all the right places, nothing clicks ominously, and even the passing donkeys nod with mild respect.`
       },
       {
         id: 'choice-rest-day-stretch',
-        verb: 'Take a rest day',
-        label: 'Put the weights down and drink cool spring water with Rockie',
+        verb: 'Honour a recovery pause',
+        label: 'Set down the ironwork, drink cold well water, and let your muscles rebuild',
         characterName: 'Montano',
         characterImage: '/images/creatures/Montano.webp',
         virtueType: 'vitality',
         virtuePoints: 15,
         goldReward: 30,
-        lessonMoral: 'Rest days are when your body repairs itself and builds new strength.',
-        resolutionText: `Montano sits in the cool shade of the quarry and shares a bowl of fresh spring water with Rockie.
+        lessonMoral: 'Strength grows during quiet recovery, never during heroic foolishness.',
+        resolutionText: `Montano lowers his shoulders, accepts a wooden dipper of cold spring water, and sits beside Rockie watching clouds drift over the aqueduct bridge.
 
-As the afternoon sun warms the stone walls, his tight muscles relax and recover. He feels energized, confident, and ready for tomorrow's workout.`
+By evening the tight tremor in his back eases completely. Tomorrow, he notes calmly, that boulder can wait.`
       }
     ]
   },
   {
     id: 'story-buldour-blueprint',
     storyNumber: 'Tale 8',
-    title: 'Buldour forges a blueprint',
+    title: 'Buldour and the blank parchment',
     characters: [
       { name: 'Buldour', image: '/images/creatures/Buldour.webp' },
       { name: 'Sage Owl', image: '/images/creatures/SageOwl.webp' }
     ],
     avatarImage: '/images/creatures/Buldour.webp',
-    locationName: 'The royal architect workshop',
-    narrativeText: `Buldour stared at a massive blank architectural parchment. His drafting table was cluttered with rulers and compasses, but not a single stroke of ink had been drawn.
+    locationName: 'Draughtsman loft',
+    narrativeText: `For three entire hours, Buldour had sharpened seven pencils, rearranged two inkwells by size, and stared grimly at a blank roll of vellum labeled *Eastern Aqueduct Extension (Urgent—See Valerion)*.
 
-"I have to design the entire eastern aqueduct!" Buldour groaned, melting into a discouraged puddle of slime. "It is too complex! I don't know the exact water pressure, I don't know the arch height... I think I will just procrastinate and look out the window."
+Not a single line existed on the paper.
 
-Up on a bookshelf, Sage Owl adjusted his spectacles and fluttered down.
+"The gradient is hopeless," Buldour sighed, flattening slightly into a puddle of gloom across his stool. "I must calculate pressure, quarry tonnage, and stone arches all before dusk. Obviously the only logical response is to reorganize my chalk drawer again."
 
-"When a grand project looms before you, do not try to draw the whole aqueduct in one breath," Sage Owl whispered. "Divide your work into one twenty-minute focus block. Draw just the first foundation arch. That is all."`,
+Sage Owl landed noiselessly atop the brass drafting lamp.
+
+"A grand map drawn in one trembling breath usually looks like spaghetti," Sage Owl remarked drily. "Turn over the twenty-minute egg-timer and ink precisely one arch. You have my permission to dislike the rest afterwards."`,
     dialogue: [
       {
         speaker: 'Buldour',
         speakerImage: '/images/creatures/Buldour.webp',
-        text: 'Buldour slumped over a blank parchment: "The aqueduct is too big! I don\'t know where to start, so I am just going to stare out the window all day."'
+        text: 'Buldour had sharpened seven pencils purely to avoid drawing one stone arch. "The entire aqueduct must be plotted before tea! Clearly I should sort my chalk by colour instead."'
       },
       {
         speaker: 'Sage Owl',
         speakerImage: '/images/creatures/SageOwl.webp',
-        text: 'Sage Owl tapped his spectacles softly: "Do not draw the whole aqueduct at once, Buldour. Set a timer for twenty minutes and sketch just the first archway."'
+        text: 'Sage Owl tapped a small sand-glass onto the parchment. "Turn the timer over and sketch one miserable archway in twenty minutes. You may complain freely once it exists."'
       }
     ],
     choices: [
       {
         id: 'choice-focus-timer',
-        verb: 'Focus for 20 minutes',
-        label: 'Turn over a 20-minute sand timer and sketch only the first foundation archway',
+        verb: 'Ink one archway in 20 minutes',
+        label: 'Flip the little sand-glass and draw only the western pillar before stopping',
         characterName: 'Sage Owl',
         characterImage: '/images/creatures/SageOwl.webp',
         virtueType: 'knowledge',
         virtuePoints: 20,
         goldReward: 35,
-        lessonMoral: 'Starting with a short timer breaks procrastination and gets you into flow.',
-        resolutionText: `Buldour turns over the small sand timer and dips his quill into black ink.
+        lessonMoral: 'Twenty minutes of imperfect ink clears more dread than three hours of sharpening pencils.',
+        resolutionText: `Buldour flips the glass with the air of a man signing a mildly insulting truce.
 
-Because the goal is so small, his dread completely evaporates! Before the sand runs out, Buldour has drawn three elegant arches and is eager to finish the entire canal.`
+Since only one pillar is asked of him, the solemn dread dissolves at minute three. By the time the sand stops falling, three clean arches cross the vellum—and he refuses to stop for biscuits until the cistern joins neatly.`
       },
       {
         id: 'choice-outline-steps',
-        verb: 'Write a 3-step checklist',
-        label: 'Break the project into three bite-sized bullet points on scratch paper',
+        verb: 'Draft a three-line shopping list',
+        label: 'Jot three plain steps on the margin instead of attempting greatness at once',
         characterName: 'Buldour',
         characterImage: '/images/creatures/Buldour.webp',
         virtueType: 'craft',
         virtuePoints: 15,
         goldReward: 30,
-        lessonMoral: 'A clear checklist turns an overwhelming project into easy daily steps.',
-        resolutionText: `Buldour writes down three simple steps: 1. Measure canal width. 2. Choose granite type. 3. Sketch foundation.
+        lessonMoral: 'A grand undertaking reduced to three dull bullet points quickly loses its teeth.',
+        resolutionText: `In small tidy handwriting, Buldour writes: 1. Measure canal bank. 2. Pick dry stone. 3. Draw one line.
 
-Crossing off step one takes only two minutes and gives him a quick rush of motivation! Within an hour, his draft is complete.`
+Crossing off line one feels suspiciously satisfying. Within the hour, Valerion receives a spotless blueprint and stops muttering about pipe pressure.`
       }
     ]
   },
   {
     id: 'story-spirit-sprite-walk',
     storyNumber: 'Tale 9',
-    title: 'Spirit Sprite wanders outside',
+    title: 'Spirit Sprite sees daylight',
     characters: [
       { name: 'Spirit Sprite', image: '/images/creatures/SpiritSprite.webp' },
       { name: 'Leaf', image: '/images/creatures/Leaf.webp' }
     ],
     avatarImage: '/images/creatures/SpiritSprite.webp',
-    locationName: 'The dim archives cellar',
-    narrativeText: `Spirit Sprite had spent three days straight inside the dim castle archives, staring at glowing crystal screens and dusty scrolls.
+    locationName: 'Lower archives cellar',
+    narrativeText: `Since Tuesday morning, Spirit Sprite had remained three floors underground sorting glowing ledger crystals, living chiefly on lukewarm herbal tea and candlelight.
 
-Her ethereal glow had faded into a dull, tired grey. Her eyes stung and her head felt heavy.
+Her usual violet radiance had dulled to the approximate colour of wet slate. Her eyelids twitched every time a crystal blinked.
 
-"I feel so sluggish," Spirit Sprite muttered, floating barely an inch above the cold floor. "I have no energy or motivation left."
+"Strange," Spirit Sprite murmured, drifting lazily an inch above the carpet. "My motivation appears to have packed its luggage and departed."
 
-Leaf popped his head through the cellar door, bathed in warm afternoon sunlight.
+The cellar oak door creaked open, letting in an alarming glare of genuine sunlight and the smell of cut clover. Leaf squinted into the gloom.
 
-"Little sprite!" Leaf cheered with a waving sprout. "You have been cooped up in the shadows for way too long! Even magical beings need fresh air and sunshine. Come take a ten-minute stroll through the clover meadows!"`,
+"Good Lord, Sprite—you've turned the colour of damp laundry," Leaf noted briskly. "Ten minutes outside under a proper sky, please. No scrolls permitted."`,
     dialogue: [
       {
         speaker: 'Spirit Sprite',
         speakerImage: '/images/creatures/SpiritSprite.webp',
-        text: 'Spirit Sprite drifted barely above the floor with a dim grey glow: "I have been inside for three days. My head hurts and I have no energy left."'
+        text: 'Spirit Sprite drifted through the dim cellar resembling an exhausted lantern. "Three days indoors and my spark feels entirely flat. Perhaps I simply require another cup of tea."'
       },
       {
         speaker: 'Leaf',
         speakerImage: '/images/creatures/Leaf.webp',
-        text: 'Leaf waved from the sunny doorway: "You need fresh air and sunlight, little sprite! Come take a ten-minute stroll across the flower meadows!"'
+        text: 'Leaf propped open the heavy oak door into the bright clover meadow. "Good grief, you look like wet parchment. Ten minutes in daylight, please—scrolls strictly confiscated."'
       }
     ],
     choices: [
       {
         id: 'choice-sunlight-walk',
-        verb: 'Walk in the sunshine',
-        label: 'Step outside into the meadows and feel the warm breeze on your face',
+        verb: 'Inspect the actual sky',
+        label: 'Walk through the clover field and let proper daylight settle your head',
         characterName: 'Leaf',
         characterImage: '/images/creatures/Leaf.webp',
         virtueType: 'vitality',
         virtuePoints: 20,
         goldReward: 35,
-        lessonMoral: 'Stepping outside into natural light clears brain fog and restores your energy.',
-        resolutionText: `Spirit Sprite floats out into the sun-drenched meadow.
+        lessonMoral: 'Even ancient woodland spirits turn mouldy when locked inside without daylight.',
+        resolutionText: `Spirit Sprite drifts blinkingly out across the southern turf like a scholar discovering that trees come in colours other than ink.
 
-The golden sunbeams warm her spirit, and the fresh floral breeze clears her headache within minutes! Her glow returns in dazzling violet and cyan sparkles.`
+Within five minutes in the afternoon breeze, her dull grey shimmer brightens into crisp violet light, and the stubborn knot behind her eyes vanishes altogether.`
       },
       {
         id: 'choice-deep-breaths',
-        verb: 'Breathe fresh meadow air',
-        label: 'Sit on the grassy bank with Leaf and take ten deep, revitalizing breaths',
+        verb: 'Sit by the clover bank',
+        label: 'Take ten slow breaths of outdoor air without checking a single list',
         characterName: 'Spirit Sprite',
         characterImage: '/images/creatures/SpiritSprite.webp',
         virtueType: 'wellness',
         virtuePoints: 15,
         goldReward: 30,
-        lessonMoral: 'Oxygen and quiet nature reset your nervous system when feeling drained.',
-        resolutionText: `Spirit Sprite and Leaf sit together on a grassy clover bank.
+        lessonMoral: 'Fresh air clears stubborn fog better than another hour squandered indoors.',
+        resolutionText: `Leaf and Spirit Sprite settle quietly onto the sunny embankment overlooking the canal bridge.
 
-With each deep breath of crisp outdoor air, the tension in her chest releases, leaving her rejuvenated, cheerful, and ready for the evening.`
+Ten unhurried breaths later, the buzzing behind her ribs settles smoothly—leaving enough calm focus to finish the archives cleanly before dinner.`
       }
     ]
   },
   {
     id: 'story-turtoisy-tea',
     storyNumber: 'Tale 10',
-    title: 'Turtoisy\'s tea ceremony',
+    title: 'Turtoisy and the evening kettle',
     characters: [
       { name: 'Turtoisy', image: '/images/creatures/Turtoisy.webp' },
       { name: 'Flamio', image: '/images/creatures/Flamio.webp' }
     ],
     avatarImage: '/images/creatures/Turtoisy.webp',
-    locationName: 'The tranquil bamboo courtyard',
-    narrativeText: `The sun was dipping below the ramparts of Castle Valoreth. In the courtyard, Archmage Turtoisy was heating a cast-iron kettle over embers.
+    locationName: 'Bamboo terrace at dusk',
+    narrativeText: `Twilight had settled softly along Castle Valoreth's outer battlements. Below, the lamps along the bridge clicked on one by one, and Archmage Turtoisy was brewing peppermint tea over a quiet copper brazier.
 
-Flamio rushed into the courtyard, crackling with nervous sparks. "Archmage! I must prepare five more combat scrolls for tomorrow! What if the Titan raids breach our gates? What if I didn't train hard enough today?!"
+Flamio burst through the courtyard gate clutching three scrolls and radiating furious sparks.
 
-Turtoisy poured steaming herbal tea into two porcelain cups. A soothing aroma of mint and honey rose into the twilight air.
+"Archmage!" Flamio cried, nearly singeing a bonsai tree. "What if tomorrow's Titan raid comes early?! What if we haven't trained quite hard enough?! Hadn't we better draft twenty extra chores before supper?!"
 
-"Sit with me, Flamio," Turtoisy said in a peaceful voice. "Today's tasks are done. If you spend your evening fighting tomorrow's battles in your mind, you arrive at tomorrow already defeated. Hold this warm cup, breathe in the steam, and name three things you are grateful for today."`,
+Without looking up from his strainer, Turtoisy poured two bone-china cups—one of them suspiciously repaired along nine fine golden seams.
+
+"That is precisely how old King Necrion cracked the realm," Turtoisy said softly, sliding a saucer across the bench. "Sit down, lad. Today is settled. Fighting tomorrow's battle in your teacup ruins both evenings."`,
     dialogue: [
       {
         speaker: 'Flamio',
         speakerImage: '/images/creatures/Flamio.webp',
-        text: 'Flamio crackled with nervous sparks: "Archmage! I must prepare more scrolls for tomorrow! What if I didn\'t train hard enough today?!"'
+        text: 'Flamio hurried onto the terrace clutching three extra schedules. "Archmage! What if tomorrow\'s watch arrives early? Should we draft twenty extra drills tonight just to be safe?!"'
       },
       {
         speaker: 'Turtoisy',
         speakerImage: '/images/creatures/Turtoisy.webp',
-        text: 'Turtoisy poured two cups of herbal tea: "Today\'s work is done, Flamio. Hold this warm cup, breathe in the steam, and name three things you are grateful for today."'
+        text: 'Turtoisy poured tea into two golden-seamed porcelain cups. "That exact habit once exhausted an entire king, Flamio. Sit down. Today is finished; hold your cup and name three modest blessings before dusk."'
       }
     ],
     choices: [
       {
         id: 'choice-practice-gratitude',
-        verb: 'Name 3 things you are grateful for',
-        label: 'Sip the warm tea slowly and reflect on three good moments from today',
+        verb: 'Name three quiet wins',
+        label: 'Drink the warm tea slowly and notice three honest moments from today',
         characterName: 'Turtoisy',
         characterImage: '/images/creatures/Turtoisy.webp',
         virtueType: 'wellness',
         virtuePoints: 25,
         goldReward: 40,
-        lessonMoral: 'Daily gratitude rewires your mind to notice progress instead of anxiety.',
-        resolutionText: `Flamio holds the warm cup with both hands. He names three blessings: completing his morning habit, sharing a laugh with Leaf, and having a safe kingdom to protect.
+        lessonMoral: 'Counting what actually went right keeps tomorrow from turning into King Necrion\'s ledger.',
+        resolutionText: `Flamio sets his nervous scrolls aside and wraps both hands round the warm porcelain.
 
-His wild flames soften into a cozy, comforting glow. "Thank you, master," Flamio whispers peacefully.`
+He names three plain truths: he lit the morning forge on time, Rockie lent him a spare daisy, and Valoreth's aqueducts haven't leaked since Tuesday. His brittle sparks settle into steady hearthlight. "I see why you repair the cups in gold, sir," Flamio murmurs.`
       },
       {
         id: 'choice-mindful-silence',
-        verb: 'Sit in mindful silence',
-        label: 'Listen to the wind rustling through the bamboo leaves without speaking',
+        verb: 'Listen to the bamboo',
+        label: 'Leave the parchment closed and watch the twilight mist settle peacefully',
         characterName: 'Flamio',
         characterImage: '/images/creatures/Flamio.webp',
         virtueType: 'knowledge',
         virtuePoints: 15,
         goldReward: 30,
-        lessonMoral: 'Silent moments allow your mind to digest the day and regain peace.',
-        resolutionText: `Flamio and Turtoisy sit quietly for five minutes, watching the steam curl toward the twilight stars.
-
-The evening breeze rustles the bamboo, the fortress ward stones glow steadily, and Castle Valoreth rests in deep peace.`
+        lessonMoral: 'Knowing when the day is done is half the art of keeping a streak alive.',
+        resolutionText: `For five quiet minutes neither mage nor spark utters a word. Bamboo leaves rustle above the terrace, the repaired ward stones glow comfortably along the wall, and Thrivehaven rests cleanly without rushing tomorrow.`
       }
     ]
   }

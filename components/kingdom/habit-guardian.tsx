@@ -43,24 +43,24 @@ const GUARDIANS = [
     name: 'Ember Drake',
     emoji: '🐉',
     image: '/images/creatures/EmberDrake.webp',
-    description: 'A fierce baby dragon that feeds on the fire of your might and craft habits.',
+    description: 'A surprisingly dignified pocket dragon sustained by smithy habits and warm hearth tea.',
     focus: 'Might & Craft',
     focusCategories: ['might', 'agility'],
     themeColor: 'from-orange-500/20 to-red-500/25 border-orange-500/30 text-orange-400',
     perkIcon: '🔥',
     lines: [
-      "Rrarr! Your daily momentum stokes the furnace of our town. We cleared the rubble of the north tower!",
-      "I want to see the fire of your strength habits rebuild our castle walls!",
-      "Temple fires burn bright when you complete your daily habits!",
-      "Mmm, victory smells like fresh iron and clean stone in Thrivehaven!",
-      "Rawr! Keep going, our kingdom's fire grows stronger every day!",
-      "A little spark of effort every morning keeps the forge ablaze all afternoon.",
-      "Look at that smoke rising from the barracks chimney. That is the proof of your work.",
-      "Do not worry about moving mountains today. Just lift the first stone.",
-      "When the night settles, we can rest easy knowing we forged something real.",
-      "Stretching your wings after hard work is the best feeling in the realm.",
-      "Every push-up or walk fuels my dragon flame. Feel the warmth!",
-      "Rain or shine, the hearth never goes cold while you stay determined."
+      "Forgive the stray puff of soot. Every honest habit puts a bit more polish on the north tower.",
+      "Steady forge heat melts rust nicely—without turning the blacksmith's apron into cinder.",
+      "Temple braziers stay remarkably civilised when one keeps one's promises before lunch.",
+      "Ah, the comforting aroma of warm iron and buttered toast drifting from Castle Valoreth.",
+      "One modest coal at a time, sovereign. Bonfires are terribly overrated.",
+      "Drakon snores comfortably under the chimney when the daily ledger is tidy.",
+      "Look at that tidy plume from the barracks grate—hardly scorched the wash-line at all.",
+      "No need to shift an entire mountain before tea. Lift one respectable brick first.",
+      "Nothing settles an evening hearth like knowing today's modest promises are kept.",
+      "Proper posture beats dramatic heroics—Montano sends his regards from the quarry.",
+      "Even five push-ups keep my pocket embers humming without setting off the smoke bell.",
+      "Drizzle outside, dry biscuits within—the watchtower fire is thoroughly content."
     ]
   },
   {
@@ -68,24 +68,24 @@ const GUARDIANS = [
     name: 'Sage Owl',
     emoji: '🦉',
     image: '/images/creatures/SageOwl.webp',
-    description: 'A wise scholar owl that thrives on reading, studying, and honoring others.',
+    description: 'A bespectacled scholar owl who keeps quiet company while you read, study, and write.',
     focus: 'Knowledge & Honor',
     focusCategories: ['knowledge', 'intelligence'],
     themeColor: 'from-cyan-500/20 to-blue-500/25 border-cyan-500/30 text-cyan-400',
     perkIcon: '📖',
     lines: [
-      "Hoot! Knowledge is the strength of our town. The library shines anew!",
-      "A focused mind repairs what was lost. I record your daily progress!",
-      "Have you studied your books and finished your routines today?",
-      "Wisdom lies not in thinking, but in daily action.",
-      "With every habit finished, ancient secrets return to Thrivehaven!",
-      "Quiet moments of study build empires that no storm can wash away.",
-      "The library shelves are filling with journals of your consistency.",
-      "Even ten minutes of deep focus clears the fog from our northern towers.",
-      "A curious mind is the greatest shield against doubt and confusion.",
-      "Patience, dear scholar. Great trees grow from small seeds one day at a time.",
-      "I have bookmarked your progress. Today is another chapter in your tale.",
-      "Look upon the stars tonight; each one mirrors a small habit completed."
+      "Reading quietly beats shouting at destiny, I've always found.",
+      "A calm morning routine spares one three weeks of frantic rummaging under the bed.",
+      "Have you touched a proper book today, or merely glared at an overfull to-do list?",
+      "Wisdom seldom arrives loudly; usually it waits patiently beside a warm mug.",
+      "Every page neatly read pushes The Unfinished back another yard from the library steps.",
+      "Twenty minutes with the sand-glass outperforms three hours of sharpening pencils.",
+      "Even King Necrion's cramped cellar margins look less dreadful after an honest chapter.",
+      "The northern fog thins considerably once the tea is brewed and one begins.",
+      "A curious mind and comfortable slippers settle most arguments quietly.",
+      "Grand oaks refuse to hurry—though watering them on Tuesdays helps enormously.",
+      "Bookmark placed cleanly. That settles another respectable chapter for Valoreth.",
+      "The stars are terribly punctual tonight; might as well keep our modest promises too."
     ]
   },
   {
@@ -93,24 +93,24 @@ const GUARDIANS = [
     name: 'Spirit Sprite',
     emoji: '🧚',
     image: '/images/creatures/SpiritSprite.webp',
-    description: 'A playful forest sprite fueled by nature, castle building, and vitality.',
+    description: 'A faintly dry woodland spirit who refuses to stay locked indoors without daylight.',
     focus: 'Vitality & Castle',
     focusCategories: ['vitality', 'spiritual', 'wellness'],
     themeColor: 'from-emerald-500/20 to-green-500/25 border-emerald-500/30 text-emerald-400',
     perkIcon: '🌿',
     lines: [
-      "Sparkle sparkle! Nature blooms as you finish your habits!",
-      "Take a deep breath. You dusted off the dungeon floor and fixed up the town!",
-      "Let's make today full of life and clean energy!",
-      "Every step you take brings green trees back to our woodlands!",
-      "Fresh breezes dance through the town square whenever you drink water!",
-      "The moss on the ancient archways glows softer when you feel calm.",
-      "Do you hear the stream whispering? It celebrates every habit checked off.",
-      "Resting is part of growing, just like flowers closing gently under starlight.",
-      "A clean space creates room for joyful thoughts to flutter about.",
-      "Tiny seeds planted with care always turn into blooming meadows.",
-      "Sunlight filters through the leaves. Take a long breath and smile.",
-      "Your steady steps weave pure magic into every corner of the sanctuary."
+      "Remarkably pleasant breeze once one leaves the cellar lamp behind.",
+      "Even ten minutes of actual daylight cures the constitution of damp laundry-grey.",
+      "Fresh air, clean water, unhurried breath—hardly wizardry, yet it never fails.",
+      "I checked the south meadow with Rockie; his daisy remains impeccably straight.",
+      "Have you poured a plain glass of water yet, or merely admired the carafe?",
+      "The ancient archways stop creaking once someone sweeps the moss with kindness.",
+      "Canals glide along politely when nobody blocks Valerion's sluice valves.",
+      "Proper rest at dusk isn't laziness—it's the Second Law of Ether, strictly speaking.",
+      "Clear floorboards make one's spectacles vastly easier to locate.",
+      "Three tiny dishes washed promptly stop the entire kitchen forming a committee.",
+      "Sunlight through willow leaves solves half of what midnight worries invent.",
+      "Steady steps weave calm order straight across every meadow in Thrivehaven."
     ]
   },
   {
@@ -118,15 +118,16 @@ const GUARDIANS = [
     name: 'Grove Fox',
     emoji: '🦊',
     image: '/images/creatures/GroveFox.webp',
-    description: 'An agile woodland fox boosted by castle upkeep, honors, and outdoor exploration.',
+    description: 'An apologetic woodland scout cured of porcelain acrobatics and loyal to honest routines.',
     focus: 'Exploration & Castle',
     focusCategories: ['honor', 'castle', 'exploration'],
     themeColor: 'from-amber-500/20 to-yellow-500/25 border-amber-500/30 text-amber-400',
     perkIcon: '🦊',
     lines: [
-      "Yip! I scouted the perimeter roads—every completed habit opens a new trail!",
-      "Quick paws, clear focus! Your daily consistency sharpens our kingdom's luck.",
-      "Nothing hides from a fox and a disciplined sovereign!"
+      "Strictly no acrobatic vaults near Turtoisy's china this week, I swear it.",
+      "Scouted the bridle path early—only interrupted two sheep discussing the frost.",
+      "Owning up to a small stumble before lunch saves carrying guilt till supper.",
+      "Nothing clears an awkward ledger quicker than stepping forward calmly."
     ]
   }
 ];
@@ -190,7 +191,7 @@ export function HabitGuardian({ favoritedQuests }: HabitGuardianProps) {
 
       // Special reaction when hitting 5+ habits
       if (completedCount >= 5 && Math.random() < 0.35) {
-        setSpeechBubble("🌟 5 habits mastered today! You reached the golden sweet spot of discipline!");
+        setSpeechBubble("Five habits settled cleanly. Kindly remember the kettle exists before inventing more.");
         return;
       }
 
@@ -202,11 +203,10 @@ export function HabitGuardian({ favoritedQuests }: HabitGuardianProps) {
 
       if (mightCompleted && (activeGuardian.id === 'ember-drake' || Math.random() < 0.4)) {
         const mightLines = [
-          "🔥 I felt that strength habit! Your physical momentum stokes the town's furnaces!",
-          "Rawr! Powerful workout today! The castle walls are fortified by your discipline!",
-          "Iron muscles, iron kingdom! That strength habit is making us both stronger!",
-          "Feel the pulse of energy! Your physical effort shields our gates from shadows.",
-          "That rep was felt across the realm! Even the dungeon golems paused."
+          "Good sturdy effort—even Montano stopped eyeing that chapel-sized boulder.",
+          "Decent lift today. The forge coals barely needed fanning afterward.",
+          "Solid form beats heroic grunting every day of the week.",
+          "That kept the west battlements remarkably steady—and nobody threw their back out."
         ];
         setSpeechBubble(mightLines[Math.floor(Math.random() * mightLines.length)]!);
         return;
@@ -214,11 +214,10 @@ export function HabitGuardian({ favoritedQuests }: HabitGuardianProps) {
 
       if (knowledgeCompleted && (activeGuardian.id === 'sage-owl' || Math.random() < 0.4)) {
         const knowLines = [
-          "📖 Knowledge absorbed! I recorded your study chapter into the library archives with pride.",
-          "Hoot! A disciplined mind dispels Necrion's haze. Well done on your reading!",
-          "Wisdom turns to action. That knowledge habit makes our town wiser every day.",
-          "Pages turned and insights gained. Our council of scholars salutes you.",
-          "A sharp mind cuts through obstacles faster than any enchanted blade."
+          "Filed today's study note cleanly in the archives. Necrion even paused to nod approvingly.",
+          "Quite clear-headed today—the grey mist near the library windows has noticeably retreated.",
+          "Another quiet chapter turned. Amazing how much mist leaves when one sits down for twenty minutes.",
+          "The scholars have updated the slate—not a single smudged inkwell."
         ];
         setSpeechBubble(knowLines[Math.floor(Math.random() * knowLines.length)]!);
         return;
@@ -226,10 +225,10 @@ export function HabitGuardian({ favoritedQuests }: HabitGuardianProps) {
 
       if (craftCompleted && Math.random() < 0.4) {
         const craftLines = [
-          "🔨 Solid craftwork! Every organized routine lays another paving stone in Thrivehaven.",
-          "Sparkle! Your creative discipline makes the whole kingdom gleam brighter!",
-          "Meticulous work! Order and creativity build homes that outlast centuries.",
-          "The workshops hum with gratitude for your steady focus."
+          "Tidy craftsmanship—Valerion reports zero complaints from the eastern aqueduct.",
+          "Rescuing three books beats glaring at the whole bookcase. Splendid start.",
+          "Neat corners, clean workbench. Centuries start much this way.",
+          "The workshops look positively civilised today."
         ];
         setSpeechBubble(craftLines[Math.floor(Math.random() * craftLines.length)]!);
         return;
@@ -237,10 +236,10 @@ export function HabitGuardian({ favoritedQuests }: HabitGuardianProps) {
 
       if (vitalityCompleted && (activeGuardian.id === 'spirit-sprite' || Math.random() < 0.4)) {
         const vitalityLines = [
-          "🌿 Pure vitality! Nourishing your body and mind keeps the sanctuary blooming.",
-          "A moment of stillness or fresh air gives our realm boundless vitality.",
-          "Hydrated and centered! That wellness habit ripples warmth through our kingdom.",
-          "Deep breaths and steady habits make the forest blossoms glow with joy."
+          "Fresh daylight and proper hydration—quite simple, yet the difference is startling.",
+          "A modest pause restores more strength than pushing late into dark.",
+          "Well watered and properly rested. Even Turtoisy looks mildly approving.",
+          "Slow breath, cool air—the meadow clover looks noticeably perkier."
         ];
         setSpeechBubble(vitalityLines[Math.floor(Math.random() * vitalityLines.length)]!);
         return;
@@ -408,12 +407,11 @@ export function HabitGuardian({ favoritedQuests }: HabitGuardianProps) {
       });
 
       const treatQuips = [
-        "Mmm! Yummy botanical treat! My passive daily resource yields are boosted!",
-        "Delicious! The crisp flavor sends warm sparkles right to my wings!",
-        "Crunch crunch! Thank you, sovereign! I feel extra energetic today!",
-        "A golden delicacy! My heart is full and our kingdom's fortune grows!",
-        "Such a sweet treat! I will guard our realm with double devotion today!",
-        "Tasty! Nothing beats fresh botanical fruit from Thrivehaven's orchards!"
+        "Most civilised, sovereign. Orchard fruit beats biscuit crumbs any afternoon.",
+        "Crisp, mildly tart, and didn't spill on the velvet—much obliged.",
+        "Thank you kindly. One feels remarkably inclined to guard the north gate now.",
+        "First-rate orchard harvest. Nearly rivals Turtoisy's peppermint tea.",
+        "Splendid manners! Our passive yields look distinctly brighter already."
       ];
       setSpeechBubble(treatQuips[Math.floor(Math.random() * treatQuips.length)]!);
     } catch {}

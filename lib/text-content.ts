@@ -1150,7 +1150,7 @@ export const TEXT_CONTENT = {
     questBoard: {
         header: {
             title: "Quest board",
-            subtitle: "Happy Penguin slides up with today's scroll: 'Fresh routines are ready! Complete them to keep our town thriving.'",
+            subtitle: "Happy Penguin slides in, adjusts an imaginary cravat, and presents today's ledger: 'Do consider ticking a few off before tea, sovereign.'",
             guide: {
                 title: "Quests",
                 subtitle: "The foundation of your progression",
@@ -1158,7 +1158,7 @@ export const TEXT_CONTENT = {
                     daily: { title: "Daily tasks", content: "Short, repeatable tasks that maintain your discipline. Complete these to earn consistent gold and keep your 'Thrivehaven' buildings active." },
                     epic: { title: "Epic challenges", content: "Difficult feats with major rewards. These require focus and often grant rare items or large chunks of experience for your character." },
                     milestones: { title: "Life milestones", content: "Long-term goals that define your journey. Reaching these milestones unlocks permanent perks and prestigious titles for your profile." },
-                    habits: { title: "Habit tracking", content: "Build streaks for daily habits to shield your kingdom from dark forces like Necrion. Good habits shape the weather and power up your companion!" },
+                    habits: { title: "Habit tracking", content: "Steady daily habits distill real Ether—pushing back the fog of The Unfinished without burning your streak fires into ash. Remember the Second Law: five honest habits and proper rest outlast twenty frantic vows." },
                     categories: { title: "Habit categories & virtues", content: "Every habit channels energy into one of the 7 Virtues of Thrivehaven:\n• ⚔️ Might: Strength training, gym workouts, push-ups, sports.\n• 📜 Knowledge: Reading books, studying, language practice, courses.\n• 🌿 Vitality: Hydration, sleep schedule, healthy meals, outdoor walks.\n• 🧘 Wellness: Meditation, mindfulness, journaling, stretching.\n• 🔨 Craft: Coding, writing, art, music, creative projects.\n• 🏰 Castle: Tidying home, chores, meal prep, financial budgeting.\n• 👑 Honor: Social connection, calling family, helping a friend.\n\nTechnically there is no wrong place to put a habit—putting weight lifting in Might makes sense, but choose whichever category inspires you most!" }
                 }
             }
@@ -1748,11 +1748,11 @@ export const TEXT_CONTENT = {
         loading: "Loading realm...",
         loadingStory: {
             title: "Exploring the lands of Valoreth",
-            p1: "In the mystical realm of Valoreth, King Necrion sought treasures of growth.",
-            p2: "Through ancient forests and crystal caves he wandered,",
-            p3: "Each terrain revealing new mysteries and hidden wisdom.",
-            p4: "Will you follow his path and claim your destiny?",
-            p5: "The realm awaits those brave enough to grow stronger."
+            p1: "Once, old King Necrion tried to master every virtue in Valoreth without ever taking a Tuesday off,",
+            p2: "Through crystal caves and quiet libraries his abandoned ledgers still wait,",
+            p3: "Where the misty fog of The Unfinished retreats one modest habit at a time.",
+            p4: "Mind the forge chimney, tend the aqueducts, and do try to pace yourself—",
+            p5: "Thrivehaven rewards those steady enough to grow and wise enough to rest."
         },
         header: {
             title: "Realm",

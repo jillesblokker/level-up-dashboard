@@ -19,9 +19,9 @@ export const CREATURE_DEFINITIONS: Record<string, CreatureDefinition> = {
         loreTitle: 'Forge apprentice',
         defaultClass: 'Tank',
         greetings: [
-            "Clang, clang! Strike while the habit is white-hot! What are we forging today?",
-            "Keep that streak blazing, traveler! Cold iron just shatters on the anvil.",
-            "Yesterday's rust melts away in morning heat. Let's hammer out five quests!"
+            "Forgive the soot, sovereign. Shall we strike the iron while the kettle's warm?",
+            "One steady bellows-pump at a time. Yesterday's rust shifts quicker than one expects.",
+            "Mind the rug—I only singed two corners this morning. Ready for the first quest?"
         ],
         scale: 0.8
     },
@@ -33,9 +33,9 @@ export const CREATURE_DEFINITIONS: Record<string, CreatureDefinition> = {
         loreTitle: 'Hearth keeper',
         defaultClass: 'Alchemist',
         greetings: [
-            "Come sit by the hearth, weary traveler. I’ve steeped fresh ginger tea for your journey.",
-            "Gentle heat keeps the soul warm. Don't burn yourself out—steady habits simmer best.",
-            "A cozy fire and a clean checklist: that's how we keep the winter chills away."
+            "Do sit down, traveler. I've kept fresh ginger tea hot and ignored tomorrow's worries.",
+            "Gentle heat simmers best. Rushing the broth merely ruins a respectable saucepan.",
+            "A tidy grate and five quiet ticks on the ledger: that's proper winter craft."
         ],
         scale: 0.9
     },
@@ -47,9 +47,9 @@ export const CREATURE_DEFINITIONS: Record<string, CreatureDefinition> = {
         loreTitle: 'Pyromancer',
         defaultClass: 'Mage',
         greetings: [
-            "The subterranean magma pulses with prophecy! Great victories await your squad.",
-            "Channel your inner flame into focused study. Let your magic burn through doubts.",
-            "I see sparks of greatness in your daily routines. Ignite the dungeon keep!"
+            "The magma pipes look wonderfully dramatic today—though mostly they're complaining about limescale.",
+            "Channel that fire into quiet reading rather than singeing the curtains, please.",
+            "Even prophecies are vastly more accurate after a modest breakfast."
         ],
         scale: 1.1
     },
@@ -63,9 +63,9 @@ export const CREATURE_DEFINITIONS: Record<string, CreatureDefinition> = {
         loreTitle: 'River courier',
         defaultClass: 'Scout',
         greetings: [
-            "Splash! Have you drank your morning water yet? Clear hydration fuels clear minds!",
-            "Catch the river current! Flow state is reached one stroke at a time.",
-            "Race you across the canal! Keep your momentum flowing all afternoon."
+            "Afternoon! Have you actually poured a glass of water yet, or just thought fondly about it?",
+            "Catch the current cleanly—thrashing about only splashes the postman.",
+            "Race you to the stone bridge—gentleman's rules, no diving over the railings."
         ],
         scale: 0.8
     },
@@ -77,9 +77,9 @@ export const CREATURE_DEFINITIONS: Record<string, CreatureDefinition> = {
         loreTitle: 'Deep alchemist',
         defaultClass: 'Alchemist',
         greetings: [
-            "The deep trenches hold quiet secrets. Calm, uninterrupted focus discovers the rarest pearls.",
-            "I gathered luminous moon-kelp for the Apotheca today. Brew carefully, friend.",
-            "Surface noise fades when you dive deep into your work. Find your depth."
+            "Remarkably peaceful twenty fathoms down. Nobody asks you to check an urgent scroll there.",
+            "Gathered fresh moon-kelp for the Apotheca before the crabs noticed.",
+            "Let surface chatter drift away; deep work likes silence and waterproof boots."
         ],
         scale: 0.9
     },
@@ -91,9 +91,9 @@ export const CREATURE_DEFINITIONS: Record<string, CreatureDefinition> = {
         loreTitle: 'Reef warden',
         defaultClass: 'Tank',
         greetings: [
-            "Crashing waves can't break a living reef! We take the hits and smile right through them.",
-            "Acrobatic defense is my specialty. Keep your guard up and your spirits high!",
-            "The tide always rises again. Even if yesterday was rough, today is a fresh wave."
+            "Waves rarely ask permission before crashing, so I simply keep my collar dry and carry on.",
+            "A dignified defence handles rough tides without spilling one's tea.",
+            "Yesterday was choppy? Quite. Today's water looks distinctly calmer."
         ],
         scale: 1.1
     },
@@ -107,9 +107,9 @@ export const CREATURE_DEFINITIONS: Record<string, CreatureDefinition> = {
         loreTitle: 'Botanical alchemist',
         defaultClass: 'Alchemist',
         greetings: [
-            "Tiny acorns become mighty canopy oaks. Celebrate your smallest habits today!",
-            "Roots grow in the quiet dark before flowers bloom. Trust your silent progress.",
-            "I've been tending the greenhouse honeysuckle. One droplet of care changes everything."
+            "Every solemn oak began as an acorn that refused to panic before Tuesday.",
+            "Roots do their finest work underground where nobody is keeping score.",
+            "I've pruned the library honeysuckle—only lost one slipper in the mulch."
         ],
         scale: 0.7
     },
@@ -121,9 +121,9 @@ export const CREATURE_DEFINITIONS: Record<string, CreatureDefinition> = {
         loreTitle: 'Grove sentinel',
         defaultClass: 'Tank',
         greetings: [
-            "Hrummm... Deep roots weather any gale. Stand firm in your commitments.",
-            "Take your time, little hero. A forest isn't grown in an hour, but it lasts for centuries.",
-            "My heavy boughs will shelter you from fatigue. Rest when you must, then stand tall."
+            "Hrummm... Deep roots ignore rude gales. Do remember to rotate your shoulders hourly.",
+            "A proper forest isn't rushed before supper, my friend.",
+            "Lean against my bark if today feels heavy—we're in no tearing hurry."
         ],
         scale: 1.0
     },
@@ -135,9 +135,9 @@ export const CREATURE_DEFINITIONS: Record<string, CreatureDefinition> = {
         loreTitle: 'Druid archmage',
         defaultClass: 'Mage',
         greetings: [
-            "The ancient forest hums with wisdom. Knowledge gathered daily becomes a crown of stars.",
-            "My rings record three hundred seasons of travelers. The consistent ones always reach the peak.",
-            "Channel the vitality of the woods into your tasks. Nature wastes nothing."
+            "My rings record three centuries of travelers. The quiet ones who return on dull Thursdays always arrive.",
+            "Knowledge gathered neatly each morning saves dreadful panic come frost.",
+            "Nature wastes nothing—except, possibly, chestnuts thrown by overly excitable squirrels."
         ],
         scale: 1.2
     },
@@ -151,9 +151,9 @@ export const CREATURE_DEFINITIONS: Record<string, CreatureDefinition> = {
         loreTitle: 'Daisy gardener',
         defaultClass: 'Scout',
         greetings: [
-            "Clink-clank! Look at this pretty pink daisy I tucked into my stone shoulder!",
-            "Rocks are strong, but gentle flowers make the kingdom smile. I like planting both.",
-            "Step by step, pebble by pebble. I'll help pave the garden paths today!"
+            "Clink-clank! Notice the fresh pink daisy tucked above my ear—strictly non-structural, purely morale.",
+            "Granite walls keep winter out; small wildflowers keep one civilised.",
+            "One paving stone before lunch, another after tea. That's proper masonry."
         ],
         scale: 0.8
     },
@@ -165,9 +165,9 @@ export const CREATURE_DEFINITIONS: Record<string, CreatureDefinition> = {
         loreTitle: 'Fortress builder',
         defaultClass: 'Tank',
         greetings: [
-            "A fortress is built block by block. Today's checklist is the cornerstone.",
-            "Square your shoulders! Loose habits make shaky walls. Mortar it in tight.",
-            "If your foundation is solid before sundown, no dungeon beast can topple you."
+            "Stop sharpening your pencils, sovereign—ink one modest cornerstone first.",
+            "Mortar set cleanly at breakfast holds better than heroic mud piled at midnight.",
+            "A firm foundation spares one an embarrassing conversation with the roof."
         ],
         scale: 1.0
     },
@@ -179,9 +179,9 @@ export const CREATURE_DEFINITIONS: Record<string, CreatureDefinition> = {
         loreTitle: 'Mountain vanguard',
         defaultClass: 'Tank',
         greetings: [
-            "The mountain does not flinch when the wind howls. Stand like stone.",
-            "I caught three boulders falling from the catapults this morning. Just another workout.",
-            "Heavy loads make strong backs. Carry your duties with honor."
+            "Good posture beats picking up a boulder the size of an innkeeper's barn, I've learned.",
+            "Three modest stones hoisted cleanly—and both knees are still speaking to me.",
+            "Carry your duties steadily, and leave the heroics to restless squirrels."
         ],
         scale: 1.2
     },
@@ -195,9 +195,9 @@ export const CREATURE_DEFINITIONS: Record<string, CreatureDefinition> = {
         loreTitle: 'Glacier scout',
         defaultClass: 'Scout',
         greetings: [
-            "Freeze the excuses. Clean schedules cut through clutter like diamond frost.",
-            "Glacial discipline: precise, unmelted, and unstoppable.",
-            "A sharp mind requires zero fluff. Mark today's quests and move out."
+            "Cluttered schedules melt fastest when examined in crisp daylight.",
+            "Keep your appointments tidy and your waistcoat dry. Everything else is commentary.",
+            "Three plain tasks ticked cleanly—far neater than twenty written in a fit of ambition."
         ],
         scale: 0.8
     },
@@ -209,9 +209,9 @@ export const CREATURE_DEFINITIONS: Record<string, CreatureDefinition> = {
         loreTitle: 'Frostweaver',
         defaultClass: 'Mage',
         greetings: [
-            "Starlight refracted through ice prisms reveals the clearest paths forward.",
-            "Crystallize your thoughts into structured daily goals. Elegance in discipline.",
-            "The winter air cools the mind. Study quietly and weave your spells with care."
+            "Even a snowflake is merely water that took the trouble to organize itself properly.",
+            "A quiet winter study clears away three weeks of unnecessary dithering.",
+            "Steady hand, gentle pace—magic rather dislikes being shouted at."
         ],
         scale: 0.9
     },
@@ -223,9 +223,9 @@ export const CREATURE_DEFINITIONS: Record<string, CreatureDefinition> = {
         loreTitle: 'Polar guardian',
         defaultClass: 'Tank',
         greetings: [
-            "Brrr! Big fur coat, bigger shield! No freezing blizzard gets through my watch.",
-            "Huddle close if the dungeon gets chilly. We advance together as a team!",
-            "Warm hearts conquer cold mountains. Let's tackle today's challenges!"
+            "Blizzard? Nonsense—merely a brisk breeze with mild snow etiquette.",
+            "Do button your coat near the north bridge; my thick fur takes most of the draught.",
+            "Cold air wakes the mind nicely—provided someone remembered the woollen socks."
         ],
         scale: 1.1
     },
@@ -239,9 +239,9 @@ export const CREATURE_DEFINITIONS: Record<string, CreatureDefinition> = {
         loreTitle: 'Ether dynamo',
         defaultClass: 'Scout',
         greetings: [
-            "Zzzt! Static charge at maximum! Let's power up the airship harbor!",
-            "Speed, speed, speed! Momentum turns habits into a humming electric grid!",
-            "Don't wait around—zap those daily quests right now before the spark fades!"
+            "Terribly sorry about the static—shaking hands may lightly toast your pocket watch.",
+            "I've tried sprinting before tea; now I pace myself like a respectable tortoise.",
+            "Two honest sparks beat one theatrical bolt that lands in the duck pond."
         ],
         scale: 0.8
     },
@@ -253,9 +253,9 @@ export const CREATURE_DEFINITIONS: Record<string, CreatureDefinition> = {
         loreTitle: 'Storm striker',
         defaultClass: 'Tank',
         greetings: [
-            "Hahaha! Thunder rolls when we enter the battlefield! Ready to strike?",
-            "A sudden strike breaks any stalemate. Smash through your toughest habit first!",
-            "The storm clears the air. Charge straight into the challenge!"
+            "Right then—which dreary chore needs politely dismantling before elevenses?",
+            "Tackle the awkward task first; the rest of the morning feels like holiday afterward.",
+            "Nothing clears stuffy fog faster than stepping up cleanly—and dry boots."
         ],
         scale: 1.0
     },
@@ -267,9 +267,9 @@ export const CREATURE_DEFINITIONS: Record<string, CreatureDefinition> = {
         loreTitle: 'Arcane engineer',
         defaultClass: 'Mage',
         greetings: [
-            "Ether current measured at 240 volts of disciplined energy. Splendid.",
-            "Engineering an empire requires exact schematics and repeatable daily actions.",
-            "My coils hum in harmony with your streak. Efficiency is the truest art."
+            "Ether output reading precisely 240 volts of calm follow-through. Most satisfactory.",
+            "Empires rarely fail from lack of speeches—usually from loose bolts and skipped sleep.",
+            "My copper coils purr smoothly whenever you honour a plain routine."
         ],
         scale: 1.2
     },
@@ -281,9 +281,9 @@ export const CREATURE_DEFINITIONS: Record<string, CreatureDefinition> = {
         loreTitle: 'Cipher guardian',
         defaultClass: 'Tank',
         greetings: [
-            "Snap! You cracked Necrion's codex, didn't you? My armor is humming with ancient power!",
-            "Patience and thick scales, traveler. That's how we conquer daily habits.",
-            "Every habit is an unyielding stone in your fortress. Let's carve today's victories!"
+            "Those ledgers of Necrion's weren't cursed at all—just terribly cramped handwriting.",
+            "Thick scales and reasonable deadlines: that is the secret to centuries of composure.",
+            "Every small check-mark sets another stone safely inside the cipher vault."
         ],
         scale: 1.0
     },
@@ -297,9 +297,9 @@ export const CREATURE_DEFINITIONS: Record<string, CreatureDefinition> = {
         loreTitle: 'Sky scout',
         defaultClass: 'Scout',
         greetings: [
-            "The high winds call my name! I patrol the clouds for approaching Titan Wyrms.",
-            "Spread your wings early, traveler. The dawn horizon belongs to those who wake.",
-            "A dragon's roar starts with a single ember. Feed your ambition today."
+            "Whoever left the forge chimney draughty yesterday owes an ancient wyrm an apology.",
+            "The high clouds are clear—though I still maintain a nap atop warm soot is vastly under-rated.",
+            "A dragon rarely bothers to fly for less than five honest morning habits."
         ],
         scale: 1.2
     },
@@ -311,9 +311,9 @@ export const CREATURE_DEFINITIONS: Record<string, CreatureDefinition> = {
         loreTitle: 'Citadel warmage',
         defaultClass: 'Mage',
         greetings: [
-            "The inner sanctum braziers burn eternally, fueled by your quest milestones.",
-            "Sacred fire purges apathy and doubt. Step into the light of achievement.",
-            "Ancient dragon magic courses through Valoreth. Wield it with honor."
+            "The sanctum braziers glow nicely—no need to burn the library drapes proving a point.",
+            "Calm, measured flame outlasts frantic bonfires every season.",
+            "Ancient dragonfire prefers punctuality and dry tinder."
         ],
         scale: 1.2
     },
@@ -325,9 +325,9 @@ export const CREATURE_DEFINITIONS: Record<string, CreatureDefinition> = {
         loreTitle: 'Sewer master',
         defaultClass: 'Tank',
         greetings: [
-            "I am Valerion! Dragon Lord of Valoreth and overseer of the realm aqueducts.",
-            "A kingdom cannot stand if its sewers flood. True sovereignty tends to the plumbing!",
-            "Your persistence shakes the mountains, but make sure your pipe pressure is balanced!"
+            "I am Valerion! Dragon Lord of Valoreth and dutiful overseer of the realm aqueducts.",
+            "A kingdom cannot stand if its drains back up. True sovereignty tends to the plumbing!",
+            "Your streak shakes the mountains, yet kindly check the cistern valves before bedtime."
         ],
         scale: 1.3
     },
@@ -341,9 +341,9 @@ export const CREATURE_DEFINITIONS: Record<string, CreatureDefinition> = {
         loreTitle: 'Harbor scout',
         defaultClass: 'Scout',
         greetings: [
-            "Tide's in! The harbor docks are bustling with trading caravels from distant ports.",
-            "Keep your shell polished and your eyes on the horizon. Opportunity docks daily.",
-            "A steady glide beats a frantic splash every time."
+            "The skyship docks are orderly today—only one seagull tried to unionize the warehouse.",
+            "Keep your shell brushed and one eye on the wind sock. Opportunity docks gently.",
+            "An unhurried glide seldom collides with the pier."
         ],
         scale: 0.9
     },
@@ -355,9 +355,9 @@ export const CREATURE_DEFINITIONS: Record<string, CreatureDefinition> = {
         loreTitle: 'Aegis defender',
         defaultClass: 'Tank',
         greetings: [
-            "Rest now, hero. Build your strength with today's habits and try again.",
-            "Under my shell, you are safe from any storm. Slow and steady wins the race.",
-            "Patience, young champion. Great realms are protected by gentle persistence."
+            "Steady yourself, friend. A good shield knows when to march and when to lower its rim.",
+            "Beneath this carapace, urgent panics sound pleasantly muffled.",
+            "Gentleness paired with stubborn persistence rarely loses an argument with time."
         ],
         scale: 1.0
     },
@@ -369,9 +369,9 @@ export const CREATURE_DEFINITIONS: Record<string, CreatureDefinition> = {
         loreTitle: 'Ancient sage',
         defaultClass: 'Mage',
         greetings: [
-            "Three hundred years of walking taught me: moving 0.01 mph is still moving forward.",
-            "Ancient waters hold ancient wisdom. Read your scrolls, log your thoughts.",
-            "Do not rush the sunrise. Complete each habit with mindful grace."
+            "Three centuries of ambling confirmed it: 0.01 mph still reaches London eventually.",
+            "Do put the kettle on before attempting wisdom; hasty philosophy tastes sour.",
+            "Seven virtues are noble, yet knowing when to turn off the lamp is the eighth."
         ],
         scale: 1.2
     },
@@ -384,7 +384,11 @@ export const CREATURE_DEFINITIONS: Record<string, CreatureDefinition> = {
         type: 'monster',
         loreTitle: 'Abyssal drake',
         defaultClass: 'Tank',
-        greetings: ["I sleep... for now.", "You are worthy of my flames.", "The fire burns deep within."],
+        greetings: [
+            "If this concerns a chimney draught or an unpaid plumber's bill, speak quickly.",
+            "I didn't rise from the furnace merely to watch someone skip breakfast.",
+            "Warm embers, closed shutters, steady discipline—now that deserves respect."
+        ],
         scale: 1.3
     },
     '000': {
@@ -395,9 +399,9 @@ export const CREATURE_DEFINITIONS: Record<string, CreatureDefinition> = {
         loreTitle: 'Shadow scholar',
         defaultClass: 'Mage',
         greetings: [
-            "The shadows whisper ancient formulas. Focus is the master key.",
-            "Repetition hones the sharpest spells. Keep practicing.",
-            "Darkness falls, but knowledge illuminates the path."
+            "Kindly ignore the old crown marks on the cellar books—my scheduling ideas were admittedly dreadful.",
+            "Five modest daily routines keep one's soul vastly tidier than twenty desperate vows.",
+            "Between us, chamomile tea solved half the darkness I spent forty years lecturing about."
         ],
         scale: 1.0
     },
@@ -411,9 +415,9 @@ export const CREATURE_DEFINITIONS: Record<string, CreatureDefinition> = {
         loreTitle: 'Meadow artisan',
         defaultClass: 'Alchemist',
         greetings: [
-            "Baaa... the clover is so sweet today! Care for a handful of golden wool?",
-            "No hurry, no fuss. Munching grass and weaving banners one thread at a time.",
-            "Gentle meadows breed gentle hearts. Take a deep breath with me... baaa."
+            "Baaa... terribly sweet clover by the fence today. Must one hurry anywhere at all?",
+            "No fuss, no calendar alerts—merely chewing grass and supplying respectable knitwear.",
+            "You look remarkably tense, sovereign. Have you considered staring blankly at a buttercup?"
         ],
         scale: 0.85
     },
@@ -425,9 +429,9 @@ export const CREATURE_DEFINITIONS: Record<string, CreatureDefinition> = {
         loreTitle: 'Realm courier',
         defaultClass: 'Scout',
         greetings: [
-            "Neigh! The open steppe stretches before us! Let's gallop across the horizon!",
-            "Snort! Free spirit, wild wind, and unstoppable momentum! Ready to ride?",
-            "I can carry your message across the widest valley in the blink of an eye."
+            "Neigh! Saddle's brushed and hooves are tidy—say the word and we'll make the border by tea.",
+            "A brisk morning canter clears more gloom than six speeches about willpower.",
+            "Head held up, stride steady—unless someone leaves sugar cubes on the porch."
         ],
         scale: 1.25
     },
@@ -439,9 +443,9 @@ export const CREATURE_DEFINITIONS: Record<string, CreatureDefinition> = {
         loreTitle: 'Slide master',
         defaultClass: 'Scout',
         greetings: [
-            "Noot noot! Belly-sliding is the only true way to travel! Spare a fish?",
-            "Waddle, waddle, zooooom! Turn obstacles into clean ice glides!",
-            "Why walk when you can slide at top speed? Come race me across the pond!"
+            "I maintain that tobogganing in formal evening wear is both practical and dignified.",
+            "Twenty dry steps uphill, then a proper slide back down—balance in all things.",
+            "Notice the cravat? Found it by the canal bridge. Frankly suits me."
         ],
         scale: 0.70
     }

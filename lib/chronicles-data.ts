@@ -9,78 +9,78 @@ export interface Chapter {
 export const CHRONICLES_DATA: Chapter[] = [
     {
         id: 1,
-        title: "The Awakening",
-        description: "The Kingdom of Thrivehaven lay smothered in a choking dark mist. Castle Valoreth sat in ruins, its courtyard overgrown and its gates broken. Archmage Turtoisy looked upon the crumbling stones with sorrow: the mist was the exhalation of Necrion, an ancient shadow entity slumbering deep below that feeds on forgotten promises and abandoned disciplines. But when you finished your first daily task, a bright spark of Ether lit the air. Turtoisy smiled: every good habit you complete generates real energy to pierce Necrion's haze, clearing rubble and rebuilding the realm stone by stone.",
+        title: "Act I: The damp fog of Tuesday",
+        description: "Thrivehaven was not conquered by armies; it simply misplaced its keys. A wooly grey fog—what Archmage Turtoisy gravely calls The Unfinished—hung across Castle Valoreth's broken courtyard like an overdue piece of paperwork. Deep beneath the sealed vaults slumbered the old shadow left by King Necrion, feeding quietly on abandoned intentions. Yet the moment you ticked off your first real-world habit, a crisp golden ember of Ether snapped through the drizzle. Turtoisy peered over his spectacles and put the kettle on. 'Ah,' he murmured. 'So Ether answers real effort. One small promise kept clears one paving stone. Do try not to lose the rhythm before Friday.'",
         levelRequirement: 1,
         image: "/images/chronicles/chronicle_image_1.webp"
     },
     {
         id: 2,
-        title: "The First Companion",
-        description: "As the sun broke through the grey clouds, an Elemental Spirit stepped out from the woods. Drawn by your daily momentum, it joined your side as your pet. You learned the first rule of Thrivehaven magic: as your own real-life habits make you stronger, your companion absorbs your power to grow right alongside you.",
+        title: "The first witness",
+        description: "A fortnight of modest habits thinned the fog enough for an Elemental Companion to edge out from the hedgerow, sniff your freshly swept courtyard, and decide you might actually be reliable. Turtoisy chalked the First Law of Ether onto the library slate: Ether cannot be begged, bought, or wished into existence—it is distilled exclusively from real human follow-through. As your own daily routines strengthened you in the waking world, your companion drew off the spare current, growing beside you whenever you refused to hit snooze twice.",
         levelRequirement: 10,
         image: "/images/chronicles/chronicle_image_2.webp"
     },
     {
         id: 3,
-        title: "Laying the Foundations",
-        description: "With your companion helping, gold earned from your tasks funded the repair work. Rockie and Buldour helped haul heavy granite to patch the broken city gate. Each stone laid into the ramparts wasn't just physical mortar—it reignited ancient ward runes that held back Necrion's shadowy whispers. You dusted off the dungeon floor, fixed up the old bakery, and swept ash from the blacksmith forge. Life was returning to Thrivehaven.",
+        title: "Oddities beneath the mortar",
+        description: "With steady habit gold funding repairs, Rockie and Buldour hauled granite into the north gate—stopping occasionally to argue over whether pink daisies counted as structural masonry. Inside the old treasury, however, you swept away ash and uncovered two inconvenient clues: first, a rusted iron vent radiating suspiciously warm snores beneath the blacksmith chimney; second, King Necrion's own copper-bound ledger. Strange—its early ink was neat, almost eager. Necrion had not summoned monsters to Valoreth; he had once recorded a habit checklist twice as long as yours.",
         levelRequirement: 20,
         image: "/images/chronicles/chronicle_image_3.webp"
     },
     {
         id: 4,
-        title: "A Gathering of Citizens",
-        description: "News of your rebuilt town spread fast. Archmage Turtoisy opened ancient mythic cards, calling elemental mythics like Minotaur and Cyclops back home. They moved into your town, harvesting crops and collecting timber whenever you finished your daily routines.",
+        title: "A gathering of eccentrics",
+        description: "Word of dry roofs and punctual bakers travels rapidly in misty lands. Turtoisy unsealed ancient summoning cards, drawing stranded citizens home—minotaurs with unexpectedly delicate manners, water-dwelling scholars, and Valerion, who arrived unannounced and immediately declared himself Inspector of Aqueduct Pressure. Whenever you honored your daily routines, your citizens tilled fields and hauled timber with quiet pride. For a moment, rebuilding Thrivehaven seemed delightfully straightforward. Then came the frost.",
         levelRequirement: 30,
         image: "/images/chronicles/chronicle_image_4.webp"
     },
     {
         id: 5,
-        title: "The Frost Season",
-        description: "When cold winter days arrive over the kingdom, Icey and Blizzey gather near the warm hearth. During chilly seasons, lethargy threatens to take hold—the very complacency Necrion relies upon to snuff out human will. But through focused home habit tasks, you keep the fortress cozy and your streak fires roaring while frosty winds blow across the peaks.",
+        title: "Act II: The winter complacency",
+        description: "Winter arrived like an uninvited cousin who criticizes the heating. Icey and Blizzey stood watch in woolen scarves, insisting a blizzard was merely 'a brisk draught,' while The Unfinished crept back toward the shuttered bakery. Yet here the Second Law of Ether revealed its teeth: forcing your citizens through endless shifts without rest didn't multiply the sparks—it scorched them into brittle grey ash. Keeping the fortress warm meant lighting your daily streak fires cleanly, then actually stopping for tea when dusk fell.",
         levelRequirement: 40,
         image: "/images/chronicles/chronicle_image_5.webp"
     },
     {
         id: 6,
-        title: "The Iron Peaks Alliance",
-        description: "Queen Valandriel of the Sunspire Empire rode through your gates flanked by her royal Iron Peaks guard. Seeing your creatures evolve into mighty forms like Oaky and Seqoio powered by daily habits, she offered an imperial trade alliance, opening new mountain roads and secret potion recipes in the Alchemist Cauldron to unite against the gathering gloom.",
+        title: "Queen Valandriel's bargain",
+        description: "Queen Valandriel of the Sunspire Empire rode through your restored gates with brass lanterns and a dauntingly tidy parchment. Impressed by evolved companions like Oaky and Seqoio, she offered imperial trade roads and Apotheca recipes—in exchange for a strict 'Daily Quota of Virtue.' On the surface it was a triumph. Beneath the floorboards, however, you noticed her royal seal bore the same geometric border as King Necrion's abandoned ledger, and the warm vent under the blacksmith chimney began trembling in its sleep.",
         levelRequirement: 50,
         image: "/images/chronicles/chronicle_image_6.webp"
     },
     {
         id: 7,
-        title: "The Flourishing City",
-        description: "Thrivehaven was no longer a ruined outpost. Ignisio and Vulcana kept the Blacksmith forge burning day and night, while Flippur kept the water mills spinning. You replaced the old cobblestones, rebuilt the watchtowers, and turned Castle Valoreth into a safe stronghold.",
+        title: "Running too hot",
+        description: "Under Sunspire's relentless quotas, Thrivehaven glittered. Ignisio and Vulcana kept the forge roaring past midnight; Flippur ran the watermills until the gears whistled. Every rampart gleamed—yet Turtoisy quietly stopped smiling. The brighter the outer towers burned without pause, the thicker the soot pooled in the cellars. Citizens snapped at one another over missing spoons. In rushing to become 'Master' of every virtue at once, you were feeding the very pressure that had cracked Valoreth once before.",
         levelRequirement: 60,
         image: "/images/chronicles/chronicle_image_7.webp"
     },
     {
         id: 8,
-        title: "The Shadow's Edge",
-        description: "Every bright fire casts a shadow. Deep under the earth, the ancient enemy Necrion fully stirred, provoked by the brilliance of your restored citadel. Necrion hungers whenever people break their promises or give up on their goals, sending shadow tendrils toward the outer ramparts. Only your daily streak pyres and allied fellowships keep his darkness from breaching the gates.",
+        title: "The sealed gates",
+        description: "At sundown the black mist erupted—not from outer wastes, but upward through the castle drains, nearly choking Valerion's beloved pipes. Panic swept the square. Valandriel ordered the inner vault bolted shut and declared Necrion's shadow fiend had broken its chains, demanding double quotas to burn it back. Yet when the mist coiled around your watchtower, it carried no battle-roar—only a hollow whisper echoing every unfinished page in Necrion's ledger: 'Why couldn't you finish all twenty before noon?'",
         levelRequirement: 70,
         image: "/images/chronicles/chronicle_image_8.webp"
     },
     {
         id: 9,
-        title: "The Mythic Horizon",
-        description: "As Necrion's dark creatures attacked the gates, the sky opened up. Drawn by the sheer energy of your daily habits, the legendary dragon Drakon flew down and landed on the castle wall. With a blast of bright fire, Drakon joined your fight against the shadow army.",
+        title: "Act III: What slept under the grate",
+        description: "With the Sunspire seals groaning and Valandriel poised to abandon the city, you unlocked the cellar grate beneath the forge—and dropped straight into the Twist. Roused by spilled soot and an unbearable draft on his snout, the 'chimney vent' uncurled into Drakon, a thoroughly miffed ancient dragon who had been napping on the warm flagstones since Chapter 3. One irritated sneeze of clear white flame blew away the creeping soot-beasts—revealing not a cackling demon inside the vault, but a cramped oak study stacked high with crumpled, never-checked calendars.",
         levelRequirement: 80,
         image: "/images/chronicles/chronicle_image_9.webp"
     },
     {
         id: 10,
-        title: "Master of the Realm",
-        description: "You weren't just fixing old walls anymore, you were a true Leader. Your daily habits in the real world gave your kingdom the strength it needed to push Necrion's shadow beasts back into the dark pit.",
+        title: "The burnout king",
+        description: "King Necrion had never fallen to an outer darkness. Years ago, obsessed with perfecting Valoreth, he banned rest days, doubled his own vows each moon, and tried to force Ether faster than mortal willpower could bear—until his exhausted spirit shattered into the grey mist you spent ten chapters fighting. Standing before him in the ruined vault, you didn't strike with steel. You crossed off his impossible list of a hundred chores, handed him a modest five-habit slate and a mug of chamomile, and invited the old king back upstairs.",
         levelRequirement: 90,
         image: "/images/chronicles/chronicle_image_10.webp"
     },
     {
         id: 11,
-        title: "Epilogue: The Eternal Kingdom",
-        description: "Thrivehaven stands strong against the sky. Necrion's dark magic is gone, beaten by your daily consistency. The streets are clean, the citizens are safe, and Castle Valoreth is a proud fortress built one good habit at a time.",
+        title: "Epilogue: Shadow in spectacles",
+        description: "Thrivehaven stands cleanly against the morning sky, built not on frantic vows but on small promises you can actually keep on a rainy Wednesday. Necrion now wears spectacles in the Royal Library as Valoreth's sheepish 'Shadow scholar,' gently reminding over-ambitious knights to go to bed on time. Drakon insists the forge chimney remains his legal residence, Valerion maintains impeccable aqueduct pressure, and Castle Valoreth is yours—earned steadily, honestly, and with room left for tea.",
         levelRequirement: 100,
         image: "/images/chronicles/chronicle_image_11.webp"
     }
