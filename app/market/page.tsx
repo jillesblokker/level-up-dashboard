@@ -545,48 +545,48 @@ export default function MarketPage() {
       return {
         cleanTitle,
         image: '/images/packs/monthly-pack.jpg',
-        cardBorder: 'border-2 border-amber-500/50 hover:border-amber-400/90 shadow-[0_0_20px_rgba(245,158,11,0.25)] hover:shadow-[0_0_35px_rgba(245,158,11,0.45)]',
-        packBorder: 'border-amber-400/80 shadow-[0_10px_25px_rgba(245,158,11,0.4)]',
-        gradient: 'from-amber-950/30 via-zinc-900 to-zinc-900',
+        cardBorder: 'border border-amber-700/50 hover:border-amber-500/70 shadow-lg',
+        packBorder: 'border-amber-500/50 shadow-md',
+        gradient: 'from-amber-950/30 via-[#15100c] to-zinc-950',
         titleColor: 'text-amber-300',
         subColor: 'text-amber-400/80',
-        btnColor: 'bg-gradient-to-r from-amber-500 via-yellow-500 to-amber-600 hover:from-amber-400 hover:to-yellow-500 text-zinc-950 font-black shadow-amber-500/25',
+        btnColor: 'btn-primary-cta',
       };
     }
     if (typeId === 'free_mystery' || titleLower.includes('mystery')) {
       return {
         cleanTitle: cleanTitle.includes('Pack') ? cleanTitle : `${cleanTitle} Pack`,
         image: '/images/packs/mystery-pack.jpg',
-        cardBorder: 'border-2 border-purple-500/40 hover:border-purple-400/90 shadow-[0_0_20px_rgba(168,85,247,0.2)] hover:shadow-[0_0_35px_rgba(168,85,247,0.35)]',
-        packBorder: 'border-purple-400/80 shadow-[0_10px_25px_rgba(168,85,247,0.4)]',
-        gradient: 'from-purple-950/25 via-zinc-900 to-zinc-900',
+        cardBorder: 'border border-purple-700/40 hover:border-purple-500/60 shadow-lg',
+        packBorder: 'border-purple-500/40 shadow-md',
+        gradient: 'from-purple-950/25 via-[#15100c] to-zinc-950',
         titleColor: 'text-purple-300',
         subColor: 'text-purple-400/80',
-        btnColor: 'bg-gradient-to-r from-purple-600 via-purple-600 to-indigo-700 hover:from-purple-500 hover:to-indigo-600 text-white shadow-purple-950/50',
+        btnColor: 'btn-primary-cta',
       };
     }
     if (typeId === 'free_weekly' || titleLower.includes('weekly')) {
       return {
         cleanTitle,
         image: '/images/packs/weekly-pack.jpg',
-        cardBorder: 'border-2 border-blue-500/40 hover:border-blue-400/90 shadow-[0_0_20px_rgba(59,130,246,0.2)] hover:shadow-[0_0_35px_rgba(59,130,246,0.35)]',
-        packBorder: 'border-blue-400/80 shadow-[0_10px_25px_rgba(59,130,246,0.35)]',
-        gradient: 'from-blue-950/25 via-zinc-900 to-zinc-900',
+        cardBorder: 'border border-blue-700/40 hover:border-blue-500/60 shadow-lg',
+        packBorder: 'border-blue-500/40 shadow-md',
+        gradient: 'from-blue-950/25 via-[#15100c] to-zinc-950',
         titleColor: 'text-blue-300',
         subColor: 'text-blue-400/80',
-        btnColor: 'bg-gradient-to-r from-blue-600 via-blue-600 to-cyan-700 hover:from-blue-500 hover:to-cyan-600 text-white shadow-blue-950/50',
+        btnColor: 'btn-primary-cta',
       };
     }
     if (typeId === 'free_daily' || titleLower.includes('daily')) {
       return {
         cleanTitle,
         image: '/images/packs/daily-pack.jpg',
-        cardBorder: 'border-2 border-emerald-500/40 hover:border-emerald-400/90 shadow-[0_0_20px_rgba(16,185,129,0.2)] hover:shadow-[0_0_35px_rgba(16,185,129,0.35)]',
-        packBorder: 'border-emerald-400/80 shadow-[0_10px_25px_rgba(16,185,129,0.35)]',
-        gradient: 'from-emerald-950/25 via-zinc-900 to-zinc-900',
+        cardBorder: 'border border-emerald-700/40 hover:border-emerald-500/60 shadow-lg',
+        packBorder: 'border-emerald-500/40 shadow-md',
+        gradient: 'from-emerald-950/25 via-[#15100c] to-zinc-950',
         titleColor: 'text-emerald-300',
         subColor: 'text-emerald-400/80',
-        btnColor: 'bg-gradient-to-r from-emerald-600 via-emerald-600 to-teal-700 hover:from-emerald-500 hover:to-teal-600 text-white shadow-emerald-950/50',
+        btnColor: 'btn-primary-cta',
       };
     }
 
@@ -595,36 +595,36 @@ export default function MarketPage() {
       return {
         cleanTitle,
         image: '/images/packs/crown-pack.jpg',
-        cardBorder: 'border-2 border-amber-500/50 hover:border-amber-400 shadow-[0_0_20px_rgba(245,158,11,0.25)] hover:shadow-[0_0_35px_rgba(245,158,11,0.45)]',
-        packBorder: 'border-amber-400/80 shadow-[0_10px_25px_rgba(245,158,11,0.4)]',
-        gradient: 'from-amber-600/20 via-zinc-900 to-zinc-900',
+        cardBorder: 'border border-amber-700/50 hover:border-amber-500/70 shadow-lg',
+        packBorder: 'border-amber-500/50 shadow-md',
+        gradient: 'from-amber-950/30 via-[#15100c] to-zinc-950',
         titleColor: 'text-amber-300',
         subColor: 'text-amber-200/80',
-        btnColor: 'bg-gradient-to-r from-amber-500 via-yellow-500 to-amber-600 hover:from-amber-400 hover:to-yellow-500 text-zinc-950 font-black shadow-amber-500/25',
+        btnColor: 'btn-primary-cta',
       };
     }
     if (typeId === 'vault' || titleLower.includes('vault')) {
       return {
         cleanTitle,
         image: '/images/packs/vault-pack.jpg',
-        cardBorder: 'border-2 border-purple-500/50 hover:border-purple-400 shadow-[0_0_20px_rgba(168,85,247,0.2)] hover:shadow-[0_0_35px_rgba(168,85,247,0.4)]',
-        packBorder: 'border-purple-400/80 shadow-[0_10px_25px_rgba(168,85,247,0.4)]',
-        gradient: 'from-purple-600/20 via-zinc-900 to-zinc-900',
+        cardBorder: 'border border-purple-700/40 hover:border-purple-500/60 shadow-lg',
+        packBorder: 'border-purple-500/40 shadow-md',
+        gradient: 'from-purple-950/25 via-[#15100c] to-zinc-950',
         titleColor: 'text-purple-300',
         subColor: 'text-purple-200/80',
-        btnColor: 'bg-gradient-to-r from-purple-600 via-fuchsia-600 to-indigo-600 hover:from-purple-500 hover:to-fuchsia-500 text-white shadow-purple-600/30',
+        btnColor: 'btn-primary-cta',
       };
     }
     // Default Drift pack (Tier I)
     return {
       cleanTitle,
       image: '/images/packs/drift-pack.jpg',
-      cardBorder: 'border-2 border-cyan-500/40 hover:border-cyan-400 shadow-[0_0_20px_rgba(6,182,212,0.15)] hover:shadow-[0_0_30px_rgba(6,182,212,0.35)]',
-      packBorder: 'border-cyan-400/80 shadow-[0_10px_25px_rgba(6,182,212,0.3)]',
-      gradient: 'from-cyan-600/20 via-zinc-900 to-zinc-900',
+      cardBorder: 'border border-cyan-700/40 hover:border-cyan-500/60 shadow-lg',
+      packBorder: 'border-cyan-500/40 shadow-md',
+      gradient: 'from-cyan-950/25 via-[#15100c] to-zinc-950',
       titleColor: 'text-cyan-300',
       subColor: 'text-cyan-200/80',
-      btnColor: 'bg-gradient-to-r from-cyan-600 via-blue-600 to-indigo-600 hover:from-cyan-500 hover:to-blue-500 text-white shadow-cyan-600/30',
+      btnColor: 'btn-primary-cta',
     };
   };
 
@@ -683,29 +683,31 @@ export default function MarketPage() {
               </Button>
             </Link>
             <div>
-              <h1 className="text-lg font-bold font-medieval text-amber-300">Market & mystic bazaar</h1>
-              <p className="text-xs text-zinc-400 font-serif">Trade resources, claim chests & uncover cards</p>
+              <h1 className="text-lg font-bold font-medieval text-amber-300">Market</h1>
+              <p className="text-xs text-zinc-400 font-sans">Trade resources, claim chests & uncover cards</p>
             </div>
           </div>
 
           <div className="flex items-center gap-3 flex-wrap sm:flex-nowrap">
             {/* Gold balance pill */}
-            <div className="flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-amber-950/40 border border-amber-500/30 text-xs font-mono font-bold text-amber-300 shadow-inner">
-              <span>🪙</span>
+            <div className="flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-amber-950/40 border border-amber-500/30 text-xs font-mono tabular-nums font-bold text-amber-300 shadow-inner">
+              <Coins className="w-3.5 h-3.5 text-amber-400" />
               <span>{formatGold(goldBalance)} gold</span>
             </div>
             {/* Gems balance pill */}
-            <div className="flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-pink-950/40 border border-pink-500/30 text-xs font-mono font-bold text-pink-300 shadow-inner">
-              <span>💎</span>
+            <div className="flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-pink-950/40 border border-pink-500/30 text-xs font-mono tabular-nums font-bold text-pink-300 shadow-inner">
+              <Gem className="w-3.5 h-3.5 text-pink-400" />
               <span>{gemBalance} gems</span>
             </div>
             {/* Apotheca Glasshouse button */}
             <Button
               size="sm"
+              variant="outline"
               onClick={() => setApothecaOpen(true)}
-              className="bg-purple-950/90 border border-purple-500/60 text-purple-200 hover:bg-purple-900 text-xs px-3.5 py-2 rounded-xl font-serif flex items-center gap-2 shadow-lg shadow-purple-950/40 font-bold shrink-0"
+              className="bg-amber-950/50 border border-amber-500/40 text-amber-200 hover:bg-amber-900/50 text-xs px-3.5 py-2 rounded-xl flex items-center gap-2 font-bold shrink-0"
             >
-              <span>🧪 Apotheca glasshouse</span>
+              <Sparkles className="w-3.5 h-3.5 text-amber-300" />
+              <span>Apotheca glasshouse</span>
               <CollectibleRune
                 id="berkano_apotheca"
                 runeId="berkano"
@@ -714,8 +716,8 @@ export default function MarketPage() {
                 meaning="The birch goddess, botanical vitality & gentle healing"
                 className="text-emerald-400"
               />
-              <Badge className="bg-purple-500/30 text-purple-200 text-[9px] font-mono border-purple-400/40 ml-0.5">
-                Brew ready ✨
+              <Badge className="bg-amber-500/20 text-amber-200 text-[9px] font-mono border-amber-400/40 ml-0.5">
+                Brew ready
               </Badge>
             </Button>
           </div>
@@ -771,21 +773,21 @@ export default function MarketPage() {
               />
               <div className="absolute inset-0 bg-gradient-to-t from-black via-black/50 to-transparent" />
               <div className="p-6 relative z-10 space-y-2">
-                <Badge className="bg-emerald-600 text-black font-extrabold text-[9px] tracking-wider mb-1">
-                  ✨ Mystic bazaar • Cards of fate
+                <Badge className="bg-amber-950/90 border border-amber-500/40 text-amber-200 font-semibold text-[10px] tracking-wide mb-1">
+                  Mystic bazaar • Cards of fate
                 </Badge>
                 <h2 className="font-medieval text-2xl sm:text-4xl text-amber-300 tracking-wide drop-shadow-md">
                   Mystic bazaar
                 </h2>
-                <p className="text-xs sm:text-sm text-zinc-200 max-w-2xl leading-relaxed italic drop-shadow-sm">
-                  Find your destiny! Unlock daily mystic chests, collect mystery cards, and unlock legendary realm blueprint tiles.
+                <p className="text-xs sm:text-sm text-zinc-200 max-w-2xl leading-relaxed drop-shadow-sm">
+                  Unlock daily mystic chests, collect mystery cards, and unlock legendary realm blueprint tiles.
                 </p>
                 <div className="flex items-center gap-2 flex-wrap pt-1">
-                  <Badge className="bg-emerald-950/90 border border-emerald-500/50 text-emerald-300 text-[10px] font-mono font-bold px-2.5 py-1 backdrop-blur-sm">
-                    🎁 Mystic chests
+                  <Badge className="bg-emerald-950/90 border border-emerald-500/40 text-emerald-300 text-[10px] font-mono font-bold px-2.5 py-1 backdrop-blur-sm">
+                    Mystic chests
                   </Badge>
-                  <Badge className="bg-amber-950/90 border border-amber-500/50 text-amber-300 text-[10px] font-mono font-bold px-2.5 py-1 backdrop-blur-sm">
-                    🃏 Buy card packs
+                  <Badge className="bg-amber-950/90 border border-amber-500/40 text-amber-300 text-[10px] font-mono font-bold px-2.5 py-1 backdrop-blur-sm">
+                    Card packs
                   </Badge>
                 </div>
               </div>
@@ -910,7 +912,7 @@ export default function MarketPage() {
                                   </div>
 
                                   {group.count > 1 && (
-                                    <div className="absolute -top-2.5 -right-2.5 z-30 bg-gradient-to-r from-amber-400 via-yellow-400 to-amber-500 text-zinc-950 font-black text-xs px-2 py-0.5 rounded-full shadow-[0_0_15px_rgba(245,158,11,0.8)] border-2 border-white flex items-center gap-1">
+                                    <div className="absolute -top-2 -right-2 z-30 bg-amber-500 text-zinc-950 font-bold text-xs px-2 py-0.5 rounded-full shadow-md border border-amber-200 flex items-center gap-1 tabular-nums">
                                       <span>x{group.count}</span>
                                     </div>
                                   )}
@@ -925,11 +927,11 @@ export default function MarketPage() {
                             <CardFooter className="pt-2 pb-4 relative z-10">
                               <Button
                                 className={cn(
-                                  "w-full h-11 text-xs font-black tracking-wider rounded-xl shadow-lg transition-all duration-300 group-hover:brightness-110",
+                                  "w-full h-11 text-xs font-bold rounded-xl shadow-md transition-all",
                                   meta.btnColor
                                 )}
                               >
-                                {group.count > 1 ? `Unpack (x${group.count}) ✨` : "Unpack now ✨"}
+                                {group.count > 1 ? `Unpack (x${group.count})` : "Unpack now"}
                               </Button>
                             </CardFooter>
                           </Card>
@@ -944,7 +946,9 @@ export default function MarketPage() {
               <div className="lg:col-span-5 flex flex-col gap-4 bg-zinc-950/90 p-5 sm:p-6 rounded-2xl border border-amber-900/40 shadow-xl h-full">
                 <div className="flex flex-col flex-1 h-full">
                   <div className="flex items-center gap-3 mb-4 pb-3 border-b border-amber-900/30 shrink-0">
-                    <span className="text-2xl">🎁</span>
+                    <div className="w-9 h-9 rounded-xl bg-amber-950/60 border border-amber-500/35 flex items-center justify-center shrink-0">
+                      <Package className="w-4 h-4 text-amber-300" />
+                    </div>
                     <div>
                       <h3 className="text-xl font-bold text-amber-400 font-serif">Mystic chests</h3>
                       <p className="text-xs text-zinc-400">Daily and recurring free gifts</p>
@@ -999,37 +1003,37 @@ export default function MarketPage() {
 
                       const cardTheme = isDaily
                         ? {
-                            border: "border-emerald-500/35 hover:border-emerald-400/80 shadow-[0_0_15px_rgba(16,185,129,0.1)]",
-                            gradient: "from-emerald-950/25 via-zinc-900 to-zinc-900",
+                            border: "border-emerald-800/50 hover:border-emerald-500/60",
+                            gradient: "from-emerald-950/25 via-[#15100c] to-zinc-950",
                             title: "text-emerald-300",
                             sub: "text-emerald-400/80",
-                            btn: "bg-gradient-to-r from-emerald-600 to-teal-700 hover:from-emerald-500 hover:to-teal-600 text-white shadow-emerald-950/50",
+                            btn: "btn-primary-cta",
                             rarity: "uncommon" as const
                           }
                         : isMystery
                         ? {
-                            border: "border-purple-500/35 hover:border-purple-400/80 shadow-[0_0_15px_rgba(168,85,247,0.1)]",
-                            gradient: "from-purple-950/25 via-zinc-900 to-zinc-900",
+                            border: "border-purple-800/50 hover:border-purple-500/60",
+                            gradient: "from-purple-950/25 via-[#15100c] to-zinc-950",
                             title: "text-purple-300",
                             sub: "text-purple-400/80",
-                            btn: "bg-gradient-to-r from-purple-600 to-indigo-700 hover:from-purple-500 hover:to-indigo-600 text-white shadow-purple-950/50",
+                            btn: "btn-primary-cta",
                             rarity: "epic" as const
                           }
                         : isWeekly
                         ? {
-                            border: "border-blue-500/35 hover:border-blue-400/80 shadow-[0_0_15px_rgba(59,130,246,0.1)]",
-                            gradient: "from-blue-950/25 via-zinc-900 to-zinc-900",
+                            border: "border-blue-800/50 hover:border-blue-500/60",
+                            gradient: "from-blue-950/25 via-[#15100c] to-zinc-950",
                             title: "text-blue-300",
                             sub: "text-blue-400/80",
-                            btn: "bg-gradient-to-r from-blue-600 to-cyan-700 hover:from-blue-500 hover:to-cyan-600 text-white shadow-blue-950/50",
+                            btn: "btn-primary-cta",
                             rarity: "rare" as const
                           }
                         : {
-                            border: "border-amber-500/45 hover:border-amber-400/90 shadow-[0_0_18px_rgba(245,158,11,0.15)]",
-                            gradient: "from-amber-950/30 via-zinc-900 to-zinc-900",
+                            border: "border-amber-700/50 hover:border-amber-500/70",
+                            gradient: "from-amber-950/30 via-[#15100c] to-zinc-950",
                             title: "text-amber-300",
                             sub: "text-amber-400/80",
-                            btn: "bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-yellow-500 text-zinc-950 font-black shadow-amber-500/25",
+                            btn: "btn-primary-cta",
                             rarity: "legendary" as const
                           };
 
@@ -1103,7 +1107,9 @@ export default function MarketPage() {
             {/* BENTO ROW 2 — Paid Booster Card Packs */}
             <div className="space-y-4">
               <div className="flex items-center gap-3">
-                <span className="text-2xl">🪙</span>
+                <div className="w-9 h-9 rounded-xl bg-amber-950/60 border border-amber-500/35 flex items-center justify-center shrink-0">
+                  <Coins className="w-4 h-4 text-amber-300" />
+                </div>
                 <h3 className="text-2xl font-bold tracking-tight text-amber-300 font-serif">Buy card packs</h3>
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 items-stretch">
@@ -1113,13 +1119,13 @@ export default function MarketPage() {
                   const isVault = pack.id === 'vault';
                   
                   return (
-                    <Card key={pack.id} style={{ animationDelay: `${index * 75}ms`, animationFillMode: 'backwards' }} className={cn(
-                      "bg-zinc-900 transition-all duration-300 shadow-xl group flex flex-col justify-between relative overflow-hidden rounded-2xl",
+                    <Card key={pack.id} className={cn(
+                      "bg-zinc-950 transition-all duration-200 shadow-xl group flex flex-col justify-between relative overflow-hidden rounded-2xl border",
                       isCrown 
-                        ? "border-2 border-amber-500/50 hover:border-amber-400 shadow-[0_0_20px_rgba(245,158,11,0.25)]" 
+                        ? "border-amber-700/50 hover:border-amber-500/70" 
                         : isVault
-                        ? "border-2 border-purple-500/50 hover:border-purple-400 shadow-[0_0_20px_rgba(168,85,247,0.2)]"
-                        : "border-2 border-cyan-500/40 hover:border-cyan-400 shadow-[0_0_20px_rgba(6,182,212,0.15)]"
+                        ? "border-purple-700/40 hover:border-purple-500/60"
+                        : "border-cyan-700/40 hover:border-cyan-500/60"
                     )}>
                       <div className={cn(
                         "absolute inset-0 bg-gradient-to-b opacity-40 pointer-events-none",
@@ -1142,8 +1148,8 @@ export default function MarketPage() {
                         </CardHeader>
                         <CardContent className="text-center relative z-10 space-y-3 px-4">
                           <div className={cn(
-                            "relative w-32 h-44 sm:w-36 sm:h-48 mx-auto rounded-2xl overflow-hidden shadow-2xl border-2 transition-all duration-500 group-hover:scale-105 group-hover:rotate-1 group-hover:-translate-y-1",
-                            isCrown ? "border-amber-400/80 shadow-[0_10px_25px_rgba(245,158,11,0.4)]" : isVault ? "border-purple-400/80 shadow-[0_10px_25px_rgba(168,85,247,0.4)]" : "border-cyan-400/80 shadow-[0_10px_25px_rgba(6,182,212,0.3)]"
+                            "relative w-32 h-44 sm:w-36 sm:h-48 mx-auto rounded-2xl overflow-hidden shadow-lg border transition-transform duration-300 group-hover:scale-[1.03]",
+                            isCrown ? "border-amber-500/50" : isVault ? "border-purple-500/40" : "border-cyan-500/40"
                           )}>
                             <Image
                               src={packImg}
@@ -1162,12 +1168,12 @@ export default function MarketPage() {
                       </div>
                       <CardFooter className="relative z-10 pb-5 pt-2">
                         <Button 
-                          className="w-full h-12 text-sm font-serif font-bold tracking-wide rounded-xl shadow-lg transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed"
+                          className="btn-primary-cta w-full h-11 text-sm font-bold rounded-xl shadow-md transition-all disabled:opacity-50 disabled:cursor-not-allowed"
                           onClick={() => handleBuyPack(pack)}
                           disabled={(pack.currency === 'gems' ? gemBalance < pack.price : goldBalance < pack.price) || isProcessing}
                         >
                           {isProcessing ? "Processing..." : `Buy for ${pack.currency === 'gems' ? `${pack.price} gems` : `${formatGold(pack.price)} gold`}`} 
-                          {pack.currency === 'gems' ? <Gem className="w-4 h-4 ml-1.5 text-pink-300" /> : <Coins className="w-4 h-4 ml-1.5 text-yellow-300" />}
+                          {pack.currency === 'gems' ? <Gem className="w-4 h-4 ml-1.5 text-pink-200" /> : <Coins className="w-4 h-4 ml-1.5 text-amber-200" />}
                         </Button>
                       </CardFooter>
                     </Card>
@@ -1190,11 +1196,11 @@ export default function MarketPage() {
               />
               <div className="absolute inset-0 bg-gradient-to-t from-black via-black/50 to-transparent" />
               <div className="p-6 relative z-10 space-y-2">
-                <Badge className="bg-amber-600 text-black font-extrabold text-[9px] tracking-wider mb-1">
-                  ⚖️ ROYAL TRADE WAREHOUSE • MATERIAL COMMERCE
+                <Badge className="bg-amber-950/90 border border-amber-500/40 text-amber-200 font-semibold text-[10px] tracking-wide mb-1">
+                  Royal trade warehouse • Material commerce
                 </Badge>
                 <h2 className="font-medieval text-2xl sm:text-4xl text-amber-300 tracking-wide drop-shadow-md">
-                  Royal Material Exchange
+                  Royal material exchange
                 </h2>
                 <p className="text-xs sm:text-sm text-zinc-200 max-w-2xl leading-relaxed italic drop-shadow-sm">
                   Purchase essential construction timber, quarry stone, refined iron, and magical essences for kingdom realm building.

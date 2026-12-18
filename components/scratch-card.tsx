@@ -68,8 +68,6 @@ export function ScratchCard({ cardData, isRevealed, onReveal, isWinner, isPairMa
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const [revealed, setRevealed] = useState(isRevealed ?? false);
-  const [sparkles, setSparkles] = useState<Array<{ id: number; x: number; y: number }>>([]);
-  const sparkleIdRef = useRef(0);
   const isPointerDown = useRef(false);
   const lastPoint = useRef<{ x: number, y: number } | null>(null);
 
@@ -245,14 +243,8 @@ export function ScratchCard({ cardData, isRevealed, onReveal, isWinner, isPairMa
 
       lastPoint.current = currentPoint;
 
-      // Haptic feedback & subtle gold foil dust during active scratching
+      // Haptic feedback during active scratching
       if (Math.random() > 0.75) hapticScratch();
-      if (moveCounter % 3 === 0) {
-        const sid = ++sparkleIdRef.current;
-        const sx = currentPoint.x + (Math.random() - 0.5) * 18;
-        const sy = currentPoint.y + (Math.random() - 0.5) * 18;
-        setSparkles(prev => [...prev.slice(-7), { id: sid, x: sx, y: sy }]);
-      }
       
       moveCounter++;
       // Check true scratched percentage every 4 strokes
@@ -436,19 +428,6 @@ export function ScratchCard({ cardData, isRevealed, onReveal, isWinner, isPairMa
           <span className="text-[9px] sm:text-sm font-bold text-amber-100 mt-1 sm:mt-2 truncate w-full text-center">{cardData.variantLabel}</span>
           <span className="text-[8px] sm:text-xs font-bold mt-0.5 text-purple-300 capitalize truncate">{cardData.rarity}</span>
           <span className="mt-auto text-[11px] sm:text-lg font-bold font-mono tabular-nums text-amber-300">{cardData.price}g</span>
-        </div>
-      )}
-
-      {/* Gold Foil Dust Sparkles */}
-      {!revealed && sparkles.length > 0 && (
-        <div className="absolute inset-0 z-40 pointer-events-none overflow-hidden">
-          {sparkles.map(s => (
-            <span
-              key={s.id}
-              className="absolute w-1.5 h-1.5 rounded-full bg-amber-200 shadow-[0_0_6px_rgba(251,191,36,0.95)] animate-ping"
-              style={{ left: s.x, top: s.y, animationDuration: '450ms', animationIterationCount: 1 }}
-            />
-          ))}
         </div>
       )}
 
