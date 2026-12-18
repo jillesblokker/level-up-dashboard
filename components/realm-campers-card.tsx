@@ -122,47 +122,7 @@ export function RealmCampersCard() {
 
   const campersState = data || {
     date: new Date().toISOString().split("T")[0] || "",
-    campers: [
-      {
-        id: "camper-lyra",
-        name: "Lyra Moonwhisper",
-        title: "Astral scout",
-        avatar: "/images/character/hero-portrait.webp",
-        companionName: "Moonlight wolf",
-        companionAvatar: "/images/creatures/AstralWolf.webp",
-        habitsToday: 6,
-        streakDays: 8,
-        recentAchievement: "Conquered morning focus",
-        speech: "The early morning air clears the mind. Six habits checked off before sunrise!",
-        hasToastedToday: false,
-      },
-      {
-        id: "camper-torin",
-        name: "Torin Ironheart",
-        title: "Vanguard paladin",
-        avatar: "/images/character/warrior.webp",
-        companionName: "Armored bear",
-        companionAvatar: "/images/creatures/ArmoredBear.webp",
-        habitsToday: 5,
-        streakDays: 14,
-        recentAchievement: "Cleared dungeon floor 15",
-        speech: "Discipline is armor that never dulls. Rest well by the fire, friend.",
-        hasToastedToday: false,
-      },
-      {
-        id: "camper-elena",
-        name: "Elena Sunstrider",
-        title: "High apothecary",
-        avatar: "/images/character/mage.webp",
-        companionName: "Golden griffon",
-        companionAvatar: "/images/creatures/GoldenGriffon.webp",
-        habitsToday: 7,
-        streakDays: 9,
-        recentAchievement: "Brewed 3 master draughts",
-        speech: "Daily persistence compounds like ancient magic. Proud to visit your realm!",
-        hasToastedToday: false,
-      },
-    ],
+    campers: [],
     toastedCount: 0,
     maxToasts: 3,
     goldPerToast: 25,
@@ -217,7 +177,7 @@ export function RealmCampersCard() {
 
               {/* Campers Visiting Badge */}
               <div className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-black/70 border border-orange-500/40 text-[11px] font-mono text-orange-300 font-bold shadow-lg backdrop-blur-md">
-                <Flame className="w-3.5 h-3.5 text-orange-400 animate-bounce" style={{ animationDuration: "2.5s" }} />
+                <Flame className="w-3.5 h-3.5 text-orange-400" />
                 <span>{campers.length} campers resting</span>
               </div>
             </div>
@@ -379,24 +339,30 @@ export function RealmCampersCard() {
           {/* Right Column (4 cols): Campfire Hearth & Kingdom Buff */}
           <div className="lg:col-span-4 flex flex-col justify-between rounded-xl bg-zinc-900/60 border border-white/5 p-4 space-y-4">
             {/* Hearth Tile Visual Banner */}
-            <div className="relative h-28 w-full rounded-xl overflow-hidden border border-amber-900/40 bg-zinc-950 flex items-center justify-center group/tile shadow-inner">
+            <div className="relative h-28 w-full rounded-xl overflow-hidden border border-amber-500/30 bg-gradient-to-br from-amber-950/45 via-[#16100b] to-zinc-950 flex items-center justify-center group/tile shadow-sm">
+              <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_45%,rgba(245,158,11,0.16),transparent_70%)] pointer-events-none" />
               <NextImage
                 src="/images/kingdom-tiles/TravelerCamp.webp"
                 alt="Traveler camp"
                 fill
-                className="object-contain p-2 group-hover/tile:scale-105 transition-transform duration-500"
+                className="object-contain p-2 drop-shadow-[0_6px_14px_rgba(0,0,0,0.65)] group-hover/tile:scale-105 transition-transform duration-500"
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent pointer-events-none" />
-              <div className="absolute bottom-1.5 left-2 right-2 flex items-center justify-between text-[10px] font-mono text-amber-300 font-bold">
+              <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent pointer-events-none" />
+              <div className="absolute bottom-1.5 left-2.5 right-2.5 flex items-center justify-between text-[10px] font-mono text-amber-200 font-bold">
                 <span>Campfire hearth</span>
-                <span className="text-orange-400">🔥 Burning bright</span>
+                <span className="inline-flex items-center gap-1 text-orange-300">
+                  <Flame className="w-3 h-3 text-orange-400" />
+                  <span>Burning bright</span>
+                </span>
               </div>
             </div>
 
             {/* Hearth Camaraderie Buff */}
             <div className="p-3 rounded-xl bg-gradient-to-br from-amber-950/40 via-zinc-950 to-zinc-950 border border-amber-500/30 space-y-1.5 shadow-sm">
               <div className="flex items-center gap-2">
-                <span className="text-base">🍲</span>
+                <span className="w-5 h-5 rounded-md bg-amber-500/15 border border-amber-500/30 flex items-center justify-center shrink-0">
+                  <Sparkles className="w-3 h-3 text-amber-300" />
+                </span>
                 <h5 className="font-bold text-xs text-amber-200 font-serif">
                   Warm hearth bonus
                 </h5>

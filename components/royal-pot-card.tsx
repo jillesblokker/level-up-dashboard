@@ -12,7 +12,7 @@ import { AnimatedNumber } from "@/components/ui/animated-number";
 import { formatGold } from "@/lib/utils";
 import { hapticMedium, hapticHeavy } from "@/lib/haptics";
 import { toast } from "sonner";
-import { Crown, Sparkles, Clock, ShieldCheck, Trophy, HelpCircle, ArrowRight, CheckCircle2, Coins } from "lucide-react";
+import { Crown, Sparkles, Clock, ShieldCheck, Trophy, HelpCircle, ArrowRight, CheckCircle2, Coins, Target } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 interface Champion {
@@ -188,13 +188,7 @@ export function RoyalPotCard() {
       projectedTop5Gold: 223,
       projectedDividendGold: 248,
     },
-    top5: [
-      { id: "1", name: "Lyra Moonwhisper", avatar: "/images/creatures/AstralWolf.webp", habitsCount: 42, sharePercent: 25, projectedGold: 1118 },
-      { id: "2", name: "Torin Ironheart", avatar: "/images/creatures/ArmoredBear.webp", habitsCount: 36, sharePercent: 15, projectedGold: 671 },
-      { id: "3", name: "Elena Sunstrider", avatar: "/images/creatures/GoldenGriffon.webp", habitsCount: 30, sharePercent: 10, projectedGold: 447 },
-      { id: "4", name: "You", avatar: "/images/character/hero-portrait.webp", habitsCount: 12, sharePercent: 5, projectedGold: 223, isCurrentUser: true },
-      { id: "5", name: "Rowan Silverbranch", avatar: "/images/creatures/SpiritSprite.webp", habitsCount: 9, sharePercent: 5, projectedGold: 223 },
-    ],
+    top5: [],
   };
 
   const { userStats } = pot;
@@ -245,7 +239,7 @@ export function RoyalPotCard() {
 
               {/* Time Remaining Pill */}
               <div className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-black/70 border border-amber-500/40 text-[11px] font-mono text-amber-300 font-bold shadow-lg backdrop-blur-md">
-                <Clock className="w-3.5 h-3.5 text-amber-400 animate-spin" style={{ animationDuration: "8s" }} />
+                <Clock className="w-3.5 h-3.5 text-amber-400" />
                 <span>
                   {pot.daysRemaining}d {pot.hoursRemaining}h left
                 </span>
@@ -257,7 +251,7 @@ export function RoyalPotCard() {
               <div className="text-2xl sm:text-4xl font-extrabold text-white font-mono tracking-tight drop-shadow-[0_0_12px_rgba(245,158,11,0.5)]">
                 <AnimatedNumber value={pot.totalPotGold} formatFn={formatGold} />
               </div>
-              <span className="text-xs sm:text-sm text-amber-400 font-serif font-bold uppercase tracking-wider">
+              <span className="text-xs sm:text-sm text-amber-400 font-sans font-semibold tracking-wide">
                 gold in vault
               </span>
               <span className="hidden sm:inline-block text-[11px] text-zinc-400 font-sans ml-2">
@@ -272,15 +266,15 @@ export function RoyalPotCard() {
           {/* Left Column (7 cols): User status, pledge, and consistency dividend */}
           <div className="lg:col-span-7 flex flex-col justify-between gap-4">
             {/* Split Information Banner */}
-            <div className="p-3.5 rounded-xl bg-zinc-900/80 border border-amber-500/20 flex items-center justify-between gap-3 text-xs">
+            <div className="p-3.5 rounded-xl bg-gradient-to-br from-amber-950/35 via-zinc-950/90 to-zinc-950 border border-amber-500/25 flex items-center justify-between gap-3 text-xs shadow-sm">
               <div className="flex items-center gap-3">
-                <div className="relative w-12 h-12 rounded-xl bg-amber-950/40 border border-amber-500/30 flex items-center justify-center shrink-0 shadow-inner overflow-hidden">
+                <div className="relative w-12 h-12 rounded-xl bg-gradient-to-br from-amber-950/60 to-zinc-950 border border-amber-500/30 flex items-center justify-center shrink-0 shadow-inner overflow-hidden">
                   <NextImage
                     src="/images/items/artifacts/royal-pot-chest.webp"
                     alt="Royal pot chest"
                     width={44}
                     height={44}
-                    className="object-contain p-1 animate-pulse"
+                    className="object-contain p-1 drop-shadow-[0_4px_8px_rgba(0,0,0,0.6)]"
                   />
                 </div>
                 <div>
@@ -306,10 +300,17 @@ export function RoyalPotCard() {
             </div>
 
             {/* Consistency Goal: 15 Active Days */}
-            <div className="p-4 rounded-xl bg-zinc-900/60 border border-white/5 space-y-2.5">
+            <div className="p-4 rounded-xl bg-gradient-to-br from-amber-950/25 via-zinc-950/90 to-zinc-950 border border-amber-500/20 space-y-2.5 shadow-sm">
               <div className="flex items-center justify-between text-xs">
                 <div className="flex items-center gap-2">
-                  <span className="text-base">{userStats.isDividendEligible ? "🛡️" : "🎯"}</span>
+                  <span className={cn(
+                    "w-5 h-5 rounded-md border flex items-center justify-center shrink-0",
+                    userStats.isDividendEligible
+                      ? "bg-emerald-500/15 border-emerald-500/30 text-emerald-300"
+                      : "bg-amber-500/15 border-amber-500/30 text-amber-300"
+                  )}>
+                    {userStats.isDividendEligible ? <ShieldCheck className="w-3.5 h-3.5" /> : <Target className="w-3.5 h-3.5" />}
+                  </span>
                   <span className="font-bold text-white font-serif">
                     Monthly consistency dividend
                   </span>

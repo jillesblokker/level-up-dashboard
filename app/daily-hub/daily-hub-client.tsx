@@ -684,7 +684,7 @@ export function DailyHubClient() {
                                 <CardContent className="p-5 relative z-10 flex flex-col flex-1">
                                     <div>
                                         <div className="flex items-center justify-between mb-2">
-                                            <p className="text-xs text-purple-200/70 font-medium uppercase tracking-wider">Habits today</p>
+                                            <p className="text-xs text-purple-200/70 font-medium tracking-wide">Habits today</p>
                                             <span className="text-xl">⚔️</span>
                                         </div>
                                         <div className="flex items-baseline gap-2 mt-2">
@@ -705,7 +705,7 @@ export function DailyHubClient() {
                                 <CardContent className="p-5 relative z-10 flex flex-col flex-1">
                                     <div>
                                         <div className="flex items-center justify-between mb-2">
-                                            <p className="text-xs text-blue-200/70 font-medium uppercase tracking-wider">Level {stats.level}</p>
+                                            <p className="text-xs text-blue-200/70 font-medium tracking-wide">Level {stats.level}</p>
                                             {/* Avatar with circular ring */}
                                             <div className="relative h-10 w-10 flex items-center justify-center shrink-0">
                                                 <svg className="absolute inset-0 w-full h-full transform -rotate-90">
@@ -770,7 +770,7 @@ export function DailyHubClient() {
                                 <CardContent className="p-5 relative z-10 flex flex-col flex-1">
                                     <div>
                                         <div className="flex items-center justify-between mb-2">
-                                            <p className="text-xs text-yellow-200/70 font-medium uppercase tracking-wider">Treasury</p>
+                                            <p className="text-xs text-yellow-200/70 font-medium tracking-wide">Treasury</p>
                                             <div className="w-8 h-8 rounded-full bg-yellow-950 border border-yellow-700/50 flex items-center justify-center text-sm shadow-inner">
                                                 🪙
                                             </div>
@@ -868,7 +868,7 @@ export function DailyHubClient() {
                                             Your rival <strong className="text-purple-400">{rival.displayName}</strong> is only <strong className="text-yellow-400">{rival.xpDifference} XP</strong> ahead.
                                         </span>
                                     </div>
-                                    <span className="text-[10px] text-purple-300/80 font-bold uppercase tracking-wider bg-purple-950/40 px-2 py-0.5 rounded border border-purple-900/30 shrink-0">
+                                    <span className="text-[10px] text-purple-300/80 font-bold tracking-wide bg-purple-950/40 px-2 py-0.5 rounded border border-purple-900/30 shrink-0">
                                         Close the gap!
                                     </span>
                                 </div>
@@ -960,7 +960,7 @@ export function DailyHubClient() {
                                 {/* Active Perks List (if any active) */}
                                 {activePerks.length > 0 && (
                                     <div className="space-y-2 pt-1">
-                                        <div className="flex items-center justify-between text-[11px] font-mono text-amber-300 uppercase tracking-wider font-bold">
+                                        <div className="flex items-center justify-between text-[11px] font-mono text-amber-300 tracking-wide font-bold">
                                             <span>Active infusions</span>
                                             <span className="text-zinc-400">{activePerks.length} running</span>
                                         </div>
@@ -980,7 +980,7 @@ export function DailyHubClient() {
                                                             </div>
                                                         </div>
                                                         <div className="flex items-center gap-1 text-[10px] font-mono font-bold text-amber-300 bg-amber-950/60 border border-amber-500/30 px-2 py-0.5 rounded-full shrink-0">
-                                                            <Clock className="w-3 h-3 animate-spin duration-3000" />
+                                                            <Clock className="w-3 h-3" />
                                                             <span>{getPerkTimeRemaining(perk.expires_at)}</span>
                                                         </div>
                                                     </div>
@@ -996,7 +996,7 @@ export function DailyHubClient() {
                                 {/* Available Draughts list */}
                                 <div className="space-y-2 pt-1">
                                     <div className="flex items-center justify-between text-[11px] text-zinc-400 font-sans">
-                                        <span className="font-bold text-zinc-300 uppercase tracking-wider font-mono text-[10px]">
+                                        <span className="font-bold text-zinc-300 tracking-wide font-mono text-[10px]">
                                             {activePerks.length === 0 ? "Possible enhancements" : "Additional draughts"}
                                         </span>
                                         <span className="text-[10px] text-zinc-500 font-mono">Tap to activate</span>
