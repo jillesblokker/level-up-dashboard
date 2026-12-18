@@ -20,6 +20,7 @@ interface ScratchCardProps {
   isRevealed?: boolean;
   onReveal?: (cardId: string) => void;
   isWinner?: boolean;
+  isPairMatch?: boolean;
   fullscreen?: boolean;
 }
 
@@ -63,10 +64,12 @@ const calculateScratchedPercentage = (ctx: CanvasRenderingContext2D, width: numb
   }
 };
 
-export function ScratchCard({ cardData, isRevealed, onReveal, isWinner, fullscreen }: ScratchCardProps) {
+export function ScratchCard({ cardData, isRevealed, onReveal, isWinner, isPairMatch, fullscreen }: ScratchCardProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const [revealed, setRevealed] = useState(isRevealed ?? false);
+  const [sparkles, setSparkles] = useState<Array<{ id: number; x: number; y: number }>>([]);
+  const sparkleIdRef = useRef(0);
   const isPointerDown = useRef(false);
   const lastPoint = useRef<{ x: number, y: number } | null>(null);
 
@@ -101,33 +104,73 @@ export function ScratchCard({ cardData, isRevealed, onReveal, isWinner, fullscre
 
   const fillCoating = (ctx: CanvasRenderingContext2D, width: number, height: number) => {
     ctx.globalCompositeOperation = "source-over";
+
+    // Antique gilded gold/bronze foil gradient
     const gradient = ctx.createLinearGradient(0, 0, width, height);
-    gradient.addColorStop(0, "#f1f3f8");
-    gradient.addColorStop(0.18, "#aeb5c0");
-    gradient.addColorStop(0.44, "#dce0e7");
-    gradient.addColorStop(0.72, "#8f98a6");
-    gradient.addColorStop(1, "#edf0f5");
+    gradient.addColorStop(0, "#7c5316");
+    gradient.addColorStop(0.22, "#d8a846");
+    gradient.addColorStop(0.45, "#f5dc8e");
+    gradient.addColorStop(0.68, "#b07d24");
+    gradient.addColorStop(0.88, "#e3bc5b");
+    gradient.addColorStop(1, "#6b4410");
     ctx.fillStyle = gradient;
     ctx.fillRect(0, 0, width, height);
-    
-    // Add fine metallic texture
-    ctx.fillStyle = "rgba(0,0,0,0.05)";
-    for (let i = 0; i < 120; i++) {
-      ctx.fillRect(Math.random() * width, Math.random() * height, 2, 2);
-    }
-    
-    // Subtle border stamp
-    ctx.strokeStyle = "rgba(255,255,255,0.4)";
-    ctx.lineWidth = 2;
-    ctx.strokeRect(6, 6, width - 12, height - 12);
 
-    // Write centered sentence case text
-    ctx.fillStyle = "#6b7280";
-    const fontSize = Math.max(12, Math.floor(width * 0.11));
-    ctx.font = `bold ${fontSize}px sans-serif`;
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    ctx.fillText("Scratch", width / 2, height / 2);
+    // Subtle diagonal metallic sheen
+    const sheen = ctx.createLinearGradient(width * 0.1, 0, width * 0.9, height);
+    sheen.addColorStop(0, "rgba(255, 250, 220, 0)");
+    sheen.addColorStop(0.48, "rgba(255, 250, 220, 0.22)");
+    sheen.addColorStop(0.54, "rgba(255, 250, 220, 0)");
+    ctx.fillStyle = sheen;
+    ctx.fillRect(0, 0, width, height);
+
+    // Fine brushed foil grain
+    ctx.fillStyle = "rgba(45, 25, 5, 0.08)";
+    for (let i = 0; i < 140; i++) {
+      ctx.fillRect(Math.random() * width, Math.random() * height, 2, 1.5);
+    }
+
+    // Ornate double-line inner frame
+    const inset = Math.max(6, Math.floor(Math.min(width, height) * 0.055));
+    ctx.strokeStyle = "rgba(255, 245, 200, 0.45)";
+    ctx.lineWidth = 1.5;
+    ctx.strokeRect(inset, inset, width - inset * 2, height - inset * 2);
+
+    ctx.strokeStyle = "rgba(75, 42, 8, 0.35)";
+    ctx.lineWidth = 1;
+    ctx.strokeRect(inset + 4, inset + 4, width - (inset + 4) * 2, height - (inset + 4) * 2);
+
+    // Embossed center diamond crest (no text clutter)
+    const cx = width / 2;
+    const cy = height / 2;
+    const r = Math.max(14, Math.min(width, height) * 0.16);
+
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.strokeStyle = "rgba(75, 42, 8, 0.45)";
+    ctx.fillStyle = "rgba(255, 245, 200, 0.22)";
+    ctx.lineWidth = 1.5;
+
+    ctx.beginPath();
+    ctx.moveTo(0, -r);
+    ctx.lineTo(r * 0.72, 0);
+    ctx.lineTo(0, r);
+    ctx.lineTo(-r * 0.72, 0);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Inner four-point star glint
+    const ir = r * 0.45;
+    ctx.fillStyle = "rgba(255, 248, 220, 0.6)";
+    ctx.beginPath();
+    ctx.moveTo(0, -ir);
+    ctx.quadraticCurveTo(0, 0, ir, 0);
+    ctx.quadraticCurveTo(0, 0, 0, ir);
+    ctx.quadraticCurveTo(0, 0, -ir, 0);
+    ctx.quadraticCurveTo(0, 0, 0, -ir);
+    ctx.fill();
+    ctx.restore();
   };
 
   useEffect(() => {
@@ -158,8 +201,8 @@ export function ScratchCard({ cardData, isRevealed, onReveal, isWinner, fullscre
 
     fillCoating(ctx, width, height);
 
-    // Sizing brush for satisfying scratching
-    const brushRadius = Math.max(14, Math.min(width, height) * (fullscreen ? 0.09 : 0.12));
+    // Sizing brush for satisfying scratching (keeping 90% threshold intact)
+    const brushRadius = Math.max(16, Math.min(width, height) * (fullscreen ? 0.105 : 0.14));
 
     const getPointerPos = (e: MouseEvent | TouchEvent) => {
       const rect = canvas.getBoundingClientRect();
@@ -202,8 +245,14 @@ export function ScratchCard({ cardData, isRevealed, onReveal, isWinner, fullscre
 
       lastPoint.current = currentPoint;
 
-      // Haptic feedback during active scratching
+      // Haptic feedback & subtle gold foil dust during active scratching
       if (Math.random() > 0.75) hapticScratch();
+      if (moveCounter % 3 === 0) {
+        const sid = ++sparkleIdRef.current;
+        const sx = currentPoint.x + (Math.random() - 0.5) * 18;
+        const sy = currentPoint.y + (Math.random() - 0.5) * 18;
+        setSparkles(prev => [...prev.slice(-7), { id: sid, x: sx, y: sy }]);
+      }
       
       moveCounter++;
       // Check true scratched percentage every 4 strokes
@@ -305,20 +354,23 @@ export function ScratchCard({ cardData, isRevealed, onReveal, isWinner, fullscre
   const imagePath = hasImage ? `/images/Mythics/Mythic${cardData.number}${colorName}.webp?v=2` : null;
 
   const getRarityGlowClass = () => {
-    if (!revealed) return "ring-1 ring-white/10";
+    if (!revealed) return "ring-1 ring-amber-500/30 hover:ring-amber-400/60";
     if (isWinner) {
-      return "ring-2 sm:ring-4 ring-yellow-400 ring-offset-1 sm:ring-offset-2 ring-offset-black shadow-[0_0_22px_rgba(251,191,36,0.95)] animate-pulse";
+      return "ring-2 sm:ring-4 ring-yellow-400 ring-offset-1 sm:ring-offset-2 ring-offset-black shadow-[0_0_24px_rgba(251,191,36,0.9)]";
+    }
+    if (isPairMatch) {
+      return "ring-2 ring-amber-400/90 shadow-[0_0_18px_rgba(245,158,11,0.55)]";
     }
     
     const rarity = cardData.rarity.toLowerCase();
     if (rarity.includes('mythic')) {
-      return "ring-2 ring-amber-500 border border-yellow-300 shadow-[0_0_20px_rgba(245,158,11,0.85)] animate-pulse";
+      return "ring-2 ring-amber-500 border border-yellow-300 shadow-[0_0_20px_rgba(245,158,11,0.8)]";
     }
     if (rarity.includes('epic')) {
-      return "ring-2 ring-purple-500 shadow-[0_0_15px_rgba(168,85,247,0.65)]";
+      return "ring-2 ring-purple-500 shadow-[0_0_15px_rgba(168,85,247,0.6)]";
     }
     if (rarity.includes('rare')) {
-      return "ring-2 ring-blue-500 shadow-[0_0_12px_rgba(59,130,246,0.55)]";
+      return "ring-2 ring-blue-500 shadow-[0_0_12px_rgba(59,130,246,0.5)]";
     }
     return "ring-1 ring-zinc-700/60 shadow-[0_0_8px_rgba(113,113,122,0.35)]";
   };
@@ -329,22 +381,22 @@ export function ScratchCard({ cardData, isRevealed, onReveal, isWinner, fullscre
       role="region"
       aria-label={`Scratch card #${cardData.number}: ${cardData.variantLabel} (${cardData.rarity}). ${revealed ? 'Revealed reward' : 'Scratch to reveal'}`}
       className={cn(
-        "relative rounded-2xl overflow-hidden shadow-2xl select-none touch-none transition-all duration-300 border-2 border-amber-800/40 bg-zinc-950",
+        "relative rounded-2xl overflow-hidden shadow-2xl select-none touch-none transition-all duration-300 border-2 border-amber-700/50 bg-zinc-950",
         fullscreen
           ? "w-full h-full min-h-[340px] sm:min-h-[420px] max-w-none"
-          : "w-full aspect-[2/3] max-w-[125px] min-[390px]:max-w-[140px] sm:max-w-[170px] md:max-w-[210px] min-h-[160px] sm:min-h-[220px] md:min-h-[280px] hover:scale-[1.02] active:scale-95",
+          : "h-full aspect-[2/3] max-w-full hover:scale-[1.015]",
         getRarityGlowClass()
       )}
     >
       {/* Victory Unveil Particle Radial Flare */}
       {isWinner && (
-        <div className="absolute inset-0 bg-radial from-amber-400/30 via-transparent to-transparent blur-xl animate-pulse pointer-events-none z-20" />
+        <div className="absolute inset-0 bg-radial from-amber-400/25 via-transparent to-transparent blur-xl pointer-events-none z-20" />
       )}
 
-      {/* Layout-Safe Winner Banner Overlay */}
-      {revealed && isWinner && (
-        <div className="absolute top-2 inset-x-2 z-30 bg-amber-950/90 border border-amber-400 text-amber-300 text-[9px] font-medium py-1 px-1.5 rounded-lg text-center shadow-lg animate-in zoom-in-95 pointer-events-none truncate">
-          🎉 Winner uncovered!
+      {/* Subtle 2/3 Pair Match Pip (zero prose) */}
+      {revealed && isPairMatch && !isWinner && (
+        <div className="absolute top-1.5 right-1.5 z-40 bg-amber-500/90 text-zinc-950 text-[9px] font-mono tabular-nums font-bold px-1.5 py-0.5 rounded-full shadow-md pointer-events-none">
+          2/3
         </div>
       )}
 
@@ -361,38 +413,52 @@ export function ScratchCard({ cardData, isRevealed, onReveal, isWinner, fullscre
               unoptimized
             />
           </div>
-          <Image
-            src={imagePath}
-            alt={`Mythic card #${cardData.number}`}
-            fill
-            className="object-contain p-1.5 sm:p-2 relative z-10 drop-shadow-md"
-          />
-          {/* Overlay info */}
-          <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-zinc-950 via-zinc-950/90 to-transparent p-2 sm:p-3 flex flex-col justify-end h-2/3">
-            <span className="text-[8px] sm:text-[11px] font-serif font-bold text-amber-200 tracking-wider mb-0.5 truncate drop-shadow">{cardData.variantLabel}</span>
-            <span className="text-[7px] sm:text-[10px] font-bold text-purple-300 capitalize truncate">{cardData.rarity}</span>
-            <div className="flex justify-between items-center mt-1 pt-1 sm:mt-1.5 sm:pt-1.5 border-t border-amber-900/30">
-              <span className="text-[9px] sm:text-xs font-bold font-mono text-zinc-200 truncate">#{cardData.number}</span>
-              <span className="text-[9px] sm:text-xs font-bold font-mono text-amber-300 flex items-center gap-0.5 truncate">{cardData.price}🪙</span>
+          <div className="absolute inset-x-0 top-0 bottom-10 sm:bottom-12 z-10">
+            <Image
+              src={imagePath}
+              alt={`Mythic card #${cardData.number}`}
+              fill
+              className="object-contain p-1.5 sm:p-2 drop-shadow-md"
+            />
+          </div>
+          {/* Bottom scrim & label (z-20 so creature art never overlaps text) */}
+          <div className="absolute inset-x-0 bottom-0 z-20 bg-gradient-to-t from-zinc-950 via-zinc-950/95 to-transparent pt-5 pb-1.5 px-2 sm:pt-7 sm:pb-2 sm:px-2.5 flex flex-col justify-end">
+            <span className="text-[9px] sm:text-[11px] font-serif font-bold text-amber-200 leading-tight truncate drop-shadow">{cardData.variantLabel}</span>
+            <div className="flex justify-between items-center mt-0.5 pt-0.5 border-t border-amber-900/30 text-[8px] sm:text-[10px]">
+              <span className="font-medium text-purple-300 capitalize truncate">{cardData.rarity}</span>
+              <span className="font-bold font-mono tabular-nums text-amber-300 shrink-0 ml-1">#{cardData.number}</span>
             </div>
           </div>
         </div>
       ) : (
         <div className="absolute inset-0 flex flex-col items-center justify-center p-2.5 sm:p-4 bg-gradient-to-b from-amber-950/50 via-zinc-950 to-zinc-950 text-white">
           <span className="text-xl sm:text-3xl md:text-4xl font-serif font-bold text-amber-300 drop-shadow">{cardData.number}</span>
-          <span className="text-[9px] sm:text-sm font-bold text-amber-100 tracking-wider sm:tracking-widest mt-1 sm:mt-2 truncate w-full text-center">{cardData.variantLabel}</span>
+          <span className="text-[9px] sm:text-sm font-bold text-amber-100 mt-1 sm:mt-2 truncate w-full text-center">{cardData.variantLabel}</span>
           <span className="text-[8px] sm:text-xs font-bold mt-0.5 text-purple-300 capitalize truncate">{cardData.rarity}</span>
-          <span className="mt-auto text-[11px] sm:text-lg font-bold font-mono text-amber-300">{cardData.price} 🪙</span>
+          <span className="mt-auto text-[11px] sm:text-lg font-bold font-mono tabular-nums text-amber-300">{cardData.price}g</span>
         </div>
       )}
 
-      {/* Canvas Layer */}
+      {/* Gold Foil Dust Sparkles */}
+      {!revealed && sparkles.length > 0 && (
+        <div className="absolute inset-0 z-40 pointer-events-none overflow-hidden">
+          {sparkles.map(s => (
+            <span
+              key={s.id}
+              className="absolute w-1.5 h-1.5 rounded-full bg-amber-200 shadow-[0_0_6px_rgba(251,191,36,0.95)] animate-ping"
+              style={{ left: s.x, top: s.y, animationDuration: '450ms', animationIterationCount: 1 }}
+            />
+          ))}
+        </div>
+      )}
+
+      {/* Canvas Layer (z-30 so foil cleanly covers label scrim until scratched) */}
       <canvas 
         ref={canvasRef}
         aria-hidden="true"
         className={cn(
-          "absolute inset-0 w-full h-full z-10 transition-opacity duration-500 touch-none",
-          revealed ? "opacity-0 pointer-events-none" : "opacity-100 cursor-crosshair"
+          "absolute inset-0 w-full h-full z-30 transition-opacity duration-500 touch-none",
+          revealed ? "opacity-0 pointer-events-none" : "opacity-100 cursor-pointer"
         )}
         style={{ touchAction: 'none' }}
       />

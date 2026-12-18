@@ -39,6 +39,15 @@ export function PackOpeningModal({ packData, ownedPackId, onClose, onClaimed }: 
   const allScratched = revealedIds.size >= totalCards;
   const isWon = winnerCount >= 3 || allScratched;
 
+  // Track revealed pairs so 2/3 matching cards glow with pure visual tension
+  const revealedCountsByKey: Record<string, number> = {};
+  for (const card of cards) {
+    if (revealedIds.has(card.id)) {
+      const key = `${card.number}-${card.variantIndex}`;
+      revealedCountsByKey[key] = (revealedCountsByKey[key] || 0) + 1;
+    }
+  }
+
   // Responsively default to 3x3 grid on desktop and single card carousel on mobile
   useEffect(() => {
     const handleCheckMobile = () => {
@@ -139,47 +148,56 @@ export function PackOpeningModal({ packData, ownedPackId, onClose, onClaimed }: 
   const winnerCreatureName = winnerCard ? getMythicName(winnerCard.number, winnerCard.variantIndex) : 'Mythic card';
 
   return (
-    <div className="fixed inset-0 z-[999999] flex flex-col justify-between bg-zinc-950 p-3 sm:p-6 overflow-y-auto select-none min-h-dvh h-dvh max-h-dvh pt-[max(0.75rem,env(safe-area-inset-top))] pb-[max(1.25rem,env(safe-area-inset-bottom))]">
+    <div className="fixed inset-0 z-[999999] flex flex-col justify-between bg-zinc-950 px-3 py-2 sm:px-5 sm:py-3 overflow-hidden select-none min-h-dvh h-dvh max-h-dvh pt-[max(0.5rem,env(safe-area-inset-top))] pb-[max(0.75rem,env(safe-area-inset-bottom))]">
       {/* Background Radial Glow */}
       <div className="absolute inset-0 bg-radial from-amber-500/15 via-transparent to-transparent blur-3xl pointer-events-none" />
 
-      {/* Header Bar */}
-      <div className="w-full max-w-4xl mx-auto flex items-center justify-between gap-2 z-20 pb-2 border-b border-amber-900/40 shrink-0">
-        <div className="flex items-center gap-2 min-w-0 flex-1">
-          <Sparkles className="w-5 h-5 text-amber-400 shrink-0" />
-          <span className="font-serif font-bold text-amber-300 text-sm sm:text-base capitalize truncate">
-            {packData.title || "Mystery card pack"}
-          </span>
-          <span className="text-xs text-amber-500/70 font-medium hidden sm:inline shrink-0">
-            ({revealedIds.size} / {totalCards} scratched)
+      {/* Minimal Top Utility Bar — maximum room for cards */}
+      <div className="w-full max-w-4xl mx-auto flex items-center justify-between gap-2 z-20 shrink-0 h-9">
+        <div className="flex items-center gap-2">
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-950/50 border border-amber-500/30 text-[11px] font-mono tabular-nums font-bold text-amber-300">
+            <Sparkles className="w-3.5 h-3.5 text-amber-400" />
+            <span>{revealedIds.size} / {totalCards}</span>
           </span>
         </div>
 
-        <div className="flex items-center gap-2 shrink-0">
+        <div className="flex items-center gap-1.5 shrink-0">
+          {!allScratched && !isWon && (
+            <Button
+              size="sm"
+              variant="ghost"
+              onClick={handleScratchAll}
+              className="text-amber-300/90 hover:text-white bg-zinc-900/70 hover:bg-amber-950/60 border border-amber-500/25 text-[11px] font-medium px-2.5 h-8 rounded-full shrink-0"
+            >
+              Reveal all
+            </Button>
+          )}
+
           {/* View toggle (Grid vs Single) */}
           <Button
             size="sm"
             variant="ghost"
             onClick={() => setViewMode(viewMode === 'single' ? 'grid' : 'single')}
-            className="text-amber-300 hover:text-white bg-amber-950/60 hover:bg-amber-900 border border-amber-500/40 text-xs font-medium px-3 h-9 shrink-0"
+            className="text-amber-300 hover:text-white bg-amber-950/60 hover:bg-amber-900 border border-amber-500/35 text-[11px] font-medium px-2.5 h-8 rounded-full shrink-0"
+            title={viewMode === 'single' ? 'Grid view' : 'Single view'}
           >
-            <Grid className="w-3.5 h-3.5 mr-1" />
-            {viewMode === 'single' ? 'Grid view' : 'Single view'}
+            <Grid className="w-3.5 h-3.5 sm:mr-1" />
+            <span className="hidden sm:inline">{viewMode === 'single' ? 'Grid' : 'Single'}</span>
           </Button>
 
           <button 
             type="button"
             onClick={onClose}
-            className="p-2 bg-white/10 hover:bg-white/20 rounded-full text-white transition-colors cursor-pointer shrink-0 min-w-[36px] min-h-[36px] flex items-center justify-center"
-            title="Close unpacking modal"
+            className="p-1.5 bg-white/10 hover:bg-white/20 rounded-full text-white transition-colors cursor-pointer shrink-0 w-8 h-8 flex items-center justify-center"
+            title="Close"
           >
-            <X className="w-5 h-5" />
+            <X className="w-4 h-4" />
           </button>
         </div>
       </div>
 
       {/* Main Content Area */}
-      <div className="relative w-full max-w-4xl mx-auto flex-1 flex flex-col items-center justify-center my-2 z-10 min-h-0 overflow-y-auto">
+      <div className="relative w-full max-w-4xl mx-auto flex-1 flex flex-col items-center justify-center z-10 min-h-0 overflow-y-auto py-1">
         {/* =========================================================================
             END SCREEN / VICTORY SHOWCASE (When 3 matching cards found or pack won)
            ========================================================================= */}
@@ -261,31 +279,21 @@ export function PackOpeningModal({ packData, ownedPackId, onClose, onClaimed }: 
            ========================================================================= */}
         {(!isWon || showBoardOnEndScreen) && (
           <>
-            {/* Title & Instructions */}
-            <div className="text-center mb-3 space-y-0.5 shrink-0">
-              <h2 className="text-xl sm:text-3xl font-serif font-bold text-amber-400 drop-shadow-sm">
-                {isWon ? "Scratched mystery board" : "Scratch 3 matching cards to win"}
-              </h2>
-              <p className="text-xs text-zinc-400 font-medium">
-                {viewMode === 'single'
-                  ? `Scratching card ${activeCardIndex + 1} of ${totalCards}`
-                  : "Scratch cards to reveal 3 matching symbols and win"}
-              </p>
-            </div>
-
-            {/* DESKTOP / GRID VIEW: 3x3 GRID (Default on Desktop) */}
+            {/* DESKTOP / GRID VIEW: 3x3 GRID FITTED TO ONE VIEWPORT (Zero scrolling) */}
             {viewMode === 'grid' && (
-              <div className="flex flex-col items-center w-full my-auto space-y-3">
-                <div className="grid grid-cols-3 gap-2 sm:gap-4 md:gap-5 justify-items-center w-full max-w-[360px] sm:max-w-xl md:max-w-2xl mx-auto">
+              <div className="flex flex-col items-center justify-center w-full h-full min-h-0 gap-2">
+                <div className="grid grid-cols-3 grid-rows-3 gap-2 sm:gap-3.5 place-items-center h-full max-h-[820px] w-auto max-w-full aspect-[2/3] sm:aspect-[2/3] mx-auto py-1">
                   {cards.map((card: any) => {
                     const isWinnerMatching = isWon && card.isWinnerCard;
                     const isCardRevealed = revealedIds.has(card.id);
+                    const matchKey = `${card.number}-${card.variantIndex}`;
+                    const isPairMatch = !isWon && isCardRevealed && (revealedCountsByKey[matchKey] || 0) === 2;
                     return (
                       <div
                         key={card.id}
                         className={cn(
-                          "relative rounded-xl transition-all duration-300 p-0.5 w-full flex justify-center",
-                          isWinnerMatching && "ring-4 ring-amber-400 shadow-[0_0_30px_rgba(245,158,11,0.9)] scale-105"
+                          "relative rounded-2xl transition-all duration-300 h-full w-full flex items-center justify-center min-h-0",
+                          isWinnerMatching && "scale-[1.03]"
                         )}
                       >
                         <ScratchCard 
@@ -293,10 +301,11 @@ export function PackOpeningModal({ packData, ownedPackId, onClose, onClaimed }: 
                           isRevealed={isCardRevealed}
                           onReveal={handleReveal} 
                           isWinner={isWinnerMatching}
+                          isPairMatch={isPairMatch}
                         />
                         {isWinnerMatching && (
-                          <div className="absolute -top-2 -right-2 z-50 bg-amber-400 text-black p-1 rounded-full shadow-lg animate-pulse">
-                            <CheckCircle className="w-4 h-4" />
+                          <div className="absolute -top-1.5 -right-1.5 z-50 bg-amber-400 text-black p-1 rounded-full shadow-lg">
+                            <CheckCircle className="w-3.5 h-3.5" />
                           </div>
                         )}
                       </div>
@@ -309,7 +318,7 @@ export function PackOpeningModal({ packData, ownedPackId, onClose, onClaimed }: 
                     size="sm"
                     variant="outline"
                     onClick={() => setShowBoardOnEndScreen(false)}
-                    className="bg-amber-950/60 border-amber-500/40 text-amber-300 hover:bg-amber-900 text-xs font-medium px-4 h-8"
+                    className="bg-amber-950/60 border-amber-500/40 text-amber-300 hover:bg-amber-900 text-xs font-medium px-4 h-8 shrink-0"
                   >
                     Back to claimed creature
                   </Button>
@@ -319,15 +328,16 @@ export function PackOpeningModal({ packData, ownedPackId, onClose, onClaimed }: 
 
             {/* MOBILE / SINGLE CARD CAROUSEL VIEW (Default on Mobile) */}
             {viewMode === 'single' && (
-              <div className="flex flex-col items-center gap-4 w-full max-w-md my-auto">
+              <div className="flex flex-col items-center justify-center gap-3 w-full max-w-md h-full min-h-0">
                 {/* Single Scratch Card Container */}
-                <div className="relative w-full max-w-[270px] sm:max-w-[320px] aspect-[2/3] min-h-[340px] sm:min-h-[420px] rounded-2xl overflow-hidden border-4 border-amber-500/60 shadow-[0_0_40px_rgba(245,158,11,0.5)] bg-zinc-950 flex items-center justify-center p-1">
+                <div className="relative w-full max-w-[280px] sm:max-w-[340px] aspect-[2/3] max-h-[calc(100dvh-150px)] rounded-2xl overflow-hidden border-2 border-amber-500/60 shadow-[0_0_40px_rgba(245,158,11,0.4)] bg-zinc-950 flex items-center justify-center p-1">
                   <ScratchCard 
                     key={currentCard.id} 
                     cardData={currentCard} 
                     isRevealed={revealedIds.has(currentCard.id)}
                     onReveal={handleReveal} 
                     isWinner={isWon && currentCard.isWinnerCard}
+                    isPairMatch={!isWon && revealedIds.has(currentCard.id) && (revealedCountsByKey[`${currentCard.number}-${currentCard.variantIndex}`] || 0) === 2}
                     fullscreen={true}
                   />
                 </div>
@@ -383,18 +393,6 @@ export function PackOpeningModal({ packData, ownedPackId, onClose, onClaimed }: 
                   </Button>
                 </div>
               </div>
-            )}
-
-            {/* Quick Scratch All Button during active game */}
-            {!allScratched && !isWon && (
-              <Button
-                size="sm"
-                variant="ghost"
-                onClick={handleScratchAll}
-                className="text-xs text-amber-400/80 hover:text-amber-200 underline font-medium cursor-pointer mt-1"
-              >
-                ✨ Scratch all cards
-              </Button>
             )}
           </>
         )}
