@@ -32,10 +32,55 @@ interface KingdomTileItemProps {
 import { KINGDOM_TILES } from '@/lib/kingdom-tiles'
 import {
   KingdomSeason,
-  SEASON_THEMES,
   getSeasonalTileImageOverride,
   resolveKingdomSeason,
 } from '@/lib/kingdom-seasons'
+
+function getLocalTodayKey(now: Date): string {
+  const y = now.getFullYear();
+  const m = String(now.getMonth() + 1).padStart(2, '0');
+  const d = String(now.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+
+function getMinigameBadgeState(t: string): { badge: string; isClosed: boolean; formattedTimer?: string } {
+  if (typeof window === 'undefined') return { badge: '1/1', isClosed: false };
+  const now = new Date();
+  const today = getLocalTodayKey(now);
+  const midnight = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 0, 0, 0, 0);
+  const msRemaining = Math.max(0, midnight.getTime() - now.getTime());
+  const hours = Math.floor(msRemaining / (1000 * 60 * 60));
+  const minutes = Math.floor((msRemaining % (1000 * 60 * 60)) / (1000 * 60));
+  const timerStr = `⏳ ${hours}h ${minutes}m`;
+
+  const readDailyLimit = (key: string, maxCount: number) => {
+    try {
+      const storage = localStorage.getItem(key);
+      let data = storage ? JSON.parse(storage) : { date: today, count: 0 };
+      if (data.date !== today) data = { date: today, count: 0 };
+      const remaining = Math.max(0, maxCount - (data.count || 0));
+      return remaining <= 0
+        ? { badge: `0/${maxCount}`, isClosed: true, formattedTimer: timerStr }
+        : { badge: `${remaining}/${maxCount}`, isClosed: false };
+    } catch {
+      return { badge: `${maxCount}/${maxCount}`, isClosed: false };
+    }
+  };
+
+  if (t === 'dungeon' || t === 'dungeon-keep') return readDailyLimit('dungeon_daily_limit', 3);
+  if (t === 'plank-labyrinth' || t === 'labyrinth' || t === 'plank_labyrinth') return readDailyLimit('labyrinth_daily_limit', 1);
+  if (t === 'zen-garden' || t === 'zen_garden') return readDailyLimit('zen_daily_limit', 1);
+
+  if (t === 'fortune_teller' || t === 'fortune-teller') {
+    try {
+      const lastDrawDate = localStorage.getItem('tarot-last-draw-date');
+      if (lastDrawDate === today) return { badge: '0/1', isClosed: true, formattedTimer: timerStr };
+    } catch {}
+    return { badge: '1/1', isClosed: false };
+  }
+
+  return { badge: '1/1', isClosed: false };
+}
 
 const REDIRECT_TILES = [
   'daily-hub', 'dailyhub', 'daily_hub', 'quest-board', 'market', 'market-stalls',
@@ -76,7 +121,6 @@ export const KingdomTileItem = React.memo(({
   const season = seasonProp ?? resolveKingdomSeason(
     typeof window !== 'undefined' ? localStorage.getItem('active-seasonal-event-override') : null
   )
-  const seasonTheme = SEASON_THEMES[season]
 
   const [isNewlyPlaced, setIsNewlyPlaced] = useState(false)
   const prevTypeRef = useRef(tile.type)
@@ -158,10 +202,10 @@ export const KingdomTileItem = React.memo(({
       )}
       style={{ borderRadius: 0 }}
     >
-      {/* Shared grass ground underneath transparent tiles */}
+      {/* Shared grass/snow ground underneath transparent tiles */}
       {needsGroundBase && (
         <Image
-          src="/images/kingdom-tiles/Vacant.webp"
+          src={season === 'winter' ? "/images/kingdom-tiles/VacantSnow.webp" : "/images/kingdom-tiles/Vacant.webp"}
           alt="Ground"
           fill
           sizes="(max-width: 768px) 14vw, 8vw"
@@ -407,69 +451,6 @@ export const KingdomTileItem = React.memo(({
 
         if (isNonProducer) return null;
 
-        const getMinigameBadgeState = (t: string) => {
-          if (typeof window === 'undefined') return { badge: '1/1', isClosed: false };
-          const today = new Date().toISOString().split('T')[0];
-          const now = new Date();
-          const midnight = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 0, 0, 0, 0);
-          const msRemaining = Math.max(0, midnight.getTime() - now.getTime());
-          const hours = Math.floor(msRemaining / (1000 * 60 * 60));
-          const minutes = Math.floor((msRemaining % (1000 * 60 * 60)) / (1000 * 60));
-          const timerStr = `⏳ ${hours}h ${minutes}m`;
-
-          if (t === 'dungeon' || t === 'dungeon-keep') {
-            try {
-              const storage = localStorage.getItem('dungeon_daily_limit');
-              let data = storage ? JSON.parse(storage) : { date: today, count: 0 };
-              if (data.date !== today) data = { date: today, count: 0 };
-              const remaining = Math.max(0, 3 - (data.count || 0));
-              if (remaining <= 0) return { badge: '0/3', isClosed: true, formattedTimer: timerStr };
-              return { badge: `${remaining}/3`, isClosed: false };
-            } catch {
-              return { badge: '3/3', isClosed: false };
-            }
-          }
-
-          if (t === 'fortune_teller' || t === 'fortune-teller') {
-            try {
-              const lastDrawDate = localStorage.getItem('tarot-last-draw-date');
-              const drawnToday = lastDrawDate === today;
-              if (drawnToday) return { badge: '0/1', isClosed: true, formattedTimer: timerStr };
-              return { badge: '1/1', isClosed: false };
-            } catch {
-              return { badge: '1/1', isClosed: false };
-            }
-          }
-
-          if (t === 'plank-labyrinth' || t === 'labyrinth' || t === 'plank_labyrinth') {
-            try {
-              const storage = localStorage.getItem('labyrinth_daily_limit');
-              let data = storage ? JSON.parse(storage) : { date: today, count: 0 };
-              if (data.date !== today) data = { date: today, count: 0 };
-              const remaining = Math.max(0, 1 - (data.count || 0));
-              if (remaining <= 0) return { badge: '0/1', isClosed: true, formattedTimer: timerStr };
-              return { badge: `${remaining}/1`, isClosed: false };
-            } catch {
-              return { badge: '1/1', isClosed: false };
-            }
-          }
-
-          if (t === 'zen-garden' || t === 'zen_garden') {
-            try {
-              const storage = localStorage.getItem('zen_daily_limit');
-              let data = storage ? JSON.parse(storage) : { date: today, count: 0 };
-              if (data.date !== today) data = { date: today, count: 0 };
-              const remaining = Math.max(0, 1 - (data.count || 0));
-              if (remaining <= 0) return { badge: '0/1', isClosed: true, formattedTimer: timerStr };
-              return { badge: '1/1', isClosed: false };
-            } catch {
-              return { badge: '1/1', isClosed: false };
-            }
-          }
-
-          return { badge: '1/1', isClosed: false };
-        };
-
         if (type === 'dungeon' || type === 'dungeon-keep') {
           const state = getMinigameBadgeState(type);
           return (
@@ -551,69 +532,6 @@ export const KingdomTileItem = React.memo(({
           }
           
           if (!timer && !isMinigame) return null;
-
-          const getMinigameBadgeState = (t: string) => {
-            if (typeof window === 'undefined') return { badge: '1/1', isClosed: false };
-            const today = new Date().toISOString().split('T')[0];
-            const now = new Date();
-            const midnight = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 0, 0, 0, 0);
-            const msRemaining = Math.max(0, midnight.getTime() - now.getTime());
-            const hours = Math.floor(msRemaining / (1000 * 60 * 60));
-            const minutes = Math.floor((msRemaining % (1000 * 60 * 60)) / (1000 * 60));
-            const timerStr = `⏳ ${hours}h ${minutes}m`;
-
-            if (t === 'dungeon' || t === 'dungeon-keep') {
-              try {
-                const storage = localStorage.getItem('dungeon_daily_limit');
-                let data = storage ? JSON.parse(storage) : { date: today, count: 0 };
-                if (data.date !== today) data = { date: today, count: 0 };
-                const remaining = Math.max(0, 3 - (data.count || 0));
-                if (remaining <= 0) return { badge: '0/3', isClosed: true, formattedTimer: timerStr };
-                return { badge: `${remaining}/3`, isClosed: false };
-              } catch {
-                return { badge: '3/3', isClosed: false };
-              }
-            }
-
-            if (t === 'fortune_teller' || t === 'fortune-teller') {
-              try {
-                const lastDrawDate = localStorage.getItem('tarot-last-draw-date');
-                const drawnToday = lastDrawDate === today;
-                if (drawnToday) return { badge: '0/1', isClosed: true, formattedTimer: timerStr };
-                return { badge: '1/1', isClosed: false };
-              } catch {
-                return { badge: '1/1', isClosed: false };
-              }
-            }
-
-            if (t === 'plank-labyrinth' || t === 'labyrinth' || t === 'plank_labyrinth') {
-              try {
-                const storage = localStorage.getItem('labyrinth_daily_limit');
-                let data = storage ? JSON.parse(storage) : { date: today, count: 0 };
-                if (data.date !== today) data = { date: today, count: 0 };
-                const remaining = Math.max(0, 1 - (data.count || 0));
-                if (remaining <= 0) return { badge: '0/1', isClosed: true, formattedTimer: timerStr };
-                return { badge: `${remaining}/1`, isClosed: false };
-              } catch {
-                return { badge: '1/1', isClosed: false };
-              }
-            }
-
-            if (t === 'zen-garden' || t === 'zen_garden') {
-              try {
-                const storage = localStorage.getItem('zen_daily_limit');
-                let data = storage ? JSON.parse(storage) : { date: today, count: 0 };
-                if (data.date !== today) data = { date: today, count: 0 };
-                const remaining = Math.max(0, 1 - (data.count || 0));
-                if (remaining <= 0) return { badge: '0/1', isClosed: true, formattedTimer: timerStr };
-                return { badge: '1/1', isClosed: false };
-              } catch {
-                return { badge: '1/1', isClosed: false };
-              }
-            }
-
-            return { badge: '1/1', isClosed: false };
-          };
 
           // If ready: show the glowing Collect badge on both mobile and desktop (short 'Get' on mobile)
           if (isReady) {

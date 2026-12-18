@@ -787,41 +787,43 @@ function toValidUUID(str: string): string {
                                 updated_at: new Date().toISOString()
                             }, { onConflict: 'user_id,preference_key' });
 
-                        if (newCount % 3 === 0) {
+                        if (newCount % 2 === 0) {
                             const category = (quest.category || 'might').toLowerCase();
-                            
-                             const templates: Record<string, string[]> = {
-                                 might: [
-                                     "Working at the Blacksmith anvil alongside Ignisio, the leader forged iron wall braces for the north tower.",
-                                     "The leader completed a grueling obstacle course around Castle Valoreth, sharpening their combat reflexes and stamina.",
-                                     "A patrol through the wild outskirts of Thrivehaven tested the leader's endurance, keeping Necrion's beasts at bay."
-                                 ],
-                                 knowledge: [
-                                     "By helping Archmage Silvo organize ancient scrolls in the citadel library, the leader restored order to the archives.",
-                                     "The leader spent the evening observing stars from the high watchtower, drawing cosmic maps for the Airship crew.",
-                                     "A deep study of local flora expanded the leader's knowledge, discovering new elixir ingredients for the Alchemist Cauldron."
-                                 ],
-                                 honor: [
-                                     "Standing guard at the outer gates of Castle Valoreth, the leader protected wandering merchants arriving from Sunspire.",
-                                     "The leader assisted returning citizens with repairing the town fountain, earning the respect of the elders.",
-                                     "By helping town guards secure the gates of Castle Valoreth, the leader earned the respect of Queen Valandriel's envoys."
-                                 ],
-                                 castle: [
-                                     "With stone and mortar, the leader cleared the rubble of the north tower, reinforcing Castle Valoreth against winter storms.",
-                                     "The leader organized the granary storage chambers, ensuring the town's food supplies were locked and preserved.",
-                                     "The leader inspected the dungeon masonry, dusting off old floors and securing secret passages under the fortress."
-                                 ],
-                                 craft: [
-                                     "Sweeping away the ash from the blacksmith forge, the leader shaped raw ingots into sturdy tools for town craftsmen.",
-                                     "With seasoned oak planks and leather straps, the leader built cargo chests for the Airship Harbor's next expedition.",
-                                     "The leader drafted detailed blueprints for a new watermill, preparing wood planks for Flippur's waterway project."
-                                 ],
-                                 vitality: [
-                                     "Tending the herbal gardens alongside Seqoio, the leader gathered fresh roots to nourish the town's citizens.",
-                                     "A peaceful walk through the Whispering Canopy allowed the leader to center their mind and regain strength.",
-                                     "The leader prepared a warm soup of wild herbs by the hearth, soothing tired muscles after days of hard work."
-                                 ]
-                             };
+                            const questTitle = quest.name || 'daily discipline';
+
+                            const templates: Record<string, string[]> = {
+                                might: [
+                                    `After finishing "${questTitle}", you joined Ignisio at the Blacksmith anvil and forged iron wall braces for the north tower.`,
+                                    `Completing "${questTitle}" sharpened your endurance during combat drills around Castle Valoreth.`,
+                                ],
+                                knowledge: [
+                                    `With "${questTitle}" complete, Archmage Silvo shelved your latest scrolls and arcane notes inside the Royal Library.`,
+                                    `Fueled by finishing "${questTitle}", you charted new sky routes from the high Observatory for the Airship crew.`,
+                                ],
+                                honor: [
+                                    `True to your oath in "${questTitle}", you stood watch at the gates of Castle Valoreth and escorted merchants safely home.`,
+                                    `After completing "${questTitle}", you helped the townsfolk mend the town square fountain.`,
+                                ],
+                                castle: [
+                                    `Following "${questTitle}", stone and mortar were laid along the north battlements to keep Castle Valoreth strong.`,
+                                    `Your steady work on "${questTitle}" organized the granary stores ahead of the changing seasons.`,
+                                ],
+                                craft: [
+                                    `Completing "${questTitle}" stocked the workshop with fresh timber, leather straps, and cargo crates for the Airship Harbor.`,
+                                    `Inspired by finishing "${questTitle}", artisans drafted new blueprints for the kingdom's canals and mills.`,
+                                ],
+                                vitality: [
+                                    `After completing "${questTitle}", you gathered soothing herbs with Seqoio in the sanctuary gardens.`,
+                                    `Checking off "${questTitle}" restored calm strength along the sunlit paths of the Whispering Canopy.`,
+                                ],
+                                wellness: [
+                                    `By honoring "${questTitle}", fresh spring water and calm focus flowed through every district of Thrivehaven.`,
+                                    `Completing "${questTitle}" kept the sanctuary hearths warm and citizens' spirits steady.`,
+                                ],
+                                exploration: [
+                                    `Your step on "${questTitle}" pushed scouts further past the Frost Road, uncovering safe trails for realm travelers.`,
+                                ],
+                            };
 
                             const list = templates[category] || templates['might']!;
                             const content = list[Math.floor(Math.random() * list.length)]!;
@@ -854,7 +856,7 @@ function toValidUUID(str: string): string {
                                 id: `filler-${Date.now()}`,
                                 date: new Date().toISOString().split('T')[0],
                                 chapterId: activeChapterId,
-                                category: category.toUpperCase(),
+                                category: category.charAt(0).toUpperCase() + category.slice(1),
                                 content
                             };
 
@@ -863,10 +865,10 @@ function toValidUUID(str: string): string {
                                 .upsert({
                                     user_id: userId,
                                     preference_key: 'chronicle_filler_episodes',
-                                    preference_value: [...listEp, newEpisode],
+                                    preference_value: [...listEp.slice(-29), newEpisode],
                                     updated_at: new Date().toISOString()
                                 }, { onConflict: 'user_id,preference_key' });
-                            logger.debug('[Chronicle Hook] Added new filler episode.');
+                            logger.debug('[Chronicle Hook] Added personalized filler episode.');
                         }
                     }
                 } catch (err) {

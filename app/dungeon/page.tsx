@@ -1896,7 +1896,7 @@ export default function DungeonPage() {
                   <Button
                     variant="outline"
                     size="sm"
-                    onClick={() => router.push('/kingdom?tab=pets')}
+                    onClick={() => router.push('/character?tab=pets')}
                     className="border-amber-500/30 text-amber-300 hover:bg-amber-950/40 text-xs h-8 px-3 rounded-lg shrink-0"
                   >
                     Manage pets &rarr;

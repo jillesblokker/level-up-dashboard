@@ -22,15 +22,26 @@ import { getUserPreference, setUserPreference } from "@/lib/user-preferences-man
 
 interface ChroniclesCardProps {
     currentLevel: number
+    hideChronicleLink?: boolean
 }
 
-export function ChroniclesCard({ currentLevel }: ChroniclesCardProps) {
+interface ArchivedChampion {
+    month: string
+    winner: string
+    virtue: string
+    points?: string
+    title?: string
+    avatar?: string
+}
+
+export function ChroniclesCard({ currentLevel, hideChronicleLink = false }: ChroniclesCardProps) {
     // Determine the highest unlocked chapter based on level
     const latestUnlockedChapter = useMemo(() => getCurrentChapter(currentLevel), [currentLevel])
 
     // State for the currently viewed chapter (default to the latest unlocked)
     const [viewedChapterId, setViewedChapterId] = useState<string>(latestUnlockedChapter.id.toString())
     const [allFillerEpisodes, setAllFillerEpisodes] = useState<any[]>([])
+    const [archivedChampions, setArchivedChampions] = useState<ArchivedChampion[]>([])
     const [showFiller, setShowFiller] = useState<boolean>(true)
     const [imageErrorMap, setImageErrorMap] = useState<Record<string, boolean>>({})
     const [currentFeatIndex, setCurrentFeatIndex] = useState<number>(0)
@@ -38,9 +49,15 @@ export function ChroniclesCard({ currentLevel }: ChroniclesCardProps) {
     useEffect(() => {
         const loadPreferences = async () => {
             try {
-                const setting = await getUserPreference('enable_chronicle_filler')
+                const [setting, championsPref] = await Promise.all([
+                    getUserPreference('enable_chronicle_filler'),
+                    getUserPreference('hall_of_champions_archive'),
+                ])
                 if (setting !== null) {
                     setShowFiller(setting as boolean)
+                }
+                if (Array.isArray(championsPref)) {
+                    setArchivedChampions(championsPref)
                 }
             } catch (err) {
                 console.error(err)
@@ -74,25 +91,25 @@ export function ChroniclesCard({ currentLevel }: ChroniclesCardProps) {
         {
             id: 'feat-knowledge-red-tower',
             category: 'Knowledge',
-            date: new Date().toISOString(),
+            date: 'Realm lore',
             content: "By completing daily study routines, the Red Tower of the Royal Library in Castle Valoreth was rebuilt book by book. Archmage Turtoisy praised your diligence as ancient scrolls of alchemy and spellcraft were safely restored to the upper archives."
         },
         {
             id: 'feat-exploration-iron-peaks',
             category: 'Exploration',
-            date: new Date().toISOString(),
+            date: 'Realm lore',
             content: "Your relentless habit momentum cleared the mountain path. The ancient stone waypoints along the frost road to Iron Peaks were restored, allowing merchant caravans to travel safely between settlements."
         },
         {
             id: 'feat-might-granite-quarry',
-            category: 'Might & Defense',
-            date: new Date().toISOString(),
+            category: 'Might & defense',
+            date: 'Realm lore',
             content: "Heavy granite stones were hauled from the quarries of the Iron Peaks. Rockie and Buldour helped reinforce the main watchtowers of Thrivehaven against shadow beasts."
         },
         {
             id: 'feat-craft-apotheca-glasshouse',
-            category: 'Craft & Vitality',
-            date: new Date().toISOString(),
+            category: 'Craft & vitality',
+            date: 'Realm lore',
             content: "Craftsmen restored the Grand Apotheca glasshouse and the central market square, filling the town with fragrant herbs, fresh bread from the bakery, and gleaming elixirs."
         }
     ], [])
@@ -153,9 +170,11 @@ export function ChroniclesCard({ currentLevel }: ChroniclesCardProps) {
                         <span className="text-[10px] text-amber-400/60 font-serif italic hidden sm:inline">• Rebuilding Thrivehaven story arc</span>
                     </div>
                     <div className="flex items-center gap-3">
-                        <Link href="/tales" className="hidden sm:inline-flex items-center gap-1 text-[11px] font-mono text-amber-400 hover:text-amber-300 hover:underline">
-                            <span>Open tales & reflections →</span>
-                        </Link>
+                        {!hideChronicleLink && (
+                            <Link href="/chronicle" className="hidden sm:inline-flex items-center gap-1 text-[11px] font-mono text-amber-400 hover:text-amber-300 hover:underline">
+                                <span>Open chronicle &amp; reflections →</span>
+                            </Link>
+                        )}
                         <div className="flex items-center gap-1 text-amber-400/60 text-xs font-mono">
                             <Map className="w-3 h-3" />
                             <span>Level {currentLevel}</span>
@@ -408,37 +427,43 @@ export function ChroniclesCard({ currentLevel }: ChroniclesCardProps) {
                 <div className="mt-8 pt-6 border-t border-amber-900/40 space-y-3">
                     <div className="flex items-center justify-between">
                         <span className="text-xs font-bold text-amber-300 flex items-center gap-1.5 font-serif">
-                            👑 Hall of champions (legacy champions)
+                            👑 Hall of champions
                         </span>
-                        <span className="text-[10px] text-zinc-500 font-mono">Season winners</span>
+                        <span className="text-[10px] text-zinc-500 font-mono">Archived season winners</span>
                     </div>
 
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                        {[
-                            { month: 'July 2026', winner: 'Jilles', virtue: 'Knowledge & Might', points: '14,250 pts', title: 'Virtue Champion', avatar: '/images/creatures/Necrion.webp', border: 'border-amber-400 ring-2 ring-amber-400/80 shadow-[0_0_20px_rgba(245,158,11,0.6)]' },
-                            { month: 'June 2026', winner: 'Grand Architect', virtue: 'Castle & Craft', points: '12,800 pts', title: 'High Builder', avatar: '/images/creatures/EmberDrake.webp', border: 'border-purple-400 ring-2 ring-purple-400/80 shadow-[0_0_20px_rgba(168,85,247,0.6)]' }
-                        ].map((champion, idx) => (
-                            <div key={idx} className="p-3.5 rounded-xl bg-gradient-to-r from-zinc-950 via-amber-950/20 to-zinc-950 border border-amber-500/30 flex items-center gap-3 shadow-md hover:border-amber-500/50 transition-all">
-                                <div className={`relative w-11 h-11 rounded-full border-2 ${champion.border} shrink-0 overflow-hidden bg-zinc-900 animate-pulse`}>
-                                    <Image
-                                        src={champion.avatar}
-                                        alt={champion.winner}
-                                        fill
-                                        className="object-contain p-1"
-                                        unoptimized
-                                    />
-                                </div>
-                                <div className="min-w-0 flex-1">
-                                    <div className="flex items-center justify-between text-xs">
-                                        <span className="font-bold text-amber-100 font-serif truncate">{champion.winner}</span>
-                                        <span className="text-[9px] text-amber-400 font-mono font-bold bg-amber-950/60 px-1.5 py-0.5 rounded border border-amber-500/30">{champion.month}</span>
+                    {archivedChampions.length > 0 ? (
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            {archivedChampions.map((champion, idx) => (
+                                <div key={idx} className="p-3.5 rounded-xl bg-gradient-to-r from-zinc-950 via-amber-950/20 to-zinc-950 border border-amber-500/30 flex items-center gap-3 shadow-md hover:border-amber-500/50 transition-all">
+                                    <div className="relative w-11 h-11 rounded-full border-2 border-amber-400 shrink-0 overflow-hidden bg-zinc-900">
+                                        <Image
+                                            src={champion.avatar || '/images/creatures/EmberDrake.webp'}
+                                            alt={champion.winner}
+                                            fill
+                                            className="object-contain p-1"
+                                            unoptimized
+                                        />
                                     </div>
-                                    <p className="text-[10px] text-amber-300/90 italic truncate font-serif">{champion.title} • {champion.virtue}</p>
-                                    <span className="text-[9px] font-mono text-emerald-400 font-bold block mt-0.5">⚜️ {champion.points}</span>
+                                    <div className="min-w-0 flex-1">
+                                        <div className="flex items-center justify-between text-xs gap-2">
+                                            <span className="font-bold text-amber-100 font-serif truncate">{champion.winner}</span>
+                                            <span className="text-[9px] text-amber-400 font-mono font-bold bg-amber-950/60 px-1.5 py-0.5 rounded border border-amber-500/30 shrink-0">{champion.month}</span>
+                                        </div>
+                                        <p className="text-[10px] text-amber-300/90 italic truncate font-serif">{champion.title || 'Paragon of virtue'} • {champion.virtue}</p>
+                                        {champion.points && (
+                                            <span className="text-[9px] font-mono text-emerald-400 font-bold block mt-0.5">⚜️ {champion.points}</span>
+                                        )}
+                                    </div>
                                 </div>
-                            </div>
-                        ))}
-                    </div>
+                            ))}
+                        </div>
+                    ) : (
+                        <div className="p-4 rounded-xl bg-zinc-950/70 border border-amber-500/20 text-xs text-zinc-400 flex items-center justify-between gap-3">
+                            <span>Your first seasonal champion will be enshrined here when the current House Cup season concludes.</span>
+                            <span className="text-[10px] font-mono text-amber-400 shrink-0">Season active</span>
+                        </div>
+                    )}
                 </div>
             </CardContent>
         </Card>

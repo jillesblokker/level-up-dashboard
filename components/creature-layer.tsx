@@ -1,6 +1,7 @@
 import { logger } from "@/lib/logger";
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { CreatureDefinition, CREATURE_DEFINITIONS } from '@/lib/creature-mapping';
+import { isDistrictWorksiteMatch } from '@/lib/district-work';
 import { CreatureSprite } from './creature-sprite';
 import { Tile } from '@/types/tiles';
 import { useUser } from '@clerk/nextjs';
@@ -546,7 +547,7 @@ export function CreatureLayer({ grid, mapType, playerPosition, onCreatureClick }
             const toSpawn = capped.filter(c => !spawnedIds.has(c.id));
 
             toSpawn.forEach(c => {
-                const spawnPoint = findRandomSpawnPoint(grid, c.type);
+                const spawnPoint = findRandomSpawnPoint(grid, c.type, c.districtRole);
                 if (spawnPoint) {
                     next.push({
                         instanceId: `${c.id}-${Date.now()}-${Math.random()}`,
@@ -571,6 +572,39 @@ export function CreatureLayer({ grid, mapType, playerPosition, onCreatureClick }
             if (!def) return creature;
 
             const neighbors = getNeighbors(creature.position, grid);
+            const districtRole = 'districtRole' in def ? def.districtRole : undefined;
+            // Prioritize assigned district worksites & commute paths on the Kingdom map
+            if (districtRole && mapType === 'kingdom') {
+                const worksiteNeighbors = neighbors.filter(n => n.tile && isDistrictWorksiteMatch(n.tile.type, districtRole));
+                if (worksiteNeighbors.length > 0 && Math.random() < 0.75) {
+                    const chosen = worksiteNeighbors[Math.floor(Math.random() * worksiteNeighbors.length)]!;
+                    return {
+                        ...creature,
+                        position: { row: chosen.row, col: chosen.col },
+                        state: 'walking' as const
+                    };
+                }
+                const targetWorksite = findNearestDistrictWorksite(grid, creature.position, districtRole);
+                if (targetWorksite && !isDistrictWorksiteMatch(grid[creature.position.row]?.[creature.position.col]?.type, districtRole)) {
+                    const walkable = neighbors.filter(n => n.tile && (isDistrictWorksiteMatch(n.tile.type, districtRole) || isHabitatMatch(n.tile, def.type) || isCommutableTile(n.tile)));
+                    if (walkable.length > 0) {
+                        walkable.sort((a, b) => {
+                            const da = Math.abs(a.row - targetWorksite.row) + Math.abs(a.col - targetWorksite.col);
+                            const db = Math.abs(b.row - targetWorksite.row) + Math.abs(b.col - targetWorksite.col);
+                            return da - db;
+                        });
+                        if (Math.random() < 0.85) {
+                            const step = walkable[0]!;
+                            return {
+                                ...creature,
+                                position: { row: step.row, col: step.col },
+                                state: 'walking' as const
+                            };
+                        }
+                    }
+                }
+            }
+
             const validNeighbors = neighbors.filter(n => n.tile && isHabitatMatch(n.tile, def.type));
 
             if (validNeighbors.length > 0) {
@@ -1422,19 +1456,61 @@ export function CreatureLayer({ grid, mapType, playerPosition, onCreatureClick }
 
 // --- Helpers ---
 
-function findRandomSpawnPoint(grid: Tile[][], habitatType: string): { row: number; col: number } | null {
-    if (!grid) return null;
-    let validTiles: { row: number; col: number }[] = [];
+function isCommutableTile(tile: Tile): boolean {
+    const t = tile.type?.toLowerCase() || 'vacant';
+    return t === 'vacant' || t.includes('road') || t.includes('path') || t.includes('grass') || t.includes('cobble');
+}
 
-    // First pass: Try strict habitat match
+function findNearestDistrictWorksite(
+    grid: Tile[][],
+    origin: { row: number; col: number },
+    districtRole: Citizen['districtRole']
+): { row: number; col: number } | null {
+    if (!districtRole || !grid) return null;
+    let best: { row: number; col: number } | null = null;
+    let bestDist = Infinity;
     grid.forEach((row, r) => {
         if (!row) return;
         row.forEach((tile, c) => {
-            if (tile && isHabitatMatch(tile, habitatType)) {
-                validTiles.push({ row: r, col: c });
+            if (tile && isDistrictWorksiteMatch(tile.type, districtRole)) {
+                const dist = Math.abs(r - origin.row) + Math.abs(c - origin.col);
+                if (dist < bestDist) {
+                    bestDist = dist;
+                    best = { row: r, col: c };
+                }
             }
         });
     });
+    return best;
+}
+
+function findRandomSpawnPoint(grid: Tile[][], habitatType: string, districtRole?: Citizen['districtRole']): { row: number; col: number } | null {
+    if (!grid) return null;
+    let validTiles: { row: number; col: number }[] = [];
+
+    // Zeroeth pass: Spawn at matching district worksite if assigned
+    if (districtRole) {
+        grid.forEach((row, r) => {
+            if (!row) return;
+            row.forEach((tile, c) => {
+                if (tile && isDistrictWorksiteMatch(tile.type, districtRole)) {
+                    validTiles.push({ row: r, col: c });
+                }
+            });
+        });
+    }
+
+    // First pass: Try strict habitat match
+    if (validTiles.length === 0) {
+        grid.forEach((row, r) => {
+            if (!row) return;
+            row.forEach((tile, c) => {
+                if (tile && isHabitatMatch(tile, habitatType)) {
+                    validTiles.push({ row: r, col: c });
+                }
+            });
+        });
+    }
 
     // Second pass: If no tiles found, try 'vacant' or 'grass' as fallback for ANY creature
     // This ensures creatures appear even if their specific habitat isn't built yet

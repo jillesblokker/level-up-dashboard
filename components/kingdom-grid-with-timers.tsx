@@ -30,7 +30,8 @@ import {
 } from '@/lib/kingdom-seasons'
 import { useWeather } from '@/hooks/use-weather'
 import { TEXT_CONTENT } from '@/lib/text-content'
-import { formatFoodDisplayName } from '@/stores/citizensStore'
+import { formatFoodDisplayName, useCitizensStore } from '@/stores/citizensStore'
+import { getDistrictBonusForTile } from '@/lib/district-work'
 import { AnimatePresence, motion } from 'framer-motion'
 import { LuckyCelebration } from '@/components/lucky-celebration'
 import { checkAndUnlockTileQuests } from '@/lib/tile-quest-service'
@@ -154,6 +155,7 @@ export function KingdomGridWithTimers({
 }: KingdomGridWithTimersProps) {
   const { toast } = useToast()
   const router = useRouter()
+  const citizens = useCitizensStore(state => state.citizens)
   const { weather, getWeatherName, getWeatherDescription } = useWeather()
   const [tileTimers, setTileTimers] = useState<TileTimer[]>([])
   const [clientSkew, setClientSkew] = useState<number>(0)
@@ -2323,13 +2325,14 @@ export function KingdomGridWithTimers({
     let goldEarned = wasLucky ? kingdomTile.luckyGoldAmount : getRandomGold(...kingdomTile.normalGoldRange)
     const currentTier = (tile as any).level || 1;
     goldEarned = Math.floor(goldEarned * (1 + ((currentTier - 1) * 0.5)));
-    // Apply adjacency bonus
+    // Apply adjacency and district worker bonuses
     const adjacencyMultiplier = calculateAdjacencyBonus(x, y, kingdomTile.id);
+    const districtBonus = getDistrictBonusForTile(kingdomTile.id, citizens);
     const isTileAffectedByEvent = activeEvent && activeEvent.activeTileIds.includes(kingdomTile.id)
     if (isTileAffectedByEvent) {
-      goldEarned = Math.floor(goldEarned * activeEvent.goldMultiplier * adjacencyMultiplier)
+      goldEarned = Math.floor(goldEarned * activeEvent.goldMultiplier * adjacencyMultiplier * districtBonus.goldMultiplier)
     } else {
-      goldEarned = Math.floor(goldEarned * adjacencyMultiplier)
+      goldEarned = Math.floor(goldEarned * adjacencyMultiplier * districtBonus.goldMultiplier)
     }
     const baseExperience = wasLucky ? Math.ceil(goldEarned * 0.5) : Math.ceil(goldEarned * 0.3)
     const experienceAwarded = isTileAffectedByEvent
@@ -2387,6 +2390,10 @@ export function KingdomGridWithTimers({
     if (adjacencyMultiplier > 1) {
       const percent = Math.round((adjacencyMultiplier - 1) * 100);
       message += ` (Adjacency Bonus: +${percent}%)`;
+    }
+    if (districtBonus.bonusPercent > 0 && districtBonus.role) {
+      const workerNames = districtBonus.workers.slice(0, 3).map(w => w.name).join(', ');
+      message += ` (${districtBonus.role} crew: ${workerNames} +${districtBonus.bonusPercent}%)`;
     }
 
     // Show modal with rewards
@@ -2755,15 +2762,16 @@ export function KingdomGridWithTimers({
       const currentTier = (tile as any).level || 1;
       goldEarned = Math.floor(goldEarned * (1 + ((currentTier - 1) * 0.5)));
       const adjacencyMultiplier = calculateAdjacencyBonus(x, y, kingdomTile.id);
+      const districtBonus = getDistrictBonusForTile(kingdomTile.id, citizens);
       
       const isTileAffectedByEvent = activeEvent && activeEvent.activeTileIds.includes(kingdomTile.id);
       const healthVitality = getHealthVitalitySync();
       const taxMultiplier = getTaxMultiplier(healthVitality);
       
       if (isTileAffectedByEvent) {
-        goldEarned = Math.floor(goldEarned * activeEvent.goldMultiplier * adjacencyMultiplier * taxMultiplier);
+        goldEarned = Math.floor(goldEarned * activeEvent.goldMultiplier * adjacencyMultiplier * taxMultiplier * districtBonus.goldMultiplier);
       } else {
-        goldEarned = Math.floor(goldEarned * adjacencyMultiplier * taxMultiplier);
+        goldEarned = Math.floor(goldEarned * adjacencyMultiplier * taxMultiplier * districtBonus.goldMultiplier);
       }
 
       const baseExperience = wasLucky ? Math.ceil(goldEarned * 0.5) : Math.ceil(goldEarned * 0.3);

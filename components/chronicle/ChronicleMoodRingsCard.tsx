@@ -48,9 +48,9 @@ export function ChronicleMoodRingsCard({
   recentEntries = [],
 }: ChronicleMoodRingsCardProps) {
   const total = energizedCount + focusedCount + calmCount;
-  const energizedPct = total > 0 ? energizedCount / total : 0.65;
-  const focusedPct = total > 0 ? focusedCount / total : 0.25;
-  const calmPct = total > 0 ? calmCount / total : 0.10;
+  const energizedPct = total > 0 ? energizedCount / total : 0;
+  const focusedPct = total > 0 ? focusedCount / total : 0;
+  const calmPct = total > 0 ? calmCount / total : 0;
 
   const outerRing = ringProps(R_OUTER, energizedPct);
   const midRing = ringProps(R_MID, focusedPct);
@@ -58,7 +58,9 @@ export function ChronicleMoodRingsCard({
 
   // Dominant emotional tone
   const dominantMood =
-    energizedCount >= focusedCount && energizedCount >= calmCount
+    total === 0
+      ? { label: "No entries yet", icon: "🕯️", color: "text-zinc-400" }
+      : energizedCount >= focusedCount && energizedCount >= calmCount
       ? { label: "Energized", icon: "⚡", color: "text-amber-400" }
       : focusedCount >= calmCount
       ? { label: "Focused", icon: "🎯", color: "text-cyan-400" }

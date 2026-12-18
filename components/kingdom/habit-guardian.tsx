@@ -15,6 +15,8 @@ import Image from "next/image"
 import { fetchWithAuth } from "@/lib/fetchWithAuth";
 import { cn } from "@/lib/utils";
 import { CollectibleRune } from "@/components/runes/collectible-rune";
+import { useUser } from "@clerk/nextjs";
+import { useRealmInventory } from "@/hooks/use-realm-inventory";
 
 interface Quest {
   id: string
@@ -110,22 +112,55 @@ const GUARDIANS = [
       "Sunlight filters through the leaves. Take a long breath and smile.",
       "Your steady steps weave pure magic into every corner of the sanctuary."
     ]
+  },
+  {
+    id: 'grove-fox',
+    name: 'Grove Fox',
+    emoji: '🦊',
+    image: '/images/creatures/GroveFox.webp',
+    description: 'An agile woodland fox boosted by castle upkeep, honors, and outdoor exploration.',
+    focus: 'Exploration & Castle',
+    focusCategories: ['honor', 'castle', 'exploration'],
+    themeColor: 'from-amber-500/20 to-yellow-500/25 border-amber-500/30 text-amber-400',
+    perkIcon: '🦊',
+    lines: [
+      "Yip! I scouted the perimeter roads—every completed habit opens a new trail!",
+      "Quick paws, clear focus! Your daily consistency sharpens our kingdom's luck.",
+      "Nothing hides from a fox and a disciplined sovereign!"
+    ]
   }
 ];
 
 export function HabitGuardian({ favoritedQuests }: HabitGuardianProps) {
+  const { user } = useUser();
+  const { inventoryAsItems, updateTileQuantity } = useRealmInventory(user?.id, true);
   const [guardianState, setGuardianState] = useState<GuardianState | null>(null);
+  const [petAffections, setPetAffections] = useState<Record<string, number>>({});
   const [showPicker, setShowPicker] = useState(false);
   const [speechBubble, setSpeechBubble] = useState("");
   const [isCollecting, setIsCollecting] = useState(false);
+
+  const goldenAppleCount = inventoryAsItems
+    .filter((item) => item.id === 'golden_apple' || (item.type as string) === 'golden_apple' || item.id === 'material-apple')
+    .reduce((sum, item) => sum + (item.quantity || 1), 0);
+  const honeyedBerriesCount = inventoryAsItems
+    .filter((item) => item.id === 'honeyed_berries' || (item.type as string) === 'honeyed_berries' || item.id === 'material-berries')
+    .reduce((sum, item) => sum + (item.quantity || 1), 0);
+  const totalTreatCount = goldenAppleCount + honeyedBerriesCount;
 
   const activeGuardian = GUARDIANS.find(g => g.id === guardianState?.selectedId);
 
   const loadState = useCallback(async () => {
     try {
-      const state = await getUserPreference('habit_guardian_state') as any;
+      const [state, affectionsPref] = await Promise.all([
+        getUserPreference('habit_guardian_state') as Promise<any>,
+        getUserPreference('thrivehaven_pet_affections') as Promise<Record<string, number> | null>,
+      ]);
+      const safeAffections = affectionsPref && typeof affectionsPref === 'object' ? affectionsPref : {};
+      setPetAffections(safeAffections);
       if (state && state.selectedId) {
-        setGuardianState(state);
+        const syncedAffection = safeAffections[state.selectedId] ?? state.affection ?? 50;
+        setGuardianState({ ...state, affection: syncedAffection });
       } else {
         setGuardianState(null);
       }
@@ -136,6 +171,14 @@ export function HabitGuardian({ favoritedQuests }: HabitGuardianProps) {
 
   useEffect(() => {
     loadState();
+    const onAffectionUpdate = (e: Event) => {
+      const detail = (e as CustomEvent).detail;
+      if (!detail?.petId) return;
+      setPetAffections(prev => ({ ...prev, [detail.petId]: detail.affection }));
+      setGuardianState(prev => (prev && prev.selectedId === detail.petId ? { ...prev, affection: detail.affection } : prev));
+    };
+    window.addEventListener('pet-affection-update', onAffectionUpdate);
+    return () => window.removeEventListener('pet-affection-update', onAffectionUpdate);
   }, [loadState]);
 
   // Set up speech lines cycle with dynamic category habit reactions
@@ -320,28 +363,48 @@ export function HabitGuardian({ favoritedQuests }: HabitGuardianProps) {
   };
 
   const handleFeedTreat = async () => {
-    if (!guardianState) return;
-    const currentAffection = (guardianState as any).affection || 50;
+    if (!guardianState || !activeGuardian) return;
+    const currentAffection = petAffections[guardianState.selectedId] ?? (guardianState as any).affection ?? 50;
     if (currentAffection >= 100) {
       toast({
-        title: "❤️ Max affection reached",
-        description: `${activeGuardian?.name || 'Your companion'} is already at 100% affection and completely full!`,
+        title: "Max affection reached",
+        description: `${activeGuardian.name} is already at 100% affection and completely full.`,
+      });
+      return;
+    }
+    if (totalTreatCount <= 0) {
+      toast({
+        title: "No botanical treats in inventory",
+        description: "Harvest farms or visit the market for golden apples or honeyed berries.",
+        variant: "destructive",
       });
       return;
     }
     try {
+      const treatType = goldenAppleCount > 0 ? 'golden_apple' : 'honeyed_berries';
+      await updateTileQuantity(treatType as any, -1);
+
       const updatedAffection = Math.min(100, currentAffection + 10);
       const updatedState = {
         ...guardianState,
         affection: updatedAffection,
         experience: guardianState.experience + 25
       };
-      await setUserPreference('habit_guardian_state', updatedState);
+      const updatedAffections = {
+        ...petAffections,
+        [guardianState.selectedId]: updatedAffection,
+      };
+      await Promise.all([
+        setUserPreference('habit_guardian_state', updatedState),
+        setUserPreference('thrivehaven_pet_affections', updatedAffections),
+      ]);
+      setPetAffections(updatedAffections);
       setGuardianState(updatedState as any);
+      window.dispatchEvent(new CustomEvent('pet-affection-update', { detail: { petId: guardianState.selectedId, affection: updatedAffection } }));
 
       toast({
-        title: "🍎 Botanical treat fed",
-        description: `${activeGuardian?.name} loved the treat! Affection +10% (Now ${updatedAffection}%) & +25 companion exp!`,
+        title: "Botanical treat fed",
+        description: `${activeGuardian.name} loved the treat! Affection +10% (now ${updatedAffection}%) & +25 companion EXP.`,
       });
 
       const treatQuips = [
@@ -418,20 +481,29 @@ export function HabitGuardian({ favoritedQuests }: HabitGuardianProps) {
         <div className="flex flex-col md:flex-row items-center md:items-start gap-6 animate-in fade-in duration-500">
           
           {/* Avatar and speech area */}
-          <div className="flex flex-col items-center space-y-3 shrink-0 relative">
-            <div className="relative w-20 h-20 sm:w-24 sm:h-24 animate-bounce relative cursor-pointer flex items-center justify-center" style={{ animationDuration: '4s' }} title="Click to speak">
+          <div className="flex flex-col items-center space-y-2.5 shrink-0 relative">
+            <div
+              className={cn(
+                "relative w-20 h-20 sm:w-24 sm:h-24 rounded-2xl p-2 flex items-center justify-center border-2 cursor-pointer transition-all",
+                guardianState.level >= 10
+                  ? "border-purple-400/70 bg-gradient-to-br from-purple-950/60 via-zinc-950 to-amber-950/40 shadow-[0_0_24px_rgba(168,85,247,0.45)]"
+                  : guardianState.level >= 5
+                    ? "border-amber-400/70 bg-gradient-to-br from-amber-950/50 via-zinc-950 to-zinc-900 shadow-[0_0_18px_rgba(245,158,11,0.35)]"
+                    : "border-zinc-700 bg-zinc-950/90"
+              )}
+              title="Click to speak"
+            >
               {activeGuardian?.image && (
                 <Image
                   src={activeGuardian.image}
                   alt={activeGuardian.name}
                   fill
-                  className="object-contain filter drop-shadow-[0_0_16px_rgba(245,158,11,0.5)]"
+                  className="object-contain p-1.5 filter drop-shadow-[0_0_12px_rgba(245,158,11,0.4)]"
                   unoptimized
                 />
               )}
-              <span className="absolute -top-1 -right-1 flex h-3.5 w-3.5">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75"></span>
-                <span className="relative inline-flex rounded-full h-3.5 w-3.5 bg-amber-500"></span>
+              <span className="absolute -bottom-2 left-1/2 -translate-x-1/2 px-2 py-0.5 rounded-full text-[9px] font-mono font-bold border bg-zinc-950 text-amber-300 border-amber-500/40 whitespace-nowrap">
+                {guardianState.level >= 10 ? 'Elder' : guardianState.level >= 5 ? 'Evolved' : 'Hatchling'}
               </span>
             </div>
             <Button
@@ -494,14 +566,14 @@ export function HabitGuardian({ favoritedQuests }: HabitGuardianProps) {
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center justify-between">
                     <h5 className="font-bold text-[11px] tracking-wider text-amber-400">
-                      Level {guardianState.level} • {guardianState.level >= 10 ? 'Elder Mythic Form 🌌' : guardianState.level >= 5 ? 'Evolved Form ⚡' : 'Hatchling Form 🐣'}
+                      Level {guardianState.level} • {guardianState.level >= 10 ? 'Elder mythic form' : guardianState.level >= 5 ? 'Evolved form' : 'Hatchling form'}
                     </h5>
-                    <Badge className="bg-amber-600/30 border border-amber-400/40 text-amber-300 text-[9px] uppercase px-1.5 py-0.5">
-                      Dungeon Striker Active
+                    <Badge className="bg-amber-600/30 border border-amber-400/40 text-amber-300 text-[9px] px-1.5 py-0.5">
+                      Dungeon striker active
                     </Badge>
                   </div>
                   <p className="text-xs text-zinc-200 mt-1">
-                    Signature Skill: <span className="font-bold text-amber-300">{guardianState.level >= 10 ? 'Solar Supernova (+50 Team ATK)' : guardianState.level >= 5 ? 'Aura Surge (+25 Team ATK)' : 'Companion Blessing (+10 Team HP)'}</span>
+                    Signature skill: <span className="font-bold text-amber-300">{guardianState.level >= 10 ? 'Solar Supernova (+50 Team ATK)' : guardianState.level >= 5 ? 'Aura Surge (+25 Team ATK)' : 'Companion Blessing (+10 Team HP)'}</span>
                   </p>
                   <p className="text-[10px] text-zinc-500 mt-0.5">
                     Bounty: {50 + (guardianState.level * 10)}g + {1 + (guardianState.level >= 5 ? 1 : 0) + (guardianState.level >= 10 ? 1 : 0)} reagent{(1 + (guardianState.level >= 5 ? 1 : 0) + (guardianState.level >= 10 ? 1 : 0)) > 1 ? 's' : ''}
@@ -511,52 +583,38 @@ export function HabitGuardian({ favoritedQuests }: HabitGuardianProps) {
             )}
 
             {/* Botanical Treat Feeding & Affection Quick Action */}
-            <div className="flex items-center justify-between gap-3 p-3 bg-zinc-950/60 rounded-xl border border-white/5">
-              <div className="flex items-center gap-2">
-                <span className="text-xl">🍎</span>
-                <div>
-                  <div className="flex items-center gap-1.5">
-                    <span className="text-xs font-bold text-amber-200">Botanical Treat</span>
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3 bg-zinc-950/60 rounded-xl border border-white/5">
+              <div className="flex items-center gap-2 min-w-0">
+                <span className="text-xl shrink-0">🍎</span>
+                <div className="min-w-0">
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <span className="text-xs font-bold text-amber-200">Botanical treat</span>
                     <span className="text-[10px] font-mono font-bold text-amber-400">
-                      ❤️ {((guardianState as any).affection || 50)}%
+                      ❤️ {(petAffections[guardianState.selectedId] ?? (guardianState as any).affection ?? 50)}%
+                    </span>
+                    <span className="text-[10px] font-mono text-zinc-400">
+                      ({totalTreatCount} in bag)
                     </span>
                   </div>
-                  <p className="text-[10px] text-zinc-400">Feed daily treat to grant +10% affection & +25 Companion EXP boost!</p>
+                  <p className="text-[10px] text-zinc-400">Feed a golden apple or berry treat for +10% affection &amp; +25 companion EXP.</p>
                 </div>
               </div>
               <Button
                 onClick={handleFeedTreat}
-                disabled={((guardianState as any)?.affection || 50) >= 100}
+                disabled={((petAffections[guardianState.selectedId] ?? (guardianState as any)?.affection ?? 50) >= 100) || totalTreatCount <= 0}
                 size="sm"
                 className={cn(
-                  "font-bold text-xs px-3.5 h-8 rounded-lg shadow-md shrink-0 gap-1 font-serif",
-                  ((guardianState as any)?.affection || 50) >= 100
+                  "font-bold text-xs px-3.5 h-8 rounded-lg shadow-md shrink-0 gap-1 font-serif w-full sm:w-auto",
+                  ((petAffections[guardianState.selectedId] ?? (guardianState as any)?.affection ?? 50) >= 100) || totalTreatCount <= 0
                     ? "bg-zinc-800 text-zinc-500 cursor-not-allowed border border-zinc-700"
                     : "btn-rpg-emerald"
                 )}
               >
-                {((guardianState as any)?.affection || 50) >= 100 ? "❤️ Max affection" : "🍎 Feed treat"}
-              </Button>
-            </div>
-
-            {/* Treat Feeding Action Button */}
-            <div className="flex gap-2">
-              <Button
-                onClick={handleFeedTreat}
-                disabled={((guardianState as any)?.affection || 50) >= 100}
-                className={cn(
-                  "w-full font-serif font-bold text-xs py-2.5 rounded-xl flex items-center justify-center gap-2 shadow-md transition-all",
-                  ((guardianState as any)?.affection || 50) >= 100
-                    ? "bg-zinc-900 text-zinc-500 cursor-not-allowed border border-zinc-800"
-                    : "btn-rpg-emerald"
-                )}
-              >
-                <span>🍎</span>
-                <span>
-                  {((guardianState as any)?.affection || 50) >= 100
-                    ? "❤️ Companion fully fed (100% affection)"
-                    : "Feed botanical treat (+10% affection & +25 EXP)"}
-                </span>
+                {(petAffections[guardianState.selectedId] ?? (guardianState as any)?.affection ?? 50) >= 100
+                  ? "❤️ Max affection"
+                  : totalTreatCount <= 0
+                    ? "No treats owned"
+                    : "🍎 Feed treat"}
               </Button>
             </div>
 
@@ -602,12 +660,12 @@ export function HabitGuardian({ favoritedQuests }: HabitGuardianProps) {
           {showPicker && (
             <div className="absolute inset-0 bg-[#0f1115] p-6 z-20 flex flex-col justify-center animate-in fade-in duration-300">
               <div className="flex justify-between items-center pb-4 border-b border-white/5 mb-4">
-                <h4 className="font-cardo font-bold text-white text-sm">Choose Your Companion</h4>
+                <h4 className="font-cardo font-bold text-white text-sm">Choose your companion</h4>
                 <Button variant="ghost" size="sm" onClick={() => setShowPicker(false)} className="text-xs text-zinc-500 font-bold">
                   Close
                 </Button>
               </div>
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
                 {GUARDIANS.map(g => (
                   <div
                     key={g.id}

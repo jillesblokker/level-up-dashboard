@@ -15,6 +15,7 @@ import { Progress } from "@/components/ui/progress"
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog"
 
 import { useCitizensStore } from "@/stores/citizensStore"
+import { getCitizenImageSrc } from "@/components/kingdom/citizens-tab"
 import { getUserPreference, setUserPreference } from "@/lib/user-preferences-manager";
 import { getCharacterStats, addToCharacterStat } from "@/lib/character-stats-service";
 import { getInventory } from "@/lib/inventory-manager";
@@ -1724,7 +1725,7 @@ export function AirshipHarborTab() {
                         <div className="flex flex-col items-center">
                           <div className="w-12 h-12 rounded-full border-2 border-amber-400 bg-black/80 flex items-center justify-center p-0.5 shadow-inner relative">
                             <Image
-                              src={citizen.filename ? `/images/creatures/${citizen.filename.replace(/\.png$/i, '.webp')}` : `/images/creatures/${citizen.id}.webp`}
+                              src={getCitizenImageSrc(citizen)}
                               alt={citizen.name}
                               width={38}
                               height={38}
@@ -1763,7 +1764,7 @@ export function AirshipHarborTab() {
                         <div className="flex flex-col items-center">
                           <div className="w-12 h-12 rounded-full border-2 border-amber-400 bg-black/80 flex items-center justify-center p-0.5 shadow-inner relative">
                             <Image
-                              src={citizen.filename ? `/images/creatures/${citizen.filename.replace(/\.png$/i, '.webp')}` : `/images/creatures/${citizen.id}.webp`}
+                              src={getCitizenImageSrc(citizen)}
                               alt={citizen.name}
                               width={38}
                               height={38}
@@ -1802,7 +1803,7 @@ export function AirshipHarborTab() {
                         <div className="flex flex-col items-center">
                           <div className="w-12 h-12 rounded-full border-2 border-amber-400 bg-black/80 flex items-center justify-center p-0.5 shadow-inner relative">
                             <Image
-                              src={citizen.filename ? `/images/creatures/${citizen.filename.replace(/\.png$/i, '.webp')}` : `/images/creatures/${citizen.id}.webp`}
+                              src={getCitizenImageSrc(citizen)}
                               alt={citizen.name}
                               width={38}
                               height={38}
@@ -1858,7 +1859,7 @@ export function AirshipHarborTab() {
                             <div className="flex items-center gap-2 min-w-0">
                               <div className="w-7 h-7 rounded-lg bg-zinc-900 border border-white/10 flex items-center justify-center overflow-hidden shrink-0">
                                 <Image
-                                  src={c.filename ? `/images/creatures/${c.filename.replace(/\.png$/i, '.webp')}` : `/images/creatures/${c.id}.webp`}
+                                  src={getCitizenImageSrc(c)}
                                   alt={c.name}
                                   width={28}
                                   height={28}

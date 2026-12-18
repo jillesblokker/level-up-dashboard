@@ -76,17 +76,67 @@ export function resolveKingdomSeason(override?: string | null, date: Date = new 
   return 'autumn';
 }
 
+const WINTER_TILE_OVERRIDES: Record<string, string> = {
+  vacant: '/images/kingdom-tiles/VacantSnow.webp',
+  empty: '/images/kingdom-tiles/VacantSnow.webp',
+  grass: '/images/kingdom-tiles/VacantSnow.webp',
+  crossroad: '/images/kingdom-tiles/CrossroadSnow.webp',
+  straightroad: '/images/kingdom-tiles/StraightroadSnow.webp',
+  cornerroad: '/images/kingdom-tiles/CornerroadSnow.webp',
+  tsplitroad: '/images/kingdom-tiles/TsplitroadSnow.webp',
+  fountain: '/images/kingdom-tiles/WinterFountain.webp',
+  inn: '/images/kingdom-tiles/SnowyInn.webp',
+  house: '/images/kingdom-tiles/SnowyInn.webp',
+  tavern: '/images/kingdom-tiles/SnowyInn.webp',
+  monument: '/images/kingdom-tiles/IceSculpture.webp',
+  well: '/images/kingdom-tiles/WellSnow.webp',
+  sawmill: '/images/kingdom-tiles/SawmillSnow.webp',
+  lumber_mill: '/images/kingdom-tiles/SawmillSnow.webp',
+  blacksmith: '/images/kingdom-tiles/BlacksmithSnow.webp',
+  castle: '/images/kingdom-tiles/CastleSnow.webp',
+  library: '/images/kingdom-tiles/LibrarySnow.webp',
+  archery: '/images/kingdom-tiles/ArcherySnow.webp',
+  vegetables: '/images/kingdom-tiles/VegetablesSnow.webp',
+  farmland: '/images/kingdom-tiles/VegetablesSnow.webp',
+  'training-grounds': '/images/kingdom-tiles/TrainingGroundsSnow.webp',
+  training_grounds: '/images/kingdom-tiles/TrainingGroundsSnow.webp',
+  barracks: '/images/kingdom-tiles/TrainingGroundsSnow.webp',
+  'quest-board': '/images/kingdom-tiles/QuestBoardSnow.webp',
+  market: '/images/kingdom-tiles/MarketStallsSnow.webp',
+  'market-stalls': '/images/kingdom-tiles/MarketStallsSnow.webp',
+  pond: '/images/kingdom-tiles/PondSnow.webp',
+  jousting: '/images/kingdom-tiles/JoustingSnow.webp',
+  stable: '/images/kingdom-tiles/StableSnow.webp',
+  'stone-quarry': '/images/kingdom-tiles/StoneQuarrySnow.webp',
+  quarry: '/images/kingdom-tiles/StoneQuarrySnow.webp',
+  windmill: '/images/kingdom-tiles/WindmillSnow.webp',
+  mayor: '/images/kingdom-tiles/MayorSnow.webp',
+  'town-hall': '/images/kingdom-tiles/MayorSnow.webp',
+  town_hall: '/images/kingdom-tiles/MayorSnow.webp',
+  mansion: '/images/kingdom-tiles/MansionSnow.webp',
+  temple: '/images/kingdom-tiles/TempleSnow.webp',
+  wizard: '/images/kingdom-tiles/WizardSnow.webp',
+  grocery: '/images/kingdom-tiles/GrocerySnow.webp',
+  bakery: '/images/kingdom-tiles/BakerySnow.webp',
+  'daily-hub': '/images/kingdom-tiles/DailyhubSnow.webp',
+  dailyhub: '/images/kingdom-tiles/DailyhubSnow.webp',
+  daily_hub: '/images/kingdom-tiles/DailyhubSnow.webp',
+  airship_harbor: '/images/kingdom-tiles/Airship_harborSnow.webp',
+  'airship-harbor': '/images/kingdom-tiles/Airship_harborSnow.webp',
+  mystic_bazaar: '/images/kingdom-tiles/Mystic_bazaarSnow.webp',
+  observatory: '/images/kingdom-tiles/ObservatorySnow.webp',
+  housecup: '/images/kingdom-tiles/HousecupSnow.webp',
+  hall_of_champions: '/images/kingdom-tiles/Hall_of_championsSnow.webp',
+  titan_watchtower: '/images/kingdom-tiles/Titan_watchtowerSnow.webp',
+  'titan-watchtower': '/images/kingdom-tiles/Titan_watchtowerSnow.webp',
+};
+
 export function getSeasonalTileImageOverride(baseType: string, season: KingdomSeason): { src: string; isNativeSeasonArt: boolean } | null {
   const type = baseType.toLowerCase();
 
   if (season === 'winter') {
-    if (type === 'fountain') return { src: '/images/kingdom-tiles/WinterFountain.webp', isNativeSeasonArt: true };
-    if (type === 'inn' || type === 'house' || type === 'tavern') return { src: '/images/kingdom-tiles/SnowyInn.webp', isNativeSeasonArt: true };
-    if (type === 'monument') return { src: '/images/kingdom-tiles/IceSculpture.webp', isNativeSeasonArt: true };
-    if (type === 'crossroad') return { src: '/images/kingdom-tiles/CrossroadSnow.webp', isNativeSeasonArt: true };
-    if (type === 'straightroad') return { src: '/images/kingdom-tiles/StraightroadSnow.webp', isNativeSeasonArt: true };
-    if (type === 'cornerroad') return { src: '/images/kingdom-tiles/CornerroadSnow.webp', isNativeSeasonArt: true };
-    if (type === 'tsplitroad') return { src: '/images/kingdom-tiles/TsplitroadSnow.webp', isNativeSeasonArt: true };
+    const winterSrc = WINTER_TILE_OVERRIDES[type];
+    if (winterSrc) return { src: winterSrc, isNativeSeasonArt: true };
   }
 
   if (season === 'autumn') {

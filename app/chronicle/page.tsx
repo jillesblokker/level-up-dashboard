@@ -19,9 +19,14 @@ import { ReflectionsBookcase } from '@/components/chronicle/ReflectionsBookcase'
 import { cn } from '@/lib/utils'
 import { MonthlyReflectionDigestModal } from '@/components/chronicle/MonthlyReflectionDigestModal'
 import { CollectibleRune } from '@/components/runes/collectible-rune'
+import { ChroniclesCard } from '@/components/chronicles-card'
+import { getCharacterStats } from '@/lib/character-stats-service'
+import { unwrapApiResponse } from '@/lib/api-response-unwrapper'
 
 export default function ChroniclePage() {
     const [entries, setEntries] = useState<any[]>([])
+    const [playerLevel, setPlayerLevel] = useState<number>(1)
+    const [monthlyCategoryCounts, setMonthlyCategoryCounts] = useState<Record<string, number>>({})
     const [isLoading, setIsLoading] = useState(true)
     const [isJournalOpen, setIsJournalOpen] = useState(false)
     const [isArchivalOpen, setIsArchivalOpen] = useState(false)
@@ -63,6 +68,22 @@ export default function ChroniclePage() {
 
     useEffect(() => {
         loadEntries()
+        const stats = getCharacterStats();
+        if (stats?.level) {
+            setPlayerLevel(stats.level);
+        }
+
+        const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+        fetch('/api/chronicle/insights', tz ? { headers: { 'X-Timezone': tz } } : {})
+            .then((res) => (res.ok ? res.json() : null))
+            .then((raw) => {
+                if (!raw) return;
+                const data = unwrapApiResponse<{ monthlyCategoryCounts?: Record<string, number> }>(raw);
+                if (data?.monthlyCategoryCounts) {
+                    setMonthlyCategoryCounts(data.monthlyCategoryCounts);
+                }
+            })
+            .catch(() => {});
     }, [])
 
     const handleEdit = (entry: any) => {
@@ -106,9 +127,9 @@ export default function ChroniclePage() {
     const calmCount = entries.filter(e => isEntryMatchingMood(e, 'calm')).length;
     const totalWithMood = energizedCount + focusedCount + calmCount;
 
-    const energizedPct = totalWithMood > 0 ? Math.round((energizedCount / totalWithMood) * 100) : 65;
-    const focusedPct = totalWithMood > 0 ? Math.round((focusedCount / totalWithMood) * 100) : 25;
-    const calmPct = totalWithMood > 0 ? Math.max(0, 100 - energizedPct - focusedPct) : 10;
+    const energizedPct = totalWithMood > 0 ? Math.round((energizedCount / totalWithMood) * 100) : 0;
+    const focusedPct = totalWithMood > 0 ? Math.round((focusedCount / totalWithMood) * 100) : 0;
+    const calmPct = totalWithMood > 0 ? Math.max(0, 100 - energizedPct - focusedPct) : 0;
 
     const filteredEntries = entries.filter(e => {
         if (filterDate && !e.entry_date.startsWith(filterDate)) return false;
@@ -171,7 +192,12 @@ export default function ChroniclePage() {
                 </div>
 
                 <SeasonArchivalModal isOpen={isArchivalOpen} onClose={() => setIsArchivalOpen(false)} />
-                <MonthlyReflectionDigestModal isOpen={isDigestOpen} onClose={() => setIsDigestOpen(false)} entries={entries} />
+                <MonthlyReflectionDigestModal
+                    isOpen={isDigestOpen}
+                    onClose={() => setIsDigestOpen(false)}
+                    entries={entries}
+                    monthlyCategoryCounts={monthlyCategoryCounts}
+                />
 
                 {/* Concentric Astrolabe Mood Balance Rings & Monthly Reflection Synthesis */}
                 <ChronicleMoodRingsCard
@@ -375,6 +401,9 @@ export default function ChroniclePage() {
                     )}
 
                 </div>
+
+                {/* Passive Chronicle Chapters & Habit Feats */}
+                <ChroniclesCard currentLevel={playerLevel} hideChronicleLink />
 
             </div>
 

@@ -4,23 +4,28 @@ import { useEffect, useState } from 'react';
 import { Award, TrendingUp, Sun, Quote } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
+import { unwrapApiResponse } from '@/lib/api-response-unwrapper';
+
+interface InsightsPayload {
+  totalCompletions: number;
+  topCategory: string;
+  topCategoryCount: number;
+  peakFocusWindow: string;
+  takeaway: string;
+}
 
 export function WeeklyGrowthInsightsCard({ className }: { className?: string } = {}) {
-  const [data, setData] = useState<{
-    totalCompletions: number;
-    topCategory: string;
-    topCategoryCount: number;
-    peakFocusWindow: string;
-    takeaway: string;
-  } | null>(null);
+  const [data, setData] = useState<InsightsPayload | null>(null);
 
   useEffect(() => {
     const fetchInsights = async () => {
       try {
-        const res = await fetch('/api/chronicle/insights');
+        const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+        const res = await fetch('/api/chronicle/insights', tz ? { headers: { 'X-Timezone': tz } } : {});
         if (res.ok) {
-          const json = await res.json();
-          setData(json);
+          const raw = await res.json();
+          const json = unwrapApiResponse<InsightsPayload>(raw);
+          if (json) setData(json);
         }
       } catch {
         // Silently ignore
@@ -32,10 +37,10 @@ export function WeeklyGrowthInsightsCard({ className }: { className?: string } =
 
   const fallbackData = {
     totalCompletions: 0,
-    topCategory: 'Might',
+    topCategory: 'None yet',
     topCategoryCount: 0,
-    peakFocusWindow: 'Morning 8 AM - 11 AM',
-    takeaway: 'Maintain your momentum! Building daily habits creates long-term persistency.'
+    peakFocusWindow: 'No habits logged yet',
+    takeaway: 'Complete your first daily habit this week to reveal your personal focus rhythm.'
   };
 
   const activeData = data || fallbackData;

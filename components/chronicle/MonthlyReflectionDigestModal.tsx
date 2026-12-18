@@ -11,9 +11,15 @@ interface MonthlyReflectionDigestModalProps {
   isOpen: boolean;
   onClose: () => void;
   entries: any[];
+  monthlyCategoryCounts?: Record<string, number>;
 }
 
-export function MonthlyReflectionDigestModal({ isOpen, onClose, entries }: MonthlyReflectionDigestModalProps) {
+export function MonthlyReflectionDigestModal({
+  isOpen,
+  onClose,
+  entries,
+  monthlyCategoryCounts = {},
+}: MonthlyReflectionDigestModalProps) {
   const [copied, setCopied] = useState(false);
 
   const now = new Date();
@@ -30,15 +36,28 @@ export function MonthlyReflectionDigestModal({ isOpen, onClose, entries }: Month
   const totalWords = monthlyEntries.reduce((acc, curr) => acc + (curr.content ? curr.content.split(/\s+/).length : 0), 0);
   const avgMood = monthlyEntries.length > 0
     ? (monthlyEntries.reduce((acc, curr) => acc + (curr.mood_score || 3), 0) / monthlyEntries.length).toFixed(1)
-    : '4.0';
+    : '—';
 
   const getDominantMoodLabel = () => {
+    if (monthlyEntries.length === 0) return 'Unwritten parchment 🕯️';
     const avg = parseFloat(avgMood);
     if (avg >= 4.2) return 'Radiant energy ⚡';
     if (avg >= 3.4) return 'Focused balance 🎯';
     if (avg >= 2.6) return 'Calm steady 🌿';
     return 'Resilient spirit 🕯️';
   };
+
+  const countFor = (...keys: string[]) =>
+    keys.reduce((sum, k) => sum + (monthlyCategoryCounts[k] || 0), 0);
+
+  const knowledgeCount = countFor('knowledge', 'intelligence');
+  const mightCount = countFor('might', 'agility');
+  const vitalityCount = countFor('vitality', 'wellness', 'spiritual');
+  const honorCount = countFor('honor', 'castle', 'craft');
+  const totalMonthlyHabits = Object.values(monthlyCategoryCounts).reduce((a, b) => a + b, 0);
+
+  const starRadius = (count: number) => Math.min(11, 5 + Math.round(count / 3));
+  const starOpacity = (count: number) => (count > 0 ? 1 : 0.35);
 
   const handleCopySummary = () => {
     const text = `# Thrivehaven Monthly Reflection — ${currentMonthName} ${currentYear}
@@ -151,38 +170,48 @@ export function MonthlyReflectionDigestModal({ isOpen, onClose, entries }: Month
 
                 {/* Star Nodes */}
                 {/* 1. Knowledge Star */}
-                <g className="cursor-pointer">
-                  <circle cx="150" cy="35" r="7" fill="#083344" stroke="#06b6d4" strokeWidth="2" />
+                <g className="cursor-pointer" opacity={starOpacity(knowledgeCount)}>
+                  <circle cx="150" cy="35" r={starRadius(knowledgeCount)} fill="#083344" stroke="#06b6d4" strokeWidth="2" />
                   <circle cx="150" cy="35" r="3" fill="#67e8f9" />
-                  <text x="150" y="22" fill="#67e8f9" fontSize="9" fontWeight="bold" textAnchor="middle" fontFamily="serif">Knowledge</text>
+                  <text x="150" y="20" fill="#67e8f9" fontSize="9" fontWeight="bold" textAnchor="middle" fontFamily="serif">
+                    Knowledge ({knowledgeCount})
+                  </text>
                 </g>
 
                 {/* 2. Might Star */}
-                <g className="cursor-pointer">
-                  <circle cx="60" cy="70" r="7" fill="#451a03" stroke="#f59e0b" strokeWidth="2" />
+                <g className="cursor-pointer" opacity={starOpacity(mightCount)}>
+                  <circle cx="60" cy="70" r={starRadius(mightCount)} fill="#451a03" stroke="#f59e0b" strokeWidth="2" />
                   <circle cx="60" cy="70" r="3" fill="#fbbf24" />
-                  <text x="60" y="92" fill="#fde68a" fontSize="9" fontWeight="bold" textAnchor="middle" fontFamily="serif">Might</text>
+                  <text x="60" y="94" fill="#fde68a" fontSize="9" fontWeight="bold" textAnchor="middle" fontFamily="serif">
+                    Might ({mightCount})
+                  </text>
                 </g>
 
-                {/* 3. Vitality Star */}
-                <g className="cursor-pointer">
-                  <circle cx="340" cy="75" r="7" fill="#064e3b" stroke="#10b981" strokeWidth="2" />
+                {/* 3. Vitality & Wellness Star */}
+                <g className="cursor-pointer" opacity={starOpacity(vitalityCount)}>
+                  <circle cx="340" cy="75" r={starRadius(vitalityCount)} fill="#064e3b" stroke="#10b981" strokeWidth="2" />
                   <circle cx="340" cy="75" r="3" fill="#6ee7b7" />
-                  <text x="340" y="97" fill="#6ee7b7" fontSize="9" fontWeight="bold" textAnchor="middle" fontFamily="serif">Vitality</text>
+                  <text x="340" y="99" fill="#6ee7b7" fontSize="9" fontWeight="bold" textAnchor="middle" fontFamily="serif">
+                    Vitality ({vitalityCount})
+                  </text>
                 </g>
 
-                {/* 4. Honor Star */}
-                <g className="cursor-pointer">
-                  <circle cx="200" cy="105" r="7" fill="#3b0764" stroke="#a855f7" strokeWidth="2" />
+                {/* 4. Honor, Castle & Craft Star */}
+                <g className="cursor-pointer" opacity={starOpacity(honorCount)}>
+                  <circle cx="200" cy="105" r={starRadius(honorCount)} fill="#3b0764" stroke="#a855f7" strokeWidth="2" />
                   <circle cx="200" cy="105" r="3" fill="#d8b4fe" />
-                  <text x="200" y="125" fill="#d8b4fe" fontSize="9" fontWeight="bold" textAnchor="middle" fontFamily="serif">Honor</text>
+                  <text x="200" y="127" fill="#d8b4fe" fontSize="9" fontWeight="bold" textAnchor="middle" fontFamily="serif">
+                    Honor &amp; Craft ({honorCount})
+                  </text>
                 </g>
 
                 {/* 5. Central Zenith Star */}
-                <g className="cursor-pointer">
-                  <circle cx="250" cy="40" r="9" fill="#1c1917" stroke="#fbbf24" strokeWidth="2.5" />
+                <g className="cursor-pointer" opacity={monthlyEntries.length > 0 || totalMonthlyHabits > 0 ? 1 : 0.45}>
+                  <circle cx="250" cy="40" r={starRadius(monthlyEntries.length + Math.round(totalMonthlyHabits / 5))} fill="#1c1917" stroke="#fbbf24" strokeWidth="2.5" />
                   <circle cx="250" cy="40" r="4" fill="#ffffff" />
-                  <text x="250" y="24" fill="#fef08a" fontSize="9" fontWeight="bold" textAnchor="middle" fontFamily="serif">Reflections</text>
+                  <text x="250" y="22" fill="#fef08a" fontSize="9" fontWeight="bold" textAnchor="middle" fontFamily="serif">
+                    30d Habits ({totalMonthlyHabits})
+                  </text>
                 </g>
               </svg>
             </div>
