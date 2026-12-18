@@ -3151,158 +3151,74 @@ export function KingdomGridWithTimers({
 
     return (
       <div
-        className={cn(
-          "relative w-full rounded-xl sm:rounded-2xl p-2.5 sm:p-4 md:p-5 bg-gradient-to-b shadow-[0_18px_45px_rgba(0,0,0,0.85)] border-2 transition-colors duration-500 select-none",
-          activeSeasonTheme.wallBgClass
-        )}
+        className="grid gap-0 w-full overflow-hidden rounded-lg border-2 border-zinc-800 bg-zinc-950 shadow-2xl relative select-none"
         style={{
-          borderColor: activeSeasonTheme.wallBorderColor,
-          backgroundImage: `
-            repeating-linear-gradient(90deg, rgba(0,0,0,0.18) 0px, rgba(0,0,0,0.18) 2px, transparent 2px, transparent 26px),
-            repeating-linear-gradient(0deg, rgba(0,0,0,0.16) 0px, rgba(0,0,0,0.16) 2px, transparent 2px, transparent 14px)
-          `,
+          gridTemplateColumns: `repeat(${cols}, 1fr)`,
+          gridTemplateRows: `repeat(${rows}, 1fr)`,
+          width: '100%',
+          height: 'auto',
+          touchAction: 'pan-x pan-y',
         }}
+        aria-label="thrivehaven-grid"
       >
-        {/* Top & Bottom Battlement Merlons (responsive notches along fortress rampart) */}
-        <div
-          className="pointer-events-none absolute top-0 left-4 right-4 sm:left-7 sm:right-7 h-1.5 sm:h-2 opacity-70"
-          style={{
-            backgroundImage: `repeating-linear-gradient(90deg, ${activeSeasonTheme.wallBorderColor} 0px, ${activeSeasonTheme.wallBorderColor} 12px, transparent 12px, transparent 22px)`,
-          }}
-        />
-        <div
-          className="pointer-events-none absolute bottom-0 left-4 right-4 sm:left-7 sm:right-7 h-1.5 sm:h-2 opacity-60"
-          style={{
-            backgroundImage: `repeating-linear-gradient(90deg, ${activeSeasonTheme.wallBorderColor} 0px, ${activeSeasonTheme.wallBorderColor} 12px, transparent 12px, transparent 22px)`,
-          }}
-        />
+        {/* Living World Creature Layer */}
+        <CreatureLayer grid={grid} mapType="kingdom" />
 
-        {/* 4 Responsive Corner Watchtower Turrets */}
-        {[
-          'top-0.5 left-0.5 sm:top-1 sm:left-1',
-          'top-0.5 right-0.5 sm:top-1 sm:right-1',
-          'bottom-0.5 left-0.5 sm:bottom-1 sm:left-1',
-          'bottom-0.5 right-0.5 sm:bottom-1 sm:right-1',
-        ].map((pos, idx) => (
+        {grid.map((row, y) => 
+          row?.map((tile, x) => {
+            if (!tile) return <div key={`empty-${x}-${y}`} className="w-full h-full aspect-square bg-zinc-950" />;
+
+            const timer = tileTimers.find(t => t.x === x && t.y === y);
+            const kingdomTile = KINGDOM_TILES.find(kt => 
+              kt.id === tile.type?.toLowerCase() || 
+              kt.name?.toLowerCase() === tile.name?.toLowerCase()
+            );
+
+            return (
+              <KingdomTileItem
+                key={`${tile.id || 'tile'}-${x}-${y}`}
+                x={x}
+                y={y}
+                tile={tile}
+                timer={timer}
+                kingdomTile={kingdomTile}
+                currentTier={(tile as any).level || 1}
+                placementMode={!!placementMode}
+                readOnly={!!readOnly}
+                focusCategory={focusCategory}
+                pendingHabits={pendingHabits}
+                hasChaosRift={chaosRiftTiles.has(tile.id)}
+                season={activeSeason}
+                onClick={handleTileClick}
+                onMove={handleMoveTile}
+                onDelete={handleDeleteTile}
+                onRotate={handleRotateTile}
+                formatTimeRemaining={formatTimeRemaining}
+              />
+            );
+          })
+        )}
+
+        {/* Main Character Sprite Overlay */}
+        {kingdomPlayerPos && (
           <div
-            key={idx}
-            className={cn(
-              "pointer-events-none absolute z-30 w-5 h-5 sm:w-7 sm:h-7 md:w-8 md:h-8 rounded-full border-2 shadow-[0_3px_10px_rgba(0,0,0,0.75),inset_0_2px_4px_rgba(255,255,255,0.22)] flex items-center justify-center",
-              pos
-            )}
+            className="absolute pointer-events-none z-30 transition-all duration-300 ease-out flex items-center justify-center"
             style={{
-              backgroundColor: activeSeasonTheme.wallStoneColor,
-              borderColor: activeSeasonTheme.wallBorderColor,
+              top: `${(kingdomPlayerPos.y / rows) * 100}%`,
+              left: `${(kingdomPlayerPos.x / cols) * 100}%`,
+              width: `${(1 / cols) * 100}%`,
+              height: `${(1 / rows) * 100}%`,
             }}
           >
-            <div
-              className={cn(
-                "w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full shadow-inner",
-                activeSeason === 'winter'
-                  ? 'bg-sky-200 shadow-[0_0_6px_rgba(186,230,253,0.9)]'
-                  : activeSeason === 'spring'
-                  ? 'bg-pink-300 shadow-[0_0_6px_rgba(249,168,212,0.85)]'
-                  : activeSeason === 'autumn'
-                  ? 'bg-orange-400 shadow-[0_0_6px_rgba(251,146,60,0.9)]'
-                  : 'bg-amber-300 shadow-[0_0_6px_rgba(252,211,77,0.9)]'
+            <AnimatedCharacterSprite
+              playerLevel={playerLevel}
+              playerPosition={kingdomPlayerPos}
+              isOnWater={['water', 'waterway_canal', 'serene_lake'].includes(
+                (grid[kingdomPlayerPos.y]?.[kingdomPlayerPos.x]?.type || '').toLowerCase()
               )}
             />
           </div>
-        ))}
-
-        {/* Inner Kingdom Board */}
-        <div
-          className="grid gap-0 rounded-md sm:rounded-lg overflow-hidden relative bg-zinc-950 shadow-[inset_0_0_0_2px_rgba(0,0,0,0.45)]"
-          style={{
-            gridTemplateColumns: `repeat(${cols}, 1fr)`,
-            gridTemplateRows: `repeat(${rows}, 1fr)`,
-            width: '100%',
-            height: 'auto',
-            touchAction: 'pan-x pan-y',
-          }}
-          aria-label="thrivehaven-grid"
-        >
-          {/* Inner Rampart Cast Shadow + Seasonal Atmosphere */}
-          <div
-            className={cn(
-              "absolute inset-0 pointer-events-none z-20 bg-gradient-to-b shadow-[inset_0_8px_22px_rgba(0,0,0,0.62)] transition-colors duration-700",
-              activeSeasonTheme.ambientGlowClass
-            )}
-          />
-
-          {/* Momentum Weather Overlays */}
-          <div 
-            className={cn(
-              "absolute inset-0 pointer-events-none z-10 bg-gradient-to-tr from-amber-500/10 via-transparent to-amber-300/10 mix-blend-overlay animate-pulse shadow-[inset_0_0_50px_rgba(245,158,11,0.2)] transition-opacity duration-1000 ease-in-out",
-              momentumState === 'high' ? "opacity-100" : "opacity-0"
-            )}
-          />
-          <div 
-            className={cn(
-              "absolute inset-0 pointer-events-none z-10 bg-slate-900/50 transition-opacity duration-1000 ease-in-out shadow-[inset_0_0_100px_rgba(0,0,0,0.7)]",
-              momentumState === 'low' ? "opacity-100" : "opacity-0"
-            )}
-          />
-
-          {/* Living World Creature Layer */}
-          <CreatureLayer grid={grid} mapType="kingdom" />
-
-          {grid.map((row, y) => 
-            row?.map((tile, x) => {
-              if (!tile) return <div key={`empty-${x}-${y}`} className="w-full h-full aspect-square bg-zinc-950" />;
-
-              const timer = tileTimers.find(t => t.x === x && t.y === y);
-              const kingdomTile = KINGDOM_TILES.find(kt => 
-                kt.id === tile.type?.toLowerCase() || 
-                kt.name?.toLowerCase() === tile.name?.toLowerCase()
-              );
-
-              return (
-                <KingdomTileItem
-                  key={`${tile.id || 'tile'}-${x}-${y}`}
-                  x={x}
-                  y={y}
-                  tile={tile}
-                  timer={timer}
-                  kingdomTile={kingdomTile}
-                  currentTier={(tile as any).level || 1}
-                  placementMode={!!placementMode}
-                  readOnly={!!readOnly}
-                  focusCategory={focusCategory}
-                  pendingHabits={pendingHabits}
-                  hasChaosRift={chaosRiftTiles.has(tile.id)}
-                  season={activeSeason}
-                  onClick={handleTileClick}
-                  onMove={handleMoveTile}
-                  onDelete={handleDeleteTile}
-                  onRotate={handleRotateTile}
-                  formatTimeRemaining={formatTimeRemaining}
-                />
-              );
-            })
-          )}
-
-          {/* Main Character Sprite Overlay */}
-          {kingdomPlayerPos && (
-            <div
-              className="absolute pointer-events-none z-30 transition-all duration-300 ease-out flex items-center justify-center"
-              style={{
-                top: `${(kingdomPlayerPos.y / rows) * 100}%`,
-                left: `${(kingdomPlayerPos.x / cols) * 100}%`,
-                width: `${(1 / cols) * 100}%`,
-                height: `${(1 / rows) * 100}%`,
-              }}
-            >
-              <AnimatedCharacterSprite
-                playerLevel={playerLevel}
-                playerPosition={kingdomPlayerPos}
-                isOnWater={['water', 'waterway_canal', 'serene_lake'].includes(
-                  (grid[kingdomPlayerPos.y]?.[kingdomPlayerPos.x]?.type || '').toLowerCase()
-                )}
-              />
-            </div>
-          )}
-        </div>
+        )}
       </div>
     );
   }

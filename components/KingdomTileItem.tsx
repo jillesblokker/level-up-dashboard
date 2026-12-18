@@ -99,15 +99,11 @@ export const KingdomTileItem = React.memo(({
     : (seasonalOverride?.src || libraryTile?.image || tile.image || '');
   const isNativeSeasonArt = Boolean(seasonalOverride?.isNativeSeasonArt);
   const needsGroundBase = type === 'traveler-camp' || type.startsWith('siege_') || !actualImage;
-  const seasonalGroundImg = season === 'winter'
-    ? '/images/kingdom-tiles/props/snow-ground.webp'
-    : '/images/kingdom-tiles/Vacant.webp';
 
   // Deterministic per-tile seed so seasonal props never flicker
   const tileSeed = (x * 13 + y * 29) % 12;
   const isRoadOrWater = type.includes('road') || type.includes('path') || type.includes('cobble') || type.includes('dirt') || type === 'water' || type === 'waterway_canal' || type === 'serene_lake' || type === 'kraken_cove';
   const showPumpkinProp = season === 'autumn' && !isNativeSeasonArt && !isRoadOrWater && (isKingdomTile ? tileSeed % 2 === 0 : tileSeed % 5 === 0);
-  const showSnowCap = season === 'winter' && !isNativeSeasonArt && !isRoadOrWater && isKingdomTile;
   const showSpringBlossom = season === 'spring' && !isNativeSeasonArt && (isKingdomTile || tileSeed % 3 === 0);
 
   const isNonProducerTile = useMemo(() => {
@@ -136,41 +132,47 @@ export const KingdomTileItem = React.memo(({
     (focusCategory === 'honor' && ['castle', 'mansion', 'mayor', 'monument', 'hangman_station'].includes(type))
   )
 
+  const handleTileKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault()
+      onClick(x, y, tile)
+    }
+  }
+
   return (
-    <button
+    <div
+      role="button"
+      tabIndex={0}
       onClick={() => onClick(x, y, tile)}
+      onKeyDown={handleTileKeyDown}
       className={cn(
-        "relative aspect-square group transition-all duration-200 ease-out overflow-hidden touch-manipulation select-none active:scale-95 active:brightness-125 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400",
-        // Seamless edges in normal play; subtle guides only when placing or hovering
+        "relative aspect-square rounded-none group transition-transform duration-150 ease-out overflow-hidden touch-manipulation select-none cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-amber-400",
+        // Seamless square edges in normal play; subtle guides only when placing
         placementMode
           ? "border border-amber-400/25 hover:border-amber-400/70"
-          : "border-0 hover:z-10 hover:ring-1 hover:ring-amber-400/50 hover:shadow-[0_6px_16px_rgba(0,0,0,0.45)]",
+          : "border-0",
         isNewlyPlaced && "animate-building-drop",
-        isReady && "animate-harvest-glow-subtle",
-        placementMode && tile.type === 'vacant' && "ring-2 ring-inset ring-amber-500/80 animate-pulse bg-amber-500/10",
-        isFocused && "ring-2 ring-amber-400 z-10 shadow-[0_0_15px_rgba(245,158,11,0.4)]",
+        placementMode && tile.type === 'vacant' && "ring-2 ring-inset ring-amber-500/80 bg-amber-500/10",
+        isFocused && "ring-2 ring-inset ring-amber-400 z-10",
         focusCategory && !isFocused && "opacity-40 grayscale-[0.5]"
       )}
-      style={{ willChange: 'transform, opacity' }} // GPU Acceleration
+      style={{ borderRadius: 0 }}
     >
-      {/* Shared seasonal grass / snow ground underneath transparent tiles */}
+      {/* Shared grass ground underneath transparent tiles */}
       {needsGroundBase && (
         <Image
-          src={seasonalGroundImg}
+          src="/images/kingdom-tiles/Vacant.webp"
           alt="Ground"
           fill
           sizes="(max-width: 768px) 14vw, 8vw"
-          className={cn(
-            "object-cover pointer-events-none",
-            season !== 'winter' && seasonTheme.imageFilterClass
-          )}
+          className="object-cover pointer-events-none"
           unoptimized={true}
         />
       )}
 
       {/* Primary edge-to-edge tile artwork */}
       <div 
-        className="absolute inset-0 flex items-center justify-center transition-transform duration-500"
+        className="absolute inset-0 flex items-center justify-center transition-transform duration-300"
         style={{ transform: `rotate(${tile.rotation || 0}deg)` }}
       >
         {actualImage && (
@@ -180,25 +182,15 @@ export const KingdomTileItem = React.memo(({
             fill
             sizes="(max-width: 768px) 14vw, 8vw"
             className={cn(
-              "transition-transform duration-500 group-hover:scale-105",
-              needsGroundBase ? "object-contain p-1" : "object-cover",
-              !isNativeSeasonArt && seasonTheme.imageFilterClass
+              "transition-transform duration-300 group-hover:scale-[1.03]",
+              needsGroundBase ? "object-contain p-1" : "object-cover"
             )}
             unoptimized={true}
           />
         )}
       </div>
 
-      {/* Winter snow-drift & frost accents on non-native buildings */}
-      {showSnowCap && (
-        <div className="absolute inset-0 pointer-events-none z-10">
-          <div className="absolute top-0 inset-x-0 h-[18%] bg-gradient-to-b from-white/75 via-sky-100/40 to-transparent rounded-t-sm" />
-          <div className="absolute bottom-0 inset-x-0 h-[14%] bg-gradient-to-t from-sky-100/45 to-transparent" />
-          <div className="absolute inset-0 shadow-[inset_0_0_8px_rgba(224,242,254,0.35)]" />
-        </div>
-      )}
-
-      {/* Autumn pumpkins & golden leaf speckles */}
+      {/* Autumn pumpkins */}
       {showPumpkinProp && (
         <div className="absolute inset-0 pointer-events-none z-10">
           <div
@@ -281,17 +273,6 @@ export const KingdomTileItem = React.memo(({
         <div className="hidden md:block absolute bottom-1 right-1 bg-zinc-950 px-1 rounded border border-white/10 text-[7px] font-bold text-amber-500/90 tracking-tighter z-40">
           {currentTier > 2 ? 'III' : currentTier > 1 ? 'II' : 'I'}
         </div>
-      )}
-
-      {/* Aura Effect */}
-      {auraColor && (
-        <div className={cn(
-          "absolute inset-0 transition-opacity duration-1000",
-          auraColor === 'blue' ? "bg-blue-400/5 shadow-[inset_0_0_20px_rgba(59,130,246,0.1)]" :
-          auraColor === 'red' ? "bg-red-400/5 shadow-[inset_0_0_20px_rgba(239,68,68,0.1)]" :
-          auraColor === 'emerald' ? "bg-emerald-400/5 shadow-[inset_0_0_20px_rgba(16,185,129,0.1)]" :
-          auraColor === 'amber' ? "bg-amber-400/5 shadow-[inset_0_0_20px_rgba(245,158,11,0.1)]" : ""
-        )} />
       )}
 
       {/* Pending Habit Indicator */}
@@ -675,7 +656,7 @@ export const KingdomTileItem = React.memo(({
           );
         })()
       )}
-    </button>
+    </div>
   )
 })
 

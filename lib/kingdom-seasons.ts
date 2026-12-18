@@ -81,9 +81,8 @@ export function getSeasonalTileImageOverride(baseType: string, season: KingdomSe
 
   if (season === 'winter') {
     if (type === 'fountain') return { src: '/images/kingdom-tiles/WinterFountain.webp', isNativeSeasonArt: true };
-    if (type === 'inn' || type === 'house') return { src: '/images/kingdom-tiles/SnowyInn.webp', isNativeSeasonArt: true };
+    if (type === 'inn' || type === 'house' || type === 'tavern') return { src: '/images/kingdom-tiles/SnowyInn.webp', isNativeSeasonArt: true };
     if (type === 'monument') return { src: '/images/kingdom-tiles/IceSculpture.webp', isNativeSeasonArt: true };
-    if (type === 'vacant' || type === 'grass') return { src: '/images/kingdom-tiles/props/snow-ground.webp', isNativeSeasonArt: true };
   }
 
   if (season === 'autumn') {
