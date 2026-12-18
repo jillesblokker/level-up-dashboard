@@ -404,15 +404,316 @@ export interface MonsterStatusState {
     burnTurns: number;
     sleepTurns: number;
     confusionTurns: number;
+    soakTurns?: number;
+    chillTurns?: number;
+    leechTurns?: number;
+    statusImmuneTurns?: number;
+    bossShieldHits?: number;
+    bossPhase2?: boolean;
+}
+
+export type DungeonTierId = 'tier-1' | 'tier-2' | 'tier-3' | 'tier-4';
+
+export interface DungeonTier {
+    id: DungeonTierId;
+    name: string;
+    subtitle: string;
+    recommendedMinLevel: number;
+    recommendedMaxLevel: number;
+    targetLevel: number;
+    enemyStatScale: number;
+    rewardMultiplier: number;
+    lootHighlight: string;
+    badgeColor: string;
+}
+
+export const DUNGEON_TIERS: DungeonTier[] = [
+    {
+        id: 'tier-1',
+        name: 'Sunlit cellars',
+        subtitle: 'Recommended squad Lv. 1–10',
+        recommendedMinLevel: 1,
+        recommendedMaxLevel: 10,
+        targetLevel: 5,
+        enemyStatScale: 1.0,
+        rewardMultiplier: 1.0,
+        lootHighlight: 'Common reagents & starter gold',
+        badgeColor: 'text-emerald-300 border-emerald-500/40 bg-emerald-950/40',
+    },
+    {
+        id: 'tier-2',
+        name: 'Iron catacombs',
+        subtitle: 'Recommended squad Lv. 10–25',
+        recommendedMinLevel: 10,
+        recommendedMaxLevel: 25,
+        targetLevel: 18,
+        enemyStatScale: 1.45,
+        rewardMultiplier: 1.8,
+        lootHighlight: '1.8× gold/XP · Rare essences',
+        badgeColor: 'text-sky-300 border-sky-500/40 bg-sky-950/40',
+    },
+    {
+        id: 'tier-3',
+        name: 'Obsidian depths',
+        subtitle: 'Recommended squad Lv. 25–50',
+        recommendedMinLevel: 25,
+        recommendedMaxLevel: 50,
+        targetLevel: 36,
+        enemyStatScale: 2.1,
+        rewardMultiplier: 3.0,
+        lootHighlight: '3.0× gold/XP · Boss shields & scrolls',
+        badgeColor: 'text-amber-300 border-amber-500/40 bg-amber-950/40',
+    },
+    {
+        id: 'tier-4',
+        name: 'Astral abyss',
+        subtitle: 'Recommended squad Lv. 50–100',
+        recommendedMinLevel: 50,
+        recommendedMaxLevel: 100,
+        targetLevel: 68,
+        enemyStatScale: 3.0,
+        rewardMultiplier: 4.5,
+        lootHighlight: '4.5× gold/XP · Mythic essences & blueprints',
+        badgeColor: 'text-purple-300 border-purple-500/40 bg-purple-950/40',
+    },
+];
+
+export function getDungeonTier(tierId?: DungeonTierId | string | null): DungeonTier {
+    return DUNGEON_TIERS.find((t) => t.id === tierId) || DUNGEON_TIERS[0]!;
+}
+
+/**
+ * Scales a player's trained fighter stats cleanly from base stats + level.
+ * Training fighters gives real, noticeable power (+4% ATK/DEF/SPD and +6 HP per level).
+ */
+export function getScaledFighterStats(creature: CreatureDef): {
+    atk: number;
+    def: number;
+    spd: number;
+    maxHp: number;
+    level: number;
+} {
+    const level = Math.max(1, Math.min(100, creature.level || 1));
+    const statScale = 1 + (level - 1) * 0.04;
+    const atk = Math.round((creature.stats?.atk || 10) * statScale);
+    const def = Math.round((creature.stats?.def || 10) * statScale);
+    const spd = Math.round((creature.stats?.spd || 10) * statScale);
+    const maxHp = 50 + Math.floor(def * 2.5) + (level - 1) * 6;
+    return { atk, def, spd, maxHp, level };
+}
+
+/**
+ * Scales an enemy using Tier target level (75%) + gentle soft-band toward squad avg level (25%)
+ * so leveling up always makes your squad noticeably stronger while higher tiers stay challenging & lucrative.
+ */
+export function calculateScaledEnemyStats(
+    enemyDef: CreatureDef,
+    tierId: DungeonTierId,
+    roomNumber: number,
+    squadAvgLevel: number,
+    isBoss: boolean
+): {
+    effectiveLevel: number;
+    atk: number;
+    def: number;
+    spd: number;
+    maxHp: number;
+    isUnderdog: boolean;
+    rewardMultiplier: number;
+} {
+    const tier = getDungeonTier(tierId);
+    const safeSquadLv = Math.max(1, squadAvgLevel);
+    const effectiveLevel = Math.max(
+        1,
+        Math.round(tier.targetLevel * 0.75 + safeSquadLv * 0.25) + (Math.max(1, roomNumber) - 1) * 2
+    );
+    const levelFactor = 1 + (effectiveLevel - 1) * 0.032;
+    const roomFactor = 1 + (Math.max(1, roomNumber) - 1) * 0.12;
+    const bossHpMult = isBoss ? 1.55 : 1.0;
+    const bossStatMult = isBoss ? 1.18 : 1.0;
+
+    const atk = Math.round((enemyDef.stats?.atk || 12) * tier.enemyStatScale * Math.min(2.6, levelFactor * 0.65 + 0.35) * bossStatMult);
+    const def = Math.round((enemyDef.stats?.def || 10) * tier.enemyStatScale * Math.min(2.4, levelFactor * 0.55 + 0.45) * bossStatMult);
+    const spd = Math.round((enemyDef.stats?.spd || 10) * (1 + (tier.enemyStatScale - 1) * 0.35));
+    const maxHp = Math.round((42 + roomNumber * 18) * tier.enemyStatScale * roomFactor * bossHpMult * (1 + (effectiveLevel - 1) * 0.025));
+
+    const isUnderdog = safeSquadLv < tier.recommendedMinLevel;
+    const rewardMultiplier = Number((tier.rewardMultiplier * (isUnderdog ? 1.35 : 1.0)).toFixed(2));
+
+    return {
+        effectiveLevel,
+        atk,
+        def,
+        spd,
+        maxHp,
+        isUnderdog,
+        rewardMultiplier,
+    };
+}
+
+export interface ElementalSkillDef {
+    name: string;
+    emoji: string;
+    multiplier: number;
+    defIgnore: number;
+    effect: 'burn' | 'soak' | 'chill' | 'fortify' | 'leech';
+    shortDesc: string;
+}
+
+export function getElementalSkill(type: CreatureType): ElementalSkillDef {
+    switch (type) {
+        case 'Fire':
+            return { name: 'Ember burst', emoji: '🔥', multiplier: 1.45, defIgnore: 0.2, effect: 'burn', shortDesc: '1.45x + Burn DoT' };
+        case 'Water':
+            return { name: 'Tidal soak', emoji: '🌊', multiplier: 1.3, defIgnore: 0.2, effect: 'soak', shortDesc: '1.3x + Soak (-25% enemy ATK)' };
+        case 'Ice':
+            return { name: 'Glacial shard', emoji: '❄️', multiplier: 1.35, defIgnore: 0.4, effect: 'chill', shortDesc: '1.35x armor pierce + Chill' };
+        case 'Rock':
+            return { name: 'Earth bastion', emoji: '🪨', multiplier: 1.25, defIgnore: 0.15, effect: 'fortify', shortDesc: '1.25x + Shield barrier' };
+        case 'Grass':
+            return { name: 'Briar leech', emoji: '🍃', multiplier: 1.25, defIgnore: 0.15, effect: 'leech', shortDesc: '1.25x + HP drain & Thorns' };
+        default:
+            return { name: 'Arc strike', emoji: '✨', multiplier: 1.3, defIgnore: 0.2, effect: 'burn', shortDesc: '1.3x elemental dmg' };
+    }
+}
+
+export interface CreaturePassive {
+    name: string;
+    description: string;
+    id: 'phoenix_rebirth' | 'stone_bulwark' | 'gale_ambush' | 'abyssal_pressure' | 'wildfire_fang' | 'frost_precision' | 'grove_vitality';
+}
+
+export function getCreaturePassive(creature: Pick<CreatureDef, 'name' | 'type' | 'isMythic'>): CreaturePassive {
+    const n = (creature.name || '').toLowerCase();
+    if (n.includes('phoenix')) {
+        return { id: 'phoenix_rebirth', name: 'Ashen rebirth', description: 'Revives once per run at 30% HP.' };
+    }
+    if (n.includes('gryphon')) {
+        return { id: 'gale_ambush', name: 'Tempest ambush', description: '+25% damage on Tag-In swap turns.' };
+    }
+    if (n.includes('buldour') || n.includes('montano') || n.includes('cyclops') || creature.type === 'Rock') {
+        return { id: 'stone_bulwark', name: 'Stone bulwark', description: 'Takes 25% less damage from heavy telegraphs.' };
+    }
+    if (creature.type === 'Water') {
+        return { id: 'abyssal_pressure', name: 'Tidal poise', description: 'Restores +6% HP when landing an elemental skill.' };
+    }
+    if (creature.type === 'Fire') {
+        return { id: 'wildfire_fang', name: 'Scorch fury', description: '+20% damage against burning enemies.' };
+    }
+    if (creature.type === 'Ice') {
+        return { id: 'frost_precision', name: 'Glacial edge', description: '+15% crit chance against chilled enemies.' };
+    }
+    return { id: 'grove_vitality', name: 'Grove thorns', description: 'Reflects 15% of incoming strike damage.' };
+}
+
+export interface UnifiedEnemyIntent {
+    actionType: 'strike' | 'elemental' | 'heavy' | 'signature' | 'guard';
+    moveName: string;
+    multiplier: number;
+    isHeavyWarning: boolean;
+    warningText: string;
+}
+
+/**
+ * Single source of truth for BOTH the UI telegraph warning AND the enemy's actual turn action.
+ */
+export function rollNextEnemyIntent(
+    enemyLevel: number,
+    enemyType: CreatureType,
+    turnNumber: number,
+    isBoss: boolean,
+    phase2Active: boolean,
+    playerElement?: CreatureType
+): UnifiedEnemyIntent {
+    const signatureMove = getSignatureMoveForLevel(enemyType, enemyLevel);
+    const cycle = turnNumber % 3;
+
+    if (isBoss && phase2Active && cycle === 2) {
+        const mult = Number(Math.min(2.3, signatureMove.multiplier * 1.15).toFixed(2));
+        return {
+            actionType: 'signature',
+            moveName: `Enraged ${signatureMove.name}`,
+            multiplier: mult,
+            isHeavyWarning: true,
+            warningText: `💥 Enraged ${signatureMove.name} (${mult}x)! Guard or swap to a resistant fighter!`,
+        };
+    }
+
+    if (cycle === 1) {
+        const mult = isBoss ? 1.55 : 1.4;
+        return {
+            actionType: 'elemental',
+            moveName: `${enemyType} surge`,
+            multiplier: mult,
+            isHeavyWarning: true,
+            warningText: `⚠️ Charging ${enemyType} surge (${mult}x ${enemyType} dmg) — Guard or swap!`,
+        };
+    }
+
+    if (cycle === 2) {
+        const mult = isBoss ? 1.85 : 1.65;
+        return {
+            actionType: 'heavy',
+            moveName: 'Titan slam',
+            multiplier: mult,
+            isHeavyWarning: true,
+            warningText: `💥 Winding up Titan slam (${mult}x heavy dmg) — Counter Guard to riposte!`,
+        };
+    }
+
+    const playerHasAdvantage = playerElement ? getMatchupMultiplier(playerElement, enemyType) > 1 : false;
+    if (enemyLevel >= 16 && playerHasAdvantage && turnNumber > 0 && turnNumber % 6 === 0) {
+        return {
+            actionType: 'guard',
+            moveName: 'Iron ward',
+            multiplier: 0.75,
+            isHeavyWarning: false,
+            warningText: `🛡️ Bracing in Iron ward (reduced attack, bolsters defense).`,
+        };
+    }
+
+    return {
+        actionType: 'strike',
+        moveName: 'Fierce strike',
+        multiplier: 1.0,
+        isHeavyWarning: false,
+        warningText: `⚔️ Preparing Fierce strike (1.0x dmg).`,
+    };
+}
+
+export interface DungeonForecast {
+    dominantElements: CreatureType[];
+    bossElement: CreatureType;
+    bossId: string;
+    bossName: string;
+    recommendedCounter: CreatureType;
+}
+
+export function generateDungeonForecast(tierId: DungeonTierId, seedOffset: number = 0): DungeonForecast {
+    const tierIndex = DUNGEON_TIERS.findIndex((t) => t.id === tierId);
+    const daySeed = new Date().getDate() + Math.max(0, tierIndex) * 7 + seedOffset;
+    const bossId = MYTHIC_CREATURE_IDS[daySeed % MYTHIC_CREATURE_IDS.length] || 'mythic-1';
+    const bossDef = CREATURE_DATA[bossId] || MYTHIC_CREATURE_DATA['mythic-1']!;
+    const allTypes: CreatureType[] = ['Fire', 'Water', 'Grass', 'Rock', 'Ice'];
+    const secondary = allTypes[(allTypes.indexOf(bossDef.type) + 2) % allTypes.length]!;
+    const counter = allTypes.find((t) => getMatchupMultiplier(t, bossDef.type) > 1) || 'Water';
+
+    return {
+        dominantElements: [bossDef.type, secondary],
+        bossElement: bossDef.type,
+        bossId,
+        bossName: bossDef.name,
+        recommendedCounter: counter,
+    };
 }
 
 export function getStatusSpell(element: CreatureType) {
     switch (element) {
-        case 'Water': return { name: 'Heal', emoji: '💧', type: 'heal', desc: '+30% HP' };
-        case 'Grass': return { name: 'Hypnosis', emoji: '💤', type: 'sleep', desc: 'Sleeps Enemy' };
-        case 'Rock': return { name: 'Dust', emoji: '💫', type: 'confusion', desc: 'Confuses Enemy' };
-        case 'Ice': return { name: 'Freeze', emoji: '❄️', type: 'sleep', desc: 'Freezes Enemy' };
-        case 'Fire': default: return { name: 'Heal', emoji: '💚', type: 'heal', desc: '+30% HP' };
+        case 'Water': return { name: 'Tidal mend', emoji: '💧', type: 'heal', desc: '+35% HP & cleanse' };
+        case 'Grass': return { name: 'Spore lull', emoji: '💤', type: 'sleep', desc: 'Sleep (75% / 45% boss)' };
+        case 'Rock': return { name: 'Stone dust', emoji: '💫', type: 'confusion', desc: 'Confuse enemy' };
+        case 'Ice': return { name: 'Deep freeze', emoji: '❄️', type: 'sleep', desc: 'Freeze (75% / 45% boss)' };
+        case 'Fire': default: return { name: 'Hearth mend', emoji: '💚', type: 'heal', desc: '+30% HP' };
     }
 }
 

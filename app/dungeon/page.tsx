@@ -2,7 +2,7 @@
 
 import { logger } from "@/lib/logger";
 import { cn } from "@/lib/utils";
-import { useState, useEffect, useRef, useCallback } from 'react';
+import { useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import Image from 'next/image';
 import { notificationService } from "@/lib/notification-service";
 import { Button } from '@/components/ui/button';
@@ -20,19 +20,27 @@ import {
   MYTHIC_CREATURE_IDS,
   CreatureDef,
   CreatureType,
+  DungeonTierId,
+  DungeonForecast,
+  UnifiedEnemyIntent,
+  getDungeonTier,
+  getScaledFighterStats,
+  calculateScaledEnemyStats,
+  getElementalSkill,
+  getCreaturePassive,
+  rollNextEnemyIntent,
+  generateDungeonForecast,
   getMatchupMultiplier,
   getTypeEmoji,
   getTypeColor,
   getHabitElementMapping,
-  getEnemyTelegraphAction,
   getElementalComboBuff,
   getSignatureMoveForLevel,
-  calculateSmartEnemyAction,
   getDailyDungeonBounties,
-  DungeonBounty,
   getStatusSpell,
   MonsterStatusState
 } from './game-logic';
+import { DungeonSquadPlanner } from '@/components/dungeon/DungeonSquadPlanner';
 import { useAuth } from '@clerk/nextjs';
 import { useCitizensStore, getCitizenEffectiveStats } from '@/stores/citizensStore';
 import { getEquippedGearStats } from '@/components/character/PaperdollEquipmentGrid';
@@ -83,7 +91,12 @@ interface DungeonRun {
   currentEncounter: Encounter;
   lootCollected: Loot[];
   maxRooms: number;
-  party: DungeonPartyMember[]; // NEW: The drafted team of 6 with individual health
+  party: DungeonPartyMember[];
+  tierId?: DungeonTierId;
+  squadAvgLevel?: number;
+  isUnderdog?: boolean;
+  rewardMultiplier?: number;
+  forecast?: DungeonForecast;
 }
 
 interface GameResult {
@@ -144,38 +157,41 @@ function getCreatureImage(id?: string, filename?: string, isMythic?: boolean): s
   return `/images/creatures/${cleanFn}.webp`;
 }
 
-function generateEncounter(roomLevel: number, playerLevel: number = 1): Encounter {
-  const isTreasure = false;
-  if (isTreasure) {
-    return {
-      type: 'treasure',
-      loot: [generateLoot(roomLevel, playerLevel)].filter(Boolean) as Loot[]
-    };
-  }
-
-  // Determine if encounter is a Mythic Boss or Rare Elite
+function generateEncounter(
+  roomLevel: number,
+  playerLevel: number = 1,
+  tierId: DungeonTierId = 'tier-1',
+  forecast?: DungeonForecast
+): Encounter {
   const isBossRoom = roomLevel % 5 === 0;
-  const isEliteMythic = !isBossRoom && roomLevel >= 3 && Math.random() < 0.20;
+  const isEliteMythic = !isBossRoom && roomLevel >= 3 && Math.random() < 0.25;
   const isMythic = isBossRoom || isEliteMythic;
 
   let creatureId = '001';
-  if (isMythic) {
+  if (isBossRoom && forecast?.bossId && CREATURE_DATA[forecast.bossId]) {
+    creatureId = forecast.bossId;
+  } else if (isMythic) {
     const mythicList = MYTHIC_CREATURE_IDS;
     creatureId = mythicList[Math.floor(Math.random() * mythicList.length)] || 'mythic-1';
+  } else if (forecast && forecast.dominantElements.length > 0 && Math.random() < 0.7) {
+    const matchingIds = CREATURE_IDS.filter((id) => {
+      const def = CREATURE_DATA[id];
+      return def && forecast.dominantElements.includes(def.type);
+    });
+    const pool = matchingIds.length > 0 ? matchingIds : CREATURE_IDS;
+    creatureId = pool[Math.floor(Math.random() * pool.length)] || '001';
   } else {
     creatureId = CREATURE_IDS[Math.floor(Math.random() * CREATURE_IDS.length)] || '001';
   }
 
-  // Dynamic Monster Scaling formula based on room depth and player level
-  const baseHp = (25 + (roomLevel * 12)) * (isMythic ? 1.35 : 1.0);
-  const playerScaleHp = 1 + (Math.max(1, playerLevel) - 1) * 0.08;
-  const scaledHp = Math.round(baseHp * playerScaleHp);
+  const enemyDef = CREATURE_DATA[creatureId] || DEFAULT_CREATURE;
+  const scaled = calculateScaledEnemyStats(enemyDef, tierId, roomLevel, playerLevel, isBossRoom);
 
   return {
     type: 'monster',
-    hp: scaledHp,
-    maxHp: scaledHp,
-    difficulty: roomLevel,
+    hp: scaled.maxHp,
+    maxHp: scaled.maxHp,
+    difficulty: scaled.effectiveLevel,
     creatureId
   };
 }
@@ -245,6 +261,39 @@ export default function DungeonPage() {
   const [cooldowns, setCooldowns] = useState<{ burst: number; signature: number; guard: number; status: number }>({ burst: 0, signature: 0, guard: 0, status: 0 });
   const [petStrikerUsed, setPetStrikerUsed] = useState(false);
   const [monsterStatus, setMonsterStatus] = useState<MonsterStatusState>({ burnTurns: 0, sleepTurns: 0, confusionTurns: 0 });
+  const [selectedTierId, setSelectedTierId] = useState<DungeonTierId>('tier-1');
+  const [selectedSquadIds, setSelectedSquadIds] = useState<string[]>([]);
+  const [turnNumber, setTurnNumber] = useState<number>(1);
+  const [nextEnemyIntent, setNextEnemyIntent] = useState<UnifiedEnemyIntent | null>(null);
+  const [playerFortify, setPlayerFortify] = useState<boolean>(false);
+  const [tagInCooldown, setTagInCooldown] = useState<number>(0);
+  const [phoenixRevivedIds, setPhoenixRevivedIds] = useState<string[]>([]);
+  const forecast = useMemo(() => generateDungeonForecast(selectedTierId), [selectedTierId]);
+
+  // Keep a valid default 3-being squad selected once unlocked creatures load
+  useEffect(() => {
+    setSelectedSquadIds((prev) => {
+      const valid = prev.filter((id) => unlockedCreatures.some((c) => c.id === id));
+      if (valid.length > 0) return valid.slice(0, 3);
+      return [...unlockedCreatures]
+        .sort((a, b) => (b.level || 1) - (a.level || 1))
+        .slice(0, 3)
+        .map((c) => c.id);
+    });
+  }, [unlockedCreatures]);
+
+  const handleToggleSquadCreature = (creatureId: string) => {
+    setSelectedSquadIds((prev) => {
+      if (prev.includes(creatureId)) {
+        if (prev.length <= 1) return prev; // keep at least 1 fighter
+        return prev.filter((id) => id !== creatureId);
+      }
+      if (prev.length >= 3) {
+        return [...prev.slice(1), creatureId];
+      }
+      return [...prev, creatureId];
+    });
+  };
   const [isEnemyFainting, setIsEnemyFainting] = useState(false);
   const [isPlayerFainting, setIsPlayerFainting] = useState(false);
   const [gameResult, setGameResult] = useState<GameResult | null>(null);
@@ -698,37 +747,37 @@ export default function DungeonPage() {
     data.count++;
     localStorage.setItem(storageKey, JSON.stringify(data));
 
-    // DRAFTING PHASE: Pick 6 random creatures
-    const pool = [...unlockedCreatures];
-    const party: DungeonPartyMember[] = [];
-    const draftSize = Math.min(6, pool.length);
+    // TACTICAL SQUAD: Use the player's chosen 3-being squad (falling back to top 3 by level)
+    const chosenCreatures = selectedSquadIds
+      .map((id) => unlockedCreatures.find((c) => c.id === id))
+      .filter((c): c is CreatureDef => Boolean(c));
+    const squadSource = chosenCreatures.length > 0
+      ? chosenCreatures.slice(0, 3)
+      : [...unlockedCreatures].sort((a, b) => (b.level || 1) - (a.level || 1)).slice(0, 3);
 
+    const party: DungeonPartyMember[] = [];
     const savedHpMap = getPersistentPartyHp();
 
-    for (let i = 0; i < draftSize; i++) {
-      if (pool.length === 0) break;
-      const randomIndex = Math.floor(Math.random() * pool.length);
-      const creature = pool[randomIndex];
-      if (creature) {
-        const memberMaxHp = 50 + Math.floor(creature.stats.def * 2.5);
-        const persistentHp = typeof savedHpMap[creature.id] === 'number' ? (savedHpMap[creature.id] as number) : memberMaxHp;
-        party.push({
-          ...creature,
-          hp: Math.max(0, persistentHp),
-          maxHp: memberMaxHp
-        });
-        pool.splice(randomIndex, 1);
-      }
+    for (const creature of squadSource) {
+      const scaled = getScaledFighterStats(creature);
+      const persistentHp = typeof savedHpMap[creature.id] === 'number' ? (savedHpMap[creature.id] as number) : scaled.maxHp;
+      party.push({
+        ...creature,
+        stats: { atk: scaled.atk, def: scaled.def, spd: scaled.spd },
+        hp: Math.min(scaled.maxHp, Math.max(0, persistentHp)),
+        maxHp: scaled.maxHp
+      });
     }
 
     // Fallback
     if (party.length === 0) {
-      const fbMaxHp = 50 + Math.floor(DEFAULT_CREATURE.stats.def * 2.5);
-      const persistentHp = typeof savedHpMap[DEFAULT_CREATURE.id] === 'number' ? (savedHpMap[DEFAULT_CREATURE.id] as number) : fbMaxHp;
+      const scaledFb = getScaledFighterStats(DEFAULT_CREATURE);
+      const persistentHp = typeof savedHpMap[DEFAULT_CREATURE.id] === 'number' ? (savedHpMap[DEFAULT_CREATURE.id] as number) : scaledFb.maxHp;
       party.push({
         ...DEFAULT_CREATURE,
-        hp: Math.max(0, persistentHp),
-        maxHp: fbMaxHp
+        stats: { atk: scaledFb.atk, def: scaledFb.def, spd: scaledFb.spd },
+        hp: Math.min(scaledFb.maxHp, Math.max(0, persistentHp)),
+        maxHp: scaledFb.maxHp
       });
     }
 
@@ -739,9 +788,17 @@ export default function DungeonPage() {
       savePersistentPartyHp(party);
     }
 
+    const squadAvgLevel = Math.max(
+      1,
+      Math.round(party.reduce((sum, p) => sum + (p.level || 1), 0) / party.length)
+    );
+    const tier = getDungeonTier(selectedTierId);
+    const isUnderdog = squadAvgLevel < tier.recommendedMinLevel;
+    const rewardMultiplier = Number((tier.rewardMultiplier * (isUnderdog ? 1.35 : 1.0)).toFixed(2));
     const totalHp = party.reduce((s, c) => s + c.hp, 0);
     const totalMaxHp = party.reduce((s, c) => s + c.maxHp, 0);
-    const firstEncounter = generateEncounter(1);
+    const firstEncounter = generateEncounter(1, squadAvgLevel, selectedTierId, forecast);
+    const firstEnemyDef = CREATURE_DATA[firstEncounter.creatureId || '001'] || DEFAULT_CREATURE;
 
     const newRun: DungeonRun = {
       currentRoom: 1,
@@ -751,16 +808,27 @@ export default function DungeonPage() {
       currentEncounter: firstEncounter,
       lootCollected: [],
       maxRooms: 5,
-      party: party
+      party,
+      tierId: selectedTierId,
+      squadAvgLevel,
+      isUnderdog,
+      rewardMultiplier,
+      forecast,
     };
 
     setRun(newRun);
     setGameResult(null);
     setSelectedCreature(null);
     setBattlePhase('select');
+    setTurnNumber(1);
+    setPlayerFortify(false);
+    setTagInCooldown(0);
+    setPhoenixRevivedIds([]);
+    setMonsterStatus({ burnTurns: 0, sleepTurns: 0, confusionTurns: 0, soakTurns: 0, chillTurns: 0, leechTurns: 0, statusImmuneTurns: 0, bossShieldHits: 0, bossPhase2: false });
+    setNextEnemyIntent(rollNextEnemyIntent(firstEncounter.difficulty || 1, firstEnemyDef.type, 1, false, false));
     setBattleLog([
-      `Dungeon started!`,
-      `Drafted Team: ${party.map(c => c.name).join(', ')}`
+      `Entered ${tier.name} (${rewardMultiplier}× rewards${isUnderdog ? ' · +35% Underdog bonus!' : ''})`,
+      `Squad deployed: ${party.map(c => `${c.name} (Lv.${c.level || 1})`).join(', ')}`
     ]);
 
     // Persist new run to cloud DB
@@ -783,6 +851,7 @@ export default function DungeonPage() {
       setMessage(`🛑 ${creature.name} has fainted and cannot fight!`);
       return;
     }
+    const isMidBattleSwap = Boolean(selectedCreature && selectedCreature.id !== creature.id && run?.currentEncounter.type === 'monster' && (run.currentEncounter.hp || 0) > 0);
     setSelectedCreature(creature);
     setBattlePhase('fight');
 
@@ -790,24 +859,34 @@ export default function DungeonPage() {
       const enemyDef = CREATURE_DATA[run.currentEncounter.creatureId];
       if (enemyDef) {
         const mult = getMatchupMultiplier(creature.type, enemyDef.type);
-        setBattleLog(prev => [...prev, `You chose ${creature.name} (${creature.type}) vs ${enemyDef.name} (${enemyDef.type})`]);
+        const logs: string[] = [`Deployed ${creature.name} (${creature.type}) vs ${enemyDef.name} (${enemyDef.type})`];
 
-        if (mult > 1) setMessage(`Advantage! Your attacks will be super effective! (x${mult})`);
-        else if (mult < 1) setMessage(`Warning! Your attacks will be weak... (x${mult})`);
+        // Tag-In Swap Bonus: swapping into an elemental advantage deals an instant tactical opener strike (2-turn cooldown)
+        if (isMidBattleSwap && mult > 1 && tagInCooldown === 0) {
+          const passive = getCreaturePassive(creature);
+          const ambushMult = passive.id === 'gale_ambush' ? 1.25 : 1.0;
+          const tagDmg = Math.max(4, Math.round(creature.stats.atk * 0.65 * mult * ambushMult));
+          const remainingEnemyHp = Math.max(1, (run.currentEncounter.hp || 1) - tagDmg);
+          setRun((prev) => prev ? {
+            ...prev,
+            currentEncounter: { ...prev.currentEncounter, hp: remainingEnemyHp }
+          } : prev);
+          setTagInCooldown(2);
+          logs.push(`⚡ TAG-IN STRIKE! ${creature.name} ambushed ${enemyDef.name} on entry for ${tagDmg} ${creature.type} damage!`);
+        }
+
+        setBattleLog(prev => [...prev, ...logs]);
+
+        if (mult > 1) setMessage(`Advantage! ${creature.name}'s attacks are super effective! (x${mult})`);
+        else if (mult < 1) setMessage(`Warning! ${creature.name} is weak vs ${enemyDef.type} (x${mult}). Consider swapping!`);
         else setMessage('Battle ready!');
       }
     }
   };
 
   const getElementalSpell = (type: CreatureType) => {
-    switch (type) {
-      case 'Fire': return { name: 'Burst', emoji: '🔥', desc: '1.4x Dmg + Burn' };
-      case 'Water': return { name: 'Surge', emoji: '🌊', desc: '1.4x Dmg + Burn' };
-      case 'Grass': return { name: 'Slash', emoji: '🍃', desc: '1.4x Dmg + Burn' };
-      case 'Rock': return { name: 'Smash', emoji: '🪨', desc: '1.4x Dmg + Burn' };
-      case 'Ice': return { name: 'Blast', emoji: '❄️', desc: '1.4x Dmg + Burn' };
-      default: return { name: 'Arc', emoji: '✨', desc: '1.4x Dmg + Burn' };
-    }
+    const skill = getElementalSkill(type);
+    return { name: skill.name, emoji: skill.emoji, desc: skill.shortDesc };
   };
 
   const fight = (actionType: 'strike' | 'elemental' | 'counter' | 'signature' | 'status' | 'potion' = 'strike') => {
