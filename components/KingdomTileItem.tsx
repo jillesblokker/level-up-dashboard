@@ -21,6 +21,7 @@ interface KingdomTileItemProps {
   focusCategory: string | null
   pendingHabits: string[]
   hasChaosRift?: boolean
+  season?: KingdomSeason
   onClick: (x: number, y: number, tile: Tile) => void
   onMove: (x: number, y: number, tile: Tile) => void
   onDelete: (x: number, y: number, tile: Tile) => void
@@ -29,6 +30,12 @@ interface KingdomTileItemProps {
 }
 
 import { KINGDOM_TILES } from '@/lib/kingdom-tiles'
+import {
+  KingdomSeason,
+  SEASON_THEMES,
+  getSeasonalTileImageOverride,
+  resolveKingdomSeason,
+} from '@/lib/kingdom-seasons'
 
 const REDIRECT_TILES = [
   'daily-hub', 'dailyhub', 'daily_hub', 'quest-board', 'market', 'market-stalls',
@@ -56,6 +63,7 @@ export const KingdomTileItem = React.memo(({
   focusCategory,
   pendingHabits,
   hasChaosRift = false,
+  season: seasonProp,
   onClick,
   onMove,
   onDelete,
@@ -65,6 +73,10 @@ export const KingdomTileItem = React.memo(({
   const isKingdomTile = tile.type !== 'vacant'
   const type = tile.type?.toLowerCase() || ''
   const libraryTile = KINGDOM_TILES.find(t => t.id === type)
+  const season = seasonProp ?? resolveKingdomSeason(
+    typeof window !== 'undefined' ? localStorage.getItem('active-seasonal-event-override') : null
+  )
+  const seasonTheme = SEASON_THEMES[season]
 
   const [isNewlyPlaced, setIsNewlyPlaced] = useState(false)
   const prevTypeRef = useRef(tile.type)
@@ -81,49 +93,22 @@ export const KingdomTileItem = React.memo(({
     }
   }, [tile.type])
 
-  // Automatic Seasonal Tile Morphing Logic
-  const getSeasonalTileOverride = (baseType: string): string => {
-    if (typeof window === 'undefined') return '';
-    const now = new Date();
-    const month = now.getMonth() + 1;
-    const override = localStorage.getItem("active-seasonal-event-override");
-
-    const isWinter = override === 'christmas' || ((!override || override === 'auto') && (month === 12 || month === 1));
-    const isAutumn = override === 'halloween' || override === 'harvest' || ((!override || override === 'auto') && (month === 9 || month === 10));
-    const isNewYear = override === 'newyear' || ((!override || override === 'auto') && month === 1);
-    const isSpring = override === 'spring' || override === 'easter' || ((!override || override === 'auto') && (month === 3 || month === 4));
-    const isSolstice = override === 'solstice' || override === 'firefly' || ((!override || override === 'auto') && (month === 6 || month === 7));
-    const isForge = override === 'forge_fire' || ((!override || override === 'auto') && month === 8);
-
-    if (isWinter) {
-      if (baseType === 'fountain') return '/images/kingdom-tiles/WinterFountain.webp';
-      if (baseType === 'inn' || baseType === 'house') return '/images/kingdom-tiles/SnowyInn.webp';
-      if (baseType === 'monument') return '/images/kingdom-tiles/IceSculpture.webp';
-    }
-    if (isAutumn) {
-      if (baseType === 'farmland' || baseType === 'vegetables') return '/images/kingdom-tiles/PumpkinPatch.webp';
-      if (baseType === 'sawmill') return '/images/kingdom-tiles/HarvestBarn.webp';
-    }
-    if (isNewYear) {
-      if (baseType === 'market-stalls' || baseType === 'grocery') return '/images/kingdom-tiles/FireworksStand.webp';
-    }
-    if (isSpring) {
-      if (baseType === 'zen-garden' || baseType === 'pond') return '/images/kingdom-tiles/SpringPark.webp';
-    }
-    if (isSolstice) {
-      if (baseType === 'temple' || baseType === 'monument') return '/images/kingdom-tiles/SolsticeAltar.webp';
-    }
-    if (isForge) {
-      if (baseType === 'blacksmith') return '/images/kingdom-tiles/RoyalForge.webp';
-    }
-
-    return '';
-  };
-
-  const seasonalOverrideImg = getSeasonalTileOverride(type);
+  const seasonalOverride = getSeasonalTileImageOverride(type, season);
   const actualImage = (type === 'fortune_teller' || type === 'fortune-teller')
     ? '/images/kingdom-tiles/fortune_teller.webp'
-    : (seasonalOverrideImg || libraryTile?.image || tile.image || '');
+    : (seasonalOverride?.src || libraryTile?.image || tile.image || '');
+  const isNativeSeasonArt = Boolean(seasonalOverride?.isNativeSeasonArt);
+  const needsGroundBase = type === 'traveler-camp' || type.startsWith('siege_') || !actualImage;
+  const seasonalGroundImg = season === 'winter'
+    ? '/images/kingdom-tiles/props/snow-ground.webp'
+    : '/images/kingdom-tiles/Vacant.webp';
+
+  // Deterministic per-tile seed so seasonal props never flicker
+  const tileSeed = (x * 13 + y * 29) % 12;
+  const isRoadOrWater = type.includes('road') || type.includes('path') || type.includes('cobble') || type.includes('dirt') || type === 'water' || type === 'waterway_canal' || type === 'serene_lake' || type === 'kraken_cove';
+  const showPumpkinProp = season === 'autumn' && !isNativeSeasonArt && !isRoadOrWater && (isKingdomTile ? tileSeed % 2 === 0 : tileSeed % 5 === 0);
+  const showSnowCap = season === 'winter' && !isNativeSeasonArt && !isRoadOrWater && isKingdomTile;
+  const showSpringBlossom = season === 'spring' && !isNativeSeasonArt && (isKingdomTile || tileSeed % 3 === 0);
 
   const isNonProducerTile = useMemo(() => {
     if (!type || type === 'vacant' || type === 'empty') return true;
@@ -155,20 +140,37 @@ export const KingdomTileItem = React.memo(({
     <button
       onClick={() => onClick(x, y, tile)}
       className={cn(
-        "relative aspect-square border group transition-all duration-200 ease-out overflow-hidden shadow-sm hover:-translate-y-0.5 hover:shadow-[0_8px_20px_rgba(245,158,11,0.25)] touch-manipulation select-none active:scale-95 active:brightness-125 active:border-amber-400 active:ring-2 active:ring-amber-400/80",
-        tile.type === 'vacant' 
-          ? "bg-zinc-900 border-white/5 hover:bg-zinc-800/60" 
-          : "bg-zinc-800 border-white/10 hover:border-amber-500/50",
+        "relative aspect-square group transition-all duration-200 ease-out overflow-hidden touch-manipulation select-none active:scale-95 active:brightness-125 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400",
+        // Seamless edges in normal play; subtle guides only when placing or hovering
+        placementMode
+          ? "border border-amber-400/25 hover:border-amber-400/70"
+          : "border-0 hover:z-10 hover:ring-1 hover:ring-amber-400/50 hover:shadow-[0_6px_16px_rgba(0,0,0,0.45)]",
         isNewlyPlaced && "animate-building-drop",
         isReady && "animate-harvest-glow-subtle",
-        placementMode && tile.type === 'vacant' && "ring-2 ring-amber-500 animate-pulse bg-amber-500/10",
+        placementMode && tile.type === 'vacant' && "ring-2 ring-inset ring-amber-500/80 animate-pulse bg-amber-500/10",
         isFocused && "ring-2 ring-amber-400 z-10 shadow-[0_0_15px_rgba(245,158,11,0.4)]",
         focusCategory && !isFocused && "opacity-40 grayscale-[0.5]"
       )}
       style={{ willChange: 'transform, opacity' }} // GPU Acceleration
     >
+      {/* Shared seasonal grass / snow ground underneath transparent tiles */}
+      {needsGroundBase && (
+        <Image
+          src={seasonalGroundImg}
+          alt="Ground"
+          fill
+          sizes="(max-width: 768px) 14vw, 8vw"
+          className={cn(
+            "object-cover pointer-events-none",
+            season !== 'winter' && seasonTheme.imageFilterClass
+          )}
+          unoptimized={true}
+        />
+      )}
+
+      {/* Primary edge-to-edge tile artwork */}
       <div 
-        className="absolute inset-0 flex items-center justify-center p-0.5 md:p-1 transition-transform duration-500"
+        className="absolute inset-0 flex items-center justify-center transition-transform duration-500"
         style={{ transform: `rotate(${tile.rotation || 0}deg)` }}
       >
         {actualImage && (
@@ -176,12 +178,77 @@ export const KingdomTileItem = React.memo(({
             src={actualImage.startsWith('/') ? actualImage : `/images/kingdom-tiles/${actualImage}`}
             alt={tile.name || tile.type}
             fill
-            sizes="(max-width: 768px) 10vw, 5vw"
-            className="object-cover transition-transform duration-500 group-hover:scale-110"
+            sizes="(max-width: 768px) 14vw, 8vw"
+            className={cn(
+              "transition-transform duration-500 group-hover:scale-105",
+              needsGroundBase ? "object-contain p-1" : "object-cover",
+              !isNativeSeasonArt && seasonTheme.imageFilterClass
+            )}
             unoptimized={true}
           />
         )}
       </div>
+
+      {/* Winter snow-drift & frost accents on non-native buildings */}
+      {showSnowCap && (
+        <div className="absolute inset-0 pointer-events-none z-10">
+          <div className="absolute top-0 inset-x-0 h-[18%] bg-gradient-to-b from-white/75 via-sky-100/40 to-transparent rounded-t-sm" />
+          <div className="absolute bottom-0 inset-x-0 h-[14%] bg-gradient-to-t from-sky-100/45 to-transparent" />
+          <div className="absolute inset-0 shadow-[inset_0_0_8px_rgba(224,242,254,0.35)]" />
+        </div>
+      )}
+
+      {/* Autumn pumpkins & golden leaf speckles */}
+      {showPumpkinProp && (
+        <div className="absolute inset-0 pointer-events-none z-10">
+          <div
+            className={cn(
+              "absolute bottom-[5%] w-[24%] h-[24%] drop-shadow-[0_2px_3px_rgba(0,0,0,0.65)]",
+              tileSeed % 4 < 2 ? "left-[6%]" : "right-[6%]"
+            )}
+          >
+            <Image
+              src="/images/kingdom-tiles/props/autumn-pumpkin.webp"
+              alt="Autumn pumpkin"
+              fill
+              sizes="32px"
+              className="object-contain"
+              unoptimized={true}
+            />
+          </div>
+          {isKingdomTile && tileSeed % 3 === 0 && (
+            <div
+              className={cn(
+                "absolute bottom-[7%] w-[16%] h-[16%] drop-shadow-[0_2px_2px_rgba(0,0,0,0.5)]",
+                tileSeed % 4 < 2 ? "right-[8%]" : "left-[8%]"
+              )}
+            >
+              <Image
+                src="/images/kingdom-tiles/props/autumn-pumpkin.webp"
+                alt="Small pumpkin"
+                fill
+                sizes="24px"
+                className="object-contain"
+                unoptimized={true}
+              />
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* Spring cherry-blossom petals */}
+      {showSpringBlossom && (
+        <svg
+          viewBox="0 0 100 100"
+          className="absolute inset-0 w-full h-full pointer-events-none z-10 opacity-85"
+          aria-hidden="true"
+        >
+          <circle cx={16 + (tileSeed * 3) % 18} cy={18 + (tileSeed * 5) % 16} r="2.2" fill="#f9a8d4" />
+          <circle cx={72 - (tileSeed * 2) % 16} cy={22 + (tileSeed * 4) % 18} r="1.9" fill="#fbcfe8" />
+          <circle cx={24 + (tileSeed * 7) % 24} cy={78 - (tileSeed * 3) % 14} r="2.3" fill="#f472b6" />
+          <circle cx={78 - (tileSeed * 5) % 18} cy={74 - (tileSeed * 2) % 12} r="1.8" fill="#fbcfe8" />
+        </svg>
+      )}
 
       {/* Placed Siege Engine Overlay */}
       {tile.placedSiegeEngine && (
