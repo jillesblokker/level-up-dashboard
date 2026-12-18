@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { unwrapApiResponse } from "@/lib/api-response-unwrapper";
+import { fetchWithAuth } from "@/lib/fetchWithAuth";
 import { hapticMedium, hapticHeavy } from "@/lib/haptics";
 import { playSFX } from "@/lib/sound-manager";
 import { toast } from "sonner";
@@ -43,7 +44,11 @@ interface HatcheryApiData {
 
 const BREED_ORDER: DragonBreedId[] = ["sapphire", "emerald", "ember", "astral"];
 
-export function DragonHatcheryCard() {
+interface DragonHatcheryCardProps {
+  habitsCompletedTodayHint?: number | undefined;
+}
+
+export function DragonHatcheryCard({ habitsCompletedTodayHint }: DragonHatcheryCardProps = {}) {
   const [data, setData] = useState<HatcheryApiData | null>(null);
   const [loading, setLoading] = useState(true);
   const [isActing, setIsActing] = useState(false);
@@ -53,7 +58,7 @@ export function DragonHatcheryCard() {
   const fetchHatchery = useCallback(async () => {
     try {
       const localDate = getLocalCalendarDateString();
-      const res = await fetch(`/api/dragon-hatchery?localDate=${encodeURIComponent(localDate)}`);
+      const res = await fetchWithAuth(`/api/dragon-hatchery?localDate=${encodeURIComponent(localDate)}`);
       if (res.ok) {
         const json = await res.json();
         const unwrapped = unwrapApiResponse(json) as HatcheryApiData;
@@ -71,25 +76,32 @@ export function DragonHatcheryCard() {
   useEffect(() => {
     fetchHatchery();
     const handleHabitCompleted = () => {
-      // Refresh silently after completing a habit so 2x warmth & unlock state reflect immediately
-      setTimeout(fetchHatchery, 350);
+      // Refresh silently after completing a quest or challenge so 2x warmth & unlock state reflect immediately
+      setTimeout(fetchHatchery, 400);
     };
     window.addEventListener("habit-completed", handleHabitCompleted);
+    window.addEventListener("quest-completed", handleHabitCompleted);
+    window.addEventListener("challenge-completed", handleHabitCompleted);
+    window.addEventListener("character-stats-update", handleHabitCompleted);
     return () => {
       window.removeEventListener("habit-completed", handleHabitCompleted);
+      window.removeEventListener("quest-completed", handleHabitCompleted);
+      window.removeEventListener("challenge-completed", handleHabitCompleted);
+      window.removeEventListener("character-stats-update", handleHabitCompleted);
     };
   }, [fetchHatchery]);
 
+  const effectiveHabitsToday = Math.max(data?.habitsCompletedToday ?? 0, habitsCompletedTodayHint ?? 0);
+
   const handleNurture = async () => {
-    if (isActing || !data || data.nurturedToday || data.hatched || data.canHatch || (data.habitsCompletedToday ?? 0) < 1) return;
+    if (isActing || !data || data.nurturedToday || data.hatched || data.canHatch || effectiveHabitsToday < 1) return;
     setIsActing(true);
 
     try {
       hapticMedium();
       const localDate = getLocalCalendarDateString();
-      const res = await fetch("/api/dragon-hatchery", {
+      const res = await fetchWithAuth("/api/dragon-hatchery", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ action: "nurture", localDate }),
       });
 
@@ -142,9 +154,8 @@ export function DragonHatcheryCard() {
     try {
       hapticHeavy();
       const localDate = getLocalCalendarDateString();
-      const res = await fetch("/api/dragon-hatchery", {
+      const res = await fetchWithAuth("/api/dragon-hatchery", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ action: "hatch", localDate }),
       });
 
@@ -189,9 +200,8 @@ export function DragonHatcheryCard() {
     try {
       hapticMedium();
       const localDate = getLocalCalendarDateString();
-      const res = await fetch("/api/dragon-hatchery", {
+      const res = await fetchWithAuth("/api/dragon-hatchery", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ action: "select_egg", breedId, localDate }),
       });
 
@@ -436,6 +446,19 @@ export function DragonHatcheryCard() {
                 </span>
               </div>
 
+              <div className="flex items-center justify-between text-[11px] pt-1">
+                <span className={cn("font-sans", effectiveHabitsToday >= 1 ? "text-emerald-300" : "text-zinc-400")}>
+                  {effectiveHabitsToday >= 1
+                    ? `${effectiveHabitsToday} habit${effectiveHabitsToday === 1 ? "" : "s"} logged today • Nest ready to warm`
+                    : "0 habits logged today • Complete 1 habit to warm"}
+                </span>
+                {!state.hatched && (
+                  <span className="text-[10px] text-zinc-400 font-mono shrink-0">
+                    2× affinity: {breed.focusLabel}
+                  </span>
+                )}
+              </div>
+
               {/* 4 Stage Steps */}
               <div className="grid grid-cols-4 gap-2 pt-1">
                 {[
@@ -544,12 +567,12 @@ export function DragonHatcheryCard() {
               ) : (
                 <Button
                   onClick={handleNurture}
-                  disabled={state.nurturedToday || isActing || (state.habitsCompletedToday ?? 0) < 1}
+                  disabled={state.nurturedToday || isActing || effectiveHabitsToday < 1}
                   className={cn(
                     "w-full sm:w-auto flex-1 h-11 text-xs font-bold rounded-xl transition-all shadow-lg active:scale-95 flex items-center justify-center gap-2",
                     state.nurturedToday
                       ? "bg-emerald-950/60 border border-emerald-500/40 text-emerald-300 cursor-default"
-                      : (state.habitsCompletedToday ?? 0) < 1
+                      : effectiveHabitsToday < 1
                         ? "bg-zinc-900 border border-zinc-700/60 text-zinc-400 cursor-not-allowed"
                         : "btn-primary-cta"
                   )}
@@ -561,7 +584,7 @@ export function DragonHatcheryCard() {
                     </>
                   ) : isActing ? (
                     <span>Warming nest...</span>
-                  ) : (state.habitsCompletedToday ?? 0) < 1 ? (
+                  ) : effectiveHabitsToday < 1 ? (
                     <>
                       <Flame className="w-4 h-4 opacity-50" />
                       <span>Complete 1 habit today to warm egg</span>

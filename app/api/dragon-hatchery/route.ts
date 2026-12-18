@@ -1,7 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { auth } from '@clerk/nextjs/server';
+import { auth, getAuth } from '@clerk/nextjs/server';
 import { supabaseServer } from '@/lib/supabase/server-client';
+import { verifyClerkJWT } from '@/lib/supabase/jwt-verification';
 import { apiLogger } from '@/lib/logger';
+import { formatDate, getToday } from '@/lib/date-utils';
 import {
   DRAGON_BREEDS,
   DragonBreedId,
@@ -72,52 +74,153 @@ function normalizeState(raw: unknown): HatcheryPrefState {
   };
 }
 
+async function resolveUserId(request: NextRequest): Promise<string | null> {
+  try {
+    const jwt = await verifyClerkJWT(request);
+    if (jwt?.userId) return jwt.userId;
+  } catch {}
+  try {
+    const { userId } = await auth();
+    if (userId) return userId;
+  } catch {}
+  try {
+    const { userId } = await getAuth(request);
+    if (userId) return userId;
+  } catch {}
+  return null;
+}
+
+function toValidUUID(str: string): string {
+  if (/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(str)) {
+    return str;
+  }
+  let hash = 0;
+  for (let i = 0; i < str.length; i++) {
+    hash = ((hash << 5) - hash) + str.charCodeAt(i);
+    hash |= 0;
+  }
+  const hex = Math.abs(hash).toString(16).padStart(12, '0');
+  return `00000000-0000-4000-8000-${hex.slice(0, 12)}`;
+}
+
 interface TodayHabitSummary {
   count: number;
   categories: Set<string>;
 }
 
-async function getTodayHabitSummary(userId: string, localDate: string): Promise<TodayHabitSummary> {
+async function getTodayHabitSummary(
+  userId: string,
+  localDate: string,
+  requestTz?: string
+): Promise<TodayHabitSummary> {
   try {
-    // Query a 48h window around localDate and match strict YYYY-MM-DD calendar date
-    const anchor = new Date(`${localDate}T00:00:00.000Z`);
-    const windowStart = new Date(anchor.getTime() - 24 * 60 * 60 * 1000).toISOString();
+    const effectiveToday = requestTz ? getToday(requestTz) : localDate;
+    const twoDaysAgo = new Date(Date.now() - 48 * 60 * 60 * 1000).toISOString();
 
-    const { data, error } = await supabaseServer
-      .from('quest_completion')
-      .select('completed_at, quest_id')
-      .eq('user_id', userId)
-      .gte('completed_at', windowStart);
-
-    if (error || !Array.isArray(data)) return { count: 0, categories: new Set() };
-
-    const todayRows = data.filter((row: any) => {
-      if (!row?.completed_at) return false;
-      const cDate = String(row.completed_at).split('T')[0];
-      return cDate === localDate;
-    });
-
-    const questIds = Array.from(
-      new Set(todayRows.map((row: any) => row?.quest_id).filter((id: unknown): id is string => typeof id === 'string' && id.length > 0))
-    );
-
-    const categories = new Set<string>();
-    if (questIds.length > 0) {
-      const { data: questRows } = await supabaseServer
+    const [questCompRes, challengeCompRes, userQuestsRes] = await Promise.all([
+      supabaseServer
+        .from('quest_completion')
+        .select('quest_id, completed, completed_at, created_at')
+        .eq('user_id', userId)
+        .gte('completed_at', twoDaysAgo),
+      supabaseServer
+        .from('challenge_completion')
+        .select('challenge_id, completed, date, completed_at')
+        .eq('user_id', userId)
+        .eq('completed', true),
+      supabaseServer
         .from('quests')
-        .select('id, category')
-        .in('id', questIds);
+        .select('id, name, title, category, completed, updated_at')
+        .eq('user_id', userId),
+    ]);
 
-      if (Array.isArray(questRows)) {
-        for (const q of questRows) {
-          if (q?.category) {
-            categories.add(String(q.category).toLowerCase());
-          }
+    const todayUtc = new Date().toISOString().split('T')[0];
+    const matchesCalendarToday = (ts?: string | null): boolean => {
+      if (!ts) return false;
+      const d = new Date(ts);
+      if (Number.isNaN(d.getTime())) return String(ts).split('T')[0] === effectiveToday;
+      const tzDate = requestTz ? formatDate(d, requestTz) : String(ts).split('T')[0];
+      const utcDate = d.toISOString().split('T')[0];
+      return tzDate === localDate || tzDate === effectiveToday || utcDate === localDate || utcDate === todayUtc;
+    };
+
+    const todayQuestRows = Array.isArray(questCompRes.data)
+      ? questCompRes.data.filter((row: any) => row?.completed !== false && matchesCalendarToday(row?.completed_at || row?.created_at))
+      : [];
+
+    const todayChallengeRows = Array.isArray(challengeCompRes.data)
+      ? challengeCompRes.data.filter((row: any) => {
+          if (row?.date && (row.date === localDate || row.date === effectiveToday)) return true;
+          return matchesCalendarToday(row?.completed_at);
+        })
+      : [];
+
+    // Fallback: user quests toggled directly with completed=true & updated_at today
+    const completedQuestFlagRows = Array.isArray(userQuestsRes.data)
+      ? userQuestsRes.data.filter((q: any) => q?.completed === true && matchesCalendarToday(q?.updated_at))
+      : [];
+
+    const distinctHabitKeys = new Set<string>();
+    const categories = new Set<string>();
+    const questLookup = new Map<string, string>();
+
+    if (Array.isArray(userQuestsRes.data)) {
+      for (const q of userQuestsRes.data) {
+        if (!q?.category) continue;
+        const cat = String(q.category).toLowerCase();
+        if (q.id) {
+          const idStr = String(q.id).toLowerCase();
+          questLookup.set(idStr, cat);
+          questLookup.set(toValidUUID(idStr), cat);
+        }
+        if (q.name) {
+          const nameStr = String(q.name).toLowerCase();
+          questLookup.set(nameStr, cat);
+          questLookup.set(toValidUUID(nameStr), cat);
         }
       }
     }
 
-    return { count: todayRows.length, categories };
+    const unresolvedIds: string[] = [];
+    for (const row of todayQuestRows) {
+      const qid = row?.quest_id ? String(row.quest_id) : '';
+      if (qid) distinctHabitKeys.add(`q:${qid.toLowerCase()}`);
+      const mappedCat = questLookup.get(qid.toLowerCase()) || questLookup.get(toValidUUID(qid.toLowerCase()));
+      if (mappedCat) {
+        categories.add(mappedCat);
+      } else if (qid && /^[0-9a-f-]{36}$/i.test(qid)) {
+        unresolvedIds.push(qid);
+      }
+    }
+
+    for (const row of todayChallengeRows) {
+      const cid = row?.challenge_id ? String(row.challenge_id) : '';
+      if (cid) distinctHabitKeys.add(`c:${cid.toLowerCase()}`);
+    }
+
+    for (const q of completedQuestFlagRows) {
+      if (q?.id) distinctHabitKeys.add(`q:${String(q.id).toLowerCase()}`);
+      if (q?.category) categories.add(String(q.category).toLowerCase());
+    }
+
+    if (unresolvedIds.length > 0) {
+      const { data: extraQuests } = await supabaseServer
+        .from('quests')
+        .select('id, category')
+        .in('id', Array.from(new Set(unresolvedIds)));
+      if (Array.isArray(extraQuests)) {
+        for (const q of extraQuests) {
+          if (q?.category) categories.add(String(q.category).toLowerCase());
+        }
+      }
+    }
+
+    const totalCount = Math.max(
+      distinctHabitKeys.size,
+      todayQuestRows.length + todayChallengeRows.length
+    );
+
+    return { count: totalCount, categories };
   } catch (err) {
     apiLogger.warn('[Dragon Hatchery API] Today habit summary check fallback:', err);
     return { count: 0, categories: new Set() };
@@ -131,8 +234,11 @@ function isBreedAlignedToday(breedId: DragonBreedId, todayCategories: Set<string
 
 export async function GET(request: NextRequest) {
   try {
-    const { userId } = await auth();
-    const localDate = sanitizeLocalDate(request.nextUrl.searchParams.get('localDate'));
+    const userId = await resolveUserId(request);
+    const requestTz = request.headers.get('x-timezone') || undefined;
+    const localDate = sanitizeLocalDate(
+      request.nextUrl.searchParams.get('localDate') || (requestTz ? getToday(requestTz) : undefined)
+    );
 
     let state: HatcheryPrefState = { ...DEFAULT_STATE };
     let todaySummary: TodayHabitSummary = { count: 0, categories: new Set() };
@@ -150,7 +256,7 @@ export async function GET(request: NextRequest) {
           state = normalizeState(prefData.preference_value);
         }
 
-        todaySummary = await getTodayHabitSummary(userId, localDate);
+        todaySummary = await getTodayHabitSummary(userId, localDate, requestTz);
       } catch (err) {
         apiLogger.warn('[Dragon Hatchery API] DB load fallback:', err);
       }
@@ -184,14 +290,15 @@ export async function GET(request: NextRequest) {
 
 export async function POST(request: NextRequest) {
   try {
-    const { userId } = await auth();
+    const userId = await resolveUserId(request);
     if (!userId) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
     const body = await request.json();
     const { action, breedId, localDate: rawLocalDate } = body || {};
-    const localDate = sanitizeLocalDate(rawLocalDate);
+    const requestTz = request.headers.get('x-timezone') || undefined;
+    const localDate = sanitizeLocalDate(rawLocalDate || (requestTz ? getToday(requestTz) : undefined));
 
     // Load current state
     let state: HatcheryPrefState = { ...DEFAULT_STATE };
@@ -266,7 +373,7 @@ export async function POST(request: NextRequest) {
         return NextResponse.json({ error: 'Egg is already ready to hatch' }, { status: 400 });
       }
 
-      const todaySummary = await getTodayHabitSummary(userId, localDate);
+      const todaySummary = await getTodayHabitSummary(userId, localDate, requestTz);
       if (todaySummary.count < 1) {
         return NextResponse.json(
           { error: 'Complete at least 1 real habit today to warm the egg.' },

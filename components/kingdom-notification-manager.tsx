@@ -2,7 +2,7 @@
 
 import { logger } from "@/lib/logger";
 
-import { useEffect, useState, useRef } from "react"
+import { useEffect, useRef } from "react"
 import { useToast } from "@/components/ui/use-toast"
 import { fetchWithAuth } from "@/lib/fetchWithAuth"
 import { useAuth } from "@clerk/nextjs"
@@ -11,27 +11,47 @@ import { useNotifications } from "@/hooks/use-notifications"
 export function KingdomNotificationManager() {
     const { toast } = useToast()
     const { isSignedIn, isLoaded } = useAuth()
-    const [readyCount, setReadyCount] = useState(0)
     const lastReadyCountRef = useRef(0)
-    const [unreadNotifications, setUnreadNotifications] = useState<any[]>([])
     const toastedNotificationIds = useRef<Set<string>>(new Set())
     const { sendNotification, permission } = useNotifications()
 
-    // Poll for timer updates and social notifications
+    // Keep latest callbacks in refs so polling effect never tears down and restarts in a loop
+    const toastRef = useRef(toast)
+    const permissionRef = useRef(permission)
+    const sendNotificationRef = useRef(sendNotification)
+    toastRef.current = toast
+    permissionRef.current = permission
+    sendNotificationRef.current = sendNotification
+
+    // Poll for timer updates and social notifications with 5xx backoff protection
     useEffect(() => {
         if (!isLoaded || !isSignedIn) return
 
-        let timerInterval: NodeJS.Timeout | null = null;
-        let notifInterval: NodeJS.Timeout | null = null;
+        let timerTimeout: NodeJS.Timeout | null = null;
+        let notifTimeout: NodeJS.Timeout | null = null;
+        let disposed = false;
+        let timerFailures = 0;
+        let notifFailures = 0;
+
+        const scheduleTimers = (delayMs: number) => {
+            if (disposed || document.hidden) return;
+            if (timerTimeout) clearTimeout(timerTimeout);
+            timerTimeout = setTimeout(checkTimers, delayMs);
+        };
+
+        const scheduleNotifs = (delayMs: number) => {
+            if (disposed || document.hidden) return;
+            if (notifTimeout) clearTimeout(notifTimeout);
+            notifTimeout = setTimeout(checkSocialNotifications, delayMs);
+        };
 
         const checkTimers = async () => {
-            // Don't poll if the tab is hidden to save Vercel limits
-            if (document.hidden) return;
+            if (disposed || document.hidden) return;
 
             try {
-                // Fetch timers from API
                 const res = await fetchWithAuth('/api/property-timers', { method: 'GET' })
                 if (res && res.ok) {
+                    timerFailures = 0;
                     const json = await res.json()
                     const timers = json?.data || []
 
@@ -49,23 +69,19 @@ export function KingdomNotificationManager() {
                         }
                     })
 
-                    setReadyCount(currentReadyCount)
-
                     window.dispatchEvent(new CustomEvent('kingdom-buildings-ready', {
                         detail: { count: currentReadyCount }
                     }))
 
-                    // Show toast and notification if we went from 0 to some ready buildings
                     if (lastReadyCountRef.current === 0 && currentReadyCount > 0) {
-                        toast({
+                        toastRef.current({
                             title: "Kingdom Resources Ready!",
                             description: `${currentReadyCount} building${currentReadyCount > 1 ? 's are' : ' is'} ready to collect in your Kingdom.`,
                             duration: 5000,
                         })
 
-                        // Send system notification if app is hidden
-                        if (document.hidden && permission === 'granted') {
-                            sendNotification("Kingdom Resources Ready!", {
+                        if (document.hidden && permissionRef.current === 'granted') {
+                            sendNotificationRef.current("Kingdom Resources Ready!", {
                                 body: `${currentReadyCount} building${currentReadyCount > 1 ? 's are' : ' is'} ready to collect.`,
                                 tag: 'kingdom-resources'
                             })
@@ -73,31 +89,33 @@ export function KingdomNotificationManager() {
                     }
 
                     lastReadyCountRef.current = currentReadyCount
+                    scheduleTimers(60000);
+                } else {
+                    timerFailures = Math.min(4, timerFailures + 1);
+                    scheduleTimers(60000 * Math.pow(2, timerFailures));
                 }
             } catch (error) {
-                // Silently ignore background polling network drops
+                timerFailures = Math.min(4, timerFailures + 1);
                 logger.debug("[KingdomNotifications] Background timer check skipped:", error)
+                scheduleTimers(60000 * Math.pow(2, timerFailures));
             }
         }
 
         const checkSocialNotifications = async () => {
-            // Don't poll if the tab is hidden to save Vercel limits
-            if (document.hidden) return;
+            if (disposed || document.hidden) return;
 
             try {
                 const res = await fetchWithAuth('/api/notifications', { method: 'GET' })
                 if (res && res.ok) {
+                    notifFailures = 0;
                     const json = await res.json()
                     const notifications = json?.notifications || []
                     const unread = notifications.filter((n: any) => !n.is_read)
-
-                    setUnreadNotifications(unread)
 
                     unread.forEach((n: any) => {
                         if (!toastedNotificationIds.current.has(n.id)) {
                             toastedNotificationIds.current.add(n.id)
 
-                            // Determine content based on type
                             let title = "New Notification"
                             let body = "You have a new activity in the realm."
 
@@ -109,14 +127,14 @@ export function KingdomNotificationManager() {
                                 body = `${n.data?.senderName || 'A friend'} completed the quest you sent!`
                             }
 
-                            toast({
+                            toastRef.current({
                                 title,
                                 description: body,
                                 duration: 8000,
                             })
 
-                            if (document.hidden && permission === 'granted') {
-                                sendNotification(title, {
+                            if (document.hidden && permissionRef.current === 'granted') {
+                                sendNotificationRef.current(title, {
                                     body,
                                     tag: `notif-${n.id}`,
                                     icon: '/icons/icon-192x192.png'
@@ -124,56 +142,58 @@ export function KingdomNotificationManager() {
                             }
                         }
                     })
+                    scheduleNotifs(120000);
+                } else {
+                    notifFailures = Math.min(4, notifFailures + 1);
+                    scheduleNotifs(120000 * Math.pow(2, notifFailures));
                 }
             } catch (error) {
-                // Silently ignore background polling network drops
+                notifFailures = Math.min(4, notifFailures + 1);
                 logger.debug("[KingdomNotifications] Background social check skipped:", error)
+                scheduleNotifs(120000 * Math.pow(2, notifFailures));
             }
         }
 
-        const startPolling = () => {
-            stopPolling();
-            // Check immediately when starting
-            checkTimers();
-            checkSocialNotifications();
-            // Check timers every 60 seconds (was 10s), notifications every 120 seconds (was 30s)
-            timerInterval = setInterval(checkTimers, 60000);
-            notifInterval = setInterval(checkSocialNotifications, 120000);
+        const stopPolling = () => {
+            if (timerTimeout) clearTimeout(timerTimeout);
+            if (notifTimeout) clearTimeout(notifTimeout);
+            timerTimeout = null;
+            notifTimeout = null;
         };
 
-        const stopPolling = () => {
-            if (timerInterval) clearInterval(timerInterval);
-            if (notifInterval) clearInterval(notifInterval);
-            timerInterval = null;
-            notifInterval = null;
+        const startPolling = () => {
+            stopPolling();
+            checkTimers();
+            checkSocialNotifications();
         };
 
         const handleVisibilityChange = () => {
             if (document.hidden) {
                 stopPolling();
             } else {
+                timerFailures = 0;
+                notifFailures = 0;
                 startPolling();
             }
         };
 
-        // Initial start
         startPolling();
 
         document.addEventListener('visibilitychange', handleVisibilityChange);
 
-        // Listen for collection events to update immediately
         const handleCollection = () => {
-            setTimeout(checkTimers, 500)
+            if (!disposed) setTimeout(checkTimers, 500)
         }
 
         window.addEventListener('kingdom-building-collected', handleCollection)
 
         return () => {
+            disposed = true;
             stopPolling();
             document.removeEventListener('visibilitychange', handleVisibilityChange);
             window.removeEventListener('kingdom-building-collected', handleCollection)
         }
-    }, [isLoaded, isSignedIn, toast, permission, sendNotification])
+    }, [isLoaded, isSignedIn])
 
     return null
 }

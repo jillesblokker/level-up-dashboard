@@ -37,10 +37,11 @@ export async function fetchWithAuth(input: RequestInfo | URL, init: RequestInit 
     }
   };
 
+  const method = (init.method || 'GET').toUpperCase();
   const res = await doFetch();
-  if (res && res.status >= 500) {
-    // Retry once after 250ms delay for transient 502/503 Nginx gateway drops
-    await new Promise(r => setTimeout(r, 250));
+  // Only retry idempotent GET requests once when gateway hiccups with 502/503/504
+  if (method === 'GET' && res && res.status >= 502 && res.status <= 504) {
+    await new Promise(r => setTimeout(r, 400));
     return doFetch();
   }
   return res;

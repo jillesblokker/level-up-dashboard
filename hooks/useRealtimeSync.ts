@@ -31,16 +31,26 @@ export function useRealtimeSync(
   const intervalRef = useRef<NodeJS.Timeout | null>(null);
   const isSyncingRef = useRef(false);
   const lastSyncRef = useRef<number>(0);
+  const consecutiveErrorsRef = useRef<number>(0);
+  const nextAllowedSyncRef = useRef<number>(0);
 
   const performSync = useCallback(async () => {
     if (isSyncingRef.current || !callbacksRef.current.onSync) return;
-    
+    if (Date.now() < nextAllowedSyncRef.current) return;
+
     isSyncingRef.current = true;
     try {
       await callbacksRef.current.onSync();
       lastSyncRef.current = Date.now();
+      consecutiveErrorsRef.current = 0;
+      nextAllowedSyncRef.current = 0;
     } catch (error) {
-      console.error('[Realtime Sync] Sync failed:', error);
+      consecutiveErrorsRef.current = Math.min(5, consecutiveErrorsRef.current + 1);
+      const backoffMs = Math.min(180000, 15000 * Math.pow(2, consecutiveErrorsRef.current - 1));
+      nextAllowedSyncRef.current = Date.now() + backoffMs;
+      if (consecutiveErrorsRef.current === 1) {
+        console.warn('[Realtime Sync] Sync failed, backing off:', error);
+      }
       callbacksRef.current.onError?.(error instanceof Error ? error : new Error(String(error)));
     } finally {
       isSyncingRef.current = false;

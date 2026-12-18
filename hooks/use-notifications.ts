@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 
 export function useNotifications() {
     const [permission, setPermission] = useState<NotificationPermission>('default');
@@ -11,7 +11,7 @@ export function useNotifications() {
         }
     }, []);
 
-    const requestPermission = async () => {
+    const requestPermission = useCallback(async () => {
         if (typeof window === 'undefined' || !('Notification' in window)) return false;
 
         try {
@@ -22,9 +22,9 @@ export function useNotifications() {
             console.error('Error requesting notification permission:', error);
             return false;
         }
-    };
+    }, []);
 
-    const sendNotification = (title: string, options?: NotificationOptions) => {
+    const sendNotification = useCallback((title: string, options?: NotificationOptions) => {
         if (permission === 'granted') {
             try {
                 // Try to use Service Worker registration if available (for mobile support)
@@ -53,7 +53,7 @@ export function useNotifications() {
                 console.error('Error sending notification:', error);
             }
         }
-    };
+    }, [permission]);
 
     return { permission, requestPermission, sendNotification };
 }

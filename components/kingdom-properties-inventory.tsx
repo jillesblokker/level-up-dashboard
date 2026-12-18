@@ -126,6 +126,16 @@ export function KingdomPropertiesInventory({
     );
   };
 
+  // Close on Escape key so players can inspect the Kingdom map freely
+  useEffect(() => {
+    if (!open) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [open, onClose]);
+
   if (!open) return null;
 
   const isLevelUnlocked = (tile: PropertyTile) => !tile.levelRequired || playerLevel >= tile.levelRequired;
@@ -147,14 +157,20 @@ export function KingdomPropertiesInventory({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex justify-end bg-zinc-950/50" role="dialog" aria-modal="true">
-      <div className="bg-[#0f1115] w-full max-w-xl h-full border-l border-amber-900/30 shadow-2xl flex flex-col animate-in slide-in-from-right duration-300">
+    <div
+      className="fixed inset-0 z-50 pointer-events-none flex flex-col justify-end sm:flex-row sm:justify-end"
+      role="dialog"
+      aria-modal="false"
+      aria-label="Kingdom properties"
+    >
+      {/* Subtle non-blocking edge container: map stays visible and bright on top/left */}
+      <div className="pointer-events-auto bg-[#0f1115]/95 backdrop-blur-md w-full h-[54dvh] sm:h-full sm:max-w-sm md:max-w-md border-t sm:border-t-0 sm:border-l border-amber-900/40 rounded-t-2xl sm:rounded-none shadow-2xl flex flex-col animate-in slide-in-from-bottom sm:slide-in-from-right duration-300">
 
         {/* Header */}
-        <div className="flex items-center justify-between p-6 pt-12 sm:pt-6 border-b border-amber-900/20 bg-[#13161b]">
-          <div className="flex items-center gap-6">
-            <h2 className="text-2xl font-bold font-serif text-amber-300 flex items-center gap-3 drop-shadow-sm">
-              <span className="text-3xl filter drop-shadow-md">🏢</span>
+        <div className="flex items-center justify-between px-4 py-3 sm:p-5 border-b border-amber-900/20 bg-[#13161b] rounded-t-2xl sm:rounded-none">
+          <div className="flex items-center gap-3">
+            <h2 className="text-lg sm:text-xl font-bold font-serif text-amber-300 flex items-center gap-2.5 drop-shadow-sm">
+              <span className="text-2xl filter drop-shadow-md">🏢</span>
               Kingdom properties
             </h2>
           </div>

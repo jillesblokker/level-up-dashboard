@@ -1270,7 +1270,7 @@ export function DailyHubClient() {
                 </div>
 
                 {/* BENTO ROW 3 — Dragon hatchery (Multi-day nurturing sanctuary) */}
-                <DragonHatcheryCard />
+                <DragonHatcheryCard habitsCompletedTodayHint={completedQuestIds.size} />
 
                 {/* BENTO ROW 4 — Realm campers (Visiting allies resting at campfire) */}
                 <RealmCampersCard />

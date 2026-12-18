@@ -49,6 +49,7 @@ const PrisonModal = dynamic(() => import('@/components/kingdom/prison-modal').th
 const ApothecaModal = dynamic(() => import('@/components/kingdom/apotheca-modal').then(m => m.ApothecaModal), { ssr: false });
 const SiegeWorkshopModal = dynamic(() => import('@/components/kingdom/siege-workshop-modal').then(m => m.SiegeWorkshopModal), { ssr: false });
 const AbbeyModal = dynamic(() => import('@/components/kingdom/abbey-modal').then(m => m.AbbeyModal), { ssr: false });
+const DragonHatcheryModal = dynamic(() => import('@/components/kingdom/dragon-hatchery-modal').then(m => m.DragonHatcheryModal), { ssr: false });
 const PlankPuzzleModal = dynamic(() => import('./plank-puzzle-modal').then(m => m.PlankPuzzleModal), { ssr: false });
 const SpecialTileModal = dynamic(() => import('./special-tile-modal').then(m => m.SpecialTileModal), { ssr: false });
 const SewerPipesModal = dynamic(() => import('@/components/minigames/SewerPipesModal').then(m => m.SewerPipesModal), { ssr: false });
@@ -758,6 +759,8 @@ export function KingdomGridWithTimers({
   const [apothecaModalOpen, setApothecaModalOpen] = useState(false);
   const [siegeWorkshopModalOpen, setSiegeWorkshopModalOpen] = useState(false);
   const [abbeyModalOpen, setAbbeyModalOpen] = useState(false);
+  const [dragonHatcheryModalOpen, setDragonHatcheryModalOpen] = useState(false);
+  const [dragonHatcheryTileData, setDragonHatcheryTileData] = useState<{ x: number; y: number; tile: Tile } | null>(null);
   const [plankModalOpen, setPlankModalOpen] = useState(false);
   const [plankTileData, setPlankTileData] = useState<{ x: number, y: number } | null>(null);
   const [specialModalOpen, setSpecialModalOpen] = useState(false);
@@ -1936,6 +1939,11 @@ export function KingdomGridWithTimers({
     }
     if (tile.type === 'abbey') {
       setAbbeyModalOpen(true);
+      return;
+    }
+    if ((tile.type as string) === 'dragon-hatchery' || (tile.type as string) === 'dragon_hatchery') {
+      setDragonHatcheryTileData({ x, y, tile });
+      setDragonHatcheryModalOpen(true);
       return;
     }
     if (tile.type === 'fortune_teller' || (tile.type as string) === 'fortune-teller') {
@@ -3517,7 +3525,8 @@ export function KingdomGridWithTimers({
           'observatory', 'hall_of_champions', 'titan_watchtower', 'castle',
           'library', 'barracks', 'training-grounds', 'training_grounds', 'monument', 'hall_of_fame',
           'tavern', 'inn', 'town-hall', 'town_hall', 'mayor', 'plank-labyrinth',
-          'fortune_teller', 'fortune-teller', 'apotheca', 'siege_workshop', 'prison'
+          'fortune_teller', 'fortune-teller', 'apotheca', 'siege_workshop', 'prison',
+          'dragon-hatchery', 'dragon_hatchery'
         ].includes(actionSheetTile.tile.type) ? () => {
           if (actionSheetTile) {
             handleTileClick(actionSheetTile.x, actionSheetTile.y, actionSheetTile.tile);
@@ -3576,6 +3585,32 @@ export function KingdomGridWithTimers({
         <AbbeyModal
           open={abbeyModalOpen}
           onOpenChange={setAbbeyModalOpen}
+        />
+      )}
+      {dragonHatcheryModalOpen && (
+        <DragonHatcheryModal
+          open={dragonHatcheryModalOpen}
+          onOpenChange={setDragonHatcheryModalOpen}
+          isTileHarvestReady={Boolean(
+            dragonHatcheryTileData &&
+              tileTimers.find(
+                (t) =>
+                  t.x === dragonHatcheryTileData.x &&
+                  t.y === dragonHatcheryTileData.y &&
+                  t.isReady
+              )
+          )}
+          onCollectTile={
+            dragonHatcheryTileData
+              ? () => {
+                  collectPropertyTile(
+                    dragonHatcheryTileData.x,
+                    dragonHatcheryTileData.y,
+                    dragonHatcheryTileData.tile
+                  );
+                }
+              : undefined
+          }
         />
       )}
       {fortuneModalOpen && fortuneTileData && (
