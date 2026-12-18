@@ -439,13 +439,19 @@ export function RoyalPotCard() {
                         {rank}
                       </span>
 
-                      <div className="relative w-7 h-7 rounded-full overflow-hidden border border-amber-500/30 bg-black shrink-0">
-                        <NextImage
-                          src={champion.avatar}
-                          alt={champion.name}
-                          fill
-                          className="object-contain p-0.5"
-                        />
+                      <div className="relative w-7 h-7 rounded-full overflow-hidden border border-amber-500/30 bg-amber-950/60 shrink-0 flex items-center justify-center text-[10px] font-bold text-amber-200">
+                        {champion.avatar ? (
+                          <img
+                            src={champion.avatar}
+                            alt={champion.name}
+                            className="w-full h-full object-cover"
+                            onError={(e) => {
+                              (e.currentTarget as HTMLImageElement).style.display = 'none';
+                            }}
+                          />
+                        ) : (
+                          <span>{(champion.name || 'C').slice(0, 2).toUpperCase()}</span>
+                        )}
                       </div>
 
                       <div className="min-w-0 truncate">

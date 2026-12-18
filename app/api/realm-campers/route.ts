@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { auth } from '@clerk/nextjs/server';
+import { auth, clerkClient } from '@clerk/nextjs/server';
 import { supabaseServer } from '@/lib/supabase/server-client';
 import { apiLogger } from '@/lib/logger';
 
@@ -16,50 +16,23 @@ export interface RealmCamper {
   streakDays: number;
   recentAchievement: string;
   speech: string;
-  isRealUser?: boolean;
+  isRealUser: boolean;
   hasToastedToday: boolean;
 }
 
-const DEFAULT_CAMPERS: Omit<RealmCamper, 'hasToastedToday'>[] = [
-  {
-    id: 'camper-lyra',
-    name: 'Lyra Moonwhisper',
-    title: 'Astral scout',
-    avatar: '/images/character/hero-portrait.webp',
-    companionName: 'Moonlight wolf',
-    companionAvatar: '/images/creatures/AstralWolf.webp',
-    habitsToday: 6,
-    streakDays: 8,
-    recentAchievement: 'Conquered morning focus',
-    speech: 'The early morning air clears the mind. Six habits checked off before sunrise!',
-    isRealUser: false,
-  },
-  {
-    id: 'camper-torin',
-    name: 'Torin Ironheart',
-    title: 'Vanguard paladin',
-    avatar: '/images/character/warrior.webp',
-    companionName: 'Armored bear',
-    companionAvatar: '/images/creatures/ArmoredBear.webp',
-    habitsToday: 5,
-    streakDays: 14,
-    recentAchievement: 'Cleared dungeon floor 15',
-    speech: 'Discipline is armor that never dulls. Rest well by the fire, friend.',
-    isRealUser: false,
-  },
-  {
-    id: 'camper-elena',
-    name: 'Elena Sunstrider',
-    title: 'High apothecary',
-    avatar: '/images/character/mage.webp',
-    companionName: 'Golden griffon',
-    companionAvatar: '/images/creatures/GoldenGriffon.webp',
-    habitsToday: 7,
-    streakDays: 9,
-    recentAchievement: 'Brewed 3 master draughts',
-    speech: 'Daily persistence compounds like ancient magic. Proud to visit your realm!',
-    isRealUser: false,
-  },
+const VERIFIED_COMPANIONS = [
+  { name: 'Sparky', avatar: '/images/creatures/Sparky.webp' },
+  { name: 'Flamio', avatar: '/images/creatures/Flamio.webp' },
+  { name: 'Turtoisy', avatar: '/images/creatures/Turtoisy.webp' },
+  { name: 'Divero', avatar: '/images/creatures/Divero.webp' },
+  { name: 'Buldour', avatar: '/images/creatures/Buldour.webp' },
+  { name: 'Spirit sprite', avatar: '/images/creatures/SpiritSprite.webp' },
+];
+
+const CAMPFIRE_QUOTES = [
+  'Keeping the streak ember steady today. Good to share the fire!',
+  'One habit at a time—passing through your gates after today’s quests.',
+  'Long road ahead, warm hearth here. Wishing you a strong day!',
 ];
 
 export async function GET(request: NextRequest) {
@@ -68,6 +41,7 @@ export async function GET(request: NextRequest) {
 
     const now = new Date();
     const todayStr = now.toISOString().split('T')[0] || '';
+    const startOfToday = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate())).toISOString();
 
     let toastedCampers: string[] = [];
 
@@ -91,17 +65,112 @@ export async function GET(request: NextRequest) {
       }
     }
 
-    const campers: RealmCamper[] = DEFAULT_CAMPERS.map(c => ({
-      ...c,
-      hasToastedToday: toastedCampers.includes(c.id),
-    }));
+    // Load actual players from Supabase (friends + active realm players), never mock NPCs
+    const campers: RealmCamper[] = [];
+    try {
+      const { data: statsRows } = await supabaseServer
+        .from('character_stats')
+        .select('user_id, display_name, character_name, level')
+        .order('level', { ascending: false })
+        .limit(20);
+
+      const otherPlayers = (statsRows || []).filter(
+        (row: any) => row?.user_id && row.user_id !== userId
+      );
+
+      if (otherPlayers.length > 0) {
+        const candidateIds = otherPlayers.map((p: any) => String(p.user_id));
+
+        const [completionsRes, streaksRes] = await Promise.all([
+          supabaseServer
+            .from('quest_completion')
+            .select('user_id, completed_at')
+            .in('user_id', candidateIds)
+            .gte('completed_at', startOfToday),
+          supabaseServer
+            .from('streaks')
+            .select('user_id, current_streak')
+            .in('user_id', candidateIds),
+        ]);
+
+        const habitsByUser = new Map<string, number>();
+        for (const c of completionsRes.data || []) {
+          if (c?.user_id) {
+            habitsByUser.set(c.user_id, (habitsByUser.get(c.user_id) || 0) + 1);
+          }
+        }
+
+        const streakByUser = new Map<string, number>();
+        for (const s of streaksRes.data || []) {
+          if (s?.user_id) {
+            const cur = streakByUser.get(s.user_id) || 0;
+            streakByUser.set(s.user_id, Math.max(cur, Number(s.current_streak) || 0));
+          }
+        }
+
+        // Prioritize real players who completed habits today, then highest level
+        const sortedPlayers = [...otherPlayers].sort((a: any, b: any) => {
+          const hDiff = (habitsByUser.get(b.user_id) || 0) - (habitsByUser.get(a.user_id) || 0);
+          if (hDiff !== 0) return hDiff;
+          return (Number(b.level) || 1) - (Number(a.level) || 1);
+        }).slice(0, 3);
+
+        // Fetch real Clerk profiles (names + avatars) for selected players
+        const clerkMap = new Map<string, { name?: string | undefined; imageUrl?: string | undefined }>();
+        try {
+          const client = await clerkClient();
+          const clerkUsers = await client.users.getUserList({
+            userId: sortedPlayers.map((p: any) => String(p.user_id)),
+          });
+          for (const u of clerkUsers.data || []) {
+            const fullName = [u.firstName, u.lastName].filter(Boolean).join(' ').trim();
+            clerkMap.set(u.id, {
+              name: u.username || fullName || undefined,
+              imageUrl: u.imageUrl || undefined,
+            });
+          }
+        } catch (clerkErr) {
+          apiLogger.warn('[Realm Campers API] Clerk profile lookup skipped:', clerkErr);
+        }
+
+        sortedPlayers.forEach((p: any, idx: number) => {
+          const pid = String(p.user_id);
+          const clerkProfile = clerkMap.get(pid);
+          const displayName =
+            p.display_name ||
+            p.character_name ||
+            clerkProfile?.name ||
+            `Champion ${idx + 1}`;
+          const companion = VERIFIED_COMPANIONS[idx % VERIFIED_COMPANIONS.length]!;
+          const habitsToday = habitsByUser.get(pid) || 0;
+          const streakDays = streakByUser.get(pid) || 0;
+
+          campers.push({
+            id: pid,
+            name: displayName,
+            title: `Level ${Number(p.level) || 1} ally`,
+            avatar: clerkProfile?.imageUrl || '',
+            companionName: companion.name,
+            companionAvatar: companion.avatar,
+            habitsToday,
+            streakDays,
+            recentAchievement: habitsToday > 0 ? `${habitsToday} habits done today` : 'Resting by the fire',
+            speech: CAMPFIRE_QUOTES[idx % CAMPFIRE_QUOTES.length]!,
+            isRealUser: true,
+            hasToastedToday: toastedCampers.includes(pid),
+          });
+        });
+      }
+    } catch (dbErr) {
+      apiLogger.warn('[Realm Campers API] Real players query fallback:', dbErr);
+    }
 
     return NextResponse.json({
       success: true,
       data: {
         date: todayStr,
         campers,
-        toastedCount: toastedCampers.length,
+        toastedCount: toastedCampers.filter((id) => campers.some((c) => c.id === id)).length,
         maxToasts: campers.length,
         goldPerToast: 25,
         hearthBuffActive: toastedCampers.length > 0,

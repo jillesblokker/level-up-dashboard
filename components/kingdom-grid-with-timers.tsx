@@ -3234,39 +3234,9 @@ export function KingdomGridWithTimers({
 
   return (
     <div className="w-full flex flex-col items-center gap-4">
-      {/* Kingdom Control Bar - Season Switcher + Materials & Build Resources */}
-      <div className="w-full mb-2 sm:mb-4 flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-2.5 px-3 sm:px-5 py-2.5 bg-zinc-950/90 border border-zinc-800/50 rounded-2xl shadow-xl">
-        {/* Season Switcher Pill */}
-        <div className="flex items-center gap-1.5 overflow-x-auto mobile-scroll-hide whitespace-nowrap pb-0.5 lg:pb-0">
-          <span className="text-[11px] font-serif text-zinc-400 mr-1 shrink-0">Season:</span>
-          {([
-            { id: 'auto', label: 'Auto', emoji: '🗓️' },
-            { id: 'spring', label: 'Spring', emoji: '🌸' },
-            { id: 'summer', label: 'Summer', emoji: '☀️' },
-            { id: 'autumn', label: 'Autumn', emoji: '🎃' },
-            { id: 'winter', label: 'Winter', emoji: '❄️' },
-          ] as const).map((opt) => {
-            const isSelected = seasonSetting === opt.id;
-            return (
-              <button
-                key={opt.id}
-                type="button"
-                onClick={() => handleSelectSeason(opt.id)}
-                className={cn(
-                  "px-2.5 py-1 rounded-lg text-[11px] font-serif font-bold border transition-all flex items-center gap-1 shrink-0 cursor-pointer",
-                  isSelected
-                    ? activeSeasonTheme.wallAccentClass
-                    : "bg-zinc-900/70 border-zinc-800 text-zinc-400 hover:text-zinc-200 hover:border-zinc-700"
-                )}
-              >
-                <span>{opt.emoji}</span>
-                <span>{opt.label}</span>
-              </button>
-            );
-          })}
-        </div>
-
-        {/* Center: Resource HUD */}
+      {/* Kingdom Control Bar - Materials & Build Resources (season runs automatically in background) */}
+      <div className="w-full mb-2 sm:mb-4 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5 px-3 sm:px-5 py-2.5 bg-zinc-950/90 border border-zinc-800/50 rounded-2xl shadow-xl">
+        {/* Left: Resource HUD */}
         <div className="flex items-center gap-2 bg-zinc-950/90 px-3 py-1.5 rounded-xl border border-amber-900/30 shadow-inner overflow-x-auto max-w-full mobile-scroll-hide whitespace-nowrap snap-start shrink-0">
           {/* Build Tokens */}
           <Tooltip>

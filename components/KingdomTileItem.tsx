@@ -203,10 +203,18 @@ export const KingdomTileItem = React.memo(({
       )}
       style={{ borderRadius: 0 }}
     >
-      {/* Shared grass/snow ground underneath transparent tiles */}
+      {/* Shared grass/snow/seasonal ground underneath transparent tiles */}
       {needsGroundBase && (
         <Image
-          src={season === 'winter' ? "/images/kingdom-tiles/VacantSnow.webp" : "/images/kingdom-tiles/Vacant.webp"}
+          src={
+            season === 'winter'
+              ? "/images/kingdom-tiles/VacantSnow.webp"
+              : season === 'autumn'
+              ? "/images/kingdom-tiles/VacantAutumn.webp"
+              : season === 'spring'
+              ? "/images/kingdom-tiles/VacantSpring.webp"
+              : "/images/kingdom-tiles/Vacant.webp"
+          }
           alt="Ground"
           fill
           sizes="(max-width: 768px) 14vw, 8vw"
@@ -228,7 +236,9 @@ export const KingdomTileItem = React.memo(({
             sizes="(max-width: 768px) 14vw, 8vw"
             className={cn(
               "transition-transform duration-300 group-hover:scale-[1.03]",
-              needsGroundBase ? "object-contain p-1" : "object-cover"
+              needsGroundBase ? "object-contain p-1" : "object-cover",
+              !isNativeSeasonArt && season === 'autumn' && "sepia-[0.22] saturate-[1.15] hue-rotate-[-10deg]",
+              !isNativeSeasonArt && season === 'spring' && "saturate-[1.14] brightness-[1.03] hue-rotate-[8deg]"
             )}
             unoptimized={true}
           />
@@ -256,15 +266,15 @@ export const KingdomTileItem = React.memo(({
           {isKingdomTile && tileSeed % 3 === 0 && (
             <div
               className={cn(
-                "absolute bottom-[7%] w-[16%] h-[16%] drop-shadow-[0_2px_2px_rgba(0,0,0,0.5)]",
-                tileSeed % 4 < 2 ? "right-[8%]" : "left-[8%]"
+                "absolute bottom-[7%] w-[20%] h-[20%] drop-shadow-[0_2px_2px_rgba(0,0,0,0.45)]",
+                tileSeed % 4 < 2 ? "right-[7%]" : "left-[7%]"
               )}
             >
               <Image
-                src="/images/kingdom-tiles/props/autumn-pumpkin.webp"
-                alt="Small pumpkin"
+                src="/images/kingdom-tiles/props/autumn-leaves.webp"
+                alt="Autumn leaves"
                 fill
-                sizes="24px"
+                sizes="28px"
                 className="object-contain"
                 unoptimized={true}
               />
@@ -273,18 +283,25 @@ export const KingdomTileItem = React.memo(({
         </div>
       )}
 
-      {/* Spring cherry-blossom petals */}
-      {showSpringBlossom && (
-        <svg
-          viewBox="0 0 100 100"
-          className="absolute inset-0 w-full h-full pointer-events-none z-10 opacity-85"
-          aria-hidden="true"
-        >
-          <circle cx={16 + (tileSeed * 3) % 18} cy={18 + (tileSeed * 5) % 16} r="2.2" fill="#f9a8d4" />
-          <circle cx={72 - (tileSeed * 2) % 16} cy={22 + (tileSeed * 4) % 18} r="1.9" fill="#fbcfe8" />
-          <circle cx={24 + (tileSeed * 7) % 24} cy={78 - (tileSeed * 3) % 14} r="2.3" fill="#f472b6" />
-          <circle cx={78 - (tileSeed * 5) % 18} cy={74 - (tileSeed * 2) % 12} r="1.8" fill="#fbcfe8" />
-        </svg>
+      {/* Spring cherry-blossom & wildflower clusters */}
+      {showSpringBlossom && !isRoadOrWater && (
+        <div className="absolute inset-0 pointer-events-none z-10">
+          <div
+            className={cn(
+              "absolute bottom-[6%] w-[24%] h-[24%] drop-shadow-[0_2px_3px_rgba(0,0,0,0.45)]",
+              tileSeed % 4 < 2 ? "left-[6%]" : "right-[6%]"
+            )}
+          >
+            <Image
+              src="/images/kingdom-tiles/props/spring-blossoms.webp"
+              alt="Spring blossoms"
+              fill
+              sizes="32px"
+              className="object-contain"
+              unoptimized={true}
+            />
+          </div>
+        </div>
       )}
 
       {/* Placed Siege Engine Overlay */}

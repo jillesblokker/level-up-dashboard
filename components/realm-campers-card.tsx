@@ -170,7 +170,7 @@ export function RealmCampersCard() {
   };
 
   const { campers, toastedCount, maxToasts } = campersState;
-  const toastProgress = Math.min(100, Math.round((toastedCount / maxToasts) * 100));
+  const toastProgress = maxToasts > 0 ? Math.min(100, Math.round((toastedCount / maxToasts) * 100)) : 0;
 
   return (
     <div className="w-full space-y-4">
@@ -235,9 +235,19 @@ export function RealmCampersCard() {
         <div className="p-4 sm:p-6 grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
           {/* Left Column (8 cols): The Visiting Campers Roster */}
           <div className="lg:col-span-8 flex flex-col justify-between gap-3.5">
+            {campers.length === 0 ? (
+              <div className="rounded-xl border border-dashed border-amber-900/40 bg-zinc-900/50 p-6 text-center space-y-2 flex flex-col items-center justify-center flex-1">
+                <span className="text-2xl">🏕️</span>
+                <h4 className="text-sm font-serif font-bold text-amber-300">No allies resting at your gates yet</h4>
+                <p className="text-xs text-zinc-400 max-w-md">
+                  Real players in your realm appear here as they complete daily habits. Invite friends from your social circle to camp together.
+                </p>
+              </div>
+            ) : (
             <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5">
               {campers.map((camper) => {
                 const isToasting = toastingId === camper.id;
+                const initials = (camper.name || 'A').slice(0, 2).toUpperCase();
 
                 return (
                   <div
@@ -253,13 +263,19 @@ export function RealmCampersCard() {
                     <div className="space-y-2">
                       <div className="flex items-start justify-between gap-2">
                         <div className="flex items-center gap-2.5">
-                          <div className="relative w-10 h-10 rounded-full overflow-hidden border-2 border-amber-500/40 bg-black shrink-0">
-                            <NextImage
-                              src={camper.avatar}
-                              alt={camper.name}
-                              fill
-                              className="object-contain p-0.5"
-                            />
+                          <div className="relative w-10 h-10 rounded-full overflow-hidden border-2 border-amber-500/40 bg-amber-950/60 shrink-0 flex items-center justify-center text-xs font-bold text-amber-200">
+                            {camper.avatar ? (
+                              <img
+                                src={camper.avatar}
+                                alt={camper.name}
+                                className="w-full h-full object-cover"
+                                onError={(e) => {
+                                  (e.currentTarget as HTMLImageElement).style.display = 'none';
+                                }}
+                              />
+                            ) : (
+                              <span>{initials}</span>
+                            )}
                           </div>
                           <div className="min-w-0">
                             <h4 className="font-bold text-xs text-amber-300 font-serif truncate">
@@ -341,6 +357,7 @@ export function RealmCampersCard() {
                 );
               })}
             </div>
+            )}
 
             {/* Footer Summary note */}
             <div className="p-3 rounded-xl bg-zinc-900/60 border border-white/5 flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] text-zinc-400 font-sans">

@@ -28,32 +28,32 @@ import { useCitizensStore, isHarvestReady } from "@/stores/citizensStore"
 import { hapticHeavy, hapticMedium } from '@/lib/haptics'
 import dynamic from 'next/dynamic'
 const WeeklyChallengesCard = dynamic(
-  () => import('@/components/weekly-challenges-card').then((mod) => mod.WeeklyChallengesCard),
-  { ssr: false }
+    () => import('@/components/weekly-challenges-card').then((mod) => mod.WeeklyChallengesCard),
+    { ssr: false }
 )
 const ChroniclesCard = dynamic(
-  () => import('@/components/chronicles-card').then((mod) => mod.ChroniclesCard),
-  { ssr: false }
+    () => import('@/components/chronicles-card').then((mod) => mod.ChroniclesCard),
+    { ssr: false }
 )
 const ConsistencyChart = dynamic(
-  () => import('@/components/consistency-chart').then((mod) => mod.ConsistencyChart),
-  { ssr: false, loading: () => <div className="animate-pulse h-40 bg-zinc-900 rounded-xl border border-zinc-800" /> }
+    () => import('@/components/consistency-chart').then((mod) => mod.ConsistencyChart),
+    { ssr: false, loading: () => <div className="animate-pulse h-40 bg-zinc-900 rounded-xl border border-zinc-800" /> }
 )
 const DailyRoutineModal = dynamic(
-  () => import('@/components/daily-routine-modal').then((mod) => mod.DailyRoutineModal),
-  { ssr: false }
+    () => import('@/components/daily-routine-modal').then((mod) => mod.DailyRoutineModal),
+    { ssr: false }
 )
 const RoyalPotCard = dynamic(
-  () => import('@/components/royal-pot-card').then((mod) => mod.RoyalPotCard),
-  { ssr: false, loading: () => <div className="animate-pulse h-64 bg-zinc-900/60 rounded-2xl border border-amber-900/30" /> }
+    () => import('@/components/royal-pot-card').then((mod) => mod.RoyalPotCard),
+    { ssr: false, loading: () => <div className="animate-pulse h-64 bg-zinc-900/60 rounded-2xl border border-amber-900/30" /> }
 )
 const RealmCampersCard = dynamic(
-  () => import('@/components/realm-campers-card').then((mod) => mod.RealmCampersCard),
-  { ssr: false, loading: () => <div className="animate-pulse h-64 bg-zinc-900/60 rounded-2xl border border-amber-900/30" /> }
+    () => import('@/components/realm-campers-card').then((mod) => mod.RealmCampersCard),
+    { ssr: false, loading: () => <div className="animate-pulse h-64 bg-zinc-900/60 rounded-2xl border border-amber-900/30" /> }
 )
 const DragonHatcheryCard = dynamic(
-  () => import('@/components/dragon-hatchery-card').then((mod) => mod.DragonHatcheryCard),
-  { ssr: false, loading: () => <div className="animate-pulse h-64 bg-zinc-900/60 rounded-2xl border border-amber-900/30" /> }
+    () => import('@/components/dragon-hatchery-card').then((mod) => mod.DragonHatcheryCard),
+    { ssr: false, loading: () => <div className="animate-pulse h-64 bg-zinc-900/60 rounded-2xl border border-amber-900/30" /> }
 )
 import NextImage from "next/image"
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog"
@@ -233,7 +233,7 @@ export function DailyHubClient() {
                     particleCount: 80,
                     spread: 70,
                     origin: { y: 0.6 }
-                })).catch(() => {});
+                })).catch(() => { });
             } catch (e) {
                 // Fail-safe
             }
@@ -320,10 +320,10 @@ export function DailyHubClient() {
     useEffect(() => {
         const checkDailyReportCard = async () => {
             if (!user) return;
-            
+
             const todayStr = new Date().toISOString().split('T')[0] || '';
             const lastSeenDay = localStorage.getItem('last_seen_day');
-            
+
             if (lastSeenDay !== todayStr) {
                 try {
                     const res = await fetch('/api/daily-report');
@@ -338,7 +338,7 @@ export function DailyHubClient() {
                 localStorage.setItem('last_seen_day', todayStr);
             }
         };
-        
+
         if (user) {
             checkDailyReportCard();
         }
@@ -368,8 +368,8 @@ export function DailyHubClient() {
                     const invJson = await invRes.json()
                     const invData: any = unwrapApiResponse(invJson) || []
                     const items = Array.isArray(invData) ? invData : (invData.items || [])
-                    const match = items.find((i: any) => 
-                        i.id === buff.id || 
+                    const match = items.find((i: any) =>
+                        i.id === buff.id ||
                         i.name?.toLowerCase().includes(buff.name.toLowerCase())
                     )
                     if (match && (match.quantity || 1) > 0) {
@@ -434,10 +434,10 @@ export function DailyHubClient() {
 
                 // Trigger random encounter check for daily login
                 try {
-                  const { checkAndTriggerEncounter } = await import('@/lib/encounter-trigger-service');
-                  checkAndTriggerEncounter('login');
+                    const { checkAndTriggerEncounter } = await import('@/lib/encounter-trigger-service');
+                    checkAndTriggerEncounter('login');
                 } catch (e) {
-                  logger.warn('Login encounter check error:', e);
+                    logger.warn('Login encounter check error:', e);
                 }
             }
         } catch (error) {
@@ -532,7 +532,7 @@ export function DailyHubClient() {
         if (completedQuestIds.has(quest.id)) return
 
         // Immediate Optimistic Update
-        import('canvas-confetti').then(m => m.default({ particleCount: 40, spread: 60, origin: { y: 0.7 } })).catch(() => {});
+        import('canvas-confetti').then(m => m.default({ particleCount: 40, spread: 60, origin: { y: 0.7 } })).catch(() => { });
         const nextCount = completedQuestIds.size + 1;
         if (nextCount === 5) {
             toast.success("Target hit", { description: "+25% streak multiplier unlocked" });
@@ -605,11 +605,11 @@ export function DailyHubClient() {
         const gold = yesterdayReport.goldEarned || 0;
         const title = user?.firstName || "Squire";
         const currentChapter = getCurrentChapter(stats.level);
-        
+
         if (quests === 0) {
             return `During a day of peaceful respite, ${title} gathered strength to prepare for the epic battles ahead, chronicling events under Chapter ${currentChapter.id}: ${currentChapter.title}.`;
         }
-        
+
         let text = `Yesterday, ${title} conquered ${quests} ${quests === 1 ? 'quest' : 'quests'}`;
         if (gold > 0) {
             text += ` and brought back ${gold} gold to the treasury`;
@@ -622,16 +622,16 @@ export function DailyHubClient() {
         <div className="min-h-screen bg-black pb-20 relative">
             {/* Mobile Back Button (Point 24) */}
             <div className="absolute top-4 left-4 z-50 md:hidden">
-              <Link href="/kingdom">
-                <Button 
-                  variant="ghost" 
-                  size="sm" 
-                  className="bg-black/60 backdrop-blur-md border border-amber-900/30 text-amber-500 hover:text-amber-400 text-xs font-bold"
-                >
-                  <ArrowLeft className="w-3.5 h-3.5 mr-1" />
-                  Kingdom
-                </Button>
-              </Link>
+                <Link href="/kingdom">
+                    <Button
+                        variant="ghost"
+                        size="sm"
+                        className="bg-black/60 backdrop-blur-md border border-amber-900/30 text-amber-500 hover:text-amber-400 text-xs font-bold"
+                    >
+                        <ArrowLeft className="w-3.5 h-3.5 mr-1" />
+                        Kingdom
+                    </Button>
+                </Link>
             </div>
 
             {/* Header Section with CTA */}
@@ -678,36 +678,36 @@ export function DailyHubClient() {
                                 let badgeClass = "bg-orange-950/40 border-orange-500/30 text-orange-400 shadow-[0_0_8px_rgba(249,115,22,0.25)]";
                                 let flameClass = "text-orange-500";
                                 let streakTitle = "Streak";
-                                
+
                                 if (days >= 10) {
-                                  badgeClass = "bg-cyan-950/60 border-cyan-400/40 text-cyan-300 shadow-[0_0_12px_rgba(34,211,238,0.5)] animate-pulse";
-                                  flameClass = "text-cyan-400 drop-shadow-[0_0_4px_rgba(34,211,238,0.6)]";
-                                  streakTitle = "Celestial streak";
+                                    badgeClass = "bg-cyan-950/60 border-cyan-400/40 text-cyan-300 shadow-[0_0_12px_rgba(34,211,238,0.5)] animate-pulse";
+                                    flameClass = "text-cyan-400 drop-shadow-[0_0_4px_rgba(34,211,238,0.6)]";
+                                    streakTitle = "Celestial streak";
                                 } else if (days >= 4) {
-                                  badgeClass = "bg-amber-950/50 border-amber-400/40 text-amber-300 shadow-[0_0_10px_rgba(251,191,36,0.4)]";
-                                  flameClass = "text-amber-400 drop-shadow-[0_0_3px_rgba(251,191,36,0.5)]";
-                                  streakTitle = "Golden streak";
+                                    badgeClass = "bg-amber-950/50 border-amber-400/40 text-amber-300 shadow-[0_0_10px_rgba(251,191,36,0.4)]";
+                                    flameClass = "text-amber-400 drop-shadow-[0_0_3px_rgba(251,191,36,0.5)]";
+                                    streakTitle = "Golden streak";
                                 }
-                                
+
                                 return (
-                                  <Link
-                                    href="/quests?tab=recovery"
-                                    className={cn("flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-xs font-bold font-mono transition-all hover:scale-105 active:scale-95 cursor-pointer", badgeClass)}
-                                    title={`${streakTitle}: ${days} days • Streak recovery`}
-                                  >
-                                      <Flame className={cn("w-3.5 h-3.5 animate-bounce", flameClass)} style={{ animationDuration: '2s' }} />
-                                      <span>Day {days} streak</span>
-                                      <span className="text-[10px] ml-0.5 opacity-80">🛡️</span>
-                                  </Link>
+                                    <Link
+                                        href="/quests?tab=recovery"
+                                        className={cn("flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-xs font-bold font-mono transition-all hover:scale-105 active:scale-95 cursor-pointer", badgeClass)}
+                                        title={`${streakTitle}: ${days} days • Streak recovery`}
+                                    >
+                                        <Flame className={cn("w-3.5 h-3.5 animate-bounce", flameClass)} style={{ animationDuration: '2s' }} />
+                                        <span>Day {days} streak</span>
+                                        <span className="text-[10px] ml-0.5 opacity-80">🛡️</span>
+                                    </Link>
                                 );
                             })() : (
-                              <Link
-                                href="/quests?tab=recovery"
-                                className="flex items-center gap-1 px-2.5 py-1 rounded-full border border-cyan-500/30 bg-cyan-950/40 text-cyan-300 text-xs font-bold font-mono transition-all hover:scale-105"
-                                title="Streak recovery"
-                              >
-                                <span>❄️ Streak save</span>
-                              </Link>
+                                <Link
+                                    href="/quests?tab=recovery"
+                                    className="flex items-center gap-1 px-2.5 py-1 rounded-full border border-cyan-500/30 bg-cyan-950/40 text-cyan-300 text-xs font-bold font-mono transition-all hover:scale-105"
+                                    title="Streak recovery"
+                                >
+                                    <span>❄️ Streak save</span>
+                                </Link>
                             )}
                         </div>
 
@@ -760,12 +760,12 @@ export function DailyHubClient() {
                             const bondProgress = activePartner.affection % 100;
 
                             const elementGlowClasses: Record<string, string> = {
-                              fire: 'border-red-900/60 shadow-[0_0_20px_rgba(239,68,68,0.15)]',
-                              water: 'border-blue-900/60 shadow-[0_0_20px_rgba(59,130,246,0.15)]',
-                              earth: 'border-amber-900/60 shadow-[0_0_20px_rgba(217,119,6,0.15)]',
-                              nature: 'border-emerald-900/60 shadow-[0_0_20px_rgba(16,185,129,0.15)]',
-                              ice: 'border-cyan-900/60 shadow-[0_0_20px_rgba(34,211,238,0.15)]',
-                              monster: 'border-purple-900/60 shadow-[0_0_20px_rgba(147,51,234,0.15)]'
+                                fire: 'border-red-900/60 shadow-[0_0_20px_rgba(239,68,68,0.15)]',
+                                water: 'border-blue-900/60 shadow-[0_0_20px_rgba(59,130,246,0.15)]',
+                                earth: 'border-amber-900/60 shadow-[0_0_20px_rgba(217,119,6,0.15)]',
+                                nature: 'border-emerald-900/60 shadow-[0_0_20px_rgba(16,185,129,0.15)]',
+                                ice: 'border-cyan-900/60 shadow-[0_0_20px_rgba(34,211,238,0.15)]',
+                                monster: 'border-purple-900/60 shadow-[0_0_20px_rgba(147,51,234,0.15)]'
                             };
                             const glowClass = elementGlowClasses[activePartner.type] || 'border-amber-700/50 shadow-md';
 
@@ -789,11 +789,11 @@ export function DailyHubClient() {
                                     </div>
                                     <div className="bg-zinc-900/80 rounded-lg p-2 border border-white/5">
                                         <div className="flex justify-between text-[10px] font-bold mb-1">
-                                          <span className="text-zinc-400 font-serif">Bond progress</span>
-                                          <span className="text-amber-400 font-mono">{bondProgress} / 100</span>
+                                            <span className="text-zinc-400 font-serif">Bond progress</span>
+                                            <span className="text-amber-400 font-mono">{bondProgress} / 100</span>
                                         </div>
                                         <div className="h-1.5 w-full bg-zinc-950 rounded-full overflow-hidden">
-                                          <div className="h-full bg-gradient-to-r from-amber-600 to-yellow-400 transition-all duration-700" style={{ width: `${bondProgress}%` }} />
+                                            <div className="h-full bg-gradient-to-r from-amber-600 to-yellow-400 transition-all duration-700" style={{ width: `${bondProgress}%` }} />
                                         </div>
                                     </div>
                                 </div>
@@ -1366,278 +1366,278 @@ export function DailyHubClient() {
 }
 
 function AllianceDailyOathWidget() {
-  const { user } = useUser();
-  const { toast } = useToast();
-  const { playSound } = useSound();
-  const [alliances, setAlliances] = useState<Alliance[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [checkingIn, setCheckingIn] = useState(false);
+    const { user } = useUser();
+    const { toast } = useToast();
+    const { playSound } = useSound();
+    const [alliances, setAlliances] = useState<Alliance[]>([]);
+    const [loading, setLoading] = useState(true);
+    const [checkingIn, setCheckingIn] = useState(false);
 
-  useEffect(() => {
-    if (user?.id) {
-      getUserAlliances(user.id).then(data => {
-        setAlliances(data || []);
-        setLoading(false);
-      });
+    useEffect(() => {
+        if (user?.id) {
+            getUserAlliances(user.id).then(data => {
+                setAlliances(data || []);
+                setLoading(false);
+            });
+        }
+    }, [user?.id]);
+
+    if (loading) return null;
+
+    const myAlliance = alliances[0];
+
+    if (!myAlliance) {
+        return (
+            <Card className="bg-gradient-to-r from-zinc-950 via-amber-950/20 to-zinc-950 border border-amber-900/30 shadow-xl p-4 rounded-2xl flex flex-col sm:flex-row items-center justify-between gap-4">
+                <div className="flex items-center gap-3">
+                    <div className="w-12 h-12 rounded-xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-2xl shrink-0">
+                        🛡️
+                    </div>
+                    <div>
+                        <h4 className="font-bold text-amber-300 text-sm font-serif">Alliance daily oath</h4>
+                        <p className="text-xs text-zinc-400">Join an alliance to swear daily oaths and earn House Cup virtue rewards!</p>
+                    </div>
+                </div>
+                <Link href="/social">
+                    <Button size="sm" className="bg-amber-600 hover:bg-amber-500 text-zinc-950 font-bold rounded-xl text-xs whitespace-nowrap normal-case">
+                        Find alliance
+                    </Button>
+                </Link>
+            </Card>
+        );
     }
-  }, [user?.id]);
 
-  if (loading) return null;
+    const streak = myAlliance.myStreak?.current || 0;
+    const checkedInToday = myAlliance.myStreak?.checkedInToday || false;
 
-  const myAlliance = alliances[0];
+    const handleCheckIn = async () => {
+        if (checkingIn || checkedInToday) return;
+        setCheckingIn(true);
+        const result = await checkInToAlliance(myAlliance.id);
+        setCheckingIn(false);
 
-  if (!myAlliance) {
+        if (result.success) {
+            playSound(SOUNDS.ALLIANCE_OATH);
+            import('canvas-confetti').then(m => m.default({ particleCount: 60, spread: 70, origin: { y: 0.6 } })).catch(() => { });
+            toast({
+                title: "Alliance oath sworn! 🛡️",
+                description: `You have fulfilled your daily oath for ${myAlliance.name}! Streak: ${result.streak || streak + 1} days.`,
+            });
+            setAlliances(prev => prev.map(a => a.id === myAlliance.id ? {
+                ...a,
+                myStreak: { current: result.streak || streak + 1, checkedInToday: true, lastCheckIn: new Date().toISOString() }
+            } : a));
+        } else {
+            toast({
+                title: "Oath status",
+                description: result.message || "Failed to check in.",
+                variant: result.message?.includes('already') ? "default" : "destructive"
+            });
+        }
+    };
+
     return (
-      <Card className="bg-gradient-to-r from-zinc-950 via-amber-950/20 to-zinc-950 border border-amber-900/30 shadow-xl p-4 rounded-2xl flex flex-col sm:flex-row items-center justify-between gap-4">
-        <div className="flex items-center gap-3">
-          <div className="w-12 h-12 rounded-xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-2xl shrink-0">
-            🛡️
-          </div>
-          <div>
-            <h4 className="font-bold text-amber-300 text-sm font-serif">Alliance daily oath</h4>
-            <p className="text-xs text-zinc-400">Join an alliance to swear daily oaths and earn House Cup virtue rewards!</p>
-          </div>
-        </div>
-        <Link href="/social">
-          <Button size="sm" className="bg-amber-600 hover:bg-amber-500 text-zinc-950 font-bold rounded-xl text-xs whitespace-nowrap normal-case">
-            Find alliance
-          </Button>
-        </Link>
-      </Card>
-    );
-  }
-
-  const streak = myAlliance.myStreak?.current || 0;
-  const checkedInToday = myAlliance.myStreak?.checkedInToday || false;
-
-  const handleCheckIn = async () => {
-    if (checkingIn || checkedInToday) return;
-    setCheckingIn(true);
-    const result = await checkInToAlliance(myAlliance.id);
-    setCheckingIn(false);
-
-    if (result.success) {
-      playSound(SOUNDS.ALLIANCE_OATH);
-      import('canvas-confetti').then(m => m.default({ particleCount: 60, spread: 70, origin: { y: 0.6 } })).catch(() => {});
-      toast({
-        title: "Alliance oath sworn! 🛡️",
-        description: `You have fulfilled your daily oath for ${myAlliance.name}! Streak: ${result.streak || streak + 1} days.`,
-      });
-      setAlliances(prev => prev.map(a => a.id === myAlliance.id ? {
-        ...a,
-        myStreak: { current: result.streak || streak + 1, checkedInToday: true, lastCheckIn: new Date().toISOString() }
-      } : a));
-    } else {
-      toast({
-        title: "Oath status",
-        description: result.message || "Failed to check in.",
-        variant: result.message?.includes('already') ? "default" : "destructive"
-      });
-    }
-  };
-
-  return (
-    <Card className={cn(
-      "relative overflow-hidden border shadow-2xl p-4 rounded-2xl transition-all duration-300",
-      checkedInToday 
-        ? "bg-gradient-to-r from-emerald-950/40 via-zinc-950 to-zinc-950 border-emerald-500/30" 
-        : "bg-gradient-to-r from-amber-950/40 via-purple-950/20 to-zinc-950 border-amber-500/40 shadow-[0_0_20px_rgba(245,158,11,0.15)]"
-    )}>
-      <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
-        <div className="flex items-center gap-3.5">
-          <div className={cn(
-            "w-12 h-12 rounded-xl flex items-center justify-center text-2xl shrink-0 border transition-all",
+        <Card className={cn(
+            "relative overflow-hidden border shadow-2xl p-4 rounded-2xl transition-all duration-300",
             checkedInToday
-              ? "bg-emerald-500/10 border-emerald-500/40 text-emerald-400"
-              : "bg-amber-500/10 border-amber-500/40 text-amber-400 animate-pulse"
-          )}>
-            {checkedInToday ? "✅" : "🛡️"}
-          </div>
-          <div>
-            <div className="flex items-center gap-2">
-              <span className="font-bold text-amber-300 text-sm font-serif">{myAlliance.name}</span>
-              <span className="inline-flex items-center gap-1 text-[10px] font-mono px-2 py-0.5 rounded-full bg-black/60 border border-amber-500/30 text-amber-400 font-bold">
-                <Flame className="w-3 h-3 text-orange-400 fill-orange-400" /> {streak} day oath streak
-              </span>
+                ? "bg-gradient-to-r from-emerald-950/40 via-zinc-950 to-zinc-950 border-emerald-500/30"
+                : "bg-gradient-to-r from-amber-950/40 via-purple-950/20 to-zinc-950 border-amber-500/40 shadow-[0_0_20px_rgba(245,158,11,0.15)]"
+        )}>
+            <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
+                <div className="flex items-center gap-3.5">
+                    <div className={cn(
+                        "w-12 h-12 rounded-xl flex items-center justify-center text-2xl shrink-0 border transition-all",
+                        checkedInToday
+                            ? "bg-emerald-500/10 border-emerald-500/40 text-emerald-400"
+                            : "bg-amber-500/10 border-amber-500/40 text-amber-400 animate-pulse"
+                    )}>
+                        {checkedInToday ? "✅" : "🛡️"}
+                    </div>
+                    <div>
+                        <div className="flex items-center gap-2">
+                            <span className="font-bold text-amber-300 text-sm font-serif">{myAlliance.name}</span>
+                            <span className="inline-flex items-center gap-1 text-[10px] font-mono px-2 py-0.5 rounded-full bg-black/60 border border-amber-500/30 text-amber-400 font-bold">
+                                <Flame className="w-3 h-3 text-orange-400 fill-orange-400" /> {streak} day oath streak
+                            </span>
+                        </div>
+                        <p className="text-xs text-zinc-300 mt-0.5">
+                            {checkedInToday
+                                ? "Daily alliance oath sworn! Your loyalty empowers the House Cup."
+                                : "Fulfill your daily alliance oath to earn +10 House Cup virtue points & streak bonus!"}
+                        </p>
+                    </div>
+                </div>
+
+                <Button
+                    onClick={handleCheckIn}
+                    disabled={checkedInToday || checkingIn}
+                    className={cn(
+                        "w-full sm:w-auto h-10 px-5 rounded-xl font-serif font-bold text-xs shrink-0 transition-all shadow-lg active:scale-95",
+                        checkedInToday
+                            ? "bg-emerald-950/60 border border-emerald-500/40 text-emerald-400 cursor-default opacity-90"
+                            : ""
+                    )}
+                >
+                    {checkingIn ? (
+                        <span className="flex items-center gap-1.5"><Loader2 className="w-4 h-4 animate-spin" /> Swearing oath...</span>
+                    ) : checkedInToday ? (
+                        <span className="flex items-center gap-1.5"><CheckCircle2 className="w-4 h-4 text-emerald-400" /> Oath sworn today</span>
+                    ) : (
+                        <span className="flex items-center gap-1.5">🛡️ Fulfill daily oath</span>
+                    )}
+                </Button>
             </div>
-            <p className="text-xs text-zinc-300 mt-0.5">
-              {checkedInToday
-                ? "Daily alliance oath sworn! Your loyalty empowers the House Cup."
-                : "Fulfill your daily alliance oath to earn +10 House Cup virtue points & streak bonus!"}
-            </p>
-          </div>
-        </div>
-
-        <Button
-          onClick={handleCheckIn}
-          disabled={checkedInToday || checkingIn}
-          className={cn(
-            "w-full sm:w-auto h-10 px-5 rounded-xl font-serif font-bold text-xs shrink-0 transition-all shadow-lg active:scale-95",
-            checkedInToday
-              ? "bg-emerald-950/60 border border-emerald-500/40 text-emerald-400 cursor-default opacity-90"
-              : ""
-          )}
-        >
-          {checkingIn ? (
-            <span className="flex items-center gap-1.5"><Loader2 className="w-4 h-4 animate-spin" /> Swearing oath...</span>
-          ) : checkedInToday ? (
-            <span className="flex items-center gap-1.5"><CheckCircle2 className="w-4 h-4 text-emerald-400" /> Oath sworn today</span>
-          ) : (
-            <span className="flex items-center gap-1.5">🛡️ Fulfill daily oath</span>
-          )}
-        </Button>
-      </div>
-    </Card>
-  );
+        </Card>
+    );
 }
 
 function DailyChestStatusWidget() {
-  const [isReady, setIsReady] = useState(true);
-  const [mounted, setMounted] = useState(false);
-  const [timeUntilReset, setTimeUntilReset] = useState("");
-  const [isClaiming, setIsClaiming] = useState(false);
-  const router = useRouter();
+    const [isReady, setIsReady] = useState(true);
+    const [mounted, setMounted] = useState(false);
+    const [timeUntilReset, setTimeUntilReset] = useState("");
+    const [isClaiming, setIsClaiming] = useState(false);
+    const router = useRouter();
 
-  const updateStatus = useCallback(() => {
-    try {
-      const todayStr = new Date().toDateString();
-      const stored = localStorage.getItem("claimed_packs_timestamps");
-      if (!stored) {
-        setIsReady(true);
-      } else {
-        const parsed = JSON.parse(stored);
-        const lastClaimed = parsed["free_daily"];
-        if (!lastClaimed) {
-          setIsReady(true);
-        } else {
-          const lastDateStr = new Date(lastClaimed).toDateString();
-          // Strict calendar date matching: if claimed today, not ready until midnight
-          setIsReady(lastDateStr !== todayStr);
+    const updateStatus = useCallback(() => {
+        try {
+            const todayStr = new Date().toDateString();
+            const stored = localStorage.getItem("claimed_packs_timestamps");
+            if (!stored) {
+                setIsReady(true);
+            } else {
+                const parsed = JSON.parse(stored);
+                const lastClaimed = parsed["free_daily"];
+                if (!lastClaimed) {
+                    setIsReady(true);
+                } else {
+                    const lastDateStr = new Date(lastClaimed).toDateString();
+                    // Strict calendar date matching: if claimed today, not ready until midnight
+                    setIsReady(lastDateStr !== todayStr);
+                }
+            }
+
+            // Calculate time remaining until local midnight
+            const now = new Date();
+            const midnight = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 0, 0, 0);
+            const diffMs = Math.max(0, midnight.getTime() - now.getTime());
+            const hours = Math.floor(diffMs / (1000 * 60 * 60));
+            const minutes = Math.floor((diffMs % (1000 * 60 * 60)) / (1000 * 60));
+            setTimeUntilReset(`${hours}h ${minutes}m`);
+        } catch {
+            setIsReady(true);
         }
-      }
+    }, []);
 
-      // Calculate time remaining until local midnight
-      const now = new Date();
-      const midnight = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 0, 0, 0);
-      const diffMs = Math.max(0, midnight.getTime() - now.getTime());
-      const hours = Math.floor(diffMs / (1000 * 60 * 60));
-      const minutes = Math.floor((diffMs % (1000 * 60 * 60)) / (1000 * 60));
-      setTimeUntilReset(`${hours}h ${minutes}m`);
-    } catch {
-      setIsReady(true);
-    }
-  }, []);
+    useEffect(() => {
+        setMounted(true);
+        updateStatus();
+        const interval = setInterval(updateStatus, 15000);
+        return () => clearInterval(interval);
+    }, [updateStatus]);
 
-  useEffect(() => {
-    setMounted(true);
-    updateStatus();
-    const interval = setInterval(updateStatus, 15000);
-    return () => clearInterval(interval);
-  }, [updateStatus]);
+    const handleClaim = () => {
+        if (isClaiming) return;
+        setIsClaiming(true);
 
-  const handleClaim = () => {
-    if (isClaiming) return;
-    setIsClaiming(true);
+        try {
+            // 1. Generate daily pack
+            const generatedPackData = generatePack("free_daily", Math.random);
+            const newOwnedPack: OwnedPack = {
+                id: `owned_pack_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`,
+                packTypeId: "free_daily",
+                packTitle: "Free Daily Pack",
+                shortLabel: "Daily",
+                purchasedAt: Date.now(),
+                packData: generatedPackData,
+            };
 
-    try {
-      // 1. Generate daily pack
-      const generatedPackData = generatePack("free_daily", Math.random);
-      const newOwnedPack: OwnedPack = {
-        id: `owned_pack_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`,
-        packTypeId: "free_daily",
-        packTitle: "Free Daily Pack",
-        shortLabel: "Daily",
-        purchasedAt: Date.now(),
-        packData: generatedPackData,
-      };
+            // 2. Save pack to owned inventory
+            saveOwnedPack(newOwnedPack);
 
-      // 2. Save pack to owned inventory
-      saveOwnedPack(newOwnedPack);
+            // 3. Update claimed pack timestamps
+            let timestamps: Record<string, number> = {};
+            try {
+                const stored = localStorage.getItem("claimed_packs_timestamps");
+                if (stored) timestamps = JSON.parse(stored);
+            } catch { }
+            timestamps["free_daily"] = Date.now();
+            localStorage.setItem("claimed_packs_timestamps", JSON.stringify(timestamps));
 
-      // 3. Update claimed pack timestamps
-      let timestamps: Record<string, number> = {};
-      try {
-        const stored = localStorage.getItem("claimed_packs_timestamps");
-        if (stored) timestamps = JSON.parse(stored);
-      } catch {}
-      timestamps["free_daily"] = Date.now();
-      localStorage.setItem("claimed_packs_timestamps", JSON.stringify(timestamps));
+            // 4. Confetti celebration & SFX
+            import('canvas-confetti').then(m => m.default({
+                particleCount: 80,
+                spread: 70,
+                origin: { y: 0.6 },
+                colors: ["#f59e0b", "#fbbf24", "#fcd34d", "#10b981", "#ffffff"],
+            })).catch(() => { });
+            playSFX("sparkle");
+            hapticMedium();
 
-      // 4. Confetti celebration & SFX
-      import('canvas-confetti').then(m => m.default({
-        particleCount: 80,
-        spread: 70,
-        origin: { y: 0.6 },
-        colors: ["#f59e0b", "#fbbf24", "#fcd34d", "#10b981", "#ffffff"],
-      })).catch(() => {});
-      playSFX("sparkle");
-      hapticMedium();
+            toast.success("Chest claimed", { description: "Added to card vault" });
+            updateStatus();
+        } catch (e) {
+            toast.error("Claim failed");
+        } finally {
+            setIsClaiming(false);
+        }
+    };
 
-      toast.success("Chest claimed", { description: "Added to card vault" });
-      updateStatus();
-    } catch (e) {
-      toast.error("Claim failed");
-    } finally {
-      setIsClaiming(false);
-    }
-  };
+    if (!mounted) return null;
 
-  if (!mounted) return null;
-
-  return (
-    <div
-      className={cn(
-        "w-full rounded-2xl p-4 flex flex-col sm:flex-row items-center justify-between gap-4 transition-all duration-300",
-        isReady
-          ? "bg-gradient-to-r from-amber-950/40 via-zinc-950 to-amber-950/20 border border-amber-500/50 shadow-[0_0_25px_rgba(245,158,11,0.18)]"
-          : "bg-zinc-950/80 border border-zinc-800/80 shadow-md"
-      )}
-    >
-      <div className="flex items-center gap-3.5 w-full sm:w-auto">
-        <MedievalOrbIcon
-          color={isReady ? "gold" : "green"}
-          size="md"
-          className={isReady ? "scale-105 animate-pulse" : ""}
+    return (
+        <div
+            className={cn(
+                "w-full rounded-2xl p-4 flex flex-col sm:flex-row items-center justify-between gap-4 transition-all duration-300",
+                isReady
+                    ? "bg-gradient-to-r from-amber-950/40 via-zinc-950 to-amber-950/20 border border-amber-500/50 shadow-[0_0_25px_rgba(245,158,11,0.18)]"
+                    : "bg-zinc-950/80 border border-zinc-800/80 shadow-md"
+            )}
         >
-          {isReady ? "🎁" : "✓"}
-        </MedievalOrbIcon>
-        <div>
-          <h4 className="font-bold text-sm text-white font-serif">
-            Daily chest
-          </h4>
-          <p className="text-[11px] text-zinc-400 font-sans mt-0.5">
-            {isReady
-              ? "Unlock creature cards and essences."
-              : `Opened today. Resets in ${timeUntilReset}.`}
-          </p>
+            <div className="flex items-center gap-3.5 w-full sm:w-auto">
+                <MedievalOrbIcon
+                    color={isReady ? "gold" : "green"}
+                    size="md"
+                    className={isReady ? "scale-105 animate-pulse" : ""}
+                >
+                    {isReady ? "🎁" : "✓"}
+                </MedievalOrbIcon>
+                <div>
+                    <h4 className="font-bold text-sm text-white font-serif">
+                        Daily chest
+                    </h4>
+                    <p className="text-[11px] text-zinc-400 font-sans mt-0.5">
+                        {isReady
+                            ? "Unlock creature cards and essences."
+                            : `Opened today. Resets in ${timeUntilReset}.`}
+                    </p>
+                </div>
+            </div>
+
+            <div className="w-full sm:w-auto flex flex-col sm:flex-row items-center gap-2 shrink-0">
+                <Button
+                    size="sm"
+                    onClick={handleClaim}
+                    disabled={!isReady || isClaiming}
+                    className={cn(
+                        "w-full sm:w-auto text-xs font-bold tracking-wide rounded-xl px-4 py-2 flex items-center justify-center gap-1.5 transition-all",
+                        isReady
+                            ? "btn-primary-cta shadow-[0_0_15px_rgba(245,158,11,0.4)] cursor-pointer"
+                            : "bg-zinc-900 border border-zinc-800 text-zinc-500 cursor-not-allowed opacity-60 hover:bg-zinc-900"
+                    )}
+                >
+                    {isClaiming ? "Claiming..." : "Claim chest"}
+                </Button>
+
+                <Link href="/market?tab=mystic-shop" className="w-full sm:w-auto">
+                    <Button
+                        size="sm"
+                        className="w-full sm:w-auto text-xs font-medium rounded-xl px-3 py-2 bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-zinc-300 flex items-center justify-center gap-1"
+                    >
+                        Mystic bazaar
+                    </Button>
+                </Link>
+            </div>
         </div>
-      </div>
-
-      <div className="w-full sm:w-auto flex flex-col sm:flex-row items-center gap-2 shrink-0">
-        <Button
-          size="sm"
-          onClick={handleClaim}
-          disabled={!isReady || isClaiming}
-          className={cn(
-            "w-full sm:w-auto text-xs font-bold tracking-wide rounded-xl px-4 py-2 flex items-center justify-center gap-1.5 transition-all",
-            isReady
-              ? "btn-primary-cta shadow-[0_0_15px_rgba(245,158,11,0.4)] cursor-pointer"
-              : "bg-zinc-900 border border-zinc-800 text-zinc-500 cursor-not-allowed opacity-60 hover:bg-zinc-900"
-          )}
-        >
-          {isClaiming ? "Claiming..." : "Claim chest"}
-        </Button>
-
-        <Link href="/market?tab=mystic-shop" className="w-full sm:w-auto">
-          <Button
-            size="sm"
-            className="w-full sm:w-auto text-xs font-medium rounded-xl px-3 py-2 bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-zinc-300 flex items-center justify-center gap-1"
-          >
-            Mystic bazaar
-          </Button>
-        </Link>
-      </div>
-    </div>
-  );
+    );
 }
 

@@ -98,34 +98,32 @@ export function ActiveTimersLedger() {
   };
 
   return (
-    <Card className="bg-gradient-to-b from-[#18110b] via-[#0f0b07] to-[#0a0705] border-2 border-amber-600/40 rounded-2xl shadow-2xl overflow-hidden relative">
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-amber-600/10 via-transparent to-transparent pointer-events-none" />
-
-      <CardHeader className="p-4 sm:p-5 pb-2 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 relative z-10">
-        <div>
-          <CardTitle className="text-base sm:text-lg font-serif font-bold text-amber-300 flex items-center gap-2">
-            <Clock className="w-5 h-5 text-amber-400 shrink-0" />
-            <span>Active timers & production ledger</span>
+    <Card className="bg-zinc-950/95 border border-amber-900/40 rounded-2xl shadow-xl overflow-hidden relative">
+      <CardHeader className="p-4 sm:p-5 pb-3 flex flex-row items-center justify-between gap-3 border-b border-white/5">
+        <div className="min-w-0">
+          <CardTitle className="text-base font-serif font-bold text-amber-300 flex items-center gap-2">
+            <Clock className="w-4 h-4 text-amber-400 shrink-0" />
+            <span className="truncate">Active timers</span>
           </CardTitle>
-          <CardDescription className="text-amber-200/60 text-xs font-sans mt-0.5">
-            Monitor active property timers, airship voyages, and kingdom yields
+          <CardDescription className="text-zinc-400 text-xs font-sans mt-0.5">
+            Property timers and airship voyages
           </CardDescription>
         </div>
-        <Link href="/kingdom" className="w-full sm:w-auto">
-          <Button size="sm" variant="outline" className="w-full sm:w-auto text-xs border-amber-500/40 text-amber-200 bg-amber-950/40 hover:bg-amber-900/60 rounded-xl gap-1 shadow-md">
+        <Link href="/kingdom" className="shrink-0">
+          <Button size="sm" variant="outline" className="text-xs border-amber-500/40 text-amber-200 bg-amber-950/40 hover:bg-amber-900/60 rounded-xl gap-1">
             <span>Manage kingdom</span>
             <ChevronRight className="w-3.5 h-3.5" />
           </Button>
         </Link>
       </CardHeader>
 
-      <CardContent className="p-4 sm:p-5 pt-2 relative z-10">
+      <CardContent className="p-4 sm:p-5 pt-4">
         {loading ? (
           <div className="py-6 text-center text-xs text-amber-500/60 font-serif animate-pulse">Reading kingdom sundials...</div>
         ) : activeTimers.length === 0 ? (
-          <div className="py-6 px-4 text-center bg-[#130e09]/90 rounded-2xl border border-amber-900/40 shadow-inner space-y-3">
+          <div className="py-5 px-4 text-center bg-zinc-900/60 rounded-xl border border-white/5 space-y-2.5">
             <div className="flex items-center justify-center">
-              <div className="relative w-14 h-14 rounded-2xl border-2 border-blue-500/40 bg-zinc-950/90 shadow-xl overflow-hidden shrink-0">
+              <div className="relative w-12 h-12 rounded-xl border border-blue-500/30 bg-zinc-950 overflow-hidden shrink-0">
                 <Image
                   src="/images/creatures/Divero.webp"
                   alt="Divero"
@@ -137,16 +135,9 @@ export function ActiveTimersLedger() {
             </div>
             <div className="space-y-1 max-w-sm mx-auto">
               <div className="text-sm font-serif font-bold text-amber-200">All timers ready or inactive</div>
-              <p className="text-xs text-amber-300/80 leading-relaxed font-sans">
-                Divero inspects the harbor slips: &quot;All airships are moored and workshops quiet. Construct new tiles or dispatch an airship crew to begin production!&quot;
+              <p className="text-xs text-zinc-400 leading-relaxed font-sans">
+                Divero inspects the harbor slips: &quot;All airships are moored and workshops quiet. Open your kingdom to place tiles or dispatch a crew.&quot;
               </p>
-            </div>
-            <div className="pt-1">
-              <Link href="/kingdom" className="inline-block">
-                <Button className="btn-primary-cta text-xs px-5 py-2 h-auto shadow-md font-serif font-bold flex items-center gap-1.5">
-                  <span>🏰</span> Construct kingdom tiles
-                </Button>
-              </Link>
             </div>
           </div>
         ) : (

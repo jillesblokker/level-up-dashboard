@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { auth } from '@clerk/nextjs/server';
+import { auth, clerkClient } from '@clerk/nextjs/server';
 import { supabaseServer } from '@/lib/supabase/server-client';
 import { apiLogger } from '@/lib/logger';
 
@@ -71,45 +71,94 @@ export async function GET(request: NextRequest) {
       }
     }
 
-    // Community contributions calculation:
-    // Base 5,000 + (estimated community habits * 2) + extra bonus
-    // Scales dynamically with the day of the month
-    const dayOfMonth = now.getDate();
-    const simulatedCommunityHabits = 320 + (dayOfMonth * 48) + (userHabits * 2);
-    const totalPotGold = baseTreasuryGold + (simulatedCommunityHabits * 2) + (isPledged ? 50 : 0);
+    // Aggregate real players' monthly completions from Supabase (zero fake NPCs)
+    const monthlyCountsByUser = new Map<string, number>();
+    let totalRealCommunityHabits = userHabits;
 
+    try {
+      const { data: allMonthlyCompletions } = await supabaseServer
+        .from('quest_completion')
+        .select('user_id')
+        .gte('completed_at', startOfMonth)
+        .limit(5000);
+
+      if (Array.isArray(allMonthlyCompletions) && allMonthlyCompletions.length > 0) {
+        totalRealCommunityHabits = allMonthlyCompletions.length;
+        for (const row of allMonthlyCompletions) {
+          if (row?.user_id) {
+            monthlyCountsByUser.set(row.user_id, (monthlyCountsByUser.get(row.user_id) || 0) + 1);
+          }
+        }
+      }
+    } catch (aggErr) {
+      apiLogger.warn('[Royal Pot API] Monthly aggregation fallback:', aggErr);
+    }
+
+    if (userId && !monthlyCountsByUser.has(userId)) {
+      monthlyCountsByUser.set(userId, userHabits);
+    }
+
+    const totalPotGold = baseTreasuryGold + (totalRealCommunityHabits * 5) + (isPledged ? 50 : 0);
     const championsPool = Math.round(totalPotGold * 0.6);
     const dividendPool = Math.round(totalPotGold * 0.4);
 
-    // Mock companions / circle allies to race against
-    const companions = [
-      { id: 'ally-1', name: 'Lyra Moonwhisper', avatar: '/images/creatures/AstralWolf.webp', habits: Math.max(userHabits + 4, 38) },
-      { id: 'ally-2', name: 'Torin Ironheart', avatar: '/images/creatures/ArmoredBear.webp', habits: Math.max(userHabits + 1, 32) },
-      { id: 'ally-3', name: 'Elena Sunstrider', avatar: '/images/creatures/GoldenGriffon.webp', habits: Math.max(userHabits - 1, 28) },
-      { id: 'ally-4', name: 'Rowan Silverbranch', avatar: '/images/creatures/SpiritSprite.webp', habits: Math.max(userHabits - 4, 24) },
-      { id: 'ally-5', name: 'Kael Stonebreaker', avatar: '/images/creatures/Turtoisy.webp', habits: Math.max(userHabits - 7, 19) },
-    ];
+    // Sort actual players by monthly habit count and resolve real display names + Clerk avatars
+    const sortedEntries = Array.from(monthlyCountsByUser.entries())
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 5);
 
-    // Combine player into contenders
-    const contenders = [
-      ...companions.map(c => ({
-        id: c.id,
-        name: c.name,
-        avatar: c.avatar,
-        habitsCount: c.habits,
-        isCurrentUser: false,
-      })),
-      {
+    const topUserIds = sortedEntries.map(([uid]) => uid);
+    const statsNameMap = new Map<string, string>();
+    const clerkProfileMap = new Map<string, { name?: string | undefined; imageUrl?: string | undefined }>();
+
+    if (topUserIds.length > 0) {
+      try {
+        const { data: statsRows } = await supabaseServer
+          .from('character_stats')
+          .select('user_id, display_name, character_name')
+          .in('user_id', topUserIds);
+        for (const s of statsRows || []) {
+          const n = s?.display_name || s?.character_name;
+          if (s?.user_id && n) statsNameMap.set(s.user_id, n);
+        }
+      } catch {}
+
+      try {
+        const client = await clerkClient();
+        const clerkUsers = await client.users.getUserList({ userId: topUserIds });
+        for (const u of clerkUsers.data || []) {
+          const fullName = [u.firstName, u.lastName].filter(Boolean).join(' ').trim();
+          clerkProfileMap.set(u.id, {
+            name: u.username || fullName || undefined,
+            imageUrl: u.imageUrl || undefined,
+          });
+        }
+      } catch {}
+    }
+
+    const contenders = sortedEntries.map(([uid, count], idx) => {
+      const isCurrent = Boolean(userId && uid === userId);
+      const clerkProf = clerkProfileMap.get(uid);
+      return {
+        id: uid,
+        name: isCurrent
+          ? 'You'
+          : statsNameMap.get(uid) || clerkProf?.name || `Champion ${idx + 1}`,
+        avatar: clerkProf?.imageUrl || '',
+        habitsCount: count,
+        isCurrentUser: isCurrent,
+      };
+    });
+
+    if (contenders.length === 0) {
+      contenders.push({
         id: userId || 'current-user',
         name: 'You',
-        avatar: '/images/character/hero-portrait.webp',
+        avatar: '',
         habitsCount: userHabits,
         isCurrentUser: true,
-      }
-    ];
-
-    // Sort descending by habits
-    contenders.sort((a, b) => b.habitsCount - a.habitsCount);
+      });
+    }
 
     // Top 5 distribution shares (25%, 15%, 10%, 5%, 5% of champions pool)
     const shareWeights = [0.25, 0.15, 0.10, 0.05, 0.05];

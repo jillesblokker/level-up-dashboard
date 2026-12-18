@@ -69,6 +69,7 @@ export function resolveKingdomSeason(override?: string | null, date: Date = new 
   if (val === 'autumn' || val === 'fall' || val === 'halloween' || val === 'harvest' || val === 'remembrance_feast') return 'autumn';
   if (val === 'winter' || val === 'christmas' || val === 'newyear') return 'winter';
 
+  // Automatic background calendar seasons (all 4 seasons visually distinct)
   const month = date.getMonth() + 1;
   if (month === 12 || month === 1 || month === 2) return 'winter';
   if (month >= 3 && month <= 5) return 'spring';
@@ -165,6 +166,33 @@ const WINTER_TILE_OVERRIDES: Record<string, string> = {
   mystic_obelisk: '/images/tiles/mystic-obelisk-tileSnow.webp',
   'golden-pantheon': '/images/tiles/golden-pantheon-tileSnow.webp',
   golden_pantheon: '/images/tiles/golden-pantheon-tileSnow.webp',
+  desert: '/images/tiles/desert-tileSnow.webp',
+  oasis: '/images/tiles/oasis-tileSnow.webp',
+};
+
+const SPRING_TILE_OVERRIDES: Record<string, string> = {
+  vacant: '/images/kingdom-tiles/VacantSpring.webp',
+  empty: '/images/kingdom-tiles/VacantSpring.webp',
+  grass: '/images/kingdom-tiles/VacantSpring.webp',
+  crossroad: '/images/kingdom-tiles/CrossroadSpring.webp',
+  straightroad: '/images/kingdom-tiles/StraightroadSpring.webp',
+  cornerroad: '/images/kingdom-tiles/CornerroadSpring.webp',
+  tsplitroad: '/images/kingdom-tiles/TsplitroadSpring.webp',
+  'zen-garden': '/images/kingdom-tiles/SpringPark.webp',
+  pond: '/images/kingdom-tiles/SpringPark.webp',
+};
+
+const AUTUMN_TILE_OVERRIDES: Record<string, string> = {
+  vacant: '/images/kingdom-tiles/VacantAutumn.webp',
+  empty: '/images/kingdom-tiles/VacantAutumn.webp',
+  grass: '/images/kingdom-tiles/VacantAutumn.webp',
+  crossroad: '/images/kingdom-tiles/CrossroadAutumn.webp',
+  straightroad: '/images/kingdom-tiles/StraightroadAutumn.webp',
+  cornerroad: '/images/kingdom-tiles/CornerroadAutumn.webp',
+  tsplitroad: '/images/kingdom-tiles/TsplitroadAutumn.webp',
+  farmland: '/images/kingdom-tiles/PumpkinPatch.webp',
+  vegetables: '/images/kingdom-tiles/PumpkinPatch.webp',
+  sawmill: '/images/kingdom-tiles/HarvestBarn.webp',
 };
 
 export function getSeasonalTileImageOverride(baseType: string, season: KingdomSeason): { src: string; isNativeSeasonArt: boolean } | null {
@@ -176,12 +204,13 @@ export function getSeasonalTileImageOverride(baseType: string, season: KingdomSe
   }
 
   if (season === 'autumn') {
-    if (type === 'farmland' || type === 'vegetables') return { src: '/images/kingdom-tiles/PumpkinPatch.webp', isNativeSeasonArt: true };
-    if (type === 'sawmill') return { src: '/images/kingdom-tiles/HarvestBarn.webp', isNativeSeasonArt: true };
+    const autumnSrc = AUTUMN_TILE_OVERRIDES[type];
+    if (autumnSrc) return { src: autumnSrc, isNativeSeasonArt: true };
   }
 
   if (season === 'spring') {
-    if (type === 'zen-garden' || type === 'pond') return { src: '/images/kingdom-tiles/SpringPark.webp', isNativeSeasonArt: true };
+    const springSrc = SPRING_TILE_OVERRIDES[type];
+    if (springSrc) return { src: springSrc, isNativeSeasonArt: true };
   }
 
   if (season === 'summer') {
