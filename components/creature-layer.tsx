@@ -77,127 +77,127 @@ export function getUnifiedChatterPool(
         case 'fire':
             if (allCompleted) {
                 progressQuotes = [
-                    `Splendidly done, ${playerName}. Kettle's nearly boiled—that settles today's ledger.`,
-                    `Everything finished before sundown, ${playerTitle}? As ${citizenTitle}, I'm frankly impressed.`,
-                    `Bellows are resting cleanly, ${playerName}. Proper timing beats frantic sparks.`
+                    `Great job, ${playerName}. The kettle is almost ready — that wraps up today's list.`,
+                    `Everything done before sunset, ${playerTitle}? As ${citizenTitle}, I am honestly impressed.`,
+                    `The forge fire can finally rest, ${playerName}. Good timing always beats wild sparks.`
                 ];
             } else if (progressRatio > 0.5) {
                 progressQuotes = [
-                    `Halfway through the forge shift, ${playerName}. Steady coals, no scorching.`,
-                    `Quite a decent flame going now, ${playerTitle}. Only a couple of embers left to tend.`,
-                    `Even my tea has stayed hot today, ${playerName}. Do keep that pace.`
+                    `Halfway through today's shift, ${playerName}. Steady heat, no burning the toast.`,
+                    `Nice warm flame going now, ${playerTitle}. Only a couple of habits left to go.`,
+                    `Even my tea stayed hot today, ${playerName}. Keep that steady pace.`
                 ];
             } else {
                 progressQuotes = [
-                    `Excuse me, ${playerName}, the hearth appears to have gone mildly lukewarm.`,
-                    `No need for fireworks, ${playerTitle}—just one honest log onto the coals will do.`,
-                    `As ${citizenTitle}, I must note that damp coal refuses to ignite itself.`
+                    `Excuse me, ${playerName}, the fireplace is getting a little cold over here.`,
+                    `No need for fireworks, ${playerTitle} — just one small habit will warm things up.`,
+                    `As ${citizenTitle}, I should mention that cold coal refuses to light itself.`
                 ];
             }
             break;
         case 'water':
             if (allCompleted) {
                 progressQuotes = [
-                    `Smooth water from bank to bridge, ${playerTitle}. You've earned a proper sit-down.`,
-                    `A remarkably tidy tide today, ${playerName}. Not a single pipe rattling.`,
-                    `Every basin filled without flooding the square, ${playerName}. Exemplary.`
+                    `Smooth water from bank to bridge, ${playerTitle}. You earned a proper sit-down.`,
+                    `Very calm tide today, ${playerName}. Not a single water pipe rattling.`,
+                    `Every pond filled without flooding the town square, ${playerName}. Nicely done.`
                 ];
             } else if (progressRatio > 0.5) {
                 progressQuotes = [
-                    `Steady current now, ${playerName}. Almost cleared the afternoon lock.`,
-                    `Canal levels look rather promising, ${playerTitle}. No rush—just steady strokes.`,
-                    `Quite smooth sailing so far, ${playerName}. Care for a glass of water yourself?`
+                    `Good steady flow now, ${playerName}. Almost through the afternoon.`,
+                    `The canal looks great, ${playerTitle}. No rush — just keep swimming.`,
+                    `Smooth sailing so far, ${playerName}. Want a glass of water yourself?`
                 ];
             } else {
                 progressQuotes = [
-                    `The millwheel seems to be whistling at us, ${playerName}. Fancy tipping a bucket in?`,
-                    `Quiet harbour today, ${playerTitle}. Even a small ripple gets the canal moving.`,
-                    `Forgive the damp boots, ${playerName}, though the aqueduct could use a hand.`
+                    `The waterwheel is whistling at us, ${playerName}. Mind tossing one bucket in?`,
+                    `Quiet harbor today, ${playerTitle}. Even a small splash gets the canal moving.`,
+                    `Sorry about the wet boots, ${playerName}, but the water pipes could use a hand.`
                 ];
             }
             break;
         case 'earth':
             if (allCompleted) {
                 progressQuotes = [
-                    `Every stone tucked in straight and plumb, ${playerTitle}. Splendid masonry.`,
-                    `As ${citizenTitle}, I certify the foundations solid enough for a polite tea party.`,
-                    `Grand work, ${playerName}. Even the cobblestones appear pleased with themselves.`
+                    `Every stone lined up nice and straight, ${playerTitle}. Solid building work.`,
+                    `As ${citizenTitle}, I declare the floor strong enough for a polite tea party.`,
+                    `Great work, ${playerName}. Even the cobblestones look proud of themselves.`
                 ];
             } else if (progressRatio > 0.5) {
                 progressQuotes = [
-                    `Tidy groundwork so far, ${playerTitle}. Just two more blocks to square the arch.`,
-                    `Steady granite wins the afternoon, ${playerName}. No need to heave the whole hill.`,
-                    `That wall's looking distinctly less crooked already, ${playerName}.`
+                    `Neat progress so far, ${playerTitle}. Just two more blocks to finish the arch.`,
+                    `Steady stone wins the afternoon, ${playerName}. No need to lift the whole hill.`,
+                    `That wall is already looking much straighter, ${playerName}.`
                 ];
             } else {
                 progressQuotes = [
-                    `Pardon me, ${playerName}, a small pebble appears to be delaying the south wall.`,
-                    `One modest stone before supper is plenty, ${playerTitle}. Leave the mountains for Tuesday.`,
-                    `Even castles start with someone tidying a single doorstep, ${playerName}.`
+                    `Excuse me, ${playerName}, a tiny pebble seems to be blocking the south wall.`,
+                    `One small stone before dinner is plenty, ${playerTitle}. Save the mountain for Tuesday.`,
+                    `Even big castles start with someone sweeping a single doorstep, ${playerName}.`
                 ];
             }
             break;
         case 'nature':
             if (allCompleted) {
                 progressQuotes = [
-                    `All beds weeded and watered, ${playerName}. Even the fern looks mildly smug.`,
-                    `A remarkably peaceful meadow today, ${playerTitle}. Nothing left to fuss over.`,
-                    `Everything's green and unhurried, ${playerName}—just how Valoreth ought to feel.`
+                    `All garden beds watered, ${playerName}. Even the ferns look a bit smug.`,
+                    `Very peaceful meadow today, ${playerTitle}. Nothing left to worry about.`,
+                    `Everything is green and calm, ${playerName} — just how Valoreth should feel.`
                 ];
             } else if (progressRatio > 0.5) {
                 progressQuotes = [
-                    `Shoots are coming along nicely, ${playerName}. Nearly done for the day.`,
-                    `A spot of sunlight on the leaves already, ${playerTitle}. Steady as she grows.`,
-                    `Nearly through the garden list, ${playerName}. Tea awaits behind the hedge.`
+                    `The new sprouts are growing nicely, ${playerName}. Nearly done for the day.`,
+                    `Nice bit of sunlight on the leaves already, ${playerTitle}. Keep growing.`,
+                    `Almost through the garden list, ${playerName}. Tea is waiting by the hedge.`
                 ];
             } else {
                 progressQuotes = [
-                    `The parsley looks rather neglected, ${playerName}. Care to water one small patch?`,
-                    `No panic, ${playerTitle}—oaks famously take their time, though one seed today helps.`,
-                    `A quick stroll outdoors would cheer both of us up considerably, ${playerName}.`
+                    `The herbs look a little thirsty, ${playerName}. Want to water one small patch?`,
+                    `No panic, ${playerTitle} — oak trees always take their time, though one seed today helps.`,
+                    `A quick walk outside would cheer both of us up, ${playerName}.`
                 ];
             }
             break;
         case 'ice':
             if (allCompleted) {
                 progressQuotes = [
-                    `Cool, composed, and thoroughly ticked off, ${playerName}. Most civilised.`,
-                    `Rather crisp work today, ${playerTitle}. Not a crumb of clutter left out.`,
-                    `As ${citizenTitle}, I dare say the winter watch is impeccably tidy, ${playerName}.`
+                    `Cool, calm, and all checked off, ${playerName}. Very neat.`,
+                    `Clean work today, ${playerTitle}. Not a single bit of clutter left out.`,
+                    `As ${citizenTitle}, I can confirm the winter watch is completely tidy, ${playerName}.`
                 ];
             } else if (progressRatio > 0.5) {
                 progressQuotes = [
-                    `Frost holds neatly, ${playerName}. Only a handful of lines left on the slate.`,
-                    `Nicely paced, ${playerTitle}. No frantic rushing in the snow—bad for the ankles.`,
-                    `Clear head and dry boots, ${playerName}. Nearly at the finish.`
+                    `Looking crisp and steady, ${playerName}. Only a few items left on the list.`,
+                    `Great pace, ${playerTitle}. Never rush in the snow — it's bad for the ankles.`,
+                    `Clear head and dry boots, ${playerName}. Nearly at the finish line.`
                 ];
             } else {
                 progressQuotes = [
-                    `Bit of a brisk draught today, ${playerName}. Fancy clearing one item to warm up?`,
-                    `Blizzard? Hardly—merely inclement drizzle, ${playerTitle}. Let's start small.`,
-                    `Even glaciers advance slowly, ${playerName}, provided they remember which way is north.`
+                    `Bit chilly out here today, ${playerName}. Want to clear one quick habit to warm up?`,
+                    `Snowstorm? Hardly — just a light drizzle, ${playerTitle}. Let's start small.`,
+                    `Even glaciers move forward slowly, ${playerName}, as long as they remember which way is north.`
                 ];
             }
             break;
         default: // special, monster, animals
             if (allCompleted) {
                 progressQuotes = [
-                    `Everything settled cleanly before dark, ${playerName}. Even Drakon approves from his chimney.`,
-                    `A triumph of quiet composure today, ${playerTitle}.`,
-                    `Splendid pasture today, ${playerName}—hardly any mist left in the clover.`,
-                    `Right then, ${playerName}, that looks like a proper day's work.`
+                    `Everything finished cleanly before dark, ${playerName}. Even Drakon approves from his chimney.`,
+                    `A great win for calm, steady habits today, ${playerTitle}.`,
+                    `Clear skies over the meadow today, ${playerName} — hardly any fog left at all.`,
+                    `Alright then, ${playerName}, that looks like a proper day's work.`
                 ];
             } else if (progressRatio > 0.5) {
                 progressQuotes = [
-                    `The fog of The Unfinished is thinning nicely, ${playerTitle}. Steady onward.`,
-                    `Rather good momentum there, ${playerName}—do remember to stop for tea later.`,
-                    `More than halfway through today's ledger, ${playerName}. Capital.`
+                    `The fog of The Unfinished is clearing nicely, ${playerTitle}. Keep it up.`,
+                    `Great rhythm today, ${playerName} — just remember to stop for tea later.`,
+                    `More than halfway through today's list, ${playerName}. Nicely done.`
                 ];
             } else {
                 progressQuotes = [
-                    `Grey drizzle near the outer gate, ${playerName}. One modest checkmark will clear it.`,
-                    `Careful not to draft King Necrion's impossible list of twenty, ${playerTitle}. Try one.`,
-                    `Bit damp out here, ${playerName}—let's tackle just the easiest bit first.`
+                    `Light grey fog near the gate, ${playerName}. One small checkmark will clear it.`,
+                    `Careful not to write King Necrion's impossible list of twenty, ${playerTitle}. Just try one.`,
+                    `Bit damp out here, ${playerName} — let's knock out the easiest habit first.`
                 ];
             }
             break;
