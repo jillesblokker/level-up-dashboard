@@ -138,9 +138,10 @@ export const KingdomTileItem = React.memo(({
   }, [tile.type])
 
   const seasonalOverride = getSeasonalTileImageOverride(type, season);
-  const actualImage = (type === 'fortune_teller' || type === 'fortune-teller')
+  const fallbackImage = (type === 'fortune_teller' || type === 'fortune-teller')
     ? '/images/kingdom-tiles/fortune_teller.webp'
-    : (seasonalOverride?.src || libraryTile?.image || tile.image || '');
+    : (libraryTile?.image || tile.image || '');
+  const actualImage = seasonalOverride?.src || fallbackImage;
   const isNativeSeasonArt = Boolean(seasonalOverride?.isNativeSeasonArt);
   const needsGroundBase = type === 'traveler-camp' || type.startsWith('siege_') || !actualImage;
 
