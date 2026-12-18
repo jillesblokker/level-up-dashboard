@@ -861,10 +861,11 @@ export function KingdomGridWithTimers({
       description: `Harvested ${totalGoldHarvested.toLocaleString()} Gold & ${readyTimersCount * 2} Essences across Blacksmith, Lumber & Mystic Settlement Districts!`,
     });
   }, [readyTimersCount, grid, toast]);
-  const [chaosRiftTiles, setChaosRiftTiles] = useState<Set<string>>(new Set()) // Set of tile IDs with chaos rift overlay
+  const [chaosRiftTiles, setChaosRiftTiles] = useState<Set<string>>(new Set()) // Set of tile IDs with Unfinished cloud wisps overlay
   const [momentumState, setMomentumState] = useState<'high' | 'neutral' | 'low'>('neutral')
+  const [completedCategoriesToday, setCompletedCategoriesToday] = useState<Set<string>>(new Set())
 
-  // Producer tile types that can receive a chaos rift
+  // Producer tile types that can receive light Unfinished cloud wisps when 0 habits are finished today
   const PRODUCER_TILE_TYPES = [
     'blacksmith', 'sawmill', 'windmill', 'farm', 'lumber_mill', 'market',
     'bakery', 'brewery', 'stable', 'harvest-barn', 'well', 'fisherman',
@@ -872,7 +873,7 @@ export function KingdomGridWithTimers({
     'market-stalls', 'house', 'mansion', 'castle'
   ]
 
-  // Fetch Quest Status for Habit Indicators & Chaos Rift
+  // Fetch Quest Status for Unfinished cloud indicators & modal habit buffs
   useEffect(() => {
     const fetchQuests = async () => {
       try {
@@ -880,20 +881,21 @@ export function KingdomGridWithTimers({
         if (res.ok) {
           const quests = await res.json();
           const pending: string[] = [];
-          
-          // Safety check: ensure quests is an array
+
           if (Array.isArray(quests)) {
-            // Check for specific quest-building links
             const hasPendingMeditation = quests.some((q: any) => (q.name === 'Meditation' || q.name === 'Daily Meditation') && !q.completed);
             if (hasPendingMeditation) pending.push('zen-garden');
 
-            // --- CHAOS RIFT & MOMENTUM LOGIC ---
-            // Count daily quests that were NOT completed today
             const dailyQuests = quests.filter((q: any) => q.mandate_period === 'daily' || !q.mandate_period);
             const missedDailyCount = dailyQuests.filter((q: any) => !q.completed).length;
             const completedDailyCount = dailyQuests.filter((q: any) => q.completed).length;
-            
-            // Calculate Momentum Score
+
+            const cats = new Set<string>();
+            quests.forEach((q: any) => {
+              if (q.completed && q.category) cats.add(String(q.category).toLowerCase());
+            });
+            setCompletedCategoriesToday(cats);
+
             const totalDaily = missedDailyCount + completedDailyCount;
             if (totalDaily > 0) {
               const completionRatio = completedDailyCount / totalDaily;
@@ -902,33 +904,26 @@ export function KingdomGridWithTimers({
               else setMomentumState('neutral');
             }
 
-            // In Sanctuary mode, we do not spawn chaos rifts
-            if (missedDailyCount > 10 && !useGameStore.getState().sanctuaryMode) {
-              // Find all producer tiles currently placed on the grid
-              const producerTilesOnGrid: { tileId: string }[] = [];
+            // Show light "The Unfinished" mist wisps on up to 2 buildings until at least 1 habit is finished today (or Sanctuary mode)
+            if (completedDailyCount === 0 && totalDaily > 0 && !useGameStore.getState().sanctuaryMode) {
+              const producerTilesOnGrid: string[] = [];
               grid.forEach(row => {
                 row?.forEach(tile => {
                   if (tile && PRODUCER_TILE_TYPES.includes(tile.type?.toLowerCase()) && tile.type !== 'vacant') {
-                    producerTilesOnGrid.push({ tileId: tile.id });
+                    producerTilesOnGrid.push(tile.id);
                   }
                 });
               });
 
               if (producerTilesOnGrid.length > 0) {
-                // Pick one random producer tile to receive the rift
-                const randomIdx = Math.floor(Math.random() * producerTilesOnGrid.length);
-                const chosen = producerTilesOnGrid[randomIdx];
-                if (chosen) {
-                  setChaosRiftTiles(new Set([chosen.tileId]));
-                  logger.warn(`[Kingdom] Chaos Rift triggered on tile ${chosen.tileId} (${missedDailyCount} missed habits)`);
-                }
+                const wisps = producerTilesOnGrid.slice(0, 2);
+                setChaosRiftTiles(new Set(wisps));
               }
             } else {
-              // Clear chaos rifts if habits are back on track or Sanctuary mode is active
               setChaosRiftTiles(prev => (prev.size > 0 ? new Set() : prev));
             }
           }
-          
+
           setPendingHabits(pending);
         }
       } catch (e) {
@@ -936,13 +931,17 @@ export function KingdomGridWithTimers({
       }
     };
 
-    // Refresh periodically when tab is visible
+    fetchQuests();
+    window.addEventListener('habit-completed', fetchQuests);
     const interval = setInterval(() => {
       if (typeof document !== 'undefined' && !document.hidden) {
         fetchQuests();
       }
     }, 60000);
-    return () => clearInterval(interval);
+    return () => {
+      clearInterval(interval);
+      window.removeEventListener('habit-completed', fetchQuests);
+    };
   }, [grid]);
 
   // Auto-unlock daily quests when Zen Garden or Combat tiles are present on map
@@ -2394,6 +2393,14 @@ export function KingdomGridWithTimers({
     if (districtBonus.bonusPercent > 0 && districtBonus.role) {
       const workerNames = districtBonus.workers.slice(0, 3).map(w => w.name).join(', ');
       message += ` (${districtBonus.role} crew: ${workerNames} +${districtBonus.bonusPercent}%)`;
+    }
+    const tLower = kingdomTile.id.toLowerCase();
+    if (completedCategoriesToday.has('might') && (tLower.includes('blacksmith') || tLower.includes('training') || tLower.includes('archery'))) {
+      message += ` 🔥 Stoked by today's Might habit (+5% Dungeon ATK).`;
+    } else if (completedCategoriesToday.has('knowledge') && (tLower.includes('library') || tLower.includes('wizard') || tLower.includes('observatory'))) {
+      message += ` 📖 Illuminated by today's Knowledge habit.`;
+    } else if ((completedCategoriesToday.has('wellness') || completedCategoriesToday.has('vitality')) && (tLower.includes('fountain') || tLower.includes('vegetables') || tLower.includes('bakery'))) {
+      message += ` 🌿 Refreshed by today's Vitality & Wellness habit.`;
     }
 
     // Show modal with rewards

@@ -67,6 +67,9 @@ import { CheckCircle2, Shield } from "lucide-react"
 import { MedievalOrbIcon } from "@/components/ui/medieval-orb-icon"
 import { generatePack } from "@/lib/pack-generator"
 import { saveOwnedPack, OwnedPack } from "@/lib/owned-packs-service"
+import { getQuestKindling, loadQuestKindlingMap, QuestKindlingMap } from "@/lib/quest-kindling"
+import { getUserPreference, setUserPreference } from "@/lib/user-preferences-manager"
+import { getLocalCalendarDateString } from "@/lib/dragon-hatchery"
 
 interface Quest {
     id: string
@@ -165,6 +168,9 @@ export function DailyHubClient() {
     const [loading, setLoading] = useState(true)
     const [completedQuestIds, setCompletedQuestIds] = useState<Set<string>>(new Set())
     const [weeklyGoldEarned, setWeeklyGoldEarned] = useState(0)
+    const [kindlingMap, setKindlingMap] = useState<QuestKindlingMap>({})
+    const [lastRestDayDate, setLastRestDayDate] = useState<string | null>(null)
+    const [restingTodaySubmitting, setRestingTodaySubmitting] = useState(false)
 
     // Yesterday's Report Card State
     const [showReportCard, setShowReportCard] = useState(false)
@@ -194,15 +200,26 @@ export function DailyHubClient() {
         loadWeeklyGoldStats()
         loadActivePerks()
         loadCitizens(user.id)
+        loadQuestKindlingMap().then(setKindlingMap)
+        getUserPreference('last_honest_rest_day').then((val) => {
+            if (typeof val === 'string') setLastRestDayDate(val);
+        })
 
         const handleStatsUpdate = () => {
             loadCharacterStats();
             loadWeeklyGoldStats();
         };
+        const handleKindlingUpdated = (e: Event) => {
+            const detail = (e as CustomEvent<QuestKindlingMap>).detail;
+            if (detail) setKindlingMap(detail);
+            else loadQuestKindlingMap().then(setKindlingMap);
+        };
 
         window.addEventListener('character-stats-update', handleStatsUpdate);
+        window.addEventListener('quest-kindling-updated', handleKindlingUpdated);
         return () => {
             window.removeEventListener('character-stats-update', handleStatsUpdate);
+            window.removeEventListener('quest-kindling-updated', handleKindlingUpdated);
         };
     }, [user])
 
@@ -255,13 +272,41 @@ export function DailyHubClient() {
         loadRivalStats();
     }, [user?.id, stats.experience]);
 
+    const todayLocalDate = getLocalCalendarDateString(new Date(timeState));
+    const isRestDayToday = lastRestDayDate === todayLocalDate;
+    const daysSinceLastRest = useMemo(() => {
+        if (!lastRestDayDate) return 999;
+        const a = new Date(`${todayLocalDate}T00:00:00`).getTime();
+        const b = new Date(`${lastRestDayDate}T00:00:00`).getTime();
+        if (Number.isNaN(a) || Number.isNaN(b)) return 999;
+        return Math.floor((a - b) / 86400000);
+    }, [lastRestDayDate, todayLocalDate]);
+    const canTakeRestDay = !isRestDayToday && daysSinceLastRest >= 7;
+
+    const handleTakeHonestRestDay = async () => {
+        if (restingTodaySubmitting || !canTakeRestDay) return;
+        setRestingTodaySubmitting(true);
+        try {
+            await setUserPreference('last_honest_rest_day', todayLocalDate);
+            setLastRestDayDate(todayLocalDate);
+            toast.success("Honest rest day active", {
+                description: "Your streak ember stays shielded today without guilt.",
+            });
+        } catch {
+            toast.error("Could not activate rest day");
+        } finally {
+            setRestingTodaySubmitting(false);
+        }
+    };
+
     const isAtRisk = useMemo(() => {
+        if (isRestDayToday) return false;
         if (stats.streakDays <= 0) return false;
         const hasCompletedToday = favoritedQuests.some(q => q.completed);
         if (hasCompletedToday) return false;
         const currentHour = new Date(timeState).getHours();
         return currentHour >= 18; // After 6 PM local time
-    }, [stats.streakDays, favoritedQuests, timeState]);
+    }, [isRestDayToday, stats.streakDays, favoritedQuests, timeState]);
 
     // Cooldown/Timer Tic
     useEffect(() => {
@@ -483,7 +528,7 @@ export function DailyHubClient() {
         }
     }
 
-    const handleCompleteQuest = async (quest: Quest) => {
+    const handleCompleteQuest = async (quest: Quest, mode: 'full' | 'kindling' = 'full') => {
         if (completedQuestIds.has(quest.id)) return
 
         // Immediate Optimistic Update
@@ -500,15 +545,18 @@ export function DailyHubClient() {
         try {
             fetchWithAuth('/api/quests/smart-completion', {
                 method: 'POST',
-                body: JSON.stringify({ questId: quest.id, completed: true })
-            }).catch(err => {
-                logger.warn('[Daily Hub] Smart completion network error, retaining optimistic state:', err);
-            });
-
-            setTimeout(() => {
-                loadCharacterStats()
-                loadWeeklyGoldStats()
-            }, 1000)
+                body: JSON.stringify({ questId: quest.id, completed: true, mode })
+            })
+                .then(() => {
+                    window.dispatchEvent(new CustomEvent('habit-completed', {
+                        detail: { questId: quest.id, category: quest.category, mode }
+                    }));
+                    loadCharacterStats()
+                    loadWeeklyGoldStats()
+                })
+                .catch(err => {
+                    logger.warn('[Daily Hub] Smart completion network error, retaining optimistic state:', err);
+                });
         } catch (error) {
             logger.error('Failed to complete quest server sync:', error)
         }
@@ -755,7 +803,10 @@ export function DailyHubClient() {
                         {/* Morning Focus Target Ring & Progress */}
                         {(() => {
                             const count = completedQuestIds.size;
-                            const targetProgress = Math.min(100, Math.round((count / 5) * 100));
+                            const endowedSteps = 1 + count; // Endowed check-in head start + completed habits
+                            const targetProgress = isRestDayToday
+                                ? 100
+                                : Math.min(100, Math.round((endowedSteps / 6) * 100));
 
                             let tier = null;
                             if (count >= 20) tier = { title: "dedication", badge: "👑", desc: "Turtoisy slowly nods with deep respect: 20 habits mastered. Even mountains bow to such patience." };
@@ -763,18 +814,26 @@ export function DailyHubClient() {
                             else if (count >= 10) tier = { title: "awesome momentum", badge: "🔥", desc: "Flamio tosses firecrackers in the air: 10 habits glowing hot! You're on a roll." };
                             else if (count >= 5) tier = { title: "great start (5/5 target!)", badge: "🎯", desc: "Spirit Sprite bursts into golden sparkles: 5 habits done! Today's sweet spot achieved." };
 
+                            const gateStatus = isRestDayToday
+                                ? "🌿 Honest rest day · Streak ember held calmly"
+                                : count === 0
+                                    ? "🛡️ 1st habit holds the gate · 5th lights the hearth"
+                                    : count < 5
+                                        ? `🛡️ Streak gate held · ${5 - count} more to light hearth`
+                                        : "🔥 Hearth lit · Sweet-spot momentum active";
+
                             return (
                                 <div className="mt-2 space-y-2 relative z-10">
                                     <div className="rounded-xl border border-amber-500/30 bg-zinc-900/80 p-3 flex flex-col gap-2.5">
-                                        <div className="flex items-center justify-between">
+                                        <div className="flex items-center justify-between gap-2">
                                             <div className="flex items-center gap-2">
-                                                <MedievalOrbIcon color={count >= 5 ? "gold" : "green"} size="sm">
-                                                    🎯
+                                                <MedievalOrbIcon color={count >= 5 || isRestDayToday ? "gold" : "green"} size="sm">
+                                                    {isRestDayToday ? '🌿' : '🎯'}
                                                 </MedievalOrbIcon>
                                                 <span className="font-bold text-xs text-white font-serif">Morning focus target</span>
                                             </div>
                                             <span className="text-[10px] bg-amber-500/20 border border-amber-400/40 text-amber-300 px-2 py-0.5 rounded-full font-mono font-bold">
-                                                {count >= 5 ? '🎯 Target achieved!' : `${count}/5 habits`}
+                                                {isRestDayToday ? '🌿 Rest day' : count >= 5 ? '🎯 Target achieved!' : `${count}/5 habits`}
                                             </span>
                                         </div>
                                         <div className="flex items-center gap-3">
@@ -782,6 +841,25 @@ export function DailyHubClient() {
                                                 <div className="h-full bg-gradient-to-r from-amber-500 via-emerald-400 to-amber-300 transition-all duration-700 ease-out" style={{ width: `${targetProgress}%` }} />
                                             </div>
                                             <span className="font-mono text-xs font-bold text-amber-400 shrink-0">{targetProgress}%</span>
+                                        </div>
+                                        <div className="flex items-center justify-between gap-2 text-[10px] text-zinc-400 pt-0.5">
+                                            <span className="truncate">{gateStatus}</span>
+                                            {!isRestDayToday && (
+                                                canTakeRestDay ? (
+                                                    <button
+                                                        type="button"
+                                                        onClick={handleTakeHonestRestDay}
+                                                        disabled={restingTodaySubmitting}
+                                                        className="shrink-0 text-emerald-300/90 hover:text-emerald-200 underline underline-offset-2 disabled:opacity-50"
+                                                    >
+                                                        {restingTodaySubmitting ? 'Saving...' : 'Honest rest day'}
+                                                    </button>
+                                                ) : (
+                                                    <span className="shrink-0 text-zinc-500 font-mono">
+                                                        Rest in {Math.max(1, 7 - daysSinceLastRest)}d
+                                                    </span>
+                                                )
+                                            )}
                                         </div>
                                     </div>
 
@@ -1038,7 +1116,9 @@ export function DailyHubClient() {
                                                     gold: quest.goldReward || 0
                                                 }}
                                                 status={quest.completed ? 'completed' : 'not-started'}
-                                                onComplete={() => handleCompleteQuest(quest)}
+                                                kindlingText={getQuestKindling(kindlingMap, quest.id, quest.name)}
+                                                onComplete={() => handleCompleteQuest(quest, 'full')}
+                                                onKindlingComplete={() => handleCompleteQuest(quest, 'kindling')}
                                                 onClick={() => router.push('/quests')}
                                             />
                                         </motion.div>

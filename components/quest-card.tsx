@@ -29,6 +29,8 @@ interface QuestCardProps {
   tags?: string[]
   onClick?: () => void
   onComplete?: () => void
+  onKindlingComplete?: (() => void) | undefined
+  kindlingText?: string | undefined
   onUndo?: () => void
   onEdit?: () => void
   onDelete?: () => void
@@ -68,6 +70,8 @@ export default function QuestCard({
   tags = [],
   onClick,
   onComplete,
+  onKindlingComplete,
+  kindlingText,
   onUndo,
   onEdit,
   onDelete,
@@ -361,13 +365,18 @@ export default function QuestCard({
                 </div>
               </div>
             </div>
+            {kindlingText && status !== 'completed' && (
+              <p className="text-xs text-amber-300/80 pl-1">
+                🕯️ 2-min: {kindlingText}
+              </p>
+            )}
           </div>
 
           {/* Action Button */}
-          <div className="pt-2">
+          <div className="pt-2 flex flex-col sm:flex-row w-full gap-2">
             <Button
               className={cn(
-                "w-full transition-all duration-300",
+                "flex-1 transition-all duration-300",
                 status === 'completed'
                   ? "bg-green-600 hover:bg-green-700 text-white"
                   : status === 'in-progress'
@@ -386,6 +395,22 @@ export default function QuestCard({
               {status === 'not-started' && <Play className="h-4 w-4" />}
               {status === 'completed' ? 'Completed' : status === 'in-progress' ? 'Continue' : 'Start Quest'}
             </Button>
+            {onKindlingComplete && status !== 'completed' && (
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                title={kindlingText ? `Two-minute kindling: ${kindlingText}` : 'Two-minute kindling (keeps streak ember lit)'}
+                className="shrink-0 h-10 px-3 border-amber-500/40 bg-amber-950/30 hover:bg-amber-900/50 text-amber-200 text-xs"
+                onClick={(e) => {
+                  e.stopPropagation()
+                  onQuestComplete()
+                  onKindlingComplete()
+                }}
+              >
+                🕯️ 2m
+              </Button>
+            )}
           </div>
         </CardContent>
 

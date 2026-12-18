@@ -15,9 +15,10 @@ export async function GET() {
 export async function POST(req: NextRequest) {
     try {
         const body = await req.json();
-        const { questId, completed = true } = body;
+        const { questId, completed = true, mode = 'full' } = body;
+        const isKindling = mode === 'kindling';
 
-        logger.debug('[Smart Completion v2] Processing request for quest:', { questId, completed });
+        logger.debug('[Smart Completion v2] Processing request for quest:', { questId, completed, mode });
 
         if (!questId) {
             return NextResponse.json({ error: 'Quest ID is required' }, { status: 400 });
@@ -561,11 +562,12 @@ function toValidUUID(str: string): string {
                     logger.error('[Smart Completion] Failed to load alchemy buffs & modifiers:', err);
                 }
 
-                // Apply Time-of-Day, Streak, Altar spell, and First Action Bonuses
-                const finalRewards = {
-                    gold: Math.floor((isDay ? Math.floor(baseRewards.gold * 1.2) : baseRewards.gold) * streakMultiplier * firstActionMultiplier * goldMultiplier),
-                    xp: Math.floor((!isDay ? Math.floor(baseRewards.xp * 1.2) : baseRewards.xp) * streakMultiplier * firstActionMultiplier * xpMultiplier)
-                };
+                // Apply Time-of-Day, Streak, Altar spell, First Action Bonuses, and Kindling scale (45%)
+                const rawGold = Math.floor((isDay ? Math.floor(baseRewards.gold * 1.2) : baseRewards.gold) * streakMultiplier * firstActionMultiplier * goldMultiplier);
+                const rawXp = Math.floor((!isDay ? Math.floor(baseRewards.xp * 1.2) : baseRewards.xp) * streakMultiplier * firstActionMultiplier * xpMultiplier);
+                const finalRewards = isKindling
+                    ? { gold: Math.max(10, Math.round(rawGold * 0.45)), xp: Math.max(10, Math.round(rawXp * 0.45)) }
+                    : { gold: rawGold, xp: rawXp };
 
                 const rawQuestIdStr = String(quest.id || questId);
 
@@ -625,6 +627,7 @@ function toValidUUID(str: string): string {
                 }
 
                 // Airship Voyage Progress Hook
+                let airshipUpdate: { progress: number; destination?: string } | null = null;
                 try {
                     const { data: prefData } = await supabase
                         .from('user_preferences')
@@ -641,11 +644,17 @@ function toValidUUID(str: string): string {
                         if (jc === 'might' || jc === 'march-might') return qc.includes('might') || qc.includes('agil') || qc.includes('craft') || qc.includes('strength');
                         if (jc === 'wellness' || jc === 'trail-wellness') return qc.includes('well') || qc.includes('vital') || qc.includes('spirit');
                         if (jc === 'social' || jc === 'social-bonds') return qc.includes('social') || qc.includes('creat') || qc.includes('honor');
-                        return true;
+                        if (jc === 'celestial-nexus') return qc.includes('know') || qc.includes('craft') || qc.includes('spirit');
+                        return false;
                     };
 
                     if (activeExp && activeExp.active && activeExp.progress < 100) {
-                        const advanceAmount = isCategoryMatch(categoryName, activeExp.category || activeExp.journeyId || '') ? 30 : 25;
+                        const baseAdvance = isCategoryMatch(categoryName, activeExp.category || activeExp.journeyId || '') ? 30 : 20;
+                        // 7+ day streak doubles airship Ether flight speed (AGENTS.md)
+                        const streakSpeedMult = streakDays >= 7 ? 2 : 1;
+                        const advanceAmount = isKindling
+                            ? Math.max(10, Math.round(baseAdvance * 0.5)) * streakSpeedMult
+                            : baseAdvance * streakSpeedMult;
                         const newProgress = Math.min(100, activeExp.progress + advanceAmount);
                         await supabase
                             .from('user_preferences')
@@ -655,6 +664,7 @@ function toValidUUID(str: string): string {
                                 preference_value: { ...activeExp, progress: newProgress },
                                 updated_at: new Date().toISOString()
                             }, { onConflict: 'user_id,preference_key' });
+                        airshipUpdate = { progress: newProgress, destination: activeExp.destination || activeExp.journeyName };
                         logger.debug(`[Airship Hook] Quest advanced expedition: ${activeExp.progress}% -> ${newProgress}%`);
                     }
                 } catch (err) {
@@ -725,6 +735,7 @@ function toValidUUID(str: string): string {
                 }
 
                 // Habit Guardian XP Hook
+                let guardianUpdate: { level: number; experience: number } | null = null;
                 try {
                     const { data: petPref } = await supabase
                         .from('user_preferences')
@@ -735,7 +746,7 @@ function toValidUUID(str: string): string {
 
                     const petState = (petPref?.preference_value as any);
                     if (petState && petState.selectedId) {
-                        let newXP = (petState.experience || 0) + 15;
+                        let newXP = (petState.experience || 0) + (isKindling ? 8 : 15);
                         let newLvl = petState.level || 1;
                         const xpReq = newLvl * 100;
                         if (newXP >= xpReq) {
@@ -750,6 +761,7 @@ function toValidUUID(str: string): string {
                                 preference_value: { ...petState, experience: newXP, level: newLvl },
                                 updated_at: new Date().toISOString()
                             }, { onConflict: 'user_id,preference_key' });
+                        guardianUpdate = { level: newLvl, experience: newXP };
                         logger.debug(`[Guardian Hook] Awarded XP: level ${newLvl}, xp ${newXP}`);
                     }
                 } catch (err) {
@@ -953,11 +965,14 @@ function toValidUUID(str: string): string {
                 return { 
                     success: true, 
                     completed: true, 
+                    isKindling,
                     rewards: finalRewards, 
                     bonusType: isDay ? 'Day (Gold)' : 'Night (XP)',
                     scavengedMaterial,
                     droppedGems,
-                    isFirstAction
+                    isFirstAction,
+                    airshipUpdate,
+                    guardianUpdate
                 };
             } else {
                 // UNCOMPLETE QUEST

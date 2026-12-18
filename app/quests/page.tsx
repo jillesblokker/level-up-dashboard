@@ -1335,7 +1335,12 @@ export default function QuestsPage() {
     }
   };
 
-  const handleQuestToggle = async (questId: string, newCompleted: boolean) => {
+  const handleQuestToggle = async (
+    questId: string,
+    newCompleted: boolean,
+    _milestoneCompleted?: boolean,
+    mode: 'full' | 'kindling' = 'full'
+  ) => {
     // Find the quest object
     const questObj = quests.find(q => q.id === questId);
     if (!questObj) {
@@ -1376,8 +1381,11 @@ export default function QuestsPage() {
     const goldMultiplier = isMidasActive ? 2.0 : (isDreadActive ? 1.50 : 1.0);
     const xpMultiplier = isSageActive ? 1.50 : (isFocusActive ? 1.25 : 1.0);
 
-    const goldReward = Math.floor((questObj.gold || 50) * (isBossHabit ? 3 : 1) * goldMultiplier);
-    const xpReward = Math.floor((questObj.xp || 25) * (isBossHabit ? 3 : 1) * xpMultiplier);
+    const isKindling = newCompleted && mode === 'kindling';
+    const baseGold = Math.floor((questObj.gold || 50) * (isBossHabit ? 3 : 1) * goldMultiplier);
+    const baseXp = Math.floor((questObj.xp || 25) * (isBossHabit ? 3 : 1) * xpMultiplier);
+    const goldReward = isKindling ? Math.max(5, Math.round(baseGold * 0.45)) : baseGold;
+    const xpReward = isKindling ? Math.max(10, Math.round(baseXp * 0.45)) : baseXp;
 
     if (newCompleted) {
       logger.debug('[QUEST-TOGGLE] Applying rewards:', { gold: goldReward, xp: xpReward });
@@ -1479,7 +1487,8 @@ export default function QuestsPage() {
           questId,
           completed: newCompleted,
           xpReward,
-          goldReward
+          goldReward,
+          mode
         })
       });
 
@@ -1503,6 +1512,9 @@ export default function QuestsPage() {
         });
 
         addToCharacterStat('focus_points', 1, 'quest-toggle');
+        window.dispatchEvent(new CustomEvent('habit-completed', {
+          detail: { questId, category: questObj.category, mode }
+        }));
         recordCompletion({
           questId,
           category: questObj.category || 'General',
@@ -1519,8 +1531,8 @@ export default function QuestsPage() {
           }, 5000);
         }
         showQuestCompletionToast(
-          questObj.name, 
-          responseData.rewards?.gold || goldReward, 
+          isKindling ? `${questObj.name} (2m kindling)` : questObj.name,
+          responseData.rewards?.gold || goldReward,
           responseData.rewards?.xp || xpReward,
           responseData.scavengedMaterial ? `${responseData.scavengedMaterial.emoji} ${responseData.scavengedMaterial.name}` : undefined,
           responseData.droppedGems,

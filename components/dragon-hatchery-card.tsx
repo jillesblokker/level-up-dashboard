@@ -37,6 +37,8 @@ interface HatcheryApiData {
   nurturedToday: boolean;
   canHatch: boolean;
   habitsCompletedToday?: number;
+  breedAlignedToday?: boolean;
+  growthApplied?: number;
 }
 
 const BREED_ORDER: DragonBreedId[] = ["sapphire", "emerald", "ember", "astral"];
@@ -68,10 +70,18 @@ export function DragonHatcheryCard() {
 
   useEffect(() => {
     fetchHatchery();
+    const handleHabitCompleted = () => {
+      // Refresh silently after completing a habit so 2x warmth & unlock state reflect immediately
+      setTimeout(fetchHatchery, 350);
+    };
+    window.addEventListener("habit-completed", handleHabitCompleted);
+    return () => {
+      window.removeEventListener("habit-completed", handleHabitCompleted);
+    };
   }, [fetchHatchery]);
 
   const handleNurture = async () => {
-    if (isActing || !data || data.nurturedToday || data.hatched || data.canHatch) return;
+    if (isActing || !data || data.nurturedToday || data.hatched || data.canHatch || (data.habitsCompletedToday ?? 0) < 1) return;
     setIsActing(true);
 
     try {
@@ -102,11 +112,14 @@ export function DragonHatcheryCard() {
         playSFX("sparkle");
         const nextStage = updated?.stage || getHatcheryStage((data.nurtureDays || 0) + 1, false);
         const stageChanged = nextStage > data.stage;
+        const growthGain = updated?.growthApplied || (updated?.breedAlignedToday ? 2 : 1);
 
         toast.success(stageChanged ? "Egg evolved!" : "Egg nurtured", {
           description: stageChanged
             ? `${DRAGON_BREEDS[data.activeBreed].eggName} reached ${getStageLabel(nextStage, false).toLowerCase()}! +15 gold.`
-            : "Your egg absorbed today's habit warmth (+15 gold).",
+            : growthGain > 1
+              ? `2× breed warmth absorbed (+2 growth days, +15 gold).`
+              : "Your egg absorbed today's habit warmth (+15 gold).",
         });
 
         window.dispatchEvent(new CustomEvent("character-stats-update"));
@@ -394,11 +407,18 @@ export function DragonHatcheryCard() {
                     Incubation growth
                   </span>
                 </div>
-                <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full border bg-amber-950/40 text-amber-300 border-amber-500/30">
-                  {state.hatched
-                    ? "Hatched (7/7 days)"
-                    : `${state.nurtureDays} / ${state.targetDays} habit days`}
-                </span>
+                <div className="flex items-center gap-1.5 flex-wrap justify-end">
+                  {!state.hatched && state.breedAlignedToday && (
+                    <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full border bg-emerald-950/60 text-emerald-300 border-emerald-500/40">
+                      2× {breed.focusLabel} warmth
+                    </span>
+                  )}
+                  <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full border bg-amber-950/40 text-amber-300 border-amber-500/30">
+                    {state.hatched
+                      ? "Hatched (7/7 days)"
+                      : `${state.nurtureDays} / ${state.targetDays} habit days`}
+                  </span>
+                </div>
               </div>
 
               <div className="flex items-center gap-3">
@@ -524,12 +544,14 @@ export function DragonHatcheryCard() {
               ) : (
                 <Button
                   onClick={handleNurture}
-                  disabled={state.nurturedToday || isActing}
+                  disabled={state.nurturedToday || isActing || (state.habitsCompletedToday ?? 0) < 1}
                   className={cn(
                     "w-full sm:w-auto flex-1 h-11 text-xs font-bold rounded-xl transition-all shadow-lg active:scale-95 flex items-center justify-center gap-2",
                     state.nurturedToday
                       ? "bg-emerald-950/60 border border-emerald-500/40 text-emerald-300 cursor-default"
-                      : "btn-primary-cta"
+                      : (state.habitsCompletedToday ?? 0) < 1
+                        ? "bg-zinc-900 border border-zinc-700/60 text-zinc-400 cursor-not-allowed"
+                        : "btn-primary-cta"
                   )}
                 >
                   {state.nurturedToday ? (
@@ -539,10 +561,19 @@ export function DragonHatcheryCard() {
                     </>
                   ) : isActing ? (
                     <span>Warming nest...</span>
+                  ) : (state.habitsCompletedToday ?? 0) < 1 ? (
+                    <>
+                      <Flame className="w-4 h-4 opacity-50" />
+                      <span>Complete 1 habit today to warm egg</span>
+                    </>
                   ) : (
                     <>
                       <Flame className="w-4 h-4" />
-                      <span>Nurture egg today (+15g)</span>
+                      <span>
+                        {state.breedAlignedToday
+                          ? "Nurture egg today (2× warmth, +15g)"
+                          : "Nurture egg today (+15g)"}
+                      </span>
                     </>
                   )}
                 </Button>

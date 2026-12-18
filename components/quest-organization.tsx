@@ -20,6 +20,7 @@ import { MedievalWaxStamp } from '@/components/ui/medieval-wax-stamp'
 import { RewardSocket } from '@/components/ui/reward-socket'
 import { cn } from '@/lib/utils'
 import { TEXT_CONTENT } from '@/lib/text-content'
+import { getQuestKindling, loadQuestKindlingMap, QuestKindlingMap } from '@/lib/quest-kindling'
 
 interface Quest {
   id: string
@@ -64,7 +65,7 @@ const getCleanQuestTitle = (quest: any) => {
 
 interface QuestOrganizationProps {
   quests: Quest[]
-  onQuestToggle: (questId: string, completed: boolean, milestoneCompleted?: boolean) => void
+  onQuestToggle: (questId: string, completed: boolean, milestoneCompleted?: boolean, mode?: 'full' | 'kindling') => void
   onQuestFavorite: (questId: string) => void
   onQuestEdit: (quest: Quest) => void
   onQuestDelete: (questId: string) => void
@@ -257,6 +258,24 @@ export function QuestOrganization({
   const [isCategoriesCollapsed, setIsCategoriesCollapsed] = useState(false)
   const [isFiltersCollapsed, setIsFiltersCollapsed] = useState(false)
   const [isConqueredExpanded, setIsConqueredExpanded] = useState(false)
+  const [kindlingMap, setKindlingMap] = useState<QuestKindlingMap>({})
+
+  useEffect(() => {
+    let active = true;
+    loadQuestKindlingMap().then((map) => {
+      if (active) setKindlingMap(map);
+    });
+    const onUpdated = (e: Event) => {
+      const detail = (e as CustomEvent<QuestKindlingMap>).detail;
+      if (detail) setKindlingMap(detail);
+      else loadQuestKindlingMap().then((map) => { if (active) setKindlingMap(map); });
+    };
+    window.addEventListener('quest-kindling-updated', onUpdated);
+    return () => {
+      active = false;
+      window.removeEventListener('quest-kindling-updated', onUpdated);
+    };
+  }, []);
 
 
 
@@ -394,7 +413,7 @@ export function QuestOrganization({
 
   const [recentlyCompletedIds, setRecentlyCompletedIds] = useState<Set<string>>(new Set());
 
-  const handleToggleWrapper = (questId: string, completed: boolean) => {
+  const handleToggleWrapper = (questId: string, completed: boolean, mode?: 'full' | 'kindling') => {
     if (completed) {
       setRecentlyCompletedIds(prev => new Set(prev).add(questId));
       setTimeout(() => {
@@ -405,7 +424,7 @@ export function QuestOrganization({
         });
       }, 800);
     }
-    onQuestToggle(questId, completed);
+    onQuestToggle(questId, completed, undefined, mode);
   };
 
   const activeQuests = sortedQuests.filter(q => !q.completed || recentlyCompletedIds.has(q.id));
@@ -837,6 +856,11 @@ export function QuestOrganization({
                       <p className="text-sm text-zinc-400 mb-3 line-clamp-2">
                         {quest.description}
                       </p>
+                      {!quest.completed && getQuestKindling(kindlingMap, quest.id, quest.name) && (
+                        <p className="text-xs text-amber-300/80 mb-3 line-clamp-2">
+                          🕯️ 2-min: {getQuestKindling(kindlingMap, quest.id, quest.name)}
+                        </p>
+                      )}
 
                       {quest.is_friend_challenge && (
                         <div className="space-y-2.5 my-3 p-3 bg-zinc-950/60 rounded-xl border border-amber-900/10">
@@ -894,6 +918,21 @@ export function QuestOrganization({
                             {getDifficultyInfo(quest.difficulty).name}
                           </Badge>
                           <div className="flex items-center gap-1">
+                            {context === 'quests' && !quest.completed && !quest.is_friend_challenge && (
+                              <Button
+                                type="button"
+                                size="sm"
+                                variant="outline"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  handleToggleWrapper(quest.id, true, 'kindling');
+                                }}
+                                title={getQuestKindling(kindlingMap, quest.id, quest.name) ? `Two-minute kindling: ${getQuestKindling(kindlingMap, quest.id, quest.name)}` : 'Two-minute kindling (keeps streak ember lit)'}
+                                className="h-6 px-2 text-[11px] border-amber-500/40 bg-amber-950/30 hover:bg-amber-900/50 text-amber-200 mr-1"
+                              >
+                                🕯️ 2m
+                              </Button>
+                            )}
                             <Button
                               size="sm"
                               variant="ghost"

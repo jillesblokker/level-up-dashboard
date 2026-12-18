@@ -8,6 +8,8 @@ export interface DragonBreed {
   title: string;
   skillName: string;
   bonusText: string;
+  focusCategories: string[];
+  focusLabel: string;
   description: string;
   tintHex: string;
   glowHex: string;
@@ -27,6 +29,8 @@ export const DRAGON_BREEDS: Record<DragonBreedId, DragonBreed> = {
     title: 'Tidal guardian',
     skillName: 'Tidal surge',
     bonusText: '+10% quest EXP & spell power',
+    focusCategories: ['knowledge', 'honor'],
+    focusLabel: 'Knowledge & Honor',
     description: 'Cooled by subterranean waterfalls, this azure dragon amplifies focus and arcane wisdom.',
     tintHex: '#38bdf8',
     glowHex: 'rgba(56, 189, 248, 0.45)',
@@ -44,6 +48,8 @@ export const DRAGON_BREEDS: Record<DragonBreedId, DragonBreed> = {
     title: 'Grove sentinel',
     skillName: 'Verdant breath',
     bonusText: '+10% kingdom harvest & alchemy',
+    focusCategories: ['vitality', 'wellness', 'castle'],
+    focusLabel: 'Vitality, Wellness & Castle',
     description: 'Warmed by ancient forest moss, this jade drake nurtures abundant harvests and botanical brews.',
     tintHex: '#34d399',
     glowHex: 'rgba(52, 211, 153, 0.45)',
@@ -61,6 +67,8 @@ export const DRAGON_BREEDS: Record<DragonBreedId, DragonBreed> = {
     title: 'Solar striker',
     skillName: 'Solar flare',
     bonusText: '+10% dungeon attack & gold',
+    focusCategories: ['might', 'craft'],
+    focusLabel: 'Might & Craft',
     description: 'Forged in volcanic hearths, this fiery wyrm channels fierce courage into every dungeon battle.',
     tintHex: '#fb923c',
     glowHex: 'rgba(251, 146, 60, 0.45)',
@@ -78,6 +86,8 @@ export const DRAGON_BREEDS: Record<DragonBreedId, DragonBreed> = {
     title: 'Starlight sage',
     skillName: 'Starfall beam',
     bonusText: '+10% essences & airship ether',
+    focusCategories: ['knowledge', 'wellness', 'exploration'],
+    focusLabel: 'Knowledge, Wellness & Exploration',
     description: 'Infused with celestial starlight, this violet dragon accelerates airship voyages and mystic rewards.',
     tintHex: '#c084fc',
     glowHex: 'rgba(192, 132, 252, 0.45)',

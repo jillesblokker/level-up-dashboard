@@ -72,7 +72,12 @@ function normalizeState(raw: unknown): HatcheryPrefState {
   };
 }
 
-async function getTodayHabitCount(userId: string, localDate: string): Promise<number> {
+interface TodayHabitSummary {
+  count: number;
+  categories: Set<string>;
+}
+
+async function getTodayHabitSummary(userId: string, localDate: string): Promise<TodayHabitSummary> {
   try {
     // Query a 48h window around localDate and match strict YYYY-MM-DD calendar date
     const anchor = new Date(`${localDate}T00:00:00.000Z`);
@@ -80,21 +85,48 @@ async function getTodayHabitCount(userId: string, localDate: string): Promise<nu
 
     const { data, error } = await supabaseServer
       .from('quest_completion')
-      .select('completed_at')
+      .select('completed_at, quest_id')
       .eq('user_id', userId)
       .gte('completed_at', windowStart);
 
-    if (error || !Array.isArray(data)) return 0;
+    if (error || !Array.isArray(data)) return { count: 0, categories: new Set() };
 
-    return data.filter((row: any) => {
+    const todayRows = data.filter((row: any) => {
       if (!row?.completed_at) return false;
       const cDate = String(row.completed_at).split('T')[0];
       return cDate === localDate;
-    }).length;
+    });
+
+    const questIds = Array.from(
+      new Set(todayRows.map((row: any) => row?.quest_id).filter((id: unknown): id is string => typeof id === 'string' && id.length > 0))
+    );
+
+    const categories = new Set<string>();
+    if (questIds.length > 0) {
+      const { data: questRows } = await supabaseServer
+        .from('quests')
+        .select('id, category')
+        .in('id', questIds);
+
+      if (Array.isArray(questRows)) {
+        for (const q of questRows) {
+          if (q?.category) {
+            categories.add(String(q.category).toLowerCase());
+          }
+        }
+      }
+    }
+
+    return { count: todayRows.length, categories };
   } catch (err) {
-    apiLogger.warn('[Dragon Hatchery API] Today habit count check fallback:', err);
-    return 0;
+    apiLogger.warn('[Dragon Hatchery API] Today habit summary check fallback:', err);
+    return { count: 0, categories: new Set() };
   }
+}
+
+function isBreedAlignedToday(breedId: DragonBreedId, todayCategories: Set<string>): boolean {
+  const breed = DRAGON_BREEDS[breedId];
+  return breed.focusCategories.some((cat) => todayCategories.has(cat));
 }
 
 export async function GET(request: NextRequest) {
@@ -103,7 +135,7 @@ export async function GET(request: NextRequest) {
     const localDate = sanitizeLocalDate(request.nextUrl.searchParams.get('localDate'));
 
     let state: HatcheryPrefState = { ...DEFAULT_STATE };
-    let habitsCompletedToday = 0;
+    let todaySummary: TodayHabitSummary = { count: 0, categories: new Set() };
 
     if (userId) {
       try {
@@ -118,7 +150,7 @@ export async function GET(request: NextRequest) {
           state = normalizeState(prefData.preference_value);
         }
 
-        habitsCompletedToday = await getTodayHabitCount(userId, localDate);
+        todaySummary = await getTodayHabitSummary(userId, localDate);
       } catch (err) {
         apiLogger.warn('[Dragon Hatchery API] DB load fallback:', err);
       }
@@ -128,6 +160,7 @@ export async function GET(request: NextRequest) {
     const nurturedToday = state.lastNurturedDate === localDate;
     const stage = getHatcheryStage(state.nurtureDays, state.hatched);
     const canHatch = !state.hatched && state.nurtureDays >= HATCH_TARGET_DAYS;
+    const breedAlignedToday = isBreedAlignedToday(state.activeBreed, todaySummary.categories);
 
     return NextResponse.json({
       success: true,
@@ -138,7 +171,8 @@ export async function GET(request: NextRequest) {
         targetDays: HATCH_TARGET_DAYS,
         nurturedToday,
         canHatch,
-        habitsCompletedToday,
+        habitsCompletedToday: todaySummary.count,
+        breedAlignedToday,
         breedInfo: DRAGON_BREEDS[state.activeBreed],
       },
     });
@@ -232,7 +266,17 @@ export async function POST(request: NextRequest) {
         return NextResponse.json({ error: 'Egg is already ready to hatch' }, { status: 400 });
       }
 
-      const nextDays = Math.min(HATCH_TARGET_DAYS, state.nurtureDays + 1);
+      const todaySummary = await getTodayHabitSummary(userId, localDate);
+      if (todaySummary.count < 1) {
+        return NextResponse.json(
+          { error: 'Complete at least 1 real habit today to warm the egg.' },
+          { status: 400 }
+        );
+      }
+
+      const breedAlignedToday = isBreedAlignedToday(state.activeBreed, todaySummary.categories);
+      const growthStep = breedAlignedToday ? 2 : 1;
+      const nextDays = Math.min(HATCH_TARGET_DAYS, state.nurtureDays + growthStep);
       const nextDates = Array.from(new Set([...state.nurtureDates, localDate])).slice(-30);
 
       const nextState: HatcheryPrefState = {
@@ -285,7 +329,7 @@ export async function POST(request: NextRequest) {
 
       return NextResponse.json({
         success: true,
-        message: 'Egg nurtured for today',
+        message: breedAlignedToday ? 'Egg nurtured with 2× breed warmth' : 'Egg nurtured for today',
         goldAwarded: NURTURE_GOLD,
         data: {
           ...nextState,
@@ -294,6 +338,9 @@ export async function POST(request: NextRequest) {
           targetDays: HATCH_TARGET_DAYS,
           nurturedToday: true,
           canHatch: nextState.nurtureDays >= HATCH_TARGET_DAYS,
+          habitsCompletedToday: todaySummary.count,
+          breedAlignedToday,
+          growthApplied: growthStep,
           breedInfo: DRAGON_BREEDS[nextState.activeBreed],
         },
       });

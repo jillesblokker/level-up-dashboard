@@ -8,6 +8,8 @@ import { Switch } from '@/components/ui/switch'
 import { useAuth } from '@clerk/nextjs'
 import { toast } from '@/components/ui/use-toast'
 import { TEXT_CONTENT } from '@/lib/text-content'
+import { getKindlingPlaceholder, getQuestKindling, loadQuestKindlingMap, saveQuestKindling } from '@/lib/quest-kindling'
+import { unwrapApiResponse } from '@/lib/api-response-unwrapper'
 
 const categoryIcons = {
     might: Sword,
@@ -63,6 +65,7 @@ export function AddQuestForm({ onSuccess, onCancel, initialData }: AddQuestFormP
         mandateCount: 1,
         isPrivate: false
     })
+    const [kindlingText, setKindlingText] = useState('')
 
     // Init with data if provided
     React.useEffect(() => {
@@ -75,6 +78,10 @@ export function AddQuestForm({ onSuccess, onCancel, initialData }: AddQuestFormP
                 mandatePeriod: initialData.mandate_period || 'daily',
                 mandateCount: initialData.mandate_count || 1,
                 isPrivate: Boolean(initialData.isPrivate || initialData.is_private)
+            })
+            loadQuestKindlingMap().then((map) => {
+                const existing = getQuestKindling(map, initialData.id, initialData.name)
+                if (existing) setKindlingText(existing)
             })
         }
     }, [initialData])
@@ -113,6 +120,13 @@ export function AddQuestForm({ onSuccess, onCancel, initialData }: AddQuestFormP
             if (!response.ok) {
                 const errorData = await response.json().catch(() => ({}))
                 throw new Error(errorData.error || TEXT_CONTENT.quests.toast.errorAdd)
+            }
+
+            const rawResult = await response.json().catch(() => null)
+            const unwrapped = rawResult ? unwrapApiResponse<any>(rawResult) : null
+            const createdQuestId = unwrapped?.quest?.id || unwrapped?.id || initialData?.id
+            if (kindlingText.trim() || initialData) {
+                await saveQuestKindling(createdQuestId || newQuest.name, kindlingText)
             }
 
             toast({
@@ -215,6 +229,23 @@ export function AddQuestForm({ onSuccess, onCancel, initialData }: AddQuestFormP
                     onChange={e => setNewQuest({ ...newQuest, description: e.target.value })}
                     placeholder={TEXT_CONTENT.quests.form.descriptionPlaceholder}
                 />
+            </div>
+
+            <div className="space-y-2">
+                <label className="text-sm font-bold tracking-wider text-amber-500/80 ml-1 flex items-center gap-1.5">
+                    <span>🕯️ Two-minute kindling (optional)</span>
+                </label>
+                <input
+                    type="text"
+                    maxLength={120}
+                    className="w-full px-4 py-3 bg-zinc-950 border-2 border-amber-900/10 rounded-xl focus:border-amber-500/30 focus:bg-zinc-900 outline-none transition-all duration-300 text-sm text-zinc-200 placeholder:text-zinc-600"
+                    value={kindlingText}
+                    onChange={e => setKindlingText(e.target.value)}
+                    placeholder={getKindlingPlaceholder(newQuest.category)}
+                />
+                <p className="text-xs text-zinc-500 ml-1">
+                    Smallest version that still keeps your streak ember lit on tough days.
+                </p>
             </div>
 
             <div className="space-y-6">

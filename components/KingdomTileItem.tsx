@@ -327,39 +327,23 @@ export const KingdomTileItem = React.memo(({
         </div>
       )}
 
-      {/* Ruins Overlay - triggered when >10 daily habits are missed */}
+      {/* The Unfinished Mist Wisps Overlay - soft drifting clouds when 0 habits checked today */}
       {hasChaosRift && (
         <>
-          {/* Dark pulsing vignette */}
-          <div
-            className="absolute inset-0 z-30 pointer-events-none animate-pulse"
-            style={{
-              background: 'radial-gradient(ellipse at center, rgba(88,28,135,0.7) 0%, rgba(15,5,35,0.85) 70%)',
-              boxShadow: 'inset 0 0 20px rgba(139,0,255,0.6), inset 0 0 40px rgba(80,0,180,0.4)'
-            }}
-          />
-          {/* Rift cracks (CSS-drawn via borders) */}
-          <div
-            className="absolute inset-0 z-31 pointer-events-none"
-            style={{
-              background:
-                'repeating-linear-gradient(45deg, transparent, transparent 4px, rgba(200,100,255,0.15) 4px, rgba(200,100,255,0.15) 5px)',
-            }}
-          />
-          {/* Ruins icon badge */}
-          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-40 flex flex-col items-center">
-            <span
-              className="text-base md:text-lg drop-shadow-[0_0_8px_rgba(200,0,255,1)] animate-pulse select-none"
-              title="The Ruins creep in! Complete your daily habits to restore order."
-            >
-              🌀
-            </span>
+          <div className="absolute inset-0 z-30 pointer-events-none">
+            <Image
+              src="/images/kingdom-tiles/props/unfinished-clouds.webp"
+              alt="The Unfinished mist clouds"
+              fill
+              sizes="(max-width: 768px) 16vw, 10vw"
+              className="object-contain opacity-85 animate-pulse"
+              style={{ animationDuration: '6s' }}
+              unoptimized={true}
+            />
           </div>
-          {/* Tooltip on hover */}
-          <div className="absolute inset-x-0 bottom-0 z-50 pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity duration-200">
-            <div className="bg-purple-950/95 border border-purple-500/40 rounded-t px-1 py-0.5 text-[8px] text-purple-200 text-center leading-tight">
-              ⚠️ The Ruins<br/>
-              <span className="text-purple-400">Complete 10+ habits</span>
+          <div className="hidden md:flex absolute inset-x-0 bottom-0 z-50 pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity duration-200 justify-center">
+            <div className="bg-zinc-950/90 border border-zinc-700/70 rounded-t px-1.5 py-0.5 text-[8px] text-zinc-200 text-center leading-tight shadow">
+              The Unfinished · Finish 1 habit to clear
             </div>
           </div>
         </>
