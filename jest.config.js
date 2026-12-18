@@ -14,6 +14,10 @@ const customJestConfig = {
     '<rootDir>/node_modules/',
     '<rootDir>/coverage/',
     '<rootDir>/dist/',
+    '<rootDir>/e2e/',
+  ],
+  modulePathIgnorePatterns: [
+    '<rootDir>/.next/',
   ],
   collectCoverageFrom: [
     'components/**/*.{js,jsx,ts,tsx}',

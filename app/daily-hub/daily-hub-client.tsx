@@ -23,6 +23,7 @@ import { AnimatedNumber } from "@/components/ui/animated-number"
 import { motion } from "framer-motion"
 import { TEXT_CONTENT } from "@/lib/text-content"
 import { NewPlayerProgress } from "@/components/onboarding/NewPlayerProgress"
+import { MorningFocusCard } from "@/components/daily-hub/MorningFocusCard"
 import { useCitizensStore, isHarvestReady } from "@/stores/citizensStore"
 
 import { hapticHeavy, hapticMedium } from '@/lib/haptics'
@@ -661,226 +662,17 @@ export function DailyHubClient() {
                 {/* BENTO ROW 1 — Expedition command & core momentum */}
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
                     {/* Bento Tile 1A: Hero companion & morning focus */}
-                    <div className="lg:col-span-5 flex flex-col gap-3.5 rounded-2xl bg-gradient-to-b from-zinc-950 via-zinc-950/95 to-amber-950/20 border border-amber-900/40 p-5 shadow-2xl relative overflow-hidden">
-                        <div className="absolute top-0 right-0 w-48 h-48 bg-amber-500/5 rounded-full blur-3xl pointer-events-none" />
-
-                        {/* Top banner: Streak badge */}
-                        <div className="flex items-center justify-between gap-3 mb-1 relative z-10">
-                            <div className="flex items-center gap-2">
-                                <span className="text-xl">🔥</span>
-                                <div>
-                                    <h3 className="text-sm font-bold font-serif text-amber-300">Companion</h3>
-                                    <p className="text-[11px] text-zinc-400">Morning focus</p>
-                                </div>
-                            </div>
-                            {stats.streakDays > 0 ? (() => {
-                                const days = stats.streakDays;
-                                let badgeClass = "bg-orange-950/40 border-orange-500/30 text-orange-400 shadow-[0_0_8px_rgba(249,115,22,0.25)]";
-                                let flameClass = "text-orange-500";
-                                let streakTitle = "Streak";
-
-                                if (days >= 10) {
-                                    badgeClass = "bg-cyan-950/60 border-cyan-400/40 text-cyan-300 shadow-[0_0_12px_rgba(34,211,238,0.5)] animate-pulse";
-                                    flameClass = "text-cyan-400 drop-shadow-[0_0_4px_rgba(34,211,238,0.6)]";
-                                    streakTitle = "Celestial streak";
-                                } else if (days >= 4) {
-                                    badgeClass = "bg-amber-950/50 border-amber-400/40 text-amber-300 shadow-[0_0_10px_rgba(251,191,36,0.4)]";
-                                    flameClass = "text-amber-400 drop-shadow-[0_0_3px_rgba(251,191,36,0.5)]";
-                                    streakTitle = "Golden streak";
-                                }
-
-                                return (
-                                    <Link
-                                        href="/quests?tab=recovery"
-                                        className={cn("flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-xs font-bold font-mono transition-all hover:scale-105 active:scale-95 cursor-pointer", badgeClass)}
-                                        title={`${streakTitle}: ${days} days • Streak recovery`}
-                                    >
-                                        <Flame className={cn("w-3.5 h-3.5 animate-bounce", flameClass)} style={{ animationDuration: '2s' }} />
-                                        <span>Day {days} streak</span>
-                                        <span className="text-[10px] ml-0.5 opacity-80">🛡️</span>
-                                    </Link>
-                                );
-                            })() : (
-                                <Link
-                                    href="/quests?tab=recovery"
-                                    className="flex items-center gap-1 px-2.5 py-1 rounded-full border border-cyan-500/30 bg-cyan-950/40 text-cyan-300 text-xs font-bold font-mono transition-all hover:scale-105"
-                                    title="Streak recovery"
-                                >
-                                    <span>❄️ Streak save</span>
-                                </Link>
-                            )}
-                        </div>
-
-                        {/* Streak Warning if at risk */}
-                        {isAtRisk && (
-                            <div className="mb-4 border border-red-500/30 bg-red-950/30 rounded-xl p-3 flex items-center justify-between gap-3 relative z-10">
-                                <div className="flex items-center gap-2">
-                                    <span className="text-xl animate-bounce">⚠️</span>
-                                    <div>
-                                        <h4 className="font-bold text-red-400 text-xs">Streak warning</h4>
-                                        <p className="text-[10px] text-zinc-300">Complete 1 quest before midnight.</p>
-                                    </div>
-                                </div>
-                                <Button
-                                    size="sm"
-                                    onClick={() => {
-                                        const element = document.getElementById('favorites-section');
-                                        if (element) element.scrollIntoView({ behavior: 'smooth' });
-                                    }}
-                                    className="bg-red-700 hover:bg-red-600 text-white font-bold text-[10px] px-2.5 py-1 rounded-lg shrink-0"
-                                >
-                                    View quests
-                                </Button>
-                            </div>
-                        )}
-
-                        {/* Active Partner Creature */}
-                        {(() => {
-                            const activePartner = citizens.find(c => c.id === activePartnerId);
-                            if (!activePartner) {
-                                return (
-                                    <div className="p-4 rounded-xl bg-zinc-900/60 border border-amber-900/30 flex items-center gap-3 relative z-10 my-2">
-                                        <div className="w-12 h-12 rounded-full bg-zinc-950 border border-amber-500/30 flex items-center justify-center text-xl shrink-0">
-                                            🐾
-                                        </div>
-                                        <div className="flex-1">
-                                            <h4 className="text-xs font-bold text-zinc-300">No companion assigned</h4>
-                                            <p className="text-[10px] text-zinc-500">Visit kingdom citizens to set an active companion.</p>
-                                        </div>
-                                        <Link href="/kingdom">
-                                            <Button size="sm" variant="ghost" className="text-amber-400 text-xs hover:bg-amber-950/30">
-                                                Assign
-                                            </Button>
-                                        </Link>
-                                    </div>
-                                );
-                            }
-
-                            const bondLevel = Math.floor(activePartner.affection / 100) + 1;
-                            const bondProgress = activePartner.affection % 100;
-
-                            const elementGlowClasses: Record<string, string> = {
-                                fire: 'border-red-900/60 shadow-[0_0_20px_rgba(239,68,68,0.15)]',
-                                water: 'border-blue-900/60 shadow-[0_0_20px_rgba(59,130,246,0.15)]',
-                                earth: 'border-amber-900/60 shadow-[0_0_20px_rgba(217,119,6,0.15)]',
-                                nature: 'border-emerald-900/60 shadow-[0_0_20px_rgba(16,185,129,0.15)]',
-                                ice: 'border-cyan-900/60 shadow-[0_0_20px_rgba(34,211,238,0.15)]',
-                                monster: 'border-purple-900/60 shadow-[0_0_20px_rgba(147,51,234,0.15)]'
-                            };
-                            const glowClass = elementGlowClasses[activePartner.type] || 'border-amber-700/50 shadow-md';
-
-                            return (
-                                <div className={`p-3.5 rounded-xl bg-zinc-950/90 border flex flex-col gap-3 my-2 relative z-10 transition-all ${glowClass}`}>
-                                    <div className="flex items-center gap-3">
-                                        <div className="relative w-12 h-12 rounded-full overflow-hidden border-2 border-amber-500/50 bg-black shrink-0">
-                                            <NextImage src={`/images/creatures/${activePartner.filename}`} alt={activePartner.name} fill className="object-contain p-1" />
-                                        </div>
-                                        <div className="flex-1 min-w-0">
-                                            <div className="flex items-center justify-between">
-                                                <h4 className="font-bold text-xs text-amber-300 truncate">{activePartner.name}</h4>
-                                                <span className="flex text-yellow-400">
-                                                    {Array.from({ length: Math.min(5, bondLevel) }).map((_, i) => (
-                                                        <Star key={i} className="w-3 h-3 fill-current" />
-                                                    ))}
-                                                </span>
-                                            </div>
-                                            <p className="text-[10px] text-zinc-400">Level {bondLevel} companion</p>
-                                        </div>
-                                    </div>
-                                    <div className="bg-zinc-900/80 rounded-lg p-2 border border-white/5">
-                                        <div className="flex justify-between text-[10px] font-bold mb-1">
-                                            <span className="text-zinc-400 font-serif">Bond progress</span>
-                                            <span className="text-amber-400 font-mono">{bondProgress} / 100</span>
-                                        </div>
-                                        <div className="h-1.5 w-full bg-zinc-950 rounded-full overflow-hidden">
-                                            <div className="h-full bg-gradient-to-r from-amber-600 to-yellow-400 transition-all duration-700" style={{ width: `${bondProgress}%` }} />
-                                        </div>
-                                    </div>
-                                </div>
-                            );
-                        })()}
-
-                        {/* Morning Focus Target Ring & Progress */}
-                        {(() => {
-                            const count = completedQuestIds.size;
-                            const endowedSteps = 1 + count; // Endowed check-in head start + completed habits
-                            const targetProgress = isRestDayToday
-                                ? 100
-                                : Math.min(100, Math.round((endowedSteps / 6) * 100));
-
-                            let tier = null;
-                            if (count >= 20) tier = { title: "dedication", badge: "👑", desc: "Turtoisy slowly nods with deep respect: 20 habits mastered. Even mountains bow to such patience." };
-                            else if (count >= 15) tier = { title: "supercharged progress", badge: "⚡", desc: "Sparky zaps with excitement: 15 habits finished! Electric momentum across the realm." };
-                            else if (count >= 10) tier = { title: "awesome momentum", badge: "🔥", desc: "Flamio tosses firecrackers in the air: 10 habits glowing hot! You're on a roll." };
-                            else if (count >= 5) tier = { title: "great start (5/5 target!)", badge: "🎯", desc: "Spirit Sprite bursts into golden sparkles: 5 habits done! Today's sweet spot achieved." };
-
-                            const gateStatus = isRestDayToday
-                                ? "🌿 Honest rest day · Streak ember held calmly"
-                                : count === 0
-                                    ? "🛡️ 1st habit holds the gate · 5th lights the hearth"
-                                    : count < 5
-                                        ? `🛡️ Streak gate held · ${5 - count} more to light hearth`
-                                        : "🔥 Hearth lit · Sweet-spot momentum active";
-
-                            return (
-                                <div className="mt-2 space-y-2 relative z-10">
-                                    <div className="rounded-xl border border-amber-500/30 bg-zinc-900/80 p-3 flex flex-col gap-2.5">
-                                        <div className="flex items-center justify-between gap-2">
-                                            <div className="flex items-center gap-2">
-                                                <MedievalOrbIcon color={count >= 5 || isRestDayToday ? "gold" : "green"} size="sm">
-                                                    {isRestDayToday ? '🌿' : '🎯'}
-                                                </MedievalOrbIcon>
-                                                <span className="font-bold text-xs text-white font-serif">Morning focus target</span>
-                                            </div>
-                                            <span className="text-[10px] bg-amber-500/20 border border-amber-400/40 text-amber-300 px-2 py-0.5 rounded-full font-mono font-bold">
-                                                {isRestDayToday ? '🌿 Rest day' : count >= 5 ? '🎯 Target achieved!' : `${count}/5 habits`}
-                                            </span>
-                                        </div>
-                                        <div className="flex items-center gap-3">
-                                            <div className="flex-1 bg-zinc-950 rounded-full h-2 overflow-hidden border border-zinc-800">
-                                                <div className="h-full bg-gradient-to-r from-amber-500 via-emerald-400 to-amber-300 transition-all duration-700 ease-out" style={{ width: `${targetProgress}%` }} />
-                                            </div>
-                                            <span className="font-mono text-xs font-bold text-amber-400 shrink-0">{targetProgress}%</span>
-                                        </div>
-                                        <div className="flex items-center justify-between gap-2 text-[10px] text-zinc-400 pt-0.5">
-                                            <span className="truncate">{gateStatus}</span>
-                                            {!isRestDayToday && (
-                                                canTakeRestDay ? (
-                                                    <button
-                                                        type="button"
-                                                        onClick={handleTakeHonestRestDay}
-                                                        disabled={restingTodaySubmitting}
-                                                        className="shrink-0 text-emerald-300/90 hover:text-emerald-200 underline underline-offset-2 disabled:opacity-50"
-                                                    >
-                                                        {restingTodaySubmitting ? 'Saving...' : 'Honest rest day'}
-                                                    </button>
-                                                ) : (
-                                                    <span className="shrink-0 text-zinc-500 font-mono">
-                                                        Rest in {Math.max(1, 7 - daysSinceLastRest)}d
-                                                    </span>
-                                                )
-                                            )}
-                                        </div>
-                                    </div>
-
-                                    {tier && (
-                                        <div className="p-2.5 rounded-xl border border-amber-500/40 bg-gradient-to-r from-amber-950/60 to-zinc-900 text-amber-200 flex items-center justify-between text-xs">
-                                            <div className="flex items-center gap-2">
-                                                <span className="text-xl">{tier.badge}</span>
-                                                <div>
-                                                    <h5 className="font-bold text-xs capitalize text-white">{tier.title}</h5>
-                                                    <p className="text-[10px] text-zinc-300 line-clamp-1">{tier.desc}</p>
-                                                </div>
-                                            </div>
-                                            <span className="px-2 py-0.5 bg-black/40 rounded-full text-[10px] font-mono shrink-0">
-                                                {count} done
-                                            </span>
-                                        </div>
-                                    )}
-                                </div>
-                            );
-                        })()}
-                    </div>
+                    <MorningFocusCard
+                        streakDays={stats.streakDays}
+                        isAtRisk={isAtRisk}
+                        activePartner={citizens.find(c => c.id === activePartnerId)}
+                        completedCount={completedQuestIds.size}
+                        isRestDayToday={isRestDayToday}
+                        canTakeRestDay={canTakeRestDay}
+                        daysSinceLastRest={daysSinceLastRest}
+                        restingTodaySubmitting={restingTodaySubmitting}
+                        onTakeHonestRestDay={handleTakeHonestRestDay}
+                    />
 
                     {/* Bento Tile 1B: Core realm momentum & stats */}
                     <div className="lg:col-span-7 flex flex-col gap-4">

@@ -825,7 +825,7 @@ export function KingdomGridWithTimers({
   const handleCollectAllTaxes = useCallback(() => {
     if (readyTimersCount === 0) {
       toast({
-        title: "No Taxes Ready",
+        title: "No taxes ready",
         description: "All properties are actively producing. Check back soon!",
       });
       return;
@@ -1245,7 +1245,7 @@ export function KingdomGridWithTimers({
       }
 
       toast({
-        title: 'Cannot Place Property',
+        title: 'Cannot place property',
         description: errorMessage,
         variant: 'destructive',
       });
@@ -1257,7 +1257,7 @@ export function KingdomGridWithTimers({
     setPropertiesOpen(false)
 
     toast({
-      title: 'Property Selected',
+      title: 'Property selected',
       description: `Click on a vacant tile to place ${property.name}. Press ESC to cancel.`,
     });
   }
@@ -1269,8 +1269,8 @@ export function KingdomGridWithTimers({
       const tokenCost = (property.tokenCost || 1) * qty;
       if ((buildTokens || 0) < tokenCost) {
         toast({
-          title: "Not Enough Tokens",
-          description: `You need ${tokenCost} Build Token(s) to buy ${qty}x ${property.name}.`,
+          title: "Not enough tokens",
+          description: `You need ${tokenCost} build token(s) to buy ${qty}x ${property.name}.`,
           variant: "destructive"
         });
         return;
@@ -1513,7 +1513,7 @@ export function KingdomGridWithTimers({
 
     if (!targetTile || (targetTile.type !== 'vacant' && targetTile.type !== 'empty')) {
       toast({
-        title: 'Invalid Placement',
+        title: 'Invalid placement',
         description: 'You can only place properties on vacant tiles.',
         variant: 'destructive',
       });
@@ -2979,7 +2979,7 @@ export function KingdomGridWithTimers({
       setPropertiesOpen(false);
 
       toast({
-        title: "Moving Siege Engine",
+        title: "Moving siege engine",
         description: `Select a new location for ${engine.name}.`,
       });
       return;
@@ -2996,7 +2996,7 @@ export function KingdomGridWithTimers({
       setPropertiesOpen(false);
 
       toast({
-        title: "Moving Building",
+        title: "Moving building",
         description: `Select a new location for ${tile.name}. Press ESC to cancel.`,
       });
     }
@@ -3318,7 +3318,7 @@ export function KingdomGridWithTimers({
               </button>
             </TooltipTrigger>
             <TooltipContent side="left">
-              <p>Manage Properties</p>
+              <p>Manage properties</p>
             </TooltipContent>
           </Tooltip>
         </div>

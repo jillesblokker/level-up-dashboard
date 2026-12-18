@@ -180,6 +180,11 @@ const SPRING_TILE_OVERRIDES: Record<string, string> = {
   tsplitroad: '/images/kingdom-tiles/TsplitroadSpring.webp',
   'zen-garden': '/images/kingdom-tiles/SpringPark.webp',
   pond: '/images/kingdom-tiles/SpringPark.webp',
+  castle: '/images/kingdom-tiles/CastleSpring.webp',
+  inn: '/images/kingdom-tiles/InnSpring.webp',
+  tavern: '/images/kingdom-tiles/InnSpring.webp',
+  library: '/images/kingdom-tiles/LibrarySpring.webp',
+  blacksmith: '/images/kingdom-tiles/BlacksmithSpring.webp',
 };
 
 const AUTUMN_TILE_OVERRIDES: Record<string, string> = {
@@ -193,6 +198,11 @@ const AUTUMN_TILE_OVERRIDES: Record<string, string> = {
   farmland: '/images/kingdom-tiles/PumpkinPatch.webp',
   vegetables: '/images/kingdom-tiles/PumpkinPatch.webp',
   sawmill: '/images/kingdom-tiles/HarvestBarn.webp',
+  castle: '/images/kingdom-tiles/CastleAutumn.webp',
+  inn: '/images/kingdom-tiles/InnAutumn.webp',
+  tavern: '/images/kingdom-tiles/InnAutumn.webp',
+  library: '/images/kingdom-tiles/LibraryAutumn.webp',
+  blacksmith: '/images/kingdom-tiles/BlacksmithAutumn.webp',
 };
 
 export function getSeasonalTileImageOverride(baseType: string, season: KingdomSeason): { src: string; isNativeSeasonArt: boolean } | null {

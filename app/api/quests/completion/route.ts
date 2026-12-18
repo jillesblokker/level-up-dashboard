@@ -3,6 +3,8 @@ import { NextResponse, NextRequest } from 'next/server';
 import { auth, getAuth } from '@clerk/nextjs/server';
 import { supabaseServer } from '../../../../lib/supabase/server-client';
 import { grantReward } from '../../kingdom/grantReward';
+import { getToday } from '@/lib/date-utils';
+import { calculateKindlingRewards } from '@/lib/quest-completion-helpers';
 
 const supabase = supabaseServer;
 
@@ -192,7 +194,8 @@ export async function PUT(request: Request) {
     const body = await request.json();
     logger.debug('[QUESTS/COMPLETION][PUT] Request body:', body);
 
-    const { questId, completed } = body;
+    const { questId, completed, mode = 'full' } = body;
+    const isKindling = mode === 'kindling';
     if (!questId || typeof completed !== 'boolean') {
       logger.error('[QUESTS/COMPLETION][PUT] Invalid request data:', { questId, completed });
       return NextResponse.json({ error: 'Missing questId or completed' }, { status: 400 });
@@ -218,16 +221,14 @@ export async function PUT(request: Request) {
     // 🚀 DAILY HABIT TRACKING SYSTEM - Create new completion record for today
     logger.debug('[QUESTS/COMPLETION][PUT] Using daily habit tracking system...');
 
-    // Use Netherlands timezone (Europe/Amsterdam) for quest completion
-    const now = new Date();
-    // Use Intl.DateTimeFormat for reliable timezone conversion
-    const netherlandsDate = new Intl.DateTimeFormat('en-CA', {
-      timeZone: 'Europe/Amsterdam',
-      year: 'numeric',
-      month: '2-digit',
-      day: '2-digit'
-    }).format(now);
-    const today = netherlandsDate; // Format: YYYY-MM-DD
+    // Use user's local timezone (x-timezone header) instead of hardcoded Amsterdam
+    const requestTz = request.headers.get('x-timezone') || undefined;
+    const today = getToday(requestTz);
+    const scaledRewards = calculateKindlingRewards(
+      quest.xp_reward || 50,
+      quest.gold_reward || 25,
+      isKindling
+    );
     let questCompletion: any;
 
     if (completed) {
@@ -239,8 +240,8 @@ export async function PUT(request: Request) {
           quest_id: questId,
           completed: true,
           completed_at: new Date().toISOString(),
-          xp_earned: quest.xp_reward || 50,
-          gold_earned: quest.gold_reward || 25
+          xp_earned: scaledRewards.xp,
+          gold_earned: scaledRewards.gold
         })
         .select()
         .single();

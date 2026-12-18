@@ -72,6 +72,7 @@ export const viewport: Viewport = {
 }
 
 export const metadata: Metadata = {
+  metadataBase: new URL(process.env['NEXT_PUBLIC_APP_URL'] || "https://lvlup.jillesblokker.com"),
   title: "Thrivehaven — Grow With Persistency | Habit Tracking RPG",
   description: "Transform daily habits into real-life growth. Build routines, train citizens, clear dungeon battles, and unlock realm tiles in the world of Thrivehaven.",
   manifest: "/manifest.webmanifest",
