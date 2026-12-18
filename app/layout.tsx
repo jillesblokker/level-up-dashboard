@@ -4,10 +4,7 @@ import "@/styles/medieval-theme.css"
 import "@/styles/oldskool-theme.css"
 import "@/app/styles/globals.css"
 import "./scrollbar-styles.css"
-import { Inter as FontSans } from "next/font/google"
-import { Gloock } from "next/font/google"
-import { Libre_Baskerville } from "next/font/google"
-import { Cinzel } from "next/font/google"
+import localFont from "next/font/local"
 import { Providers } from "../components/providers"
 import { Toaster } from "@/components/ui/toaster"
 import { cn } from "@/lib/utils"
@@ -33,35 +30,36 @@ import { GameStoreProvider } from '@/components/providers/game-store-provider'
 // - InstallPrompt, PerformanceMonitor, UserStorageInitializer
 
 
-const fontSans = FontSans({
-  subsets: ["latin"],
+const fontSans = localFont({
+  src: "./fonts/inter-latin.woff2",
   variable: "--font-sans",
   display: "swap",
   preload: true,
+  weight: "100 900",
 })
 
-const fontGloock = Gloock({
-  subsets: ["latin"],
+const fontGloock = localFont({
+  src: "./fonts/gloock-latin.woff2",
   variable: "--font-gloock",
   display: "swap",
   preload: false,
   weight: "400",
 })
 
-const fontLibreBaskerville = Libre_Baskerville({
-  subsets: ["latin"],
+const fontLibreBaskerville = localFont({
+  src: "./fonts/libre-baskerville-latin.woff2",
   variable: "--font-libre-baskerville",
   display: "swap",
   preload: false,
-  weight: ["400", "700"],
+  weight: "400 700",
 })
 
-const fontCinzel = Cinzel({
-  subsets: ["latin"],
+const fontCinzel = localFont({
+  src: "./fonts/cinzel-latin.woff2",
   variable: "--font-cinzel",
   display: "swap",
   preload: false,
-  weight: ["600", "700"],
+  weight: "600 700",
 })
 
 export const viewport: Viewport = {
