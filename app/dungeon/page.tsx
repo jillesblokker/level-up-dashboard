@@ -1735,7 +1735,7 @@ export default function DungeonPage() {
       {bossDualDrop && (
         <DialogContent className="max-w-lg bg-zinc-950 border-2 border-amber-500/50 text-white rounded-2xl p-6 shadow-2xl font-serif max-h-[88dvh] overflow-y-auto custom-scrollbar">
           <DialogHeader className="text-center items-center pb-2">
-            <div className="w-12 h-12 rounded-2xl bg-amber-500/20 border border-amber-400 flex items-center justify-center text-2xl shadow-[0_0_20px_rgba(245,158,11,0.5)] mb-2 animate-bounce">
+            <div className="w-12 h-12 rounded-2xl bg-amber-500/20 border border-amber-400 flex items-center justify-center text-2xl shadow-[0_0_20px_rgba(245,158,11,0.5)] mb-2">
               🏆
             </div>
             <DialogTitle className="font-serif text-2xl text-amber-300">
@@ -1755,7 +1755,7 @@ export default function DungeonPage() {
                 {bossDualDrop.isDuplicate ? '👑' : (bossDualDrop.blueprint ? '📜' : '💰')}
               </div>
               <div>
-                <Badge variant="outline" className={`text-[9px] uppercase font-mono font-bold mb-1.5 ${
+                <Badge variant="outline" className={`text-[9px] font-mono font-bold mb-1.5 ${
                   bossDualDrop.isDuplicate ? 'border-yellow-500 text-yellow-300' : (bossDualDrop.blueprint ? 'border-amber-400 text-amber-300' : 'border-zinc-500 text-zinc-300')
                 }`}>
                   {bossDualDrop.isDuplicate ? 'Duplicate converted' : (bossDualDrop.blueprint ? 'Blueprint' : 'Victory cache')}
@@ -1779,7 +1779,7 @@ export default function DungeonPage() {
                 {bossDualDrop.reagent.emoji || '🧪'}
               </div>
               <div>
-                <Badge variant="outline" className="text-[9px] uppercase font-mono font-bold mb-1.5 border-cyan-400 text-cyan-300">
+                <Badge variant="outline" className="text-[9px] font-mono font-bold mb-1.5 border-cyan-400 text-cyan-300">
                   Reagent (x{bossDualDrop.reagent.qty})
                 </Badge>
                 <h4 className="text-xs font-bold text-zinc-100 font-serif">
@@ -1824,10 +1824,10 @@ export default function DungeonPage() {
       <div className="min-h-dvh p-4 sm:p-8 flex items-center justify-center bg-gradient-to-br from-red-950 via-red-900 to-black text-white animate-in fade-in duration-500 overflow-y-auto pb-safe pt-safe">
         <div className="max-w-xl w-full text-center space-y-4 sm:space-y-6 my-auto">
           <div className="space-y-2">
-            <div className="text-5xl sm:text-7xl mb-2 animate-bounce">
+            <div className="text-5xl sm:text-7xl mb-2">
               💀
             </div>
-            <h1 className="text-3xl sm:text-5xl font-black uppercase tracking-tight text-red-500 drop-shadow-[0_0_20px_rgba(239,68,68,0.5)]">
+            <h1 className="text-3xl sm:text-5xl font-black tracking-tight text-red-500 drop-shadow-[0_0_20px_rgba(239,68,68,0.5)]">
               Defeated
             </h1>
             <p className="text-xs sm:text-sm text-zinc-300 font-medium">
@@ -2274,7 +2274,7 @@ export default function DungeonPage() {
         {showBounties && (
           <div className="bg-gradient-to-r from-purple-950/60 via-zinc-950 to-purple-950/60 border border-purple-500/30 p-4 rounded-2xl shadow-xl space-y-3 animate-in slide-in-from-top-3 duration-300">
             <div className="flex items-center justify-between">
-              <h3 className="text-xs font-serif font-bold text-purple-300 uppercase tracking-wider">Active daily bounties</h3>
+              <h3 className="text-xs font-serif font-bold text-purple-300 tracking-wider">Active daily bounties</h3>
               <span className="text-[10px] text-zinc-400">Vanquish monsters for bonus gems & gold</span>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -2395,7 +2395,7 @@ export default function DungeonPage() {
                 {/* Header Badge Row */}
                 <div className="flex items-center justify-between w-full border-b border-white/5 pb-3">
                   <div className="flex items-center gap-2">
-                    <Badge className="bg-red-950/90 text-red-300 border border-red-500/40 text-xs font-extrabold px-3 py-1 uppercase tracking-wider">
+                    <Badge className="bg-red-950/90 text-red-300 border border-red-500/40 text-xs font-extrabold px-3 py-1 tracking-wider">
                       Lv. {enemyLevel} monster
                     </Badge>
                     <span className="text-sm font-bold text-zinc-200">{enemyDef.name}</span>
@@ -2499,13 +2499,13 @@ export default function DungeonPage() {
                   </div>
                 </div>
 
-                <div className="text-xs font-bold text-zinc-400 uppercase tracking-widest pt-1 flex items-center gap-1.5">
+                <div className="text-xs font-bold text-zinc-400 tracking-widest pt-1 flex items-center gap-1.5">
                   <span>⚔️ Target enemy (room {run.currentRoom})</span>
                 </div>
               </div>
             ) : (
               <div className="text-center my-auto space-y-4 py-8">
-                <div className="text-7xl animate-bounce">📦</div>
+                <div className="text-7xl">📦</div>
                 <h3 className="text-2xl font-bold text-amber-400">Treasure vault room!</h3>
                 <p className="text-xs text-zinc-400 max-w-xs">A chest filled with gold and rare dungeon materials!</p>
                 <Button onClick={openTreasure} size="lg" className="bg-amber-500 hover:bg-amber-400 text-black font-bold px-8 py-5 rounded-xl shadow-lg">
@@ -2524,7 +2524,7 @@ export default function DungeonPage() {
                 {battlePhase === 'select' ? (
                   <div className="w-full space-y-4">
                     <div className="flex justify-between items-center border-b border-white/5 pb-3">
-                      <h4 className="text-xs font-bold text-white flex items-center gap-2 uppercase tracking-wider">
+                      <h4 className="text-xs font-bold text-white flex items-center gap-2 tracking-wider">
                         <span>🛡️ Deploy fighter</span>
                       </h4>
                       <Badge variant="outline" className="text-xs font-mono text-emerald-400 border-emerald-500/30 bg-emerald-950/30 font-bold px-2.5 py-0.5">
@@ -2636,7 +2636,7 @@ export default function DungeonPage() {
                                        Lv.{fighterLevel}
                                      </span>
                                      <span className={cn(
-                                       "text-[8px] font-extrabold px-1.5 py-0.5 rounded border shadow-md uppercase tracking-wider",
+                                       "text-[8px] font-extrabold px-1.5 py-0.5 rounded border shadow-md tracking-wider",
                                        isMythic || fighterLevel >= 30 ? "bg-purple-950 text-purple-200 border-purple-500/50" :
                                        fighterLevel >= 15 ? "bg-blue-950 text-blue-200 border-blue-500/50" :
                                        "bg-amber-950/80 text-amber-300 border-amber-800/50"
@@ -2650,7 +2650,7 @@ export default function DungeonPage() {
 
                                    {/* Centered Matchup text overlay inside cards */}
                                    {matchupText && !isFainted && (
-                                     <div className={`absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 border px-2 py-0.5 rounded-full text-[8px] uppercase tracking-widest shadow-2xl z-20 transition-transform duration-300 group-hover:scale-110 ${matchupColor}`}>
+                                     <div className={`absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 border px-2 py-0.5 rounded-full text-[8px] tracking-widest shadow-2xl z-20 transition-transform duration-300 group-hover:scale-110 ${matchupColor}`}>
                                        {matchupText}
                                      </div>
                                    )}
@@ -2751,7 +2751,7 @@ export default function DungeonPage() {
 
                                       {/* Prominent Matchup Badge Overlay */}
                                       <div className="absolute top-2 left-1/2 -translate-x-1/2 z-20">
-                                        <span className={`text-[9px] uppercase tracking-wider px-2 py-0.5 rounded-full border shadow-md ${matchupBadgeColor}`}>
+                                        <span className={`text-[9px] tracking-wider px-2 py-0.5 rounded-full border shadow-md ${matchupBadgeColor}`}>
                                           {matchupLabel.split(' ')[0]}
                                         </span>
                                       </div>
@@ -2843,7 +2843,7 @@ export default function DungeonPage() {
 
                           {/* Tactical Combat Action Grid (Strict 2x2 Grid Layout with 4 Choices) */}
                           <div className="space-y-3 w-full max-w-md mx-auto pt-1">
-                            <div className="text-[10px] font-bold text-zinc-400 uppercase tracking-widest text-center flex items-center justify-center gap-2">
+                            <div className="text-[10px] font-bold text-zinc-400 tracking-widest text-center flex items-center justify-center gap-2">
                               <span>Choose action</span>
                               {telegraphWarning && <span className="text-amber-400 text-[10px] font-bold">⚠️ Incoming heavy attack! Guard or swap!</span>}
                             </div>

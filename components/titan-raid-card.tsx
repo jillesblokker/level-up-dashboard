@@ -243,7 +243,7 @@ export function TitanRaidCard() {
               {/* Victory Overlay when Defeated */}
               {isDefeated && (
                 <div className="absolute inset-0 z-30 bg-gradient-to-t from-zinc-950 via-zinc-950/70 to-amber-950/40 flex flex-col items-center justify-center text-center p-4 rounded-xl space-y-2 border-2 border-amber-500/50">
-                  <Trophy className="w-10 h-10 text-amber-400 animate-bounce drop-shadow-[0_0_15px_rgba(245,158,11,0.8)]" />
+                  <Trophy className="w-10 h-10 text-amber-400 drop-shadow-[0_0_15px_rgba(245,158,11,0.8)]" />
                   <h3 className="text-lg font-serif font-extrabold text-amber-300 drop-shadow-md">
                     🏆 Titan defeated!
                   </h3>

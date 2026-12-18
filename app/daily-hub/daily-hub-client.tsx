@@ -14,7 +14,7 @@ import { unwrapApiResponse } from "@/lib/api-response-unwrapper"
 import QuestCard from "@/components/quest-card"
 import { toast } from "sonner"
 import { HeaderSection } from "@/components/HeaderSection"
-import { ArrowLeft, ArrowRight, ChevronDown, Loader2, TrendingUp, Sparkles, ScrollText, Flame, Map, Plus, Clock, Wind, Star } from "lucide-react"
+import { ArrowLeft, ArrowRight, ChevronDown, Loader2, TrendingUp, Sparkles, ScrollText, Flame, Map, Plus, Clock, Wind, Star, Swords } from "lucide-react"
 import { useGameStore } from "@/stores/game-store"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
@@ -679,33 +679,35 @@ export function DailyHubClient() {
                         {/* 3 Balanced Metric Tiles */}
                         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                             {/* Habits today card */}
-                            <Card className="bg-zinc-950 border-amber-900/40 shadow-xl overflow-hidden relative group hover:border-purple-500/40 transition-all flex flex-col">
-                                <div className="absolute inset-0 bg-gradient-to-br from-purple-900/15 to-transparent opacity-50 group-hover:opacity-100 transition-opacity" />
+                            <Card className="bg-gradient-to-br from-purple-950/35 via-zinc-950 to-zinc-950 border-amber-900/40 shadow-xl overflow-hidden relative group hover:border-purple-500/40 transition-all flex flex-col">
+                                <div className="absolute inset-0 bg-gradient-to-br from-purple-900/15 to-transparent opacity-60 group-hover:opacity-100 transition-opacity pointer-events-none" />
                                 <CardContent className="p-5 relative z-10 flex flex-col flex-1">
                                     <div>
                                         <div className="flex items-center justify-between mb-2">
-                                            <p className="text-xs text-purple-200/70 font-medium tracking-wide">Habits today</p>
-                                            <span className="text-xl">⚔️</span>
+                                            <p className="text-xs text-purple-200/80 font-medium tracking-wide">Habits today</p>
+                                            <div className="w-8 h-8 rounded-full bg-purple-950/70 border border-purple-500/30 flex items-center justify-center shrink-0">
+                                                <Swords className="w-4 h-4 text-purple-300" />
+                                            </div>
                                         </div>
                                         <div className="flex items-baseline gap-2 mt-2">
-                                            <span className="text-4xl font-bold text-white font-mono">{completedQuestIds.size}</span>
+                                            <span className="text-4xl font-bold text-white font-mono tabular-nums">{completedQuestIds.size}</span>
                                             <span className="text-xs text-purple-400">done today</span>
                                         </div>
                                     </div>
                                     <div className="mt-auto pt-4 border-t border-purple-900/30 flex items-center justify-between text-[11px] text-zinc-400">
                                         <span>Daily target</span>
-                                        <span className="text-amber-400 font-mono font-bold">5 habits</span>
+                                        <span className="text-amber-400 font-mono tabular-nums font-bold">5 habits</span>
                                     </div>
                                 </CardContent>
                             </Card>
 
                             {/* Level card */}
-                            <Card className="bg-zinc-950 border-amber-900/40 shadow-xl overflow-hidden relative group hover:border-blue-500/40 transition-all flex flex-col">
-                                <div className="absolute inset-0 bg-gradient-to-br from-blue-900/15 to-transparent opacity-50 group-hover:opacity-100 transition-opacity" />
+                            <Card className="bg-gradient-to-br from-blue-950/35 via-zinc-950 to-zinc-950 border-amber-900/40 shadow-xl overflow-hidden relative group hover:border-blue-500/40 transition-all flex flex-col">
+                                <div className="absolute inset-0 bg-gradient-to-br from-blue-900/15 to-transparent opacity-60 group-hover:opacity-100 transition-opacity pointer-events-none" />
                                 <CardContent className="p-5 relative z-10 flex flex-col flex-1">
                                     <div>
                                         <div className="flex items-center justify-between mb-2">
-                                            <p className="text-xs text-blue-200/70 font-medium tracking-wide">Level {stats.level}</p>
+                                            <p className="text-xs text-blue-200/80 font-medium tracking-wide">Level {stats.level}</p>
                                             {/* Avatar with circular ring */}
                                             <div className="relative h-10 w-10 flex items-center justify-center shrink-0">
                                                 <svg className="absolute inset-0 w-full h-full transform -rotate-90">
@@ -731,12 +733,12 @@ export function DailyHubClient() {
                                                 </div>
                                             </div>
                                         </div>
-                                        <div className="flex items-baseline gap-1.5 mt-2">
-                                            <AnimatedNumber value={stats.experience} className="text-2xl font-bold text-white font-mono" />
-                                            <span className="text-xs text-blue-400">/ {stats.experienceToNextLevel} xp</span>
+                                        <div className="flex items-baseline gap-1.5 mt-2 flex-wrap" title={`${stats.experience.toLocaleString()} / ${stats.experienceToNextLevel.toLocaleString()} XP`}>
+                                            <AnimatedNumber value={stats.experience} formatFn={formatGold} className="text-2xl font-bold text-white font-mono tabular-nums" />
+                                            <span className="text-xs text-blue-400 font-mono tabular-nums whitespace-nowrap">/ {formatGold(stats.experienceToNextLevel)} xp</span>
                                         </div>
-                                        <div className="mt-2 h-1.5 bg-zinc-950 rounded-full overflow-hidden">
-                                            <div className="h-full bg-gradient-to-r from-blue-600 to-blue-400 transition-all duration-500" style={{ width: `${(stats.experience / stats.experienceToNextLevel) * 100}%` }} />
+                                        <div className="mt-2.5 h-1.5 bg-zinc-950 rounded-full overflow-hidden border border-blue-950/60">
+                                            <div className="h-full bg-gradient-to-r from-blue-600 to-blue-400 transition-all duration-500" style={{ width: `${Math.min(100, (stats.experience / Math.max(1, stats.experienceToNextLevel)) * 100)}%` }} />
                                         </div>
                                     </div>
 
@@ -750,10 +752,10 @@ export function DailyHubClient() {
                                         const chapterProgress = (levelsCompletedInChapter / totalLevelsInChapter) * 100;
                                         const levelsRemaining = nextChapter.levelRequirement - stats.level;
                                         return (
-                                            <div className="mt-auto pt-3 border-t border-zinc-900/60 space-y-1">
-                                                <div className="flex items-center justify-between text-[10px] text-zinc-400">
+                                            <div className="mt-auto pt-3 border-t border-blue-900/30 space-y-1">
+                                                <div className="flex items-center justify-between text-[10px] text-zinc-400 gap-2">
                                                     <span className="truncate">{nextChapter.title}</span>
-                                                    <span className="font-mono text-[9px] text-amber-400 shrink-0">{levelsRemaining} lvl</span>
+                                                    <span className="font-mono tabular-nums text-[9px] text-amber-400 shrink-0">{levelsRemaining} lvl</span>
                                                 </div>
                                                 <div className="h-1 bg-zinc-950 rounded-full overflow-hidden">
                                                     <div className="h-full bg-amber-500 transition-all duration-700" style={{ width: `${chapterProgress}%` }} />
@@ -765,25 +767,33 @@ export function DailyHubClient() {
                             </Card>
 
                             {/* Treasury card */}
-                            <Card className="bg-zinc-950 border-amber-900/40 shadow-xl overflow-hidden relative group hover:border-yellow-500/40 transition-all flex flex-col">
-                                <div className="absolute inset-0 bg-gradient-to-br from-yellow-900/15 to-transparent opacity-50 group-hover:opacity-100 transition-opacity" />
+                            <Card className="bg-gradient-to-br from-amber-950/35 via-zinc-950 to-zinc-950 border-amber-900/40 shadow-xl overflow-hidden relative group hover:border-yellow-500/40 transition-all flex flex-col">
+                                <div className="absolute inset-0 bg-gradient-to-br from-yellow-900/15 to-transparent opacity-60 group-hover:opacity-100 transition-opacity pointer-events-none" />
                                 <CardContent className="p-5 relative z-10 flex flex-col flex-1">
                                     <div>
                                         <div className="flex items-center justify-between mb-2">
-                                            <p className="text-xs text-yellow-200/70 font-medium tracking-wide">Treasury</p>
-                                            <div className="w-8 h-8 rounded-full bg-yellow-950 border border-yellow-700/50 flex items-center justify-center text-sm shadow-inner">
-                                                🪙
+                                            <p className="text-xs text-yellow-200/80 font-medium tracking-wide">Treasury</p>
+                                            <div className="w-8 h-8 rounded-full bg-amber-950/70 border border-amber-500/35 flex items-center justify-center shadow-inner overflow-hidden shrink-0">
+                                                <NextImage src="/images/items/materials/royal-token.webp" alt="Gold" width={22} height={22} className="object-contain" />
                                             </div>
                                         </div>
                                         <div className="flex items-baseline gap-2 mt-2">
-                                            <AnimatedNumber value={stats.gold} formatFn={formatGold} className="text-3xl font-bold text-white font-mono" title={`${stats.gold} gold`} />
+                                            <AnimatedNumber value={stats.gold} formatFn={formatGold} className="text-3xl font-bold text-white font-mono tabular-nums" title={`${stats.gold.toLocaleString()} gold`} />
                                             <span className="text-xs text-yellow-500 font-semibold">gold</span>
                                         </div>
                                     </div>
                                     <div className="mt-auto pt-4 border-t border-yellow-900/30 flex items-center gap-1.5">
                                         <TrendingUp className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
-                                        <span className="text-[11px] text-emerald-400 font-medium">
-                                            +{weeklyGoldEarned} gold this week
+                                        <span className="text-[11px] text-emerald-400 font-medium tabular-nums">
+                                            {(() => {
+                                                const earnedToday = favoritedQuests
+                                                    .filter(q => q.completed)
+                                                    .reduce((sum, q) => sum + (q.goldReward || 15), 0);
+                                                const displayGold = Math.max(weeklyGoldEarned, earnedToday, completedQuestIds.size * 15);
+                                                return displayGold > 0
+                                                    ? `+${formatGold(displayGold)} gold earned`
+                                                    : "Earn gold from habits & taxes";
+                                            })()}
                                         </span>
                                     </div>
                                 </CardContent>
@@ -1076,16 +1086,16 @@ export function DailyHubClient() {
                 {/* BENTO ROW 6 — Growth, consistency & challenges */}
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
                     {/* Bento Tile 3A: Weekly Challenges */}
-                    <div className="lg:col-span-7 h-full">
-                        <WeeklyChallengesCard quests={favoritedQuests} weeklyGoldEarned={weeklyGoldEarned} />
+                    <div className="lg:col-span-7 flex flex-col [&>*]:flex-1">
+                        <WeeklyChallengesCard quests={favoritedQuests} weeklyGoldEarned={Math.max(weeklyGoldEarned, completedQuestIds.size * 15)} />
                     </div>
 
                     {/* Bento Tile 3B: Consistency Chart & Active Timers */}
                     <div className="lg:col-span-5 flex flex-col gap-4">
-                        <div className="flex-1">
+                        <div className="flex-1 flex flex-col [&>*]:flex-1">
                             <ConsistencyChart />
                         </div>
-                        <div>
+                        <div className="flex-1 flex flex-col [&>*]:flex-1">
                             <ActiveTimersLedger />
                         </div>
                     </div>

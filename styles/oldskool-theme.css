@@ -14,7 +14,7 @@
     repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0, 0, 0, 0.15) 2px, rgba(0, 0, 0, 0.15) 4px) !important;
   background-attachment: fixed !important;
   color: #e5e5e5 !important;
-  font-family: var(--font-cinzel), var(--font-libre-baskerville), Georgia, serif !important;
+  font-family: var(--font-sans), var(--font-libre-baskerville), Georgia, serif !important;
 }
 
 /* 2. Global Oldskool Typography Hierarchy */
@@ -32,10 +32,10 @@
 .theme-oldskool h6,
 [data-theme="oldskool"] .card-title,
 .theme-oldskool .card-title {
-  font-family: var(--font-cinzel), serif !important;
+  font-family: var(--font-libre-baskerville), Georgia, serif !important;
   font-weight: 700 !important;
   color: #fef08a !important;
-  letter-spacing: 0.04em !important;
+  letter-spacing: 0.01em !important;
   text-shadow: 0 2px 4px #000000, 0 0 10px rgba(245, 158, 11, 0.35) !important;
 }
 
@@ -102,7 +102,7 @@
 [data-theme="oldskool"] .text-muted-foreground,
 .theme-oldskool .text-muted-foreground {
   color: #d4d4d8 !important;
-  font-family: var(--font-cinzel), var(--font-libre-baskerville), serif !important;
+  font-family: var(--font-sans), system-ui, sans-serif !important;
 }
 
 /* 3. Carved Dark Oak & Heavy Iron Card Frames */
@@ -162,8 +162,8 @@
 /* 4. 3D Bevelled Metallic Plate Buttons & CTAs */
 [data-theme="oldskool"] button,
 .theme-oldskool button {
-  font-family: var(--font-cinzel), serif !important;
-  font-weight: 700 !important;
+  font-family: var(--font-sans), system-ui, sans-serif !important;
+  font-weight: 600 !important;
   border-radius: 4px !important;
   transition: all 0.15s ease-in-out !important;
 }
@@ -239,8 +239,8 @@
 [data-theme="oldskool"] .badge,
 .theme-oldskool .badge {
   border-radius: 4px !important;
-  font-family: var(--font-cinzel), serif !important;
-  font-weight: 700 !important;
+  font-family: var(--font-sans), system-ui, sans-serif !important;
+  font-weight: 600 !important;
   background: linear-gradient(135deg, #7f1d1d 0%, #450a0a 100%) !important;
   border: 1.5px solid #f59e0b !important;
   color: #fef08a !important;
@@ -261,7 +261,7 @@
 [data-theme="oldskool"] [role="tab"],
 .theme-oldskool [role="tab"] {
   border-radius: 3px !important;
-  font-family: var(--font-cinzel), serif !important;
+  font-family: var(--font-libre-baskerville), Georgia, serif !important;
   font-weight: 700 !important;
   color: #a1a1aa !important;
   background: transparent !important;
@@ -321,7 +321,7 @@
   border: 1.5px solid #78350f !important;
   border-radius: 4px !important;
   color: #fef08a !important;
-  font-family: var(--font-cinzel), var(--font-libre-baskerville), serif !important;
+  font-family: var(--font-sans), system-ui, sans-serif !important;
 }
 
 [data-theme="oldskool"] input:focus,

@@ -3,7 +3,7 @@
 import React from "react";
 import Link from "next/link";
 import NextImage from "next/image";
-import { Flame, Star } from "lucide-react";
+import { AlertTriangle, Crown, Flame, Leaf, Shield, Snowflake, Sparkles, Star, Target, Zap } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { MedievalOrbIcon } from "@/components/ui/medieval-orb-icon";
 import { cn } from "@/lib/utils";
@@ -53,40 +53,48 @@ export function MorningFocusCard({
     ? 100
     : Math.min(100, Math.round((endowedSteps / 6) * 100));
 
-  let tier: { title: string; badge: string; desc: string } | null = null;
+  let tier: { title: string; icon: React.ReactNode; desc: string } | null = null;
   if (completedCount >= 20) {
     tier = {
       title: "Dedication",
-      badge: "👑",
+      icon: <Crown className="w-4 h-4 text-amber-300" />,
       desc: "Turtoisy slowly nods with deep respect: 20 habits mastered. Even mountains bow to such patience.",
     };
   } else if (completedCount >= 15) {
     tier = {
       title: "Supercharged progress",
-      badge: "⚡",
+      icon: <Zap className="w-4 h-4 text-amber-300" />,
       desc: "Sparky zaps with excitement: 15 habits finished! Electric momentum across the realm.",
     };
   } else if (completedCount >= 10) {
     tier = {
       title: "Awesome momentum",
-      badge: "🔥",
+      icon: <Flame className="w-4 h-4 text-orange-400" />,
       desc: "Flamio tosses firecrackers in the air: 10 habits glowing hot! You're on a roll.",
     };
   } else if (completedCount >= 5) {
     tier = {
       title: "Great start (5/5 target!)",
-      badge: "🎯",
+      icon: <Target className="w-4 h-4 text-amber-300" />,
       desc: "Spirit Sprite bursts into golden sparkles: 5 habits done! Today's sweet spot achieved.",
     };
   }
 
+  const gateIcon = isRestDayToday ? (
+    <Leaf className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+  ) : completedCount < 5 ? (
+    <Shield className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+  ) : (
+    <Flame className="w-3.5 h-3.5 text-orange-400 shrink-0" />
+  );
+
   const gateStatus = isRestDayToday
-    ? "🌿 Honest rest day · Streak ember held calmly"
+    ? "Honest rest day · Streak ember held calmly"
     : completedCount === 0
-      ? "🛡️ 1st habit holds the gate · 5th lights the hearth"
+      ? "1st habit holds the gate · 5th lights the hearth"
       : completedCount < 5
-        ? `🛡️ Streak gate held · ${5 - completedCount} more to light hearth`
-        : "🔥 Hearth lit · Sweet-spot momentum active";
+        ? `Streak gate held · ${5 - completedCount} more to light hearth`
+        : "Hearth lit · Sweet-spot momentum active";
 
   return (
     <div className="lg:col-span-5 flex flex-col gap-3.5 rounded-2xl bg-gradient-to-b from-zinc-950 via-zinc-950/95 to-amber-950/20 border border-amber-900/40 p-5 shadow-2xl relative overflow-hidden">
@@ -94,8 +102,10 @@ export function MorningFocusCard({
 
       {/* Top banner: Streak badge */}
       <div className="flex items-center justify-between gap-3 mb-1 relative z-10">
-        <div className="flex items-center gap-2">
-          <span className="text-xl">🔥</span>
+        <div className="flex items-center gap-2.5">
+          <div className="w-8 h-8 rounded-xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center shrink-0">
+            <Flame className="w-4 h-4 text-orange-400" />
+          </div>
           <div>
             <h3 className="text-sm font-bold font-serif text-amber-300">Companion</h3>
             <p className="text-[11px] text-zinc-400">Morning focus</p>
@@ -125,18 +135,19 @@ export function MorningFocusCard({
               )}
               title={`${streakTitle}: ${streakDays} days • Streak recovery`}
             >
-              <Flame className={cn("w-3.5 h-3.5 animate-bounce", flameClass)} style={{ animationDuration: "2s" }} />
-              <span>Day {streakDays} streak</span>
-              <span className="text-[10px] ml-0.5 opacity-80">🛡️</span>
+              <Flame className={cn("w-3.5 h-3.5", flameClass)} />
+              <span className="tabular-nums">Day {streakDays} streak</span>
+              <Shield className="w-3 h-3 ml-0.5 opacity-80" />
             </Link>
           );
         })() : (
           <Link
             href="/quests?tab=recovery"
-            className="flex items-center gap-1 px-2.5 py-1 rounded-full border border-cyan-500/30 bg-cyan-950/40 text-cyan-300 text-xs font-bold font-mono transition-all hover:scale-105"
+            className="flex items-center gap-1.5 px-2.5 py-1 rounded-full border border-cyan-500/30 bg-cyan-950/40 text-cyan-300 text-xs font-bold font-mono transition-all hover:scale-105"
             title="Streak recovery"
           >
-            <span>❄️ Streak save</span>
+            <Snowflake className="w-3.5 h-3.5 text-cyan-300" />
+            <span>Streak save</span>
           </Link>
         )}
       </div>
@@ -144,8 +155,10 @@ export function MorningFocusCard({
       {/* Streak warning if at risk */}
       {isAtRisk && (
         <div className="mb-4 border border-red-500/30 bg-red-950/30 rounded-xl p-3 flex items-center justify-between gap-3 relative z-10">
-          <div className="flex items-center gap-2">
-            <span className="text-xl animate-bounce">⚠️</span>
+          <div className="flex items-center gap-2.5">
+            <div className="w-8 h-8 rounded-lg bg-red-500/15 border border-red-500/30 flex items-center justify-center shrink-0">
+              <AlertTriangle className="w-4 h-4 text-red-400" />
+            </div>
             <div>
               <h4 className="font-bold text-red-400 text-xs">Streak warning</h4>
               <p className="text-[10px] text-zinc-300">Complete 1 quest before midnight.</p>
@@ -206,7 +219,7 @@ export function MorningFocusCard({
             <div className="bg-zinc-900/80 rounded-lg p-2 border border-white/5">
               <div className="flex justify-between text-[10px] font-bold mb-1">
                 <span className="text-zinc-400 font-serif">Bond progress</span>
-                <span className="text-amber-400 font-mono">{bondProgress} / 100</span>
+                <span className="text-amber-400 font-mono tabular-nums">{bondProgress} / 100</span>
               </div>
               <div className="h-1.5 w-full bg-zinc-950 rounded-full overflow-hidden">
                 <div className="h-full bg-gradient-to-r from-amber-600 to-yellow-400 transition-all duration-700" style={{ width: `${bondProgress}%` }} />
@@ -222,12 +235,24 @@ export function MorningFocusCard({
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2">
               <MedievalOrbIcon color={completedCount >= 5 || isRestDayToday ? "gold" : "green"} size="sm">
-                {isRestDayToday ? "🌿" : "🎯"}
+                {isRestDayToday ? <Leaf className="w-3.5 h-3.5 text-emerald-200" /> : <Target className="w-3.5 h-3.5 text-amber-200" />}
               </MedievalOrbIcon>
               <span className="font-bold text-xs text-white font-serif">Morning focus target</span>
             </div>
-            <span className="text-[10px] bg-amber-500/20 border border-amber-400/40 text-amber-300 px-2 py-0.5 rounded-full font-mono font-bold">
-              {isRestDayToday ? "🌿 Rest day" : completedCount >= 5 ? "🎯 Target achieved!" : `${completedCount}/5 habits`}
+            <span className="inline-flex items-center gap-1 text-[10px] bg-amber-500/20 border border-amber-400/40 text-amber-300 px-2 py-0.5 rounded-full font-mono tabular-nums font-bold">
+              {isRestDayToday ? (
+                <>
+                  <Leaf className="w-3 h-3 text-emerald-300" />
+                  <span>Rest day</span>
+                </>
+              ) : completedCount >= 5 ? (
+                <>
+                  <Sparkles className="w-3 h-3 text-amber-300" />
+                  <span>Target achieved!</span>
+                </>
+              ) : (
+                <span>{completedCount}/5 habits</span>
+              )}
             </span>
           </div>
           <div className="flex items-center gap-3">
@@ -237,10 +262,13 @@ export function MorningFocusCard({
                 style={{ width: `${targetProgress}%` }}
               />
             </div>
-            <span className="font-mono text-xs font-bold text-amber-400 shrink-0">{targetProgress}%</span>
+            <span className="font-mono tabular-nums text-xs font-bold text-amber-400 shrink-0">{targetProgress}%</span>
           </div>
           <div className="flex items-center justify-between gap-2 text-[10px] text-zinc-400 pt-0.5">
-            <span className="truncate">{gateStatus}</span>
+            <span className="inline-flex items-center gap-1.5 min-w-0 truncate">
+              {gateIcon}
+              <span className="truncate">{gateStatus}</span>
+            </span>
             {!isRestDayToday && (
               canTakeRestDay ? (
                 <button
@@ -252,7 +280,7 @@ export function MorningFocusCard({
                   {restingTodaySubmitting ? "Saving..." : "Honest rest day"}
                 </button>
               ) : (
-                <span className="shrink-0 text-zinc-500 font-mono">
+                <span className="shrink-0 text-zinc-500 font-mono tabular-nums">
                   Rest in {Math.max(1, 7 - daysSinceLastRest)}d
                 </span>
               )
@@ -261,15 +289,17 @@ export function MorningFocusCard({
         </div>
 
         {tier && (
-          <div className="p-2.5 rounded-xl border border-amber-500/40 bg-gradient-to-r from-amber-950/60 to-zinc-900 text-amber-200 flex items-center justify-between text-xs">
-            <div className="flex items-center gap-2">
-              <span className="text-xl">{tier.badge}</span>
-              <div>
+          <div className="p-3 rounded-xl border border-amber-500/40 bg-gradient-to-r from-amber-950/60 to-zinc-900 text-amber-200 flex items-start justify-between gap-3 text-xs">
+            <div className="flex items-start gap-2.5 min-w-0">
+              <div className="w-8 h-8 rounded-lg bg-amber-500/15 border border-amber-500/30 flex items-center justify-center shrink-0 mt-0.5">
+                {tier.icon}
+              </div>
+              <div className="min-w-0">
                 <h5 className="font-bold text-xs text-white">{tier.title}</h5>
-                <p className="text-[10px] text-zinc-300 line-clamp-1">{tier.desc}</p>
+                <p className="text-[11px] text-zinc-300 leading-snug line-clamp-2 mt-0.5">{tier.desc}</p>
               </div>
             </div>
-            <span className="px-2 py-0.5 bg-black/40 rounded-full text-[10px] font-mono shrink-0">
+            <span className="px-2 py-0.5 bg-black/40 rounded-full text-[10px] font-mono tabular-nums shrink-0 mt-0.5">
               {completedCount} done
             </span>
           </div>

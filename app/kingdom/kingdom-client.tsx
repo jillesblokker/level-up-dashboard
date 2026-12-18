@@ -1992,28 +1992,28 @@ export function KingdomClient() {
                   <CardContent className="p-4 flex flex-col items-center justify-center text-center">
                     <Sword className="w-8 h-8 text-amber-500 mb-2" />
                     <div className="text-2xl font-bold text-white">{journeyStats.dungeonWins}</div>
-                    <div className="text-xs text-zinc-500 uppercase tracking-widest mt-1">Dungeon Wins</div>
+                    <div className="text-xs text-zinc-500 tracking-widest mt-1">Dungeon Wins</div>
                   </CardContent>
                 </Card>
                 <Card className="bg-zinc-900 border-amber-900/30">
                   <CardContent className="p-4 flex flex-col items-center justify-center text-center">
                     <BookOpen className="w-8 h-8 text-amber-500 mb-2" />
                     <div className="text-2xl font-bold text-white">{journeyStats.journalCount}</div>
-                    <div className="text-xs text-zinc-500 uppercase tracking-widest mt-1">Journals Scribed</div>
+                    <div className="text-xs text-zinc-500 tracking-widest mt-1">Journals Scribed</div>
                   </CardContent>
                 </Card>
                 <Card className="bg-zinc-900 border-amber-900/30">
                   <CardContent className="p-4 flex flex-col items-center justify-center text-center">
                     <LayoutGrid className="w-8 h-8 text-amber-500 mb-2" />
                     <div className="text-2xl font-bold text-white">{journeyStats.meditationCount}</div>
-                    <div className="text-xs text-zinc-500 uppercase tracking-widest mt-1">Meditations</div>
+                    <div className="text-xs text-zinc-500 tracking-widest mt-1">Meditations</div>
                   </CardContent>
                 </Card>
                 <Card className="bg-zinc-900 border-amber-900/30">
                   <CardContent className="p-4 flex flex-col items-center justify-center text-center">
                     <Flame className="w-8 h-8 text-amber-500 mb-2" />
                     <div className="text-2xl font-bold text-white">{journeyStats.streakTokens}</div>
-                    <div className="text-xs text-zinc-500 uppercase tracking-widest mt-1">Streak Tokens</div>
+                    <div className="text-xs text-zinc-500 tracking-widest mt-1">Streak Tokens</div>
                   </CardContent>
                 </Card>
               </div>

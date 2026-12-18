@@ -35,7 +35,7 @@ export function AnimatedNumber({ value, formatFn, className, title }: AnimatedNu
   const formatted = formatFn ? formatFn(displayValue) : displayValue;
 
   return (
-    <motion.span className={className} title={title}>
+    <motion.span className={className ? `tabular-nums ${className}` : "tabular-nums"} title={title}>
       {formatted}
     </motion.span>
   );

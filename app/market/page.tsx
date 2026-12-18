@@ -771,7 +771,7 @@ export default function MarketPage() {
               />
               <div className="absolute inset-0 bg-gradient-to-t from-black via-black/50 to-transparent" />
               <div className="p-6 relative z-10 space-y-2">
-                <Badge className="bg-emerald-600 text-black font-extrabold text-[9px] tracking-wider uppercase mb-1">
+                <Badge className="bg-emerald-600 text-black font-extrabold text-[9px] tracking-wider mb-1">
                   ✨ Mystic bazaar • Cards of fate
                 </Badge>
                 <h2 className="font-medieval text-2xl sm:text-4xl text-amber-300 tracking-wide drop-shadow-md">
@@ -888,7 +888,7 @@ export default function MarketPage() {
                                 <CardTitle className={cn("text-lg font-bold font-serif tracking-wide truncate", meta.titleColor)}>
                                   {meta.cleanTitle}
                                 </CardTitle>
-                                <CardDescription className={cn("text-[10px] font-mono font-bold tracking-wider uppercase", meta.subColor)}>
+                                <CardDescription className={cn("text-[10px] font-mono font-bold tracking-wider", meta.subColor)}>
                                   {group.shortLabel || 'Card pack'}
                                 </CardDescription>
                               </CardHeader>
@@ -925,7 +925,7 @@ export default function MarketPage() {
                             <CardFooter className="pt-2 pb-4 relative z-10">
                               <Button
                                 className={cn(
-                                  "w-full h-11 text-xs font-black uppercase tracking-wider rounded-xl shadow-lg transition-all duration-300 group-hover:brightness-110",
+                                  "w-full h-11 text-xs font-black tracking-wider rounded-xl shadow-lg transition-all duration-300 group-hover:brightness-110",
                                   meta.btnColor
                                 )}
                               >
@@ -1134,7 +1134,7 @@ export default function MarketPage() {
                             {pack.title}
                           </CardTitle>
                           <CardDescription className={cn(
-                            "text-xs font-mono font-bold tracking-wider uppercase",
+                            "text-xs font-mono font-bold tracking-wider",
                             isCrown ? "text-amber-200/80" : isVault ? "text-purple-200/80" : "text-cyan-200/80"
                           )}>
                             {pack.shortLabel}
@@ -1190,7 +1190,7 @@ export default function MarketPage() {
               />
               <div className="absolute inset-0 bg-gradient-to-t from-black via-black/50 to-transparent" />
               <div className="p-6 relative z-10 space-y-2">
-                <Badge className="bg-amber-600 text-black font-extrabold text-[9px] tracking-wider uppercase mb-1">
+                <Badge className="bg-amber-600 text-black font-extrabold text-[9px] tracking-wider mb-1">
                   ⚖️ ROYAL TRADE WAREHOUSE • MATERIAL COMMERCE
                 </Badge>
                 <h2 className="font-medieval text-2xl sm:text-4xl text-amber-300 tracking-wide drop-shadow-md">
@@ -1295,7 +1295,7 @@ export default function MarketPage() {
 
                       {/* 1-Tap Quick Quantity Multiplier Pills */}
                       <div className="space-y-2">
-                        <div className="flex items-center justify-between text-xs font-bold uppercase text-zinc-500 tracking-wider">
+                        <div className="flex items-center justify-between text-xs font-bold text-zinc-500 tracking-wider">
                           <span>Quantity</span>
                           <div className="flex gap-1">
                             {[1, 5, 10, 50].map((qty) => (
@@ -1327,7 +1327,7 @@ export default function MarketPage() {
                             />
                           </div>
                           <div className="flex-1 text-right">
-                            <label className="text-[10px] font-bold uppercase text-zinc-500 tracking-wider">Total Cost</label>
+                            <label className="text-[10px] font-bold text-zinc-500 tracking-wider">Total Cost</label>
                             <div className="text-lg font-bold text-amber-500 font-mono flex items-center justify-end gap-1 h-10">
                               {(quantities[material.id] || 0) * material.buyPrice} <Coins className="w-4 h-4" />
                             </div>
