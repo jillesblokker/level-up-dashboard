@@ -47,9 +47,19 @@ const riddles = [
     answer: "The wind",
   },
   {
-    question: "What can travel around the world while staying in a single corner?",
-    options: ["A stamp", "A coin", "A shadow", "A compass"],
-    answer: "A stamp",
+    question: "I am melted in wax, stamped with a crown, and broken the moment a royal letter is read. What am I?",
+    options: ["A wax seal", "A coin", "A shadow", "A compass"],
+    answer: "A wax seal",
+  },
+  {
+    question: "In Valoreth I cannot be bought with gold or summoned by spells—I appear only when a real promise is kept. What am I?",
+    options: ["Ether", "A banner", "A silver key", "A lantern"],
+    answer: "Ether",
+  },
+  {
+    question: "What sleeps warm beneath the blacksmith chimney in Castle Valoreth and sneezes white fire when woken?",
+    options: ["Drakon", "Buldour", "Flamio", "Necrion"],
+    answer: "Drakon",
   },
   {
     question: "I'm tall when I'm young, and I'm short when I'm old. What am I?",
@@ -523,8 +533,17 @@ export function RiddleChallenge({ onEarnXp, onSpendGold, gold = 1000 }: RiddleCh
               </div>
               <p className="text-sm font-medium leading-relaxed">
                 {isCorrect
-                  ? TEXT_CONTENT.riddleChallenge.ui.correctOverlay
-                  : TEXT_CONTENT.riddleChallenge.ui.incorrectOverlay.replace('{answer}', currentRiddleData ? currentRiddleData.answer : "")}
+                  ? [
+                      "Annoyingly accurate. Take your XP before I change my mind.",
+                      "Sharp wit, sovereign. Even Turtoisy would nod over his spectacles.",
+                      "Correct. Do try not to look quite so pleased with yourself.",
+                      "Spot on. The library scribes shall be mildly impressed.",
+                    ][currentRiddle % 4]
+                  : [
+                      "Bold guess. Completely wrong, mind you—the answer was {answer}.",
+                      "Not quite, sovereign. It was {answer}, though I admire the confidence.",
+                      "Afraid not. The answer was {answer}. Shall we pretend that never happened?",
+                    ][currentRiddle % 3]!.replace('{answer}', currentRiddleData ? currentRiddleData.answer : "")}
               </p>
             </div>
           )}

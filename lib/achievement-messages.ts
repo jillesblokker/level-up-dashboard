@@ -1,4 +1,4 @@
-// Achievement message mappings based on improved-achievement-toast-messages.md
+// Achievement message mappings (dry British tone, sentence case, zero raw emojis)
 
 export interface AchievementMessage {
   title: string;
@@ -6,98 +6,98 @@ export interface AchievementMessage {
 }
 
 export const achievementMessages: Record<string, AchievementMessage> = {
-  // Destruction Achievements (001-015)
+  // Discovery Achievements (001-015)
   '001': {
-    title: "🔥 Flamio Emerges!",
-    description: "You smashed a tree and out popped Flamio! 'Hey! Watch it!' he sputters, sparks flying. He tosses you 25 gold to leave him alone."
+    title: "Flamio emerges",
+    description: "You cleared an old stump and out hopped Flamio, brushing soot off his eyebrows. 'Mind the sparks,' he mutters, tossing you 25 gold for the trouble."
   },
   '002': {
-    title: "🔥 Embera Awakens!",
-    description: "The smoke clears to reveal Embera. 'Finally, some room to breathe!' she roars, her flames dancing. She grants you 50 gold for clearing the clutter."
+    title: "Embera awakens",
+    description: "The smoke clears to reveal Embera stretching her wings. 'Finally, a bit of breathing room,' she says, leaving 50 gold for clearing the clutter."
   },
   '003': {
-    title: "🔥 Vulcana Rises!",
-    description: "Vulcana erupts from the ashes! 'DESTRUCTION! I LOVE IT!' The ultimate fire spirit is impressed by your chaos and awards you 100 gold."
+    title: "Vulcana rises",
+    description: "Vulcana steps calmly from the glowing embers. 'Tidy demolition work,' she remarks, awarding you 100 gold from the forge vault."
   },
   '004': {
-    title: "💧 Dolpio Emerges!",
-    description: "Splish splash! You found Dolpio playing in a puddle. 'Wanna play tag?' he chirps, handing you a wet pouch of 25 gold."
+    title: "Dolpio emerges",
+    description: "A cheerful splash reveals Dolpio inspecting a rainwater puddle. He nudges a damp pouch of 25 gold onto the cobblestones."
   },
   '005': {
-    title: "💧 Divero Awakens!",
-    description: "Divero surfaces with a cool nod. 'Nice flow you got there, kid.' He slides 50 gold your way before diving back into the deep."
+    title: "Divero awakens",
+    description: "Divero surfaces with a composed nod. 'Steady current you've got going,' he notes, sliding 50 gold onto the quay before vanishing beneath the surface."
   },
   '006': {
-    title: "💧 Flippur Rises!",
-    description: "The supreme Flippur rises on a wave. 'You have mastered the tides,' he bubbles. He bestows upon you 100 gold and a splash of respect."
+    title: "Flippur rises",
+    description: "Flippur crests a neat blue wave. 'You've earned the respect of the tides,' he says, leaving 100 gold neatly stacked on the dry stones."
   },
   '007': {
-    title: "🌿 Leaf Discovered!",
-    description: "A tiny sprout pops up—it's Leaf! 'Yay! A new friend!' He giggles and gives you 25 gold he found in the dirt."
+    title: "Leaf discovered",
+    description: "A small green sprout wriggles out of the moss—it's Leaf. He beams and hands over 25 gold he had been saving under a clover."
   },
   '008': {
-    title: "🌿 Oaky Awakens!",
-    description: "Oaky stretches his wooden limbs. 'Growth... takes... time...' he rumbles slowly. 'Here... is... 50 gold... for... your... patience.'"
+    title: "Oaky awakens",
+    description: "Oaky uncurls his wooden limbs without the slightest hurry. 'Proper growth takes patience,' he rumbles, setting down 50 gold."
   },
   '009': {
-    title: "🌿 Seqoio Rises!",
-    description: "The ancient Seqoio towers over you. 'You build a legacy for the ages.' The guardian blesses your realm with 100 gold and eternal shade."
+    title: "Seqoio rises",
+    description: "The ancient Seqoio looks down across your courtyard. 'A realm built to outlast the weather,' he murmurs, blessing your treasury with 100 gold."
   },
   '010': {
-    title: "⛰️ Rockie Emerges!",
-    description: "You chip away a rock and find... Rockie. He stares at you. 'I was napping,' he grumbles, handing over 25 gold so you'll stop making noise."
+    title: "Rockie emerges",
+    description: "You tap a loose boulder and discover Rockie blinking in the daylight. 'I was mid-nap,' he grumbles, handing over 25 gold for peace and quiet."
   },
   '011': {
-    title: "⛰️ Buldour Awakens!",
-    description: "Buldour rumbles into view. 'Hmph. Good smash.' The strong spirit respects your strength and leaves a heavy sack of 50 gold."
+    title: "Buldour awakens",
+    description: "Buldour inspects your masonry with a critical eye. 'Hmph. Square corners. Acceptable work.' He sets down a heavy sack of 50 gold."
   },
   '012': {
-    title: "⛰️ Montano Rises!",
-    description: "The ground shakes as Montano stands tall. 'YOU MOVE MOUNTAINS LIKE PEBBLES.' The ancient giant honors your power with 100 gold."
+    title: "Montano rises",
+    description: "The cobblestones hum softly as Montano stands tall. 'Steady hands move mountains,' the stone giant says, honoring your effort with 100 gold."
   },
   '013': {
-    title: "❄️ Icey Emerges!",
-    description: "Brrr! Icey shivers into existence. 'Close the door, you're letting the heat in!' He tosses 25 gold at you with a cold shoulder."
+    title: "Icey emerges",
+    description: "A crisp draft sweeps the lane as Icey appears. 'Do shut the gate, you're letting the warmth in,' he remarks, flicking 25 frosted gold coins your way."
   },
   '014': {
-    title: "❄️ Hailey Awakens!",
-    description: "Hailey glides forward, elegant and sharp. 'A precise strike,' she observes coolly. She awards you 50 gold, frosted with approval."
+    title: "Hailey awakens",
+    description: "Hailey glides forward with cool precision. 'A clean, unhurried strike,' she observes, leaving 50 gold dusted with silver frost."
   },
   '015': {
-    title: "❄️ Blizzey Rises!",
-    description: "A blizzard swirls, revealing Blizzey. 'The cold never bothered you anyway,' he intones. The supreme ice spirit grants you 100 gold for your frozen heart."
+    title: "Blizzey rises",
+    description: "A tidy swirl of snow parts to reveal Blizzey. 'You kept your head in the cold,' the frost spirit notes, granting 100 gold to your vault."
   },
 
-  // Monster Battle Achievements (201-206)
+  // Keep Encounter Achievements (201-206)
   '201': {
-    title: "🐉 Dragon Slayer!",
-    description: "After an epic Simon Says battle, you have vanquished the Ancient Dragon Dragoni and earned 100 gold and 100 XP for your legendary victory!"
+    title: "Dragoni bested",
+    description: "You outmatched the ancient drake Dragoni in the keep vaults and claimed 100 gold and 100 XP."
   },
   '202': {
-    title: "👹 Goblin Hunter!",
-    description: "After a quick Simon Says battle, you have defeated the Crafty Goblin Orci and earned 100 gold and 100 XP for your swift victory!"
+    title: "Orci outwitted",
+    description: "You sent the crafty goblin Orci packing back down the tunnel, earning 100 gold and 100 XP."
   },
   '203': {
-    title: "🧌 Troll Crusher!",
-    description: "After a challenging Simon Says battle, you have crushed the Mountain Troll Trollie and earned 100 gold and 100 XP for your mighty victory!"
+    title: "Trollie toppled",
+    description: "You held your ground against the mountain troll Trollie and recovered 100 gold and 100 XP."
   },
   '204': {
-    title: "🧙 Dark Wizard Vanquished!",
-    description: "After an intense Simon Says battle, you have vanquished the Dark Wizard Sorcero and earned 100 gold and 100 XP for your magical victory!"
+    title: "Sorcero silenced",
+    description: "You broke the dark wizard Sorcero's hex in the lower halls, earning 100 gold and 100 XP."
   },
   '205': {
-    title: "🦄 Pegasus Tamed!",
-    description: "After a mystical Simon Says battle, you have tamed the Mystical Pegasus Peggie and earned 100 gold and 100 XP for your enchanting victory!"
+    title: "Peggie befriended",
+    description: "You earned the trust of the sky-winged Peggie and received 100 gold and 100 XP."
   },
   '206': {
-    title: "🧚 Fairy Friend!",
-    description: "After a delightful Simon Says battle, you have befriended the Enchanted Fairy Fairiel and earned 100 gold and 100 XP for your charming victory!"
+    title: "Fairiel's favor",
+    description: "You charmed the woodland sprite Fairiel and departed with 100 gold and 100 XP."
   },
 
   // Special Achievements
   '000': {
-    title: "☠️ Necrion Discovered!",
-    description: "As you navigate to the realm map, you discover the mysterious poisonous creature Necrion and 25 gold for your treasure pile!"
+    title: "Necrion's shadow sighted",
+    description: "Along the misty edge of the frontier, you caught sight of Necrion's old shadow—and recovered 25 gold left beside a forgotten notebook."
   }
 };
 

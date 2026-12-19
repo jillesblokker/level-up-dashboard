@@ -1,5 +1,6 @@
 /**
- * Encouraging messages from characters triggered by productivity milestones.
+ * Encouraging messages from Thrivehaven companions triggered by daily & streak milestones.
+ * Written in clear, warm, dry-humored prose matching the Chronicle world.
  */
 
 export interface EncouragingMessage {
@@ -17,77 +18,77 @@ export const MILESTONE_POOL: MilestoneMessages = {
     // Today's Quest Count Milestones
     "quests_3": {
         "Flamio": [
-            "Little sparks lead to big blazes! Nice start!",
-            "You're warming up! I can feel the heat from here!"
+            "Three sparks on the board already. Keep that pace and the forge will be roaring by lunch.",
+            "Warming up nicely—three habits done and not a single curtain singed yet."
         ],
         "Rockie": [
-            "Three stones down. A decent start, I suppose...",
-            "Hmph. At least you're not just sitting around like a pebble."
+            "Three stones laid straight. A very respectable morning, I suppose.",
+            "Hmph. Three done already. Better than sitting around like a loose pebble."
         ],
         "Leaf": [
-            "Yay! Three things done! You're a busy bee today!",
-            "Look at you sprout! Three whole seeds planted already!"
+            "Three small habits tended—the courtyard already looks greener for it.",
+            "Steady start today. Three seeds planted before the fog could settle."
         ]
     },
     "quests_5": {
         "Embera": [
-            "The fire is rising. Five tasks consumed by your will!",
-            "You're glowing with purpose! Keep that flame fed!"
+            "Five habits logged—the hearth is properly lit and today's sweet spot is yours.",
+            "Clean, steady heat. Five honest promises kept."
         ],
         "Dolphio": [
-            "Five in a row! You're making a huge splash today!",
-            "High five! You're swimming through these like a pro!"
+            "Five in a row—smooth sailing across the courtyard today.",
+            "Five habits done without a fuss. The tide is firmly in your favor."
         ],
         "Icey": [
-            "Five tasks? Cool. Very cool. Stay frosty, boss.",
-            "You're on a roll. Don't let your momentum melt away!"
+            "Five habits finished with zero drama. Cool, crisp, and well paced.",
+            "Impressive composure—five done and your streak ember is safe."
         ]
     },
     "quests_10": {
         "Flamio": [
-            "BOOM! Ten quests! You're an absolute supernova today!",
-            "You're ON FIRE! Someone call the guards, we've got a legend here!"
+            "Ten habits done. Even the blacksmith just put his tongs down to stare.",
+            "Ten on the ledger—steady on, sovereign, remember to leave room for tea."
         ],
         "Vulcana": [
-            "TOTAL DOMINATION! Ten tasks crushed! THE INFERNO CONSUMES!",
-            "UNSTOPPABLE! Your power overflows with every completed quest!"
+            "Ten habits forged cleanly in a single day. That's rare discipline.",
+            "Ten completed—bright Ether all the way to the outer watchtower."
         ],
         "Necrion": [
-            "Ten shadows vanquished. Your mortal spirit is... persistent.",
-            "A decade of deeds. The darkness is impressed by your light."
+            "Ten habits done, and not a trace of panic. You are handling this far better than I did.",
+            "Ten quiet victories. Even the grey fog knows when to step aside."
         ],
         "Seqoio": [
-            "Ten rings added to your legacy. You stand tall among men.",
-            "A forest of achievements. You are a giant in this realm."
+            "Ten rings added to a sturdy day. Tall trees grow from exactly this kind of steadiness.",
+            "Ten habits tended—quiet, lasting strength across the whole realm."
         ]
     },
     // Streak Milestones
     "streak_3": {
         "Oaky": [
-            "Three... days... of... growth... I... approve...",
-            "Roots... taking... hold... keep... growing... little... one..."
+            "Three days of steady roots. No rush—just keep showing up.",
+            "Three calm days in a row. That is how a real forest starts."
         ],
         "Divero": [
-            "Three days. You've found the current. Just ride the wave.",
-            "Consistency is the deepest water. Three days of perfect flow."
+            "Three days in rhythm. You've found the current—let it carry you.",
+            "Three days of clean flow. Consistency always outlasts a sudden flood."
         ],
         "Rockie": [
-            "Three days? Solid as a mountain. Don't crumble now.",
-            "You're building something heavy. Three layers deep."
+            "Three days stacked square. Solid stonework—don't wobble now.",
+            "Three layers deep already. Even Buldour is quietly nodding."
         ]
     },
     "streak_7": {
         "Montano": [
-            "SEVEN DAYS OF IRON! YOU ARE UNYIELDING AS THE PEAK!",
-            "A WEEK OF STRENGTH! THE EARTH RECOGNIZES YOUR WILL!"
+            "Seven days of iron steadiness. Mountains are built one ordinary morning at a time.",
+            "A full week held true—the bedrock of Valoreth approves."
         ],
         "Drakon": [
-            "You have the heart of a dragon. A week of fire and fury!",
-            "Seven suns, seven victories. You are becoming a legend."
+            "Seven days straight. Good—that keeps the forge chimney properly warm for my naps.",
+            "A whole week without letting the fog back in. Respectable work, sovereign."
         ],
         "Necrion": [
-            "A full cycle of a week. Not even the void can break your habit.",
-            "Seven days... I have been watching, and I am surprised by your resolve."
+            "Seven steady days—and with proper rest, too. I really should have tried that.",
+            "A full week of calm discipline. The Shadow Scholar tips his reading glasses to you."
         ]
     }
 };
