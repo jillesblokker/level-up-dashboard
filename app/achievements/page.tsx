@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { Progress } from "@/components/ui/progress"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
@@ -9,10 +10,13 @@ import { useCreatureStore } from '@/stores/creatureStore'
 import Image from 'next/image'
 import { HeaderSection } from '@/components/HeaderSection'
 import { PageGuide } from '@/components/page-guide'
-import { Trophy, Users, Sword, Crosshair, Coins, Star, Shield, Zap, Sparkles } from 'lucide-react'
+import { Trophy, Users, Sword, Crosshair, Coins, Star, Shield, Zap, Sparkles, CheckCircle2 } from 'lucide-react'
 import { useUser, SignedIn, SignedOut, SignIn, useAuth } from '@clerk/nextjs'
 import { TEXT_CONTENT } from '@/lib/text-content'
-import { CARD_TYPES } from '@/lib/pack-generator'
+import { CARD_TYPES, getMythicName } from '@/lib/pack-generator'
+import { getUserPreference, setUserPreference } from '@/lib/user-preferences-manager'
+import { addToCharacterStat } from '@/lib/character-stats-service'
+import { toast } from '@/components/ui/use-toast'
 
 import LoadingAchievements from './loading'
 import { logger } from '@/lib/logger'
@@ -63,6 +67,29 @@ export default function Page() {
   const [activeTab, setActiveTab] = useState<'creatures' | 'mythic' | 'alliance' | 'monsters' | 'progress' | 'runes'>('creatures');
   const [hasRunes, setHasRunes] = useState<boolean>(false);
   const [unlockedRunesCount, setUnlockedRunesCount] = useState<number>(0);
+  const [claimedMythicSets, setClaimedMythicSets] = useState<string[]>([]);
+
+  const getMythicSetRewardGold = (cardNumber: number) => {
+    if (cardNumber >= 9) return 1500;
+    if (cardNumber >= 7) return 850;
+    if (cardNumber >= 4) return 500;
+    return 250;
+  };
+
+  const handleClaimMythicSet = async (cardNumber: number, setTitle: string) => {
+    const key = String(cardNumber);
+    if (claimedMythicSets.includes(key)) return;
+    const rewardGold = getMythicSetRewardGold(cardNumber);
+    const updated = [...claimedMythicSets, key];
+    setClaimedMythicSets(updated);
+    await setUserPreference('claimed_mythic_sets', updated);
+    addToCharacterStat('gold', rewardGold, `mythic-set-reward-${cardNumber}`);
+    window.dispatchEvent(new CustomEvent('character-stats-update'));
+    toast({
+      title: "Mythic set completed",
+      description: `Claimed +${rewardGold} gold for completing all 5 colors of ${setTitle}.`,
+    });
+  };
 
   // Sync and listen for Elder Futhark runes discovery
   useEffect(() => {
@@ -73,6 +100,12 @@ export default function Page() {
 
     updateRuneState();
     syncRunesFromCloud();
+
+    getUserPreference('claimed_mythic_sets').then((saved: any) => {
+      if (Array.isArray(saved)) {
+        setClaimedMythicSets(saved.map(String));
+      }
+    }).catch(() => {});
 
     window.addEventListener(RUNE_COLLECTED_EVENT, updateRuneState);
     return () => {
@@ -1039,65 +1072,115 @@ export default function Page() {
               <Progress value={mythicsProgress} className="h-2.5 bg-secondary/30" indicatorClassName="bg-gradient-to-r from-purple-600 to-purple-400" />
             </div>
 
-            <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-6" role="list">
-              {CARD_TYPES.flatMap((cardDef, cardIdx) => {
+            <div className="space-y-8" role="list">
+              {CARD_TYPES.map((cardDef, cardIdx) => {
                 const colorNames = ['red', 'green', 'blue', 'white', 'black'];
-                return colorNames.map((colorName, variantIndex) => {
-                  const unlockedCard = mythics.find(
-                    m => m.card_id === String(cardDef.number) && m.variant_id === String(variantIndex)
-                  );
-                  const isUnlocked = !!unlockedCard;
-                  const imagePath = `/images/Mythics/Mythic${cardDef.number}${colorName}.webp?v=2`;
-                  const variantLabel = `${colorName.charAt(0).toUpperCase() + colorName.slice(1)} Edition`;
-                  const overallIdx = (cardIdx * 5) + variantIndex;
+                const unlockedVariants = colorNames.filter((_, variantIndex) =>
+                  mythics.some(m => m.card_id === String(cardDef.number) && m.variant_id === String(variantIndex))
+                );
+                const isSetComplete = unlockedVariants.length === 5;
+                const isSetClaimed = claimedMythicSets.includes(String(cardDef.number));
+                const setRewardGold = getMythicSetRewardGold(cardDef.number);
+                const rawName = getMythicName(cardDef.number, 0);
+                const creatureTypeName = rawName.replace(/^(Red|Green|Blue|White|Black)\s+/i, '');
+                const setLabel = creatureTypeName.charAt(0).toUpperCase() + creatureTypeName.slice(1);
 
-                  return (
-                    <div key={`${cardDef.number}-${variantIndex}`} className="relative aspect-[3/4] rounded-xl overflow-hidden shadow-lg group">
-                      {isUnlocked ? (
-                        <div className="absolute inset-0 border-2 border-purple-500/50 rounded-xl overflow-hidden bg-zinc-950">
-                          {/* Mystic Card Frame Texture behind Mythic cutout artwork */}
-                          <div className="absolute inset-0 z-0 opacity-50 mix-blend-luminosity pointer-events-none">
-                            <Image
-                              src="/images/headers/undiscovered.webp"
-                              alt="Mystic Card Frame"
-                              fill
-                              className="object-cover"
-                              unoptimized
-                            />
-                          </div>
-                          <Image
-                            src={imagePath}
-                            alt={`${cardDef.rarity} Card #${cardDef.number} (${colorName})`}
-                            fill
-                            className="object-contain p-4 group-hover:scale-105 transition-transform duration-500 relative z-10"
-                            priority={overallIdx < 8}
-                            sizes="(max-width: 768px) 50vw, (max-width: 1024px) 25vw, 20vw"
-                          />
-                          <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/90 via-black/40 to-transparent p-3 pt-8 flex flex-col justify-end">
-                            <span className="text-[10px] font-bold text-amber-200 uppercase tracking-widest">{variantLabel}</span>
-                            <span className="text-[9px] font-semibold text-purple-300 tracking-wider mt-0.5">{cardDef.rarity}</span>
-                          </div>
-                        </div>
+                return (
+                  <div key={cardDef.number} className="rounded-2xl border border-amber-900/30 bg-zinc-950/60 p-4 space-y-3">
+                    <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-amber-900/20">
+                      <div className="flex items-center gap-2">
+                        <span className="font-serif font-bold text-sm text-amber-200">
+                          #{cardDef.number} {setLabel} set
+                        </span>
+                        <Badge variant="outline" className="text-[10px] border-purple-500/35 text-purple-300 bg-purple-950/40">
+                          {cardDef.rarity}
+                        </Badge>
+                        <span className="text-xs font-mono tabular-nums text-zinc-400">
+                          {unlockedVariants.length} / 5 colors
+                        </span>
+                      </div>
+
+                      {isSetComplete ? (
+                        isSetClaimed ? (
+                          <span className="inline-flex items-center gap-1 text-xs font-medium text-emerald-400">
+                            <CheckCircle2 className="w-3.5 h-3.5" />
+                            <span>Set reward claimed</span>
+                          </span>
+                        ) : (
+                          <Button
+                            size="sm"
+                            onClick={() => handleClaimMythicSet(cardDef.number, setLabel)}
+                            className="btn-primary-cta h-8 px-3 text-xs"
+                          >
+                            <Coins className="w-3.5 h-3.5 mr-1" />
+                            Claim set (+{setRewardGold} gold)
+                          </Button>
+                        )
                       ) : (
-                        <div className="absolute inset-0 border-2 border-dashed border-zinc-800 rounded-xl overflow-hidden bg-zinc-950 grayscale opacity-80 flex flex-col justify-between">
-                          <Image
-                            src="/images/placeholders/undiscovered.webp"
-                            alt={`Undiscovered ${cardDef.rarity} Card (${colorName})`}
-                            fill
-                            className="object-cover opacity-20 blur-sm scale-90"
-                            priority={overallIdx < 8}
-                            sizes="(max-width: 768px) 50vw, (max-width: 1024px) 25vw, 20vw"
-                          />
-                          <div className="absolute inset-0 flex flex-col items-center justify-center p-3 text-center bg-zinc-950/70">
-                            <div className="mb-2 p-2.5 rounded-full bg-white/5 border border-white/10 text-xl text-zinc-500">🔒</div>
-                            <span className="text-[10px] font-bold text-amber-200/60 uppercase tracking-widest">{variantLabel}</span>
-                            <p className="text-[9px] font-mono text-zinc-500 uppercase tracking-[0.2em] mt-0.5">UNDISCOVERED</p>
-                          </div>
-                        </div>
+                        <span className="text-[11px] font-mono text-amber-400/80">
+                          Complete 5/5 for +{setRewardGold} gold
+                        </span>
                       )}
                     </div>
-                  );
-                });
+
+                    <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3 sm:gap-4">
+                      {colorNames.map((colorName, variantIndex) => {
+                        const unlockedCard = mythics.find(
+                          m => m.card_id === String(cardDef.number) && m.variant_id === String(variantIndex)
+                        );
+                        const isUnlocked = !!unlockedCard;
+                        const imagePath = `/images/Mythics/Mythic${cardDef.number}${colorName}.webp?v=2`;
+                        const variantLabel = `${colorName.charAt(0).toUpperCase() + colorName.slice(1)} edition`;
+                        const overallIdx = (cardIdx * 5) + variantIndex;
+
+                        return (
+                          <div key={`${cardDef.number}-${variantIndex}`} className="relative aspect-[3/4] rounded-xl overflow-hidden shadow-lg group">
+                            {isUnlocked ? (
+                              <div className="absolute inset-0 border border-purple-500/50 rounded-xl overflow-hidden bg-zinc-950">
+                                <div className="absolute inset-0 z-0 opacity-50 mix-blend-luminosity pointer-events-none">
+                                  <Image
+                                    src="/images/headers/undiscovered.webp"
+                                    alt="Mystic Card Frame"
+                                    fill
+                                    className="object-cover"
+                                    unoptimized
+                                  />
+                                </div>
+                                <Image
+                                  src={imagePath}
+                                  alt={`${cardDef.rarity} Card #${cardDef.number} (${colorName})`}
+                                  fill
+                                  className="object-contain p-3 pb-10 group-hover:scale-105 transition-transform duration-500 relative z-10"
+                                  priority={overallIdx < 8}
+                                  sizes="(max-width: 768px) 50vw, (max-width: 1024px) 25vw, 20vw"
+                                />
+                                <div className="absolute inset-x-0 bottom-0 z-20 bg-gradient-to-t from-black/95 via-black/70 to-transparent p-2.5 pt-6 flex flex-col justify-end">
+                                  <span className="text-[10px] font-bold text-amber-200 tracking-wide">{variantLabel}</span>
+                                  <span className="text-[9px] font-semibold text-purple-300 mt-0.5">{cardDef.rarity}</span>
+                                </div>
+                              </div>
+                            ) : (
+                              <div className="absolute inset-0 border border-dashed border-zinc-800 rounded-xl overflow-hidden bg-zinc-950 grayscale opacity-80 flex flex-col justify-between">
+                                <Image
+                                  src="/images/placeholders/undiscovered.webp"
+                                  alt={`Undiscovered ${cardDef.rarity} Card (${colorName})`}
+                                  fill
+                                  className="object-cover opacity-20 blur-sm scale-90"
+                                  priority={overallIdx < 8}
+                                  sizes="(max-width: 768px) 50vw, (max-width: 1024px) 25vw, 20vw"
+                                />
+                                <div className="absolute inset-0 flex flex-col items-center justify-center p-3 text-center bg-zinc-950/70">
+                                  <span className="text-[10px] font-bold text-amber-200/60">{variantLabel}</span>
+                                  <p className="text-[9px] font-mono text-zinc-500 mt-0.5">Undiscovered</p>
+                                </div>
+                              </div>
+                            )}
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                );
               })}
             </div>
           </div>

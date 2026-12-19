@@ -962,3 +962,51 @@ export async function inscribeWord(inputWord: string): Promise<{
     completedTiersCount: progress.completedCount,
   };
 }
+
+export type VirtueCategory = 'might' | 'knowledge' | 'honor' | 'castle' | 'craft' | 'vitality' | 'wellness';
+
+export const RUNE_VIRTUE_MAP: Record<string, VirtueCategory> = {
+  fehu: 'castle',
+  uruz: 'might',
+  thurisaz: 'might',
+  ansuz: 'knowledge',
+  raidho: 'vitality',
+  kenaz: 'craft',
+  gebo: 'honor',
+  wunjo: 'wellness',
+  hagalaz: 'might',
+  nauthiz: 'honor',
+  isa: 'wellness',
+  jera: 'castle',
+  eihwaz: 'vitality',
+  perthro: 'knowledge',
+  algiz: 'honor',
+  sowilo: 'vitality',
+  tiwaz: 'might',
+  berkano: 'wellness',
+  ehwaz: 'vitality',
+  mannaz: 'knowledge',
+  laguz: 'wellness',
+  ingwaz: 'craft',
+  dagaz: 'castle',
+  othala: 'craft',
+};
+
+export function getRuneVirtue(runeId: string): VirtueCategory {
+  return RUNE_VIRTUE_MAP[runeId.toLowerCase()] || 'knowledge';
+}
+
+/**
+ * Returns the bonus House Cup virtue points (+2 per awakened rune matching the habit's virtue).
+ */
+export function getRuneVirtueBonus(category: string): number {
+  const norm = (category || '').toLowerCase();
+  const collected = getCollectedRuneIds();
+  let bonus = 0;
+  for (const runeId of collected) {
+    if (getRuneVirtue(runeId) === norm) {
+      bonus += 2;
+    }
+  }
+  return bonus;
+}

@@ -11,6 +11,13 @@ const INMATES = [
   { id: 'phantom_thief', name: 'Phantom Thief', crime: 'Infiltrating the royal treasury at midnight', hint: 'Forging an Irony Sword requires 3 Steel and 2 Wood.' }
 ];
 
+const DUNGEON_BOSS_CAPTIVES = [
+  { floor: 5, name: 'Mossback Warden', reagentId: 'material-deeproot', reagentName: 'Deeproot herb', image: '/images/items/materials/material-crystal.webp' },
+  { floor: 10, name: 'Frostspire Sentinel', reagentId: 'material-astral-shard', reagentName: 'Astral shard', image: '/images/items/materials/material-crystal.webp' },
+  { floor: 15, name: 'Abyssal Leviathan', reagentId: 'material-abyssal-pearl', reagentName: 'Abyssal pearl', image: '/images/items/materials/material-crystal.webp' },
+  { floor: 20, name: 'Obsidian Wyrmlord', reagentId: 'material-dragon-scale', reagentName: 'Dragon scale', image: '/images/items/materials/material-crystal.webp' },
+];
+
 export async function POST(request: NextRequest) {
   try {
     const { userId } = await auth();
@@ -19,18 +26,100 @@ export async function POST(request: NextRequest) {
     }
 
     const body = await request.json();
-    const { action } = body; // 'get_inmate' | 'recruit' | 'interrogate' | 'labor'
+    const { action, localDate } = body; // 'get_inmate' | 'recruit' | 'interrogate' | 'labor' | 'claim_boss_bounty'
 
-    // Get today's date string YYYY-MM-DD
-    const today = new Date().toISOString().slice(0, 10);
+    // Use caller's local calendar date (YYYY-MM-DD) when provided, else UTC date
+    const today = typeof localDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(localDate)
+      ? localDate
+      : new Date().toISOString().slice(0, 10);
 
     // Pick deterministic inmate for the day based on date hash
     const dateHash = today.split('-').reduce((acc, part) => acc + parseInt(part, 10), 0);
     const inmateIndex = dateHash % INMATES.length;
     const inmate = INMATES[inmateIndex]!;
 
+    // Determine captured Dungeon Bosses from highest floor cleared
+    const [{ data: floorPref }, { data: bountyPref }] = await Promise.all([
+      supabaseServer
+        .from('user_preferences')
+        .select('preference_value')
+        .eq('user_id', userId)
+        .in('preference_key', ['dungeon_highest_floor', 'dungeon_max_floor'])
+        .limit(2),
+      supabaseServer
+        .from('user_preferences')
+        .select('preference_value')
+        .eq('user_id', userId)
+        .eq('preference_key', 'prison_boss_bounty_date')
+        .maybeSingle(),
+    ]);
+
+    const highestFloor = (floorPref || []).reduce((max, row: any) => {
+      const val = Number(row?.preference_value?.floor ?? row?.preference_value ?? 0);
+      return Number.isFinite(val) ? Math.max(max, val) : max;
+    }, 0);
+
+    const capturedBosses = DUNGEON_BOSS_CAPTIVES.filter(b => highestFloor >= b.floor);
+    const bountyClaimedToday = String(bountyPref?.preference_value || '') === today;
+
     if (action === 'get_inmate') {
-      return NextResponse.json({ inmate, today });
+      return NextResponse.json({
+        inmate,
+        today,
+        highestFloor,
+        capturedBosses,
+        bountyClaimedToday,
+      });
+    }
+
+    if (action === 'claim_boss_bounty') {
+      if (capturedBosses.length === 0) {
+        return NextResponse.json({ error: 'Clear Dungeon floor 5+ to capture your first boss.' }, { status: 400 });
+      }
+      if (bountyClaimedToday) {
+        return NextResponse.json({ error: 'Boss reagents already collected today.' }, { status: 400 });
+      }
+
+      const grantedNames: string[] = [];
+      for (const boss of capturedBosses) {
+        const { data: existingItem } = await supabaseServer
+          .from('inventory_items')
+          .select('quantity')
+          .eq('user_id', userId)
+          .eq('item_id', boss.reagentId)
+          .maybeSingle();
+
+        await supabaseServer
+          .from('inventory_items')
+          .upsert({
+            user_id: userId,
+            item_id: boss.reagentId,
+            name: boss.reagentName,
+            type: 'material',
+            category: 'material',
+            image: boss.image,
+            quantity: (existingItem?.quantity || 0) + 1,
+            updated_at: new Date().toISOString(),
+          }, { onConflict: 'user_id,item_id' });
+        grantedNames.push(boss.reagentName);
+      }
+
+      await supabaseServer
+        .from('user_preferences')
+        .upsert({
+          user_id: userId,
+          preference_key: 'prison_boss_bounty_date',
+          preference_value: today,
+          updated_at: new Date().toISOString(),
+        }, { onConflict: 'user_id,preference_key' });
+
+      return NextResponse.json({
+        success: true,
+        inmate,
+        capturedBosses,
+        bountyClaimedToday: true,
+        message: `Collected daily Alchemy reagents from ${capturedBosses.length} captured dungeon ${capturedBosses.length === 1 ? 'boss' : 'bosses'}: ${grantedNames.join(', ')}.`,
+      });
     }
 
     let rewardMessage = '';

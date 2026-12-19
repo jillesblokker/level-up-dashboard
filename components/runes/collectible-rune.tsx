@@ -4,6 +4,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import {
   isPlacementCollected,
   collectRune,
+  getRuneVirtue,
   RUNE_COLLECTED_EVENT,
 } from '@/lib/runes-service';
 import { hapticLight, hapticMedium, hapticSuccess } from '@/lib/haptics';
@@ -92,9 +93,11 @@ export function CollectibleRune({
           description: `All ${res.totalRunes} sacred Elder Runes have answered your call!`,
         });
       } else {
+        const virtue = getRuneVirtue(runeId);
+        const virtueLabel = virtue.charAt(0).toUpperCase() + virtue.slice(1);
         toast({
           title: `Rune awakened: ${symbol} ${name}`,
-          description: `${meaning}. Bound to your codex (${res.unlockedRunesCount}/${res.totalRunes}).`,
+          description: `${meaning}. +2 ${virtueLabel} House Cup virtue per matching habit (${res.unlockedRunesCount}/${res.totalRunes}).`,
         });
       }
 

@@ -1,6 +1,14 @@
 import { NextResponse } from 'next/server';
 import { supabaseServer } from '@/lib/supabase/server-client';
 import { auth } from '@clerk/nextjs/server';
+import { grantReward } from '@/app/api/kingdom/grantReward';
+
+function getDuplicateGoldByCardNumber(cardNumber: number): number {
+    if (cardNumber >= 9) return 200; // Mythic / Ultra Special
+    if (cardNumber >= 7) return 125; // Very Epic
+    if (cardNumber >= 4) return 75;  // Rare / Uncommon
+    return 40;                       // Common
+}
 
 export async function POST(req: Request) {
     try {
@@ -10,6 +18,7 @@ export async function POST(req: Request) {
         }
 
         const { cardId, variantId } = await req.json();
+        const cardNum = parseInt(String(cardId), 10) || 1;
 
         // Check if user already owns this card
         const { data: existing } = await supabaseServer
@@ -21,23 +30,33 @@ export async function POST(req: Request) {
             .limit(1);
 
         const isNew = !existing || existing.length === 0;
+        let duplicateGold = 0;
 
-        // Very basic validation - ideally we'd also verify the pack actually existed
-        // but for now we just insert the mythic card
-        const { error } = await supabaseServer
-            .from('user_mythic_cards')
-            .insert({
-                user_id: userId,
-                card_id: String(cardId),
-                variant_id: String(variantId),
+        if (isNew) {
+            const { error } = await supabaseServer
+                .from('user_mythic_cards')
+                .insert({
+                    user_id: userId,
+                    card_id: String(cardId),
+                    variant_id: String(variantId),
+                });
+
+            if (error) {
+                console.error('Error claiming card:', error);
+                return NextResponse.json({ error: 'Failed to claim card' }, { status: 500 });
+            }
+        } else {
+            // Convert duplicate card directly into gold scaled by card rarity
+            duplicateGold = getDuplicateGoldByCardNumber(cardNum);
+            await grantReward({
+                userId,
+                type: 'gold',
+                amount: duplicateGold,
+                context: `mythic-card-duplicate-${cardId}`,
             });
-
-        if (error) {
-            console.error('Error claiming card:', error);
-            return NextResponse.json({ error: 'Failed to claim card' }, { status: 500 });
         }
 
-        return NextResponse.json({ success: true, isNew });
+        return NextResponse.json({ success: true, isNew, duplicateGold });
     } catch (error) {
         console.error('Claim card error:', error);
         return NextResponse.json({ error: 'Internal Server Error' }, { status: 500 });

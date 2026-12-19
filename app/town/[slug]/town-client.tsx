@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button'
 import Image from "next/image"
 import { useEffect, useState } from 'react'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { ArrowLeft, Building, ShoppingBag, Swords, Home } from "lucide-react"
+import { ArrowLeft, Building, ShoppingBag, Swords, Home, Ship, ArrowRight } from "lucide-react"
 import Link from "next/link"
 import { setUserPreference } from '@/lib/user-preferences-manager'
 import { TEXT_CONTENT } from '@/lib/text-content'
@@ -171,6 +171,31 @@ export default function TownClient({ slug }: Props) {
           locationName={townData.name}
           locationType={townData.name.toLowerCase().includes('settlement') || townData.name.toLowerCase().includes('outpost') || townData.name.toLowerCase() === 'akercity' ? 'settlement' : 'town'}
         />
+
+        {/* Airship Trade Route Connection (reuses existing consumable late-game cargo) */}
+        <Card className="bg-gradient-to-br from-amber-950/30 via-[#15100c] to-zinc-950 border border-amber-700/40 rounded-2xl overflow-hidden">
+          <CardContent className="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="flex items-start gap-3.5 min-w-0">
+              <div className="w-10 h-10 rounded-xl bg-amber-950/70 border border-amber-500/35 flex items-center justify-center shrink-0 mt-0.5">
+                <Ship className="w-5 h-5 text-amber-300" />
+              </div>
+              <div className="min-w-0">
+                <h3 className="text-sm font-serif font-bold text-amber-200">
+                  Airship trade route: {townData.name}
+                </h3>
+                <p className="text-xs text-zinc-300 mt-0.5 leading-relaxed">
+                  Power airship voyages with your daily habits to import repeatable late-game supplies: <strong className="text-amber-300">Alchemy reagents, Scholar parchments, Golden apples, and Astral crystals</strong>.
+                </p>
+              </div>
+            </div>
+            <Link href="/kingdom?tab=airship" className="w-full sm:w-auto shrink-0">
+              <Button size="sm" className="btn-primary-cta w-full sm:w-auto h-10 px-4 text-xs inline-flex items-center justify-center gap-1.5">
+                <span>Dispatch airship</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </Button>
+            </Link>
+          </CardContent>
+        </Card>
 
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3" aria-label="town-locations-grid">
           {townData.locations.map((location) => (

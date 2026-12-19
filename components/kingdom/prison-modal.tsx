@@ -16,7 +16,14 @@ interface PrisonModalProps {
 export function PrisonModal({ open, onOpenChange, onComplete }: PrisonModalProps) {
   const [loading, setLoading] = useState(false)
   const [inmate, setInmate] = useState<{ id: string; name: string; crime: string; hint: string } | null>(null)
+  const [capturedBosses, setCapturedBosses] = useState<Array<{ floor: number; name: string; reagentId: string; reagentName: string }>>([])
+  const [bountyClaimedToday, setBountyClaimedToday] = useState(false)
   const [resultMessage, setResultMessage] = useState<string | null>(null)
+
+  const getLocalDate = () => {
+    const now = new Date()
+    return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`
+  }
 
   useEffect(() => {
     if (open) {
@@ -30,28 +37,36 @@ export function PrisonModal({ open, onOpenChange, onComplete }: PrisonModalProps
       const res = await fetch('/api/kingdom/prison', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action: 'get_inmate' })
+        body: JSON.stringify({ action: 'get_inmate', localDate: getLocalDate() })
       })
       if (res.ok) {
         const data = await res.json()
         setInmate(data.inmate)
+        if (Array.isArray(data.capturedBosses)) setCapturedBosses(data.capturedBosses)
+        setBountyClaimedToday(Boolean(data.bountyClaimedToday))
       }
     } catch {
       // Fallback
     }
   }
 
-  const handleAction = async (action: 'recruit' | 'interrogate' | 'labor') => {
+  const handleAction = async (action: 'recruit' | 'interrogate' | 'labor' | 'claim_boss_bounty') => {
     setLoading(true)
     try {
       const res = await fetch('/api/kingdom/prison', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action })
+        body: JSON.stringify({ action, localDate: getLocalDate() })
       })
 
-      if (!res.ok) throw new Error('Failed to complete action')
+      if (!res.ok) {
+        const errData = await res.json().catch(() => ({}))
+        throw new Error(errData.error || 'Failed to complete action')
+      }
       const data = await res.json()
+      if (action === 'claim_boss_bounty') {
+        setBountyClaimedToday(true)
+      }
 
       setResultMessage(data.message)
       toast({
@@ -133,6 +148,38 @@ export function PrisonModal({ open, onOpenChange, onComplete }: PrisonModalProps
                 </p>
               </div>
               <Key className="w-4 h-4 text-amber-400/60 shrink-0" />
+            </div>
+
+            {/* Captured Dungeon Boss Bounties */}
+            <div className="p-3 bg-gradient-to-br from-amber-950/30 via-zinc-900/90 to-zinc-950 border border-amber-500/30 rounded-xl space-y-2">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-xs font-bold text-amber-200 font-serif">
+                  Captured dungeon bosses ({capturedBosses.length}/4)
+                </span>
+                {capturedBosses.length > 0 && (
+                  <Button
+                    size="sm"
+                    onClick={() => handleAction('claim_boss_bounty')}
+                    disabled={loading || bountyClaimedToday}
+                    className={bountyClaimedToday ? "h-7 px-2.5 text-[11px] bg-zinc-800 text-zinc-400" : "btn-primary-cta h-7 px-2.5 text-[11px]"}
+                  >
+                    {bountyClaimedToday ? "Collected today" : "Collect reagents"}
+                  </Button>
+                )}
+              </div>
+              {capturedBosses.length === 0 ? (
+                <p className="text-[11px] text-zinc-400 font-sans">
+                  Clear Dungeon floors 5, 10, 15, and 20 to capture bosses and harvest daily Alchemy reagents here.
+                </p>
+              ) : (
+                <div className="flex flex-wrap gap-1.5">
+                  {capturedBosses.map(b => (
+                    <span key={b.floor} className="text-[10px] font-mono px-2 py-0.5 rounded-md bg-amber-950/70 border border-amber-500/30 text-amber-200">
+                      F{b.floor} {b.name} → {b.reagentName}
+                    </span>
+                  ))}
+                </div>
+              )}
             </div>
 
             {resultMessage ? (

@@ -11,6 +11,8 @@ import Image from "next/image"
 import { cn } from "@/lib/utils"
 import { playSFX, SOUNDS } from "@/lib/sound-manager"
 import { addToCharacterStat } from "@/lib/character-stats-service"
+import { addToInventory } from "@/lib/inventory-manager"
+import { useUser } from "@clerk/nextjs"
 
 // Classic clever riddles with answers
 const riddles = [
@@ -250,18 +252,33 @@ export function RiddleChallenge({ onEarnXp, onSpendGold, gold = 1000 }: RiddleCh
   })
   const [showAnswer, setShowAnswer] = useState(false)
   const [isAnimating, setIsAnimating] = useState(false)
+  const [dailyBonusClaimedToday, setDailyBonusClaimedToday] = useState(false)
+  const [riddleStreak, setRiddleStreak] = useState(0)
   const { toast } = useToast()
+  const { user } = useUser()
+
+  const getLocalDateKey = () => {
+    const now = new Date()
+    return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`
+  }
 
   // Define currentRiddleData once for the whole component
   const currentRiddleData = riddles[currentRiddle] || null
 
-  // Get a random riddle on mount
+  // Get a random riddle on mount & check strict local calendar date for Daily Sphinx bonus
   useEffect(() => {
     const randomIndex = Math.floor(Math.random() * riddles.length)
     setCurrentRiddle(randomIndex)
     setSelectedOption(null)
     setIsCorrect(null)
     setShowAnswer(false)
+    try {
+      const todayKey = getLocalDateKey()
+      const lastDate = localStorage.getItem('sphinx_daily_riddle_date')
+      const savedStreak = parseInt(localStorage.getItem('sphinx_riddle_streak') || '0', 10) || 0
+      setDailyBonusClaimedToday(lastDate === todayKey)
+      setRiddleStreak(savedStreak)
+    } catch {}
   }, [])
 
   const handleOptionSelect = (option: string) => {
@@ -279,6 +296,47 @@ export function RiddleChallenge({ onEarnXp, onSpendGold, gold = 1000 }: RiddleCh
         correct: prev.correct + 1,
         xpEarned: prev.xpEarned + xpAmount,
       }))
+
+      // Daily Sphinx Riddle bonus (1/day strict local date): +10 Knowledge virtue + 1 Scholar parchment
+      const todayKey = getLocalDateKey()
+      const lastDate = typeof window !== 'undefined' ? localStorage.getItem('sphinx_daily_riddle_date') : null
+      if (lastDate !== todayKey) {
+        const yesterday = new Date()
+        yesterday.setDate(yesterday.getDate() - 1)
+        const yesterdayKey = `${yesterday.getFullYear()}-${String(yesterday.getMonth() + 1).padStart(2, '0')}-${String(yesterday.getDate()).padStart(2, '0')}`
+        const nextStreak = lastDate === yesterdayKey ? riddleStreak + 1 : 1
+        setRiddleStreak(nextStreak)
+        setDailyBonusClaimedToday(true)
+        try {
+          localStorage.setItem('sphinx_daily_riddle_date', todayKey)
+          localStorage.setItem('sphinx_riddle_streak', String(nextStreak))
+        } catch {}
+
+        // Grant +1 Scholar parchment (existing citizen training item)
+        if (user?.id) {
+          addToInventory(user.id, {
+            id: 'scroll-perkamento',
+            name: 'Scholar parchment',
+            type: 'scroll',
+            category: 'scroll',
+            description: 'Knowledge document for library research and citizen training.',
+            image: '/images/items/scroll/scroll-perkamento.webp',
+            quantity: 1,
+          } as any)
+        }
+
+        // Award +10 Knowledge virtue to House Cup
+        fetch('/api/house-cup', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ category: 'knowledge', points: 10, source: 'daily-sphinx-riddle' }),
+        }).catch(() => {})
+
+        toast({
+          title: "Daily Sphinx riddle solved",
+          description: `+10 Knowledge virtue, +1 Scholar parchment, and ${nextStreak}-day riddle streak!`,
+        })
+      }
 
       if (onEarnXp) {
         onEarnXp(xpAmount)

@@ -25,6 +25,7 @@ export function PackOpeningModal({ packData, ownedPackId, onClose, onClaimed }: 
   const [revealedIds, setRevealedIds] = useState<Set<string>>(new Set());
   const [claimed, setClaimed] = useState(false);
   const [isNewCard, setIsNewCard] = useState<boolean | null>(null);
+  const [duplicateGold, setDuplicateGold] = useState<number>(0);
   const [activeCardIndex, setActiveCardIndex] = useState(0);
   const [isMobile, setIsMobile] = useState(false);
   const [viewMode, setViewMode] = useState<'single' | 'grid'>('grid');
@@ -98,6 +99,10 @@ export function PackOpeningModal({ packData, ownedPackId, onClose, onClaimed }: 
             const data = await res.json();
             isNew = !!data.isNew;
             setIsNewCard(isNew);
+            if (typeof data.duplicateGold === 'number' && data.duplicateGold > 0) {
+              setDuplicateGold(data.duplicateGold);
+              window.dispatchEvent(new CustomEvent('character-stats-update'));
+            }
             
             if (typeof window !== 'undefined') {
               import('canvas-confetti').then(confetti => {
@@ -233,7 +238,11 @@ export function PackOpeningModal({ packData, ownedPackId, onClose, onClaimed }: 
                 {isNewCard ? "✨ New creature unlocked! ✨" : "✨ Mystery card claimed! ✨"}
               </h2>
               <p className="text-xs sm:text-sm text-amber-200/90 font-medium">
-                {isNewCard ? "Added to your mystery cards vault!" : "Duplicate converted to +50 alchemy essences."}
+                {isNewCard
+                  ? "Added to your mystery cards vault!"
+                  : duplicateGold > 0
+                    ? `Duplicate converted to +${duplicateGold} gold in your treasury.`
+                    : "Duplicate converted to gold in your treasury."}
               </p>
             </div>
 
