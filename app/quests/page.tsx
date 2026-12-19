@@ -5,8 +5,6 @@ import { logger } from "@/lib/logger";
 import { useState, useEffect } from 'react'
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card'
-import { AddMilestoneForm } from "@/components/add-milestone-form"
-import { AddChallengeForm } from "@/components/add-challenge-form"
 import { Checkbox } from '@/components/ui/checkbox'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Progress } from '@/components/ui/progress'
@@ -34,17 +32,13 @@ import Image from 'next/image'
 
 import { gainGold } from '@/lib/gold-manager';
 import { useRef } from 'react';
-import { StreaksHubTab } from '@/components/streaks/streaks-hub-tab';
 import { StreakShieldBadge } from '@/components/StreakShieldBadge';
 import { FullPageLoading, DataLoadingState } from '@/components/ui/loading-states';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
-import { HeraldTrumpetsOverlay } from '@/components/ui/HeraldTrumpetsOverlay';
 import { gainExperience } from '@/lib/experience-manager'
 import { gainStrengthFromQuest } from '@/lib/strength-manager'
 import { MobileLayoutWrapper, MobileScrollContainer, MobileContentWrapper } from '@/components/mobile-layout-wrapper'
 
-import { QuestOrganization } from '@/components/quest-organization'
-import { GameplayLoopIndicator } from '@/components/gameplay-loop-indicator'
 import { CollectibleRune } from '@/components/runes/collectible-rune'
 import { removeTileFromInventory } from '@/lib/tile-inventory-manager'
 
@@ -60,9 +54,15 @@ import { SyncStatusIndicator } from '@/components/sync-status-indicator'
 import { OfflineQueueIndicator } from '@/components/offline-queue-indicator'
 import { ToastContainer, useQuestToasts } from '@/components/enhanced-toast-system'
 import { MedievalErrorBoundary as EnhancedErrorBoundary } from '@/components/medieval-error-boundary'
-import { ActivityRingsCard } from '@/components/activity-rings-card'
-import { ChroniclesCard } from '@/components/chronicles-card'
 import dynamic from 'next/dynamic';
+const AddMilestoneForm = dynamic(() => import('@/components/add-milestone-form').then(m => m.AddMilestoneForm), { ssr: false });
+const AddChallengeForm = dynamic(() => import('@/components/add-challenge-form').then(m => m.AddChallengeForm), { ssr: false });
+const StreaksHubTab = dynamic(() => import('@/components/streaks/streaks-hub-tab').then(m => m.StreaksHubTab), { ssr: false });
+const HeraldTrumpetsOverlay = dynamic(() => import('@/components/ui/HeraldTrumpetsOverlay').then(m => m.HeraldTrumpetsOverlay), { ssr: false });
+const QuestOrganization = dynamic(() => import('@/components/quest-organization').then(m => m.QuestOrganization), { ssr: false });
+const GameplayLoopIndicator = dynamic(() => import('@/components/gameplay-loop-indicator').then(m => m.GameplayLoopIndicator), { ssr: false });
+const ActivityRingsCard = dynamic(() => import('@/components/activity-rings-card').then(m => m.ActivityRingsCard), { ssr: false });
+const ChroniclesCard = dynamic(() => import('@/components/chronicles-card').then(m => m.ChroniclesCard), { ssr: false });
 const TarotCardDisplay = dynamic(() => import('@/components/tarot-card').then(m => ({ default: m.TarotCardDisplay })), {
   loading: () => (
     <div className="h-full min-h-[440px] flex flex-col rounded-2xl bg-[#0d0b08] border-2 border-[#42311f] shadow-[0_10px_30px_rgba(0,0,0,0.9)] overflow-hidden relative animate-pulse">

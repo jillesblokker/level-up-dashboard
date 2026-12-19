@@ -50,7 +50,7 @@ import { getEquippedGearStats } from '@/components/character/PaperdollEquipmentG
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent } from '@/components/ui/card';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { Loader2, Sparkles } from 'lucide-react';
+import { Loader2, Sparkles, Swords, Shield, Wind, Trophy, Crown, ScrollText, Coins, Star, Package } from 'lucide-react';
 import { getCharacterStats, addToCharacterStat } from '@/lib/character-stats-service';
 import { toast } from '@/components/ui/use-toast';
 import { gainGold } from '@/lib/gold-manager';
@@ -1757,8 +1757,8 @@ export default function DungeonPage() {
       {bossDualDrop && (
         <DialogContent className="max-w-lg bg-zinc-950 border-2 border-amber-500/50 text-white rounded-2xl p-6 shadow-2xl font-serif max-h-[88dvh] overflow-y-auto custom-scrollbar">
           <DialogHeader className="text-center items-center pb-2">
-            <div className="w-12 h-12 rounded-2xl bg-amber-500/20 border border-amber-400 flex items-center justify-center text-2xl shadow-[0_0_20px_rgba(245,158,11,0.5)] mb-2">
-              🏆
+            <div className="w-12 h-12 rounded-2xl bg-amber-500/20 border border-amber-400 flex items-center justify-center shadow-[0_0_20px_rgba(245,158,11,0.35)] mb-2">
+              <Trophy className="w-6 h-6 text-amber-300" />
             </div>
             <DialogTitle className="font-serif text-2xl text-amber-300">
               {bossDualDrop.isFirstClear ? "First clear: Boss conquered!" : "Boss keep cleared!"}
@@ -1773,8 +1773,14 @@ export default function DungeonPage() {
           <div className="grid grid-cols-2 gap-4 my-4">
             {/* Left Drop: Blueprint or Converted Bounty */}
             <div className="rounded-xl border border-amber-500/40 bg-zinc-900/90 p-4 flex flex-col items-center text-center space-y-2.5">
-              <div className="w-12 h-12 rounded-xl bg-amber-950/60 border border-amber-500/50 flex items-center justify-center text-2xl shadow-inner">
-                {bossDualDrop.isDuplicate ? '👑' : (bossDualDrop.blueprint ? '📜' : '💰')}
+              <div className="w-12 h-12 rounded-xl bg-amber-950/60 border border-amber-500/50 flex items-center justify-center shadow-inner">
+                {bossDualDrop.isDuplicate ? (
+                  <Crown className="w-6 h-6 text-amber-300" />
+                ) : bossDualDrop.blueprint ? (
+                  <ScrollText className="w-6 h-6 text-amber-300" />
+                ) : (
+                  <Coins className="w-6 h-6 text-amber-300" />
+                )}
               </div>
               <div>
                 <Badge variant="outline" className={`text-[9px] font-mono font-bold mb-1.5 ${
@@ -1822,11 +1828,17 @@ export default function DungeonPage() {
           <div className="grid grid-cols-2 gap-2 mb-3">
             <div className="bg-zinc-900/90 border border-amber-500/30 p-2.5 rounded-xl text-center">
               <span className="text-[10px] text-zinc-400 block font-mono">Gold gained</span>
-              <span className="text-sm font-serif font-bold text-amber-400">+{bossDualDrop.goldEarned || (bossDualDrop.bountyAmount ? bossDualDrop.bountyAmount : 150)} 🪙</span>
+              <span className="text-sm font-serif font-bold text-amber-400 inline-flex items-center justify-center gap-1">
+                +{bossDualDrop.goldEarned || (bossDualDrop.bountyAmount ? bossDualDrop.bountyAmount : 150)}
+                <Coins className="w-3.5 h-3.5 text-amber-300" />
+              </span>
             </div>
             <div className="bg-zinc-900/90 border border-blue-500/30 p-2.5 rounded-xl text-center">
               <span className="text-[10px] text-zinc-400 block font-mono">XP earned</span>
-              <span className="text-sm font-serif font-bold text-blue-400">+{bossDualDrop.xpEarned || 80} ⭐</span>
+              <span className="text-sm font-serif font-bold text-blue-400 inline-flex items-center justify-center gap-1">
+                +{bossDualDrop.xpEarned || 80}
+                <Star className="w-3.5 h-3.5 text-blue-300" />
+              </span>
             </div>
           </div>
 
@@ -2518,21 +2530,24 @@ export default function DungeonPage() {
 
                       {/* Stats Row */}
                       <div className="grid grid-cols-3 gap-1.5 text-xs font-mono text-center pt-0.5">
-                        <span className="bg-white/5 py-1 rounded-md flex items-center justify-center gap-1 text-red-300 font-bold">⚔️ {enemyDef.stats.atk}</span>
-                        <span className="bg-white/5 py-1 rounded-md flex items-center justify-center gap-1 text-blue-300 font-bold">🛡️ {enemyDef.stats.def}</span>
-                        <span className="bg-white/5 py-1 rounded-md flex items-center justify-center gap-1 text-emerald-300 font-bold">💨 {enemyDef.stats.spd}</span>
+                        <span className="bg-white/5 py-1 rounded-md flex items-center justify-center gap-1 text-red-300 font-bold"><Swords className="w-3.5 h-3.5" /> {enemyDef.stats.atk}</span>
+                        <span className="bg-white/5 py-1 rounded-md flex items-center justify-center gap-1 text-blue-300 font-bold"><Shield className="w-3.5 h-3.5" /> {enemyDef.stats.def}</span>
+                        <span className="bg-white/5 py-1 rounded-md flex items-center justify-center gap-1 text-emerald-300 font-bold"><Wind className="w-3.5 h-3.5" /> {enemyDef.stats.spd}</span>
                       </div>
                     </div>
                   </div>
                 </div>
 
-                <div className="text-xs font-bold text-zinc-400 tracking-widest pt-1 flex items-center gap-1.5">
-                  <span>⚔️ Target enemy (room {run.currentRoom})</span>
+                <div className="text-xs font-bold text-zinc-400 tracking-wide pt-1 flex items-center gap-1.5">
+                  <Swords className="w-3.5 h-3.5 text-amber-400" />
+                  <span>Target enemy (room {run.currentRoom})</span>
                 </div>
               </div>
             ) : (
               <div className="text-center my-auto space-y-4 py-8">
-                <div className="text-7xl">📦</div>
+                <div className="w-16 h-16 mx-auto rounded-2xl bg-amber-950/50 border border-amber-500/40 flex items-center justify-center">
+                  <Package className="w-8 h-8 text-amber-300" />
+                </div>
                 <h3 className="text-2xl font-bold text-amber-400">Treasure vault room!</h3>
                 <p className="text-xs text-zinc-400 max-w-xs">A chest filled with gold and rare dungeon materials!</p>
                 <Button onClick={openTreasure} size="lg" className="bg-amber-500 hover:bg-amber-400 text-black font-bold px-8 py-5 rounded-xl shadow-lg">

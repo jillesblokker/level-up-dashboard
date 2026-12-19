@@ -4,7 +4,7 @@ import { useState, useEffect } from "react"
 import Image from "next/image"
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { Button } from "@/components/ui/button"
-import { FlaskConical, Sparkles, RefreshCw, Loader2 } from "lucide-react"
+import { FlaskConical, Sparkles, RefreshCw, Loader2, Trophy } from "lucide-react"
 import { toast } from "@/components/ui/use-toast"
 import { fetchFreshCharacterStats, getCharacterStats } from "@/lib/character-stats-service"
 import { CollectibleRune } from "@/components/runes/collectible-rune"
@@ -308,8 +308,8 @@ export function ApothecaModal({ open, onOpenChange, onComplete }: ApothecaModalP
                 {/* Dungeon Boss Reagents & Master Alchemy Section */}
                 <div className="space-y-2 pt-2 border-t border-zinc-800/80">
                   <div className="flex items-center justify-between">
-                    <h5 className="text-[11px] font-mono font-bold text-amber-400 uppercase tracking-wider flex items-center gap-1.5">
-                      <span>🏆</span> Boss elixirs
+                    <h5 className="text-[11px] font-mono font-bold text-amber-400 tracking-wider flex items-center gap-1.5">
+                      <Trophy className="w-3.5 h-3.5 text-amber-400" /> Boss elixirs
                     </h5>
                     <span className="text-[10px] text-zinc-500">From dungeon keep floors</span>
                   </div>

@@ -24,6 +24,10 @@ import { motion } from "framer-motion"
 import { TEXT_CONTENT } from "@/lib/text-content"
 import { NewPlayerProgress } from "@/components/onboarding/NewPlayerProgress"
 import { MorningFocusCard } from "@/components/daily-hub/MorningFocusCard"
+import { KingdomAwakeningCard } from "@/components/daily-hub/KingdomAwakeningCard"
+import { ScribePatternCard } from "@/components/daily-hub/ScribePatternCard"
+import { getOnboardingState, ONBOARDING_UNLOCK_ALL_KEY } from "@/lib/onboarding-progression"
+import { analyzeWeeklyHabitPatterns, ScribeCompletionRecord } from "@/lib/scribe-pattern-note"
 import { useCitizensStore, isHarvestReady } from "@/stores/citizensStore"
 
 import { hapticHeavy, hapticMedium } from '@/lib/haptics'
@@ -172,6 +176,8 @@ export function DailyHubClient() {
     const [kindlingMap, setKindlingMap] = useState<QuestKindlingMap>({})
     const [lastRestDayDate, setLastRestDayDate] = useState<string | null>(null)
     const [restingTodaySubmitting, setRestingTodaySubmitting] = useState(false)
+    const [onboardingUnlockedAll, setOnboardingUnlockedAll] = useState(false)
+    const [recentCompletions, setRecentCompletions] = useState<ScribeCompletionRecord[]>([])
 
     // Yesterday's Report Card State
     const [showReportCard, setShowReportCard] = useState(false)
@@ -193,6 +199,62 @@ export function DailyHubClient() {
     const loadCitizens = useCitizensStore(state => state.loadCitizens);
     const citizensReadyCount = useMemo(() => citizens.filter(isHarvestReady).length, [citizens, timeState]);
 
+    const onboardingState = useMemo(
+        () =>
+            getOnboardingState({
+                level: stats.level,
+                totalHabitsCompleted: Math.max(completedQuestIds.size, recentCompletions.length),
+                skipped: onboardingUnlockedAll,
+            }),
+        [stats.level, completedQuestIds.size, recentCompletions.length, onboardingUnlockedAll]
+    );
+
+    const handleUnlockAllOnboarding = useCallback(() => {
+        setOnboardingUnlockedAll(true);
+        try {
+            localStorage.setItem(ONBOARDING_UNLOCK_ALL_KEY, 'true');
+        } catch {}
+    }, []);
+
+    const topVirtueToday = useMemo(() => {
+        const counts: Record<string, number> = {};
+        favoritedQuests.forEach((q) => {
+            if (completedQuestIds.has(q.id) && q.category) {
+                const k = q.category.toLowerCase();
+                counts[k] = (counts[k] || 0) + 1;
+            }
+        });
+        let best: string | undefined;
+        let bestCount = 0;
+        for (const [k, v] of Object.entries(counts)) {
+            if (v > bestCount) {
+                bestCount = v;
+                best = k;
+            }
+        }
+        return best;
+    }, [favoritedQuests, completedQuestIds]);
+
+    const scribeNote = useMemo(() => {
+        const todayStr = new Date().toISOString().slice(0, 10);
+        const mergedCompletions: ScribeCompletionRecord[] =
+            recentCompletions.length > 0
+                ? recentCompletions
+                : Array.from(completedQuestIds).map((id) => {
+                      const q = favoritedQuests.find((item) => item.id === id);
+                      return {
+                          date: todayStr,
+                          questId: id,
+                          category: q?.category,
+                          title: q?.name,
+                      };
+                  });
+        return analyzeWeeklyHabitPatterns(
+            mergedCompletions,
+            favoritedQuests.map((q) => ({ id: q.id, title: q.name, category: q.category }))
+        );
+    }, [recentCompletions, completedQuestIds, favoritedQuests]);
+
     useEffect(() => {
         if (!user) return;
 
@@ -205,6 +267,34 @@ export function DailyHubClient() {
         getUserPreference('last_honest_rest_day').then((val) => {
             if (typeof val === 'string') setLastRestDayDate(val);
         })
+        try {
+            if (localStorage.getItem(ONBOARDING_UNLOCK_ALL_KEY) === 'true') {
+                setOnboardingUnlockedAll(true);
+            }
+        } catch {}
+        fetchWithAuth('/api/quests/history?days=7')
+            .then((res) => (res.ok ? res.json() : null))
+            .then((raw) => {
+                if (!raw) return;
+                const data = unwrapApiResponse<any>(raw);
+                const rows: any[] = Array.isArray(data)
+                    ? data
+                    : Array.isArray(data?.completions)
+                        ? data.completions
+                        : Array.isArray(data?.history)
+                            ? data.history
+                            : [];
+                const mapped: ScribeCompletionRecord[] = rows
+                    .map((r: any) => ({
+                        date: String(r.completed_date || r.completed_at || r.date || '').slice(0, 10),
+                        category: r.category || r.quest_category || undefined,
+                        questId: r.quest_id || r.questId || undefined,
+                        title: r.title || r.quest_title || undefined,
+                    }))
+                    .filter((r) => /^\d{4}-\d{2}-\d{2}$/.test(r.date));
+                setRecentCompletions(mapped);
+            })
+            .catch(() => {});
 
         const handleStatsUpdate = () => {
             loadCharacterStats();
@@ -659,6 +749,14 @@ export function DailyHubClient() {
             <div className="h-16 md:h-8" />
 
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-20 md:-mt-20 relative z-10 space-y-6 md:space-y-8">
+                {/* 7-day progressive onboarding card for newcomers (hidden automatically for veterans) */}
+                {!onboardingState.isComplete && (
+                    <KingdomAwakeningCard
+                        state={onboardingState}
+                        onUnlockAll={handleUnlockAllOnboarding}
+                    />
+                )}
+
                 {/* BENTO ROW 1 — Expedition command & core momentum */}
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
                     {/* Bento Tile 1A: Hero companion & morning focus */}
@@ -672,6 +770,7 @@ export function DailyHubClient() {
                         daysSinceLastRest={daysSinceLastRest}
                         restingTodaySubmitting={restingTodaySubmitting}
                         onTakeHonestRestDay={handleTakeHonestRestDay}
+                        topVirtueToday={topVirtueToday}
                     />
 
                     {/* Bento Tile 1B: Core realm momentum & stats */}
@@ -1075,13 +1174,22 @@ export function DailyHubClient() {
                 </div>
 
                 {/* BENTO ROW 3 — Dragon hatchery (Multi-day nurturing sanctuary) */}
-                <DragonHatcheryCard habitsCompletedTodayHint={completedQuestIds.size} />
+                {onboardingState.unlockedIds.includes('hatchery') && (
+                    <DragonHatcheryCard habitsCompletedTodayHint={completedQuestIds.size} />
+                )}
 
                 {/* BENTO ROW 4 — Realm campers (Visiting allies resting at campfire) */}
-                <RealmCampersCard />
+                {onboardingState.unlockedIds.includes('harbor') && (
+                    <RealmCampersCard />
+                )}
 
                 {/* BENTO ROW 5 — Monthly royal pot (Duolingo-style shared community bounty) */}
-                <RoyalPotCard />
+                {onboardingState.unlockedIds.includes('market') && (
+                    <RoyalPotCard />
+                )}
+
+                {/* Royal Scribe's Weekly Pattern Note */}
+                <ScribePatternCard note={scribeNote} />
 
                 {/* BENTO ROW 6 — Growth, consistency & challenges */}
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">

@@ -3,7 +3,7 @@
 import React from "react";
 import Link from "next/link";
 import NextImage from "next/image";
-import { AlertTriangle, Crown, Flame, Leaf, Shield, Snowflake, Sparkles, Star, Target, Zap } from "lucide-react";
+import { AlertTriangle, Crown, Flame, Leaf, Shield, Snowflake, Sparkles, Star, Swords, Target, Wind, Zap } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { MedievalOrbIcon } from "@/components/ui/medieval-orb-icon";
 import { cn } from "@/lib/utils";
@@ -26,7 +26,18 @@ interface MorningFocusCardProps {
   daysSinceLastRest: number;
   restingTodaySubmitting: boolean;
   onTakeHonestRestDay: () => void;
+  topVirtueToday?: string | undefined;
 }
+
+const VIRTUE_CLIMAX_LINES: Record<string, string> = {
+  might: "Five habits done, led by Might. Even the barracks dummy looks nervous.",
+  knowledge: "Five habits done, led by Knowledge. The royal librarian is quietly impressed.",
+  honor: "Five habits done, led by Honor. Word of your steadiness has reached the keep.",
+  castle: "Five habits done, led by Castle. The realm runs smoother when you show up.",
+  craft: "Five habits done, led by Craft. Tidy work—the guildmasters approve.",
+  vitality: "Five habits done, led by Vitality. Plenty of energy left for tomorrow's march.",
+  wellness: "Five habits done, led by Wellness. Calm mind, steady hearth—well played.",
+};
 
 const ELEMENT_GLOW_CLASSES: Record<string, string> = {
   fire: "border-red-900/60 shadow-[0_0_20px_rgba(239,68,68,0.15)]",
@@ -47,6 +58,7 @@ export function MorningFocusCard({
   daysSinceLastRest,
   restingTodaySubmitting,
   onTakeHonestRestDay,
+  topVirtueToday,
 }: MorningFocusCardProps) {
   const endowedSteps = 1 + completedCount;
   const targetProgress = isRestDayToday
@@ -73,10 +85,11 @@ export function MorningFocusCard({
       desc: "Flamio tosses firecrackers in the air: 10 habits glowing hot! You're on a roll.",
     };
   } else if (completedCount >= 5) {
+    const virtueKey = (topVirtueToday || "").toLowerCase();
     tier = {
       title: "Great start (5/5 target!)",
       icon: <Target className="w-4 h-4 text-amber-300" />,
-      desc: "Spirit Sprite bursts into golden sparkles: 5 habits done! Today's sweet spot achieved.",
+      desc: VIRTUE_CLIMAX_LINES[virtueKey] || "Five habits done! Today's sweet spot is achieved and the hearth is lit.",
     };
   }
 
@@ -117,7 +130,7 @@ export function MorningFocusCard({
           let streakTitle = "Streak";
 
           if (streakDays >= 10) {
-            badgeClass = "bg-cyan-950/60 border-cyan-400/40 text-cyan-300 shadow-[0_0_12px_rgba(34,211,238,0.5)] animate-pulse";
+            badgeClass = "bg-cyan-950/60 border-cyan-400/40 text-cyan-300 shadow-[0_0_12px_rgba(34,211,238,0.4)]";
             flameClass = "text-cyan-400 drop-shadow-[0_0_4px_rgba(34,211,238,0.6)]";
             streakTitle = "Celestial streak";
           } else if (streakDays >= 4) {
@@ -180,8 +193,8 @@ export function MorningFocusCard({
       {/* Active partner creature */}
       {!activePartner ? (
         <div className="p-4 rounded-xl bg-zinc-900/60 border border-amber-900/30 flex items-center gap-3 relative z-10 my-2">
-          <div className="w-12 h-12 rounded-full bg-zinc-950 border border-amber-500/30 flex items-center justify-center text-xl shrink-0">
-            🐾
+          <div className="w-12 h-12 rounded-full bg-zinc-950 border border-amber-500/30 flex items-center justify-center shrink-0">
+            <Sparkles className="w-5 h-5 text-amber-300" />
           </div>
           <div className="flex-1">
             <h4 className="text-xs font-bold text-zinc-300">No companion assigned</h4>
@@ -289,19 +302,36 @@ export function MorningFocusCard({
         </div>
 
         {tier && (
-          <div className="p-3 rounded-xl border border-amber-500/40 bg-gradient-to-r from-amber-950/60 to-zinc-900 text-amber-200 flex items-start justify-between gap-3 text-xs">
-            <div className="flex items-start gap-2.5 min-w-0">
-              <div className="w-8 h-8 rounded-lg bg-amber-500/15 border border-amber-500/30 flex items-center justify-center shrink-0 mt-0.5">
-                {tier.icon}
+          <div className="p-3 rounded-xl border border-amber-500/40 bg-gradient-to-r from-amber-950/60 to-zinc-900 text-amber-200 flex flex-col gap-2.5 text-xs">
+            <div className="flex items-start justify-between gap-3">
+              <div className="flex items-start gap-2.5 min-w-0">
+                <div className="w-8 h-8 rounded-lg bg-amber-500/15 border border-amber-500/30 flex items-center justify-center shrink-0 mt-0.5">
+                  {tier.icon}
+                </div>
+                <div className="min-w-0">
+                  <h5 className="font-bold text-xs text-white">{tier.title}</h5>
+                  <p className="text-[11px] text-zinc-300 leading-snug mt-0.5">{tier.desc}</p>
+                </div>
               </div>
-              <div className="min-w-0">
-                <h5 className="font-bold text-xs text-white">{tier.title}</h5>
-                <p className="text-[11px] text-zinc-300 leading-snug line-clamp-2 mt-0.5">{tier.desc}</p>
-              </div>
+              <span className="px-2 py-0.5 bg-black/40 rounded-full text-[10px] font-mono tabular-nums shrink-0 mt-0.5">
+                {completedCount} done
+              </span>
             </div>
-            <span className="px-2 py-0.5 bg-black/40 rounded-full text-[10px] font-mono tabular-nums shrink-0 mt-0.5">
-              {completedCount} done
-            </span>
+            {/* Unified daily world impact summary */}
+            <div className="grid grid-cols-3 gap-1.5 pt-1 border-t border-amber-500/20 text-[10px] font-mono text-zinc-200">
+              <span className="inline-flex items-center justify-center gap-1 rounded-md bg-zinc-950/70 border border-amber-900/40 px-1.5 py-1 truncate">
+                <Flame className="w-3 h-3 text-orange-400 shrink-0" />
+                <span className="truncate">Egg warmed</span>
+              </span>
+              <span className="inline-flex items-center justify-center gap-1 rounded-md bg-zinc-950/70 border border-amber-900/40 px-1.5 py-1 truncate">
+                <Wind className="w-3 h-3 text-sky-300 shrink-0" />
+                <span className="truncate">Ether +{completedCount}</span>
+              </span>
+              <span className="inline-flex items-center justify-center gap-1 rounded-md bg-zinc-950/70 border border-amber-900/40 px-1.5 py-1 truncate">
+                <Swords className="w-3 h-3 text-amber-300 shrink-0" />
+                <span className="truncate">Titan struck</span>
+              </span>
+            </div>
           </div>
         )}
       </div>

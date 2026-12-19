@@ -11,6 +11,7 @@ import Link from "next/link"
 import { Users, UserPlus, Mail, Shield, Sword, Swords, Scroll, Trophy, Target, Star, Crown, Zap, Heart, Book, Hammer, Coins, Gift, HelpCircle, UserCheck, Flame, Dices } from "lucide-react"
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { FellowshipTableCard } from "@/components/social/FellowshipTableCard"
 import { Progress } from "@/components/ui/progress"
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
@@ -612,6 +613,9 @@ export default function AlliesPage() {
 
                     {/* MY FRIENDS TAB */}
                     <TabsContent value="allies" className="space-y-6">
+                        {/* Opt-in Fellowship Table for solo builders */}
+                        <FellowshipTableCard />
+
                         {/* 1. TOP BENTO SECTION: Active Friend Circle (Full Width Carousel) */}
                         <Card className="border border-amber-900/40 bg-zinc-950/80 backdrop-blur-sm rounded-2xl shadow-xl overflow-hidden">
                             <CardHeader className="pb-3 border-b border-amber-950/30 bg-gradient-to-r from-amber-950/20 via-zinc-950/40 to-transparent">
