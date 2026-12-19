@@ -50,6 +50,7 @@ import { gainExperience } from '@/lib/experience-manager';
 import { updateCharacterStats, getCharacterStats, fetchFreshCharacterStats } from '@/lib/character-stats-service';
 import { MedievalErrorBoundary } from '@/components/medieval-error-boundary';
 import { KINGDOM_TILES } from '@/lib/kingdom-tiles';
+import { calculateEscalatingTileCost } from '@/lib/economy-scaling';
 import { formatFoodDisplayName } from '@/stores/citizensStore';
 import {
   saveKingdomGrid,
@@ -1666,7 +1667,8 @@ export function KingdomClient() {
 
     // 1. Handle Gold Purchase
     if (method === 'gold') {
-      const cost = tile.cost || 0;
+      const ownedCount = kingdomTileInventory.reduce((sum, t) => sum + Math.max(0, t.quantity || 0), 0);
+      const cost = calculateEscalatingTileCost(tile.cost || 0, ownedCount);
       try {
         const response = await fetch('/api/kingdom/buy-tile', {
           method: 'POST',

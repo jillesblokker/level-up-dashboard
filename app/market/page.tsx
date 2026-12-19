@@ -27,6 +27,10 @@ const ApothecaModal = dynamic(
   () => import('@/components/kingdom/apotheca-modal').then((mod) => mod.ApothecaModal),
   { ssr: false }
 )
+const RoyalMintCard = dynamic(
+  () => import('@/components/economy/RoyalMintCard').then((mod) => mod.RoyalMintCard),
+  { ssr: false }
+)
 import { formatGold, cn } from "@/lib/utils"
 import { CollectibleRune } from "@/components/runes/collectible-rune"
 import { getOwnedPacks, saveOwnedPack, OwnedPack } from "@/lib/owned-packs-service"
@@ -866,6 +870,9 @@ export default function MarketPage() {
                 </div>
               </div>
             </div>
+
+            {/* Silkroad-style Royal Mint: Globally serialized #1–10 ultra-rare relics */}
+            <RoyalMintCard />
 
             {/* BENTO ROW 1 — Owned Packs & Mystic Chests */}
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">

@@ -1346,6 +1346,27 @@ export default function DungeonPage() {
             }).catch(() => {});
           }
 
+          // Roll 0.5% chance for a globally serialized #1–10 Royal Mint ultra-rare relic on Floor 10+ bosses
+          if (run.currentRoom >= 10) {
+            fetchWithAuth('/api/economy/royal-mint', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ action: 'roll_boss_drop', floor: run.currentRoom }),
+            })
+              .then((res) => (res.ok ? res.json() : null))
+              .then((raw) => {
+                if (!raw) return;
+                const mintRes = unwrapApiResponse<any>(raw);
+                if (mintRes?.dropped && mintRes?.relic) {
+                  toast({
+                    title: `Royal Mint drop! #${mintRes.serialNumber}/${mintRes.maxEdition}`,
+                    description: `You claimed ${mintRes.relic.name} (#${mintRes.serialNumber} of ${mintRes.maxEdition} in the world)!`,
+                  });
+                }
+              })
+              .catch(() => {});
+          }
+
           setBossDualDrop({
             blueprint: rollBlueprint ? bp : null,
             isDuplicate,

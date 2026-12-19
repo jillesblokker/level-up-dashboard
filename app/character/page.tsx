@@ -55,6 +55,7 @@ import { PaperdollEquipmentGrid, getEquippedGearStats } from '@/components/chara
 import { SwordStaffOrbCard, SwordStaffSectionHeader } from '@/components/ui/sword-staff-orb-card'
 import { getUserPreference, setUserPreference } from '@/lib/user-preferences-manager'
 import { AscensionPrestigeCard } from '@/components/character/AscensionPrestigeCard'
+import { EquipmentTemperCard } from '@/components/character/EquipmentTemperCard'
 import { getPrestigeData } from '@/lib/level-utils'
 import { DRAGON_BREEDS, DragonBreedId } from '@/lib/dragon-hatchery'
 import { WhelpSprite } from '@/components/dragon-hatchery-visual'
@@ -1193,6 +1194,9 @@ export default function CharacterPage() {
               />
             </div>
           </div>
+
+          {/* Blacksmith Astral Tempering (+1 to +9 Silkroad enhancement sink) */}
+          <EquipmentTemperCard />
 
           {/* BENTO ROW 2 — Blessings, Altar & Empowerments */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch min-w-0 w-full">

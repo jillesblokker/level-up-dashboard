@@ -12,6 +12,7 @@ import { cn } from "@/lib/utils"
 import { toast } from "sonner"
 import { Tile, TileType, InventoryItem } from "@/types/core-interfaces"
 import { spendGold } from "@/lib/gold-manager"
+import { calculateEscalatingTileCost } from "@/lib/economy-scaling"
 import { useState, useEffect, useMemo } from "react"
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
@@ -353,11 +354,17 @@ export function TileInventory({ tiles, selectedTile, onSelectTile, onUpdateTiles
     };
   }, [tiles, onUpdateTiles, user?.id]);
 
+  const totalOwnedTiles = useMemo(
+    () => tiles.reduce((sum, t) => sum + Math.max(0, t.quantity || 0), 0),
+    [tiles]
+  );
+
   const handleBuyTile = async (tile: Tile, e: React.MouseEvent) => {
     e.stopPropagation()
 
     const quantity = buyQuantities[tile.type] || 1
-    const totalCost = (tile.cost || 0) * quantity
+    const unitCost = calculateEscalatingTileCost(tile.cost || 0, totalOwnedTiles)
+    const totalCost = unitCost * quantity
 
     try {
       const success = await spendGold(totalCost, `purchase-${quantity}-${tile.name || tile.type}-tiles`);
@@ -650,7 +657,7 @@ export function TileInventory({ tiles, selectedTile, onSelectTile, onUpdateTiles
                                 <div className="p-4 bg-background/95 flex-1 flex flex-col">
                                   <div className="capitalize font-semibold text-sm mb-1">{tile.name}</div>
                                   <div className="text-xs text-muted-foreground text-center">
-                                    <span className="text-amber-500 font-medium">{tile.cost ?? 0} gold</span>
+                                    <span className="text-amber-500 font-medium">{calculateEscalatingTileCost(tile.cost ?? 0, totalOwnedTiles).toLocaleString()} gold</span>
                                     {(tile.cost ?? 0) > 0 && (
                                       <div className="text-xs text-zinc-500 mt-1">
                                         {(tile.cost ?? 0) <= 50 ? 'Budget' : (tile.cost ?? 0) <= 150 ? 'Standard' : (tile.cost ?? 0) <= 300 ? 'Premium' : 'Luxury'}
@@ -800,7 +807,7 @@ export function TileInventory({ tiles, selectedTile, onSelectTile, onUpdateTiles
                                     <div className="capitalize font-serif font-bold text-sm text-zinc-100 mb-1">{tile.name}</div>
                                     <div className="text-xs text-center mb-3">
                                       <span className="inline-flex items-center justify-center gap-1 px-2.5 py-1 rounded-full bg-zinc-950 border border-amber-500/40 text-amber-300 font-bold font-mono text-xs shadow-sm">
-                                        🪙 {tile.cost ?? 0} Gold
+                                        {calculateEscalatingTileCost(tile.cost ?? 0, totalOwnedTiles).toLocaleString()} gold
                                       </span>
                                     </div>
                                   </div>
