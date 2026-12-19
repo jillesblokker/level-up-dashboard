@@ -61,7 +61,7 @@ const SheetContent = React.forwardRef<React.ElementRef<typeof SheetPrimitive.Con
         {children}
         <SheetPrimitive.Title className="sr-only">Sheet</SheetPrimitive.Title>
         <SheetPrimitive.Description className="sr-only">Sheet panel content</SheetPrimitive.Description>
-        <SheetPrimitive.Close className="absolute right-4 top-[max(1rem,env(safe-area-inset-top))] rounded-sm opacity-70 ring-offset-background transition-opacity hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:pointer-events-none data-[state=open]:bg-secondary">
+        <SheetPrimitive.Close className="absolute right-4 top-[calc(env(safe-area-inset-top,0px)+1.25rem)] z-50 flex h-10 w-10 items-center justify-center rounded-full bg-zinc-900/80 border border-amber-700/30 text-zinc-200 opacity-90 ring-offset-background transition-all hover:opacity-100 hover:bg-amber-950/60 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:pointer-events-none">
           <X className="h-4 w-4" />
           <span className="sr-only">Close</span>
         </SheetPrimitive.Close>

@@ -36,10 +36,9 @@ export function PackOpeningModal({ packData, ownedPackId, onClose, onClaimed }: 
 
   const winnerCard = cards.find((c: any) => c.isWinnerCard) || cards[0];
   const winnerCount = cards.filter((c: any) => revealedIds.has(c.id) && c.isWinnerCard).length;
-  const allScratched = revealedIds.size >= totalCards;
-  const isWon = winnerCount >= 3 || allScratched;
+  const allScratched = totalCards > 0 && revealedIds.size >= totalCards;
 
-  // Track revealed pairs so 2/3 matching cards glow with pure visual tension
+  // Track revealed counts so 2/3 matching cards glow and any 3-of-a-kind reliably wins
   const revealedCountsByKey: Record<string, number> = {};
   for (const card of cards) {
     if (revealedIds.has(card.id)) {
@@ -47,6 +46,8 @@ export function PackOpeningModal({ packData, ownedPackId, onClose, onClaimed }: 
       revealedCountsByKey[key] = (revealedCountsByKey[key] || 0) + 1;
     }
   }
+  const hasThreeMatching = Object.values(revealedCountsByKey).some(count => count >= 3);
+  const isWon = winnerCount >= 3 || hasThreeMatching || allScratched;
 
   // Responsively default to 3x3 grid on desktop and single card carousel on mobile
   useEffect(() => {
@@ -122,18 +123,28 @@ export function PackOpeningModal({ packData, ownedPackId, onClose, onClaimed }: 
   const handleReveal = useCallback((cardId: string) => {
     setRevealedIds(prev => {
       const next = new Set(prev).add(cardId);
+
+      // In single view on mobile, advance to the next unscratched card (wrapping if earlier ones were skipped)
+      if (viewMode === 'single' && next.size < totalCards) {
+        setTimeout(() => {
+          setActiveCardIndex(curr => {
+            for (let offset = 1; offset <= totalCards; offset++) {
+              const candidateIdx = (curr + offset) % totalCards;
+              const candidate = cards[candidateIdx];
+              if (candidate && !next.has(candidate.id)) {
+                return candidateIdx;
+              }
+            }
+            return curr;
+          });
+        }, 700);
+      }
+
       return next;
     });
 
     hapticLight();
-
-    // In single view on mobile, advance to next unscratched card after 1 second so player sees the revealed card
-    if (viewMode === 'single') {
-      setTimeout(() => {
-        setActiveCardIndex(prev => (prev < totalCards - 1 ? prev + 1 : prev));
-      }, 1000);
-    }
-  }, [totalCards, viewMode]);
+  }, [cards, totalCards, viewMode]);
 
   const handleScratchAll = () => {
     hapticMedium();
@@ -148,12 +159,12 @@ export function PackOpeningModal({ packData, ownedPackId, onClose, onClaimed }: 
   const winnerCreatureName = winnerCard ? getMythicName(winnerCard.number, winnerCard.variantIndex) : 'Mythic card';
 
   return (
-    <div className="fixed inset-0 z-[999999] flex flex-col justify-between bg-zinc-950 px-3 py-2 sm:px-5 sm:py-3 overflow-hidden select-none min-h-dvh h-dvh max-h-dvh pt-[max(0.5rem,env(safe-area-inset-top))] pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+    <div className="fixed inset-0 z-[999999] flex flex-col justify-between bg-zinc-950 px-3 sm:px-5 overflow-hidden select-none min-h-dvh h-dvh max-h-dvh pt-[calc(env(safe-area-inset-top,0px)+1rem)] pb-[calc(env(safe-area-inset-bottom,0px)+1rem)]">
       {/* Background Radial Glow */}
       <div className="absolute inset-0 bg-radial from-amber-500/15 via-transparent to-transparent blur-3xl pointer-events-none" />
 
-      {/* Minimal Top Utility Bar — maximum room for cards */}
-      <div className="w-full max-w-4xl mx-auto flex items-center justify-between gap-2 z-20 shrink-0 h-9">
+      {/* Minimal Top Utility Bar — clear of iOS Dynamic Island & notch */}
+      <div className="w-full max-w-4xl mx-auto flex items-center justify-between gap-2 z-20 shrink-0 min-h-[42px]">
         <div className="flex items-center gap-2">
           <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-950/50 border border-amber-500/30 text-[11px] font-mono tabular-nums font-bold text-amber-300">
             <Sparkles className="w-3.5 h-3.5 text-amber-400" />

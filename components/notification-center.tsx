@@ -347,9 +347,9 @@ export function NotificationCenter({ children }: NotificationCenterProps = {}) {
       </SheetTrigger>
       <SheetContent side="right" aria-label="notification-center-sidepanel" className="w-[95vw] md:w-[420px] !bg-[#0c0907] border-l border-amber-700/35 !p-0 !gap-0 flex flex-col h-full overflow-hidden shadow-2xl" aria-modal="true">
         {/* Medieval Dispatch Header */}
-        <div className="relative p-5 pt-[max(1.5rem,env(safe-area-inset-top))] pt-safe border-b border-amber-800/35 bg-gradient-to-b from-[#1c140d] via-[#130e09] to-[#0e0a07] shrink-0">
+        <div className="relative px-5 pb-4 pt-[calc(env(safe-area-inset-top,0px)+1.25rem)] border-b border-amber-800/35 bg-gradient-to-b from-[#1c140d] via-[#130e09] to-[#0e0a07] shrink-0">
           <div className="flex flex-col gap-3.5">
-            <div className="flex items-center justify-between gap-3 pr-7">
+            <div className="flex items-center justify-between gap-3 pr-12">
               <div className="flex items-center gap-3 min-w-0">
                 <MedievalOrbIcon color="gold" size="sm">
                   <ScrollText className="w-4 h-4 text-amber-100" />
@@ -372,12 +372,12 @@ export function NotificationCenter({ children }: NotificationCenterProps = {}) {
             </div>
 
             {(unreadCount > 0 || allNotifications.length > 0) && (
-              <div className="flex items-center justify-between gap-2 pt-1 border-t border-amber-900/25">
+              <div className="flex items-center justify-between gap-2 pt-2 border-t border-amber-900/25">
                 {unreadCount > 0 ? (
                   <button
                     type="button"
                     onClick={handleMarkAllRead}
-                    className="inline-flex items-center gap-1.5 text-xs font-medium text-amber-300 hover:text-amber-200 px-2.5 py-1.5 rounded-lg bg-amber-950/40 hover:bg-amber-900/40 border border-amber-500/25 transition-colors"
+                    className="inline-flex items-center gap-1.5 text-xs font-medium text-amber-300 hover:text-amber-200 px-3 min-h-[38px] rounded-lg bg-amber-950/40 hover:bg-amber-900/40 border border-amber-500/25 transition-colors"
                   >
                     <CheckCheck className="w-3.5 h-3.5" />
                     <span>Mark all read</span>
@@ -390,7 +390,7 @@ export function NotificationCenter({ children }: NotificationCenterProps = {}) {
                   <button
                     type="button"
                     onClick={handleDeleteAll}
-                    className="inline-flex items-center gap-1.5 text-xs font-medium text-zinc-400 hover:text-red-300 px-2.5 py-1.5 rounded-lg hover:bg-red-950/30 transition-colors"
+                    className="inline-flex items-center gap-1.5 text-xs font-medium text-zinc-400 hover:text-red-300 px-3 min-h-[38px] rounded-lg hover:bg-red-950/30 transition-colors"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
                     <span>Clear all</span>
@@ -1069,13 +1069,10 @@ function NotificationItem({
       className={cn(
         "p-3.5 rounded-xl border relative transition-all duration-200",
         !notification.read
-          ? "bg-gradient-to-br from-amber-950/35 via-[#15100c] to-zinc-950 border-amber-500/30 shadow-sm"
+          ? "bg-gradient-to-br from-amber-950/35 via-[#15100c] to-zinc-950 border-amber-500/35 shadow-sm"
           : "bg-[#120e0a]/85 border-amber-900/20 opacity-80 hover:opacity-100"
       )}
     >
-      {!notification.read && (
-        <div className="absolute left-0 top-3 bottom-3 w-0.5 rounded-full bg-amber-400" />
-      )}
       <div className="flex items-start gap-3">
         <div className={cn("w-9 h-9 rounded-xl border flex items-center justify-center shrink-0 mt-0.5", crest.box)}>
           {crest.icon}

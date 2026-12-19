@@ -28,14 +28,13 @@ interface ScratchCardProps {
 // leaving 10% tolerance for missed edge or corner pixels
 const AUTO_CLEAR_THRESHOLD = 0.90;
 
-const calculateScratchedPercentage = (ctx: CanvasRenderingContext2D, width: number, height: number): number => {
+const calculateScratchedPercentage = (ctx: CanvasRenderingContext2D, pixelWidth: number, pixelHeight: number): number => {
   try {
-    const dpr = typeof window !== 'undefined' ? (window.devicePixelRatio || 1) : 1;
-    const w = Math.floor(width * dpr);
-    const h = Math.floor(height * dpr);
+    const w = Math.floor(pixelWidth);
+    const h = Math.floor(pixelHeight);
     if (w <= 0 || h <= 0) return 0;
     
-    // Sample a uniform grid of 24x36 (864 points) across the canvas for instant execution (<0.2ms)
+    // Sample a uniform grid of 24x36 (864 points) across the exact backing canvas
     const sampleStepX = Math.max(2, Math.floor(w / 24));
     const sampleStepY = Math.max(2, Math.floor(h / 36));
     
@@ -185,12 +184,13 @@ export function ScratchCard({ cardData, isRevealed, onReveal, isWinner, isPairMa
       height = fullscreen ? 440 : 270;
     }
 
-    const dpr = window.devicePixelRatio || 1;
-    canvas.width = width * dpr;
-    canvas.height = height * dpr;
+    // Cap DPR at 2 so iOS Safari never hits high-res getImageData limits or rounding bugs
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.max(1, Math.round(width * dpr));
+    canvas.height = Math.max(1, Math.round(height * dpr));
     canvas.style.width = `${width}px`;
     canvas.style.height = `${height}px`;
-    ctx.scale(dpr, dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
     if (revealed || isRevealed) {
       ctx.clearRect(0, 0, width, height);
@@ -200,12 +200,13 @@ export function ScratchCard({ cardData, isRevealed, onReveal, isWinner, isPairMa
     fillCoating(ctx, width, height);
 
     // Sizing brush for satisfying scratching (keeping 90% threshold intact)
-    const brushRadius = Math.max(16, Math.min(width, height) * (fullscreen ? 0.105 : 0.14));
+    const brushRadius = Math.max(18, Math.min(width, height) * (fullscreen ? 0.115 : 0.145));
 
     const getPointerPos = (e: MouseEvent | TouchEvent) => {
       const rect = canvas.getBoundingClientRect();
-      const clientX = 'touches' in e ? (e.touches[0]?.clientX ?? 0) : (e as MouseEvent).clientX;
-      const clientY = 'touches' in e ? (e.touches[0]?.clientY ?? 0) : (e as MouseEvent).clientY;
+      const touch = 'touches' in e ? (e.touches[0] ?? e.changedTouches?.[0]) : null;
+      const clientX = touch ? touch.clientX : (e as MouseEvent).clientX;
+      const clientY = touch ? touch.clientY : (e as MouseEvent).clientY;
       return {
         x: clientX - rect.left,
         y: clientY - rect.top
@@ -213,15 +214,17 @@ export function ScratchCard({ cardData, isRevealed, onReveal, isWinner, isPairMa
     };
 
     let moveCounter = 0;
+    let hasScratched = false;
 
     const checkRevealProgress = () => {
-      const ratio = calculateScratchedPercentage(ctx, width, height);
+      const ratio = calculateScratchedPercentage(ctx, canvas.width, canvas.height);
       if (ratio >= AUTO_CLEAR_THRESHOLD) {
         setRevealed(true);
       }
     };
 
     const scratch = (e: MouseEvent | TouchEvent) => {
+      hasScratched = true;
       const currentPoint = getPointerPos(e);
       if (!lastPoint.current) lastPoint.current = currentPoint;
 
@@ -255,6 +258,7 @@ export function ScratchCard({ cardData, isRevealed, onReveal, isWinner, isPairMa
 
     const handlePointerDown = (e: MouseEvent | TouchEvent) => {
       if (revealed || isRevealed) return;
+      if ('touches' in e && e.cancelable) e.preventDefault();
       isPointerDown.current = true;
       lastPoint.current = getPointerPos(e);
       scratch(e);
@@ -273,25 +277,21 @@ export function ScratchCard({ cardData, isRevealed, onReveal, isWinner, isPairMa
       checkRevealProgress();
     };
 
-    // Handle container resize
+    // Guard against mobile Safari address-bar resize wiping a partially scratched canvas
     const handleResize = () => {
-      if (!container || !canvas) return;
+      if (!container || !canvas || hasScratched || revealed || isRevealed) return;
       const rect = container.getBoundingClientRect();
-      if (rect.width > 0 && rect.height > 0) {
+      if (rect.width > 0 && rect.height > 0 && Math.abs(rect.width - width) > 12) {
         width = rect.width;
         height = rect.height;
-        canvas.width = width * dpr;
-        canvas.height = height * dpr;
+        canvas.width = Math.max(1, Math.round(width * dpr));
+        canvas.height = Math.max(1, Math.round(height * dpr));
         canvas.style.width = `${width}px`;
         canvas.style.height = `${height}px`;
         const newCtx = canvas.getContext('2d', { willReadFrequently: true });
         if (newCtx) {
-          newCtx.scale(dpr, dpr);
-          if (!revealed && !isRevealed) {
-            fillCoating(newCtx, width, height);
-          } else {
-            newCtx.clearRect(0, 0, width, height);
-          }
+          newCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          fillCoating(newCtx, width, height);
         }
       }
     };
@@ -307,6 +307,7 @@ export function ScratchCard({ cardData, isRevealed, onReveal, isWinner, isPairMa
     canvas.addEventListener('touchstart', handlePointerDown, { passive: false });
     canvas.addEventListener('touchmove', handlePointerMove, { passive: false });
     window.addEventListener('touchend', handlePointerUp);
+    window.addEventListener('touchcancel', handlePointerUp);
 
     return () => {
       window.removeEventListener('resize', handleResize);
@@ -317,6 +318,7 @@ export function ScratchCard({ cardData, isRevealed, onReveal, isWinner, isPairMa
       canvas.removeEventListener('touchstart', handlePointerDown);
       canvas.removeEventListener('touchmove', handlePointerMove);
       window.removeEventListener('touchend', handlePointerUp);
+      window.removeEventListener('touchcancel', handlePointerUp);
     };
   }, [revealed, isRevealed, fullscreen]);
 
