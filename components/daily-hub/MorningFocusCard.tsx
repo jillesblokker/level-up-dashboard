@@ -1,12 +1,14 @@
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
 import Link from "next/link";
 import NextImage from "next/image";
-import { AlertTriangle, Crown, Flame, Leaf, Shield, Snowflake, Sparkles, Star, Swords, Target, Wind, Zap } from "lucide-react";
+import { AlertTriangle, Crown, Flame, Leaf, RefreshCw, Shield, Snowflake, Sparkles, Star, Swords, Target, Wind, Zap } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { MedievalOrbIcon } from "@/components/ui/medieval-orb-icon";
 import { cn } from "@/lib/utils";
+import { KingdomSeason, resolveKingdomSeason } from "@/lib/kingdom-seasons";
+import { getCompanionLine } from "@/lib/companion-voice";
 
 interface PartnerCitizen {
   id: string;
@@ -27,6 +29,8 @@ interface MorningFocusCardProps {
   restingTodaySubmitting: boolean;
   onTakeHonestRestDay: () => void;
   topVirtueToday?: string | undefined;
+  season?: KingdomSeason | undefined;
+  collectableTaxesCount?: number | undefined;
 }
 
 const VIRTUE_CLIMAX_LINES: Record<string, string> = {
@@ -59,7 +63,25 @@ export function MorningFocusCard({
   restingTodaySubmitting,
   onTakeHonestRestDay,
   topVirtueToday,
+  season,
+  collectableTaxesCount,
 }: MorningFocusCardProps) {
+  const [speechOffset, setSpeechOffset] = useState(0);
+  const activeSeason = season ?? resolveKingdomSeason(
+    typeof window !== "undefined" ? localStorage.getItem("active-seasonal-event-override") : null
+  );
+  const companionLine = getCompanionLine({
+    companionName: activePartner?.name,
+    companionType: activePartner?.type,
+    season: activeSeason,
+    completedCount,
+    streakDays,
+    isAtRisk,
+    isRestDayToday,
+    collectableTaxesCount,
+    topVirtueToday,
+    variantOffset: speechOffset,
+  });
   const endowedSteps = 1 + completedCount;
   const targetProgress = isRestDayToday
     ? 100
@@ -237,6 +259,21 @@ export function MorningFocusCard({
               <div className="h-1.5 w-full bg-zinc-950 rounded-full overflow-hidden">
                 <div className="h-full bg-gradient-to-r from-amber-600 to-yellow-400 transition-all duration-700" style={{ width: `${bondProgress}%` }} />
               </div>
+            </div>
+            {/* Living Companion Dispatch (reacts to season, time, streak, taxes & virtues) */}
+            <div className="flex items-start justify-between gap-2 rounded-lg bg-zinc-900/60 border border-amber-900/30 px-2.5 py-2">
+              <p className="text-[11px] text-zinc-300 italic leading-snug">
+                &ldquo;{companionLine}&rdquo;
+              </p>
+              <button
+                type="button"
+                onClick={() => setSpeechOffset((n) => n + 1)}
+                title="Hear another remark"
+                aria-label="Hear another companion remark"
+                className="text-zinc-500 hover:text-amber-300 p-0.5 rounded transition-colors shrink-0 mt-0.5"
+              >
+                <RefreshCw className="w-3 h-3" />
+              </button>
             </div>
           </div>
         );

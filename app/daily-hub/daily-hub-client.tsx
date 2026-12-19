@@ -772,6 +772,11 @@ export function DailyHubClient() {
                         restingTodaySubmitting={restingTodaySubmitting}
                         onTakeHonestRestDay={handleTakeHonestRestDay}
                         topVirtueToday={topVirtueToday}
+                        collectableTaxesCount={
+                            typeof window !== 'undefined'
+                                ? parseInt(localStorage.getItem('kingdom_collectable_taxes_count') || '0', 10) || 0
+                                : 0
+                        }
                     />
 
                     {/* Bento Tile 1B: Core realm momentum & stats */}
@@ -951,265 +956,265 @@ export function DailyHubClient() {
                 {/* TAB 1: TODAY — Habits-first calm morning view */}
                 {hubTab === 'today' && (
                     <div className="space-y-6">
-                {/* BENTO ROW 2 — Habit execution & active perks */}
-                <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
-                    {/* Bento Tile 2A: Favorite quests */}
-                    <div id="favorites-section" className="lg:col-span-7 flex flex-col gap-4 rounded-2xl bg-zinc-950/95 border border-amber-900/40 p-5 shadow-2xl">
-                        <div>
-                            <div className="flex items-center justify-between mb-4">
-                                <div className="flex items-center gap-2.5">
-                                    <span className="text-2xl">⚡</span>
-                                    <div>
-                                        <h3 className="text-lg font-bold text-amber-400 font-medieval tracking-wide">Favorite quests</h3>
-                                        <p className="text-xs text-zinc-400">Your core daily priority quests</p>
+                        {/* BENTO ROW 2 — Habit execution & active perks */}
+                        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+                            {/* Bento Tile 2A: Favorite quests */}
+                            <div id="favorites-section" className="lg:col-span-7 flex flex-col gap-4 rounded-2xl bg-zinc-950/95 border border-amber-900/40 p-5 shadow-2xl">
+                                <div>
+                                    <div className="flex items-center justify-between mb-4">
+                                        <div className="flex items-center gap-2.5">
+                                            <span className="text-2xl">⚡</span>
+                                            <div>
+                                                <h3 className="text-lg font-bold text-amber-400 font-medieval tracking-wide">Favorite quests</h3>
+                                                <p className="text-xs text-zinc-400">Your core daily priority quests</p>
+                                            </div>
+                                        </div>
+                                        <Link href="/quests">
+                                            <Button variant="ghost" size="sm" className="text-amber-400 hover:text-amber-300 hover:bg-amber-950/30 text-xs gap-1">
+                                                View all <ArrowRight className="w-3.5 h-3.5" />
+                                            </Button>
+                                        </Link>
                                     </div>
+
+                                    {rival && (
+                                        <div className="mb-4 bg-zinc-900/60 border border-purple-900/40 rounded-xl p-3 flex items-center justify-between text-xs">
+                                            <div className="flex items-center gap-2">
+                                                <span className="text-base">👑</span>
+                                                <span className="text-zinc-300">
+                                                    Your rival <strong className="text-purple-400">{rival.displayName}</strong> is only <strong className="text-yellow-400">{rival.xpDifference} XP</strong> ahead.
+                                                </span>
+                                            </div>
+                                            <span className="text-[10px] text-purple-300/80 font-bold tracking-wide bg-purple-950/40 px-2 py-0.5 rounded border border-purple-900/30 shrink-0">
+                                                Close the gap!
+                                            </span>
+                                        </div>
+                                    )}
+
+                                    {favoritedQuests.length === 0 ? (
+                                        <div className="rounded-xl border border-dashed border-amber-900/30 p-8 flex flex-col items-center justify-center text-center">
+                                            <ScrollText className="w-10 h-10 text-amber-700/60 mb-3" />
+                                            <h4 className="text-sm font-bold text-amber-400 mb-1">No favorited habits yet</h4>
+                                            <p className="text-xs text-zinc-400 max-w-sm mb-4">
+                                                Favorite habits on your quest board to track and complete them here every morning.
+                                            </p>
+                                            <Link href="/quests">
+                                                <Button size="sm" className="bg-amber-600 hover:bg-amber-500 text-zinc-950 font-bold text-xs rounded-xl">
+                                                    Pick favorite quests
+                                                </Button>
+                                            </Link>
+                                        </div>
+                                    ) : (
+                                        <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+                                            {favoritedQuests.map((quest, index) => (
+                                                <motion.div
+                                                    key={quest.id}
+                                                    initial={{ opacity: 0, y: 15 }}
+                                                    animate={{ opacity: 1, y: 0 }}
+                                                    transition={{ delay: 0.05 * index }}
+                                                >
+                                                    <QuestCard
+                                                        title={quest.name}
+                                                        description={quest.description}
+                                                        category={quest.category}
+                                                        difficulty={quest.difficulty}
+                                                        progress={quest.completed ? 1 : 0}
+                                                        maxProgress={1}
+                                                        reward={{
+                                                            experience: quest.xpReward || 0,
+                                                            gold: quest.goldReward || 0
+                                                        }}
+                                                        status={quest.completed ? 'completed' : 'not-started'}
+                                                        kindlingText={getQuestKindling(kindlingMap, quest.id, quest.name)}
+                                                        onComplete={() => handleCompleteQuest(quest, 'full')}
+                                                        onKindlingComplete={() => handleCompleteQuest(quest, 'kindling')}
+                                                        onClick={() => router.push('/quests')}
+                                                    />
+                                                </motion.div>
+                                            ))}
+                                        </div>
+                                    )}
                                 </div>
-                                <Link href="/quests">
-                                    <Button variant="ghost" size="sm" className="text-amber-400 hover:text-amber-300 hover:bg-amber-950/30 text-xs gap-1">
-                                        View all <ArrowRight className="w-3.5 h-3.5" />
-                                    </Button>
-                                </Link>
                             </div>
 
-                            {rival && (
-                                <div className="mb-4 bg-zinc-900/60 border border-purple-900/40 rounded-xl p-3 flex items-center justify-between text-xs">
-                                    <div className="flex items-center gap-2">
-                                        <span className="text-base">👑</span>
-                                        <span className="text-zinc-300">
-                                            Your rival <strong className="text-purple-400">{rival.displayName}</strong> is only <strong className="text-yellow-400">{rival.xpDifference} XP</strong> ahead.
-                                        </span>
-                                    </div>
-                                    <span className="text-[10px] text-purple-300/80 font-bold tracking-wide bg-purple-950/40 px-2 py-0.5 rounded border border-purple-900/30 shrink-0">
-                                        Close the gap!
-                                    </span>
-                                </div>
-                            )}
-
-                            {favoritedQuests.length === 0 ? (
-                                <div className="rounded-xl border border-dashed border-amber-900/30 p-8 flex flex-col items-center justify-center text-center">
-                                    <ScrollText className="w-10 h-10 text-amber-700/60 mb-3" />
-                                    <h4 className="text-sm font-bold text-amber-400 mb-1">No favorited habits yet</h4>
-                                    <p className="text-xs text-zinc-400 max-w-sm mb-4">
-                                        Favorite habits on your quest board to track and complete them here every morning.
-                                    </p>
-                                    <Link href="/quests">
-                                        <Button size="sm" className="bg-amber-600 hover:bg-amber-500 text-zinc-950 font-bold text-xs rounded-xl">
-                                            Pick favorite quests
-                                        </Button>
-                                    </Link>
-                                </div>
-                            ) : (
-                                <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
-                                    {favoritedQuests.map((quest, index) => (
-                                        <motion.div
-                                            key={quest.id}
-                                            initial={{ opacity: 0, y: 15 }}
-                                            animate={{ opacity: 1, y: 0 }}
-                                            transition={{ delay: 0.05 * index }}
-                                        >
-                                            <QuestCard
-                                                title={quest.name}
-                                                description={quest.description}
-                                                category={quest.category}
-                                                difficulty={quest.difficulty}
-                                                progress={quest.completed ? 1 : 0}
-                                                maxProgress={1}
-                                                reward={{
-                                                    experience: quest.xpReward || 0,
-                                                    gold: quest.goldReward || 0
-                                                }}
-                                                status={quest.completed ? 'completed' : 'not-started'}
-                                                kindlingText={getQuestKindling(kindlingMap, quest.id, quest.name)}
-                                                onComplete={() => handleCompleteQuest(quest, 'full')}
-                                                onKindlingComplete={() => handleCompleteQuest(quest, 'kindling')}
-                                                onClick={() => router.push('/quests')}
-                                            />
-                                        </motion.div>
-                                    ))}
-                                </div>
-                            )}
-                        </div>
-                    </div>
-
-                    {/* Bento Tile 2B: Active buffs & Alliance daily oath */}
-                    <div className="lg:col-span-5 flex flex-col gap-4">
-                        {/* Active Buffs Card */}
-                        <Card className="bg-[#0e1217]/95 border border-amber-900/40 shadow-xl rounded-2xl flex flex-col flex-1">
-                            <CardHeader className="pb-3 pt-4 px-5 border-b border-white/5">
-                                <div className="flex items-center justify-between">
-                                    <CardTitle className="text-base font-serif font-bold text-amber-300 flex items-center gap-2">
-                                        <Sparkles className="w-4 h-4 text-amber-400" />
-                                        <span>Active buffs & draughts</span>
-                                    </CardTitle>
-                                    <Badge variant="outline" className={cn("text-[10px] font-mono px-2 py-0.5", activePerks.length > 0 ? "border-emerald-500/40 text-emerald-400 bg-emerald-950/40" : "border-amber-500/30 text-amber-400/80 bg-amber-950/20")}>
-                                        {activePerks.length} active
-                                    </Badge>
-                                </div>
-                                <CardDescription className="text-zinc-400 text-xs">
-                                    Temporary passive bonuses currently active
-                                </CardDescription>
-                            </CardHeader>
-                            <CardContent className="p-5 space-y-4 flex flex-col flex-1">
-                                {/* Alchemical station banner */}
-                                <div className="relative overflow-hidden rounded-xl border border-amber-500/20 bg-gradient-to-r from-amber-950/30 via-zinc-900/60 to-zinc-950 p-3.5 flex items-center gap-3.5 shadow-sm">
-                                    <div className="w-10 h-10 rounded-xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-xl shrink-0 shadow-inner">
-                                        <span>⚗️</span>
-                                    </div>
-                                    <div className="min-w-0 flex-1">
-                                        <div className="flex items-center gap-2">
-                                            <span className="font-bold text-xs text-amber-200 font-serif">Apothecary station</span>
-                                            <span className="text-[10px] text-zinc-400 font-mono">• Daily elixirs</span>
+                            {/* Bento Tile 2B: Active buffs & Alliance daily oath */}
+                            <div className="lg:col-span-5 flex flex-col gap-4">
+                                {/* Active Buffs Card */}
+                                <Card className="bg-[#0e1217]/95 border border-amber-900/40 shadow-xl rounded-2xl flex flex-col flex-1">
+                                    <CardHeader className="pb-3 pt-4 px-5 border-b border-white/5">
+                                        <div className="flex items-center justify-between">
+                                            <CardTitle className="text-base font-serif font-bold text-amber-300 flex items-center gap-2">
+                                                <Sparkles className="w-4 h-4 text-amber-400" />
+                                                <span>Active buffs & draughts</span>
+                                            </CardTitle>
+                                            <Badge variant="outline" className={cn("text-[10px] font-mono px-2 py-0.5", activePerks.length > 0 ? "border-emerald-500/40 text-emerald-400 bg-emerald-950/40" : "border-amber-500/30 text-amber-400/80 bg-amber-950/20")}>
+                                                {activePerks.length} active
+                                            </Badge>
                                         </div>
-                                        <p className="text-[11px] text-zinc-400 leading-snug font-sans mt-0.5">
-                                            {activePerks.length === 0
-                                                ? "Quaff an elixir below to infuse your daily quests and dungeon battles with temporary passive boosts."
-                                                : "Active alchemical infusions are empowering your quests and combat performance."}
-                                        </p>
-                                    </div>
-                                </div>
-
-                                {/* Active Perks List (if any active) */}
-                                {activePerks.length > 0 && (
-                                    <div className="space-y-2 pt-1">
-                                        <div className="flex items-center justify-between text-[11px] font-mono text-amber-300 tracking-wide font-bold">
-                                            <span>Active infusions</span>
-                                            <span className="text-zinc-400">{activePerks.length} running</span>
+                                        <CardDescription className="text-zinc-400 text-xs">
+                                            Temporary passive bonuses currently active
+                                        </CardDescription>
+                                    </CardHeader>
+                                    <CardContent className="p-5 space-y-4 flex flex-col flex-1">
+                                        {/* Alchemical station banner */}
+                                        <div className="relative overflow-hidden rounded-xl border border-amber-500/20 bg-gradient-to-r from-amber-950/30 via-zinc-900/60 to-zinc-950 p-3.5 flex items-center gap-3.5 shadow-sm">
+                                            <div className="w-10 h-10 rounded-xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-xl shrink-0 shadow-inner">
+                                                <span>⚗️</span>
+                                            </div>
+                                            <div className="min-w-0 flex-1">
+                                                <div className="flex items-center gap-2">
+                                                    <span className="font-bold text-xs text-amber-200 font-serif">Apothecary station</span>
+                                                    <span className="text-[10px] text-zinc-400 font-mono">• Daily elixirs</span>
+                                                </div>
+                                                <p className="text-[11px] text-zinc-400 leading-snug font-sans mt-0.5">
+                                                    {activePerks.length === 0
+                                                        ? "Quaff an elixir below to infuse your daily quests and dungeon battles with temporary passive boosts."
+                                                        : "Active alchemical infusions are empowering your quests and combat performance."}
+                                                </p>
+                                            </div>
                                         </div>
-                                        {Array.isArray(activePerks) && activePerks.map((perk, index) => {
-                                            const totalDuration = perk.created_at ? (new Date(perk.expires_at).getTime() - new Date(perk.created_at).getTime()) : (24 * 60 * 60 * 1000);
-                                            const remaining = new Date(perk.expires_at).getTime() - Date.now();
-                                            const progress = Math.max(0, Math.min(100, (remaining / totalDuration) * 100));
 
-                                            return (
-                                                <div key={perk.id || index} className="p-2.5 bg-zinc-900/90 rounded-xl border border-amber-500/30 flex flex-col gap-2 shadow-sm">
-                                                    <div className="flex items-center justify-between gap-2">
-                                                        <div className="flex items-center gap-2.5 min-w-0">
-                                                            <span className="text-lg">🧪</span>
-                                                            <div className="min-w-0">
-                                                                <h5 className="font-bold text-xs text-white font-sans normal-case truncate">{perk.perk_name}</h5>
-                                                                <p className="text-[10px] text-zinc-400 font-sans truncate">{perk.effect}</p>
+                                        {/* Active Perks List (if any active) */}
+                                        {activePerks.length > 0 && (
+                                            <div className="space-y-2 pt-1">
+                                                <div className="flex items-center justify-between text-[11px] font-mono text-amber-300 tracking-wide font-bold">
+                                                    <span>Active infusions</span>
+                                                    <span className="text-zinc-400">{activePerks.length} running</span>
+                                                </div>
+                                                {Array.isArray(activePerks) && activePerks.map((perk, index) => {
+                                                    const totalDuration = perk.created_at ? (new Date(perk.expires_at).getTime() - new Date(perk.created_at).getTime()) : (24 * 60 * 60 * 1000);
+                                                    const remaining = new Date(perk.expires_at).getTime() - Date.now();
+                                                    const progress = Math.max(0, Math.min(100, (remaining / totalDuration) * 100));
+
+                                                    return (
+                                                        <div key={perk.id || index} className="p-2.5 bg-zinc-900/90 rounded-xl border border-amber-500/30 flex flex-col gap-2 shadow-sm">
+                                                            <div className="flex items-center justify-between gap-2">
+                                                                <div className="flex items-center gap-2.5 min-w-0">
+                                                                    <span className="text-lg">🧪</span>
+                                                                    <div className="min-w-0">
+                                                                        <h5 className="font-bold text-xs text-white font-sans normal-case truncate">{perk.perk_name}</h5>
+                                                                        <p className="text-[10px] text-zinc-400 font-sans truncate">{perk.effect}</p>
+                                                                    </div>
+                                                                </div>
+                                                                <div className="flex items-center gap-1 text-[10px] font-mono font-bold text-amber-300 bg-amber-950/60 border border-amber-500/30 px-2 py-0.5 rounded-full shrink-0">
+                                                                    <Clock className="w-3 h-3" />
+                                                                    <span>{getPerkTimeRemaining(perk.expires_at)}</span>
+                                                                </div>
+                                                            </div>
+                                                            <div className="h-1 w-full bg-zinc-950 rounded-full overflow-hidden border border-white/5">
+                                                                <div className="h-full bg-gradient-to-r from-amber-600 to-amber-400 transition-all duration-1000" style={{ width: `${progress}%` }} />
                                                             </div>
                                                         </div>
-                                                        <div className="flex items-center gap-1 text-[10px] font-mono font-bold text-amber-300 bg-amber-950/60 border border-amber-500/30 px-2 py-0.5 rounded-full shrink-0">
-                                                            <Clock className="w-3 h-3" />
-                                                            <span>{getPerkTimeRemaining(perk.expires_at)}</span>
-                                                        </div>
-                                                    </div>
-                                                    <div className="h-1 w-full bg-zinc-950 rounded-full overflow-hidden border border-white/5">
-                                                        <div className="h-full bg-gradient-to-r from-amber-600 to-amber-400 transition-all duration-1000" style={{ width: `${progress}%` }} />
-                                                    </div>
-                                                </div>
-                                            );
-                                        })}
-                                    </div>
-                                )}
-
-                                {/* Available Draughts list */}
-                                <div className="flex-1 flex flex-col space-y-2.5 pt-1">
-                                    <div className="flex items-center justify-between text-[11px] text-zinc-400 font-sans">
-                                        <span className="font-bold text-zinc-300 tracking-wide font-mono text-[10px]">
-                                            {activePerks.length === 0 ? "Possible enhancements" : "Additional draughts"}
-                                        </span>
-                                        <span className="text-[10px] text-zinc-500 font-mono">Tap to activate</span>
-                                    </div>
-
-                                    <div className="grid grid-cols-1 min-[420px]:grid-cols-2 gap-3 flex-1 auto-rows-fr">
-                                        {POSSIBLE_BUFFS.map(buff => (
-                                            <div
-                                                key={buff.id}
-                                                className={cn(
-                                                    "p-3.5 rounded-xl border flex flex-col justify-between gap-3 h-full transition-all shadow-sm",
-                                                    buff.theme?.bg || "bg-zinc-900/80",
-                                                    buff.theme?.border || "border-zinc-800/80 hover:border-amber-500/40"
-                                                )}
-                                            >
-                                                <div className="space-y-2.5">
-                                                    <div className="flex items-start justify-between gap-2">
-                                                        <div className={cn(
-                                                            "w-10 h-10 rounded-xl flex items-center justify-center text-lg shrink-0 border",
-                                                            buff.theme?.iconBg || "bg-amber-950/40 border-amber-900/30"
-                                                        )}>
-                                                            {buff.icon}
-                                                        </div>
-                                                        <span className={cn(
-                                                            "text-[10px] font-mono px-2 py-0.5 rounded-md border shrink-0",
-                                                            buff.theme?.badge || "bg-zinc-900 text-zinc-400 border-zinc-700"
-                                                        )}>
-                                                            {buff.durationHours}h
-                                                        </span>
-                                                    </div>
-                                                    <div>
-                                                        <h5 className="font-bold text-xs text-white font-serif normal-case leading-snug">{buff.name}</h5>
-                                                        <p className="text-[11px] text-zinc-300 font-sans leading-snug mt-1">
-                                                            {buff.effect}
-                                                        </p>
-                                                    </div>
-                                                </div>
-                                                <Button
-                                                    size="sm"
-                                                    onClick={() => handleActivateBuff(buff)}
-                                                    disabled={activatingBuffId === buff.id}
-                                                    className="w-full h-9 text-xs font-sans font-bold normal-case rounded-lg bg-amber-500/20 text-amber-200 border border-amber-500/40 hover:bg-amber-500/30 hover:text-amber-100 active:scale-95 transition-all shadow-sm mt-auto"
-                                                >
-                                                    {activatingBuffId === buff.id ? "Activating..." : "Activate"}
-                                                </Button>
+                                                    );
+                                                })}
                                             </div>
-                                        ))}
-                                    </div>
-                                </div>
+                                        )}
 
-                                <div className="mt-auto pt-3 border-t border-white/5 flex items-center justify-between text-[11px] font-sans">
-                                    <span className="text-zinc-500">Need rare reagents?</span>
-                                    <Link href="/market" className="text-amber-400 hover:text-amber-300 font-medium flex items-center gap-1 transition-colors">
-                                        Grand Apotheca <ArrowRight className="w-3 h-3" />
-                                    </Link>
-                                </div>
-                            </CardContent>
-                        </Card>
+                                        {/* Available Draughts list */}
+                                        <div className="flex-1 flex flex-col space-y-2.5 pt-1">
+                                            <div className="flex items-center justify-between text-[11px] text-zinc-400 font-sans">
+                                                <span className="font-bold text-zinc-300 tracking-wide font-mono text-[10px]">
+                                                    {activePerks.length === 0 ? "Possible enhancements" : "Additional draughts"}
+                                                </span>
+                                                <span className="text-[10px] text-zinc-500 font-mono">Tap to activate</span>
+                                            </div>
 
-                        {/* Alliance Daily Oath Widget */}
-                        <AllianceDailyOathWidget />
-                    </div>
-                </div>
+                                            <div className="grid grid-cols-1 min-[420px]:grid-cols-2 gap-3 flex-1 auto-rows-fr">
+                                                {POSSIBLE_BUFFS.map(buff => (
+                                                    <div
+                                                        key={buff.id}
+                                                        className={cn(
+                                                            "p-3.5 rounded-xl border flex flex-col justify-between gap-3 h-full transition-all shadow-sm",
+                                                            buff.theme?.bg || "bg-zinc-900/80",
+                                                            buff.theme?.border || "border-zinc-800/80 hover:border-amber-500/40"
+                                                        )}
+                                                    >
+                                                        <div className="space-y-2.5">
+                                                            <div className="flex items-start justify-between gap-2">
+                                                                <div className={cn(
+                                                                    "w-10 h-10 rounded-xl flex items-center justify-center text-lg shrink-0 border",
+                                                                    buff.theme?.iconBg || "bg-amber-950/40 border-amber-900/30"
+                                                                )}>
+                                                                    {buff.icon}
+                                                                </div>
+                                                                <span className={cn(
+                                                                    "text-[10px] font-mono px-2 py-0.5 rounded-md border shrink-0",
+                                                                    buff.theme?.badge || "bg-zinc-900 text-zinc-400 border-zinc-700"
+                                                                )}>
+                                                                    {buff.durationHours}h
+                                                                </span>
+                                                            </div>
+                                                            <div>
+                                                                <h5 className="font-bold text-xs text-white font-serif normal-case leading-snug">{buff.name}</h5>
+                                                                <p className="text-[11px] text-zinc-300 font-sans leading-snug mt-1">
+                                                                    {buff.effect}
+                                                                </p>
+                                                            </div>
+                                                        </div>
+                                                        <Button
+                                                            size="sm"
+                                                            onClick={() => handleActivateBuff(buff)}
+                                                            disabled={activatingBuffId === buff.id}
+                                                            className="w-full h-9 text-xs font-sans font-bold normal-case rounded-lg bg-amber-500/20 text-amber-200 border border-amber-500/40 hover:bg-amber-500/30 hover:text-amber-100 active:scale-95 transition-all shadow-sm mt-auto"
+                                                        >
+                                                            {activatingBuffId === buff.id ? "Activating..." : "Activate"}
+                                                        </Button>
+                                                    </div>
+                                                ))}
+                                            </div>
+                                        </div>
 
-                {/* Royal Scribe's Weekly Pattern Note (dismissible) */}
-                <ScribePatternCard note={scribeNote} />
+                                        <div className="mt-auto pt-3 border-t border-white/5 flex items-center justify-between text-[11px] font-sans">
+                                            <span className="text-zinc-500">Need rare reagents?</span>
+                                            <Link href="/market" className="text-amber-400 hover:text-amber-300 font-medium flex items-center gap-1 transition-colors">
+                                                Grand Apotheca <ArrowRight className="w-3 h-3" />
+                                            </Link>
+                                        </div>
+                                    </CardContent>
+                                </Card>
 
-                {/* Weekly Challenges */}
-                <WeeklyChallengesCard quests={favoritedQuests} weeklyGoldEarned={Math.max(weeklyGoldEarned, completedQuestIds.size * 15)} />
+                                {/* Alliance Daily Oath Widget */}
+                                <AllianceDailyOathWidget />
+                            </div>
+                        </div>
 
-                {/* Quick actions */}
-                <motion.div
-                    initial={{ opacity: 0, y: 15 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.4 }}
-                    className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4"
-                >
-                    <Link href="/quests" className="block">
-                        <Button variant="outline" className="w-full h-auto py-4 md:py-5 flex flex-col items-center gap-2 bg-zinc-950 border-amber-900/30 hover:bg-amber-950/30 hover:border-amber-700/50 transition-all group active:scale-95">
-                            <ScrollText className="w-6 h-6 text-amber-500 group-hover:scale-110 transition-transform" />
-                            <span className="text-amber-200 group-hover:text-white font-serif">{TEXT_CONTENT.dailyHub.actions.questBoard}</span>
-                        </Button>
-                    </Link>
-                    <Link href="/kingdom" className="block">
-                        <Button className="w-full h-auto py-4 md:py-5 flex flex-col items-center gap-2 btn-primary-cta transition-all group active:scale-95">
-                            <Crown className="w-6 h-6 text-amber-200 group-hover:scale-110 transition-transform" />
-                            <span className="font-serif">{TEXT_CONTENT.dailyHub.actions.kingdom}</span>
-                        </Button>
-                    </Link>
-                    <Link href="/realm" className="block">
-                        <Button variant="outline" className="w-full h-auto py-4 md:py-5 flex flex-col items-center gap-2 bg-zinc-950 border-amber-900/30 hover:bg-amber-950/30 hover:border-amber-700/50 transition-all group active:scale-95">
-                            <Map className="w-6 h-6 text-blue-500 group-hover:scale-110 transition-transform" />
-                            <span className="text-blue-200 group-hover:text-white font-serif">{TEXT_CONTENT.dailyHub.actions.realm}</span>
-                        </Button>
-                    </Link>
-                    <Link href="/quests?new=true" className="block">
-                        <Button variant="outline" className="w-full h-auto py-4 md:py-5 flex flex-col items-center gap-2 bg-zinc-950 border-amber-900/30 hover:bg-amber-950/30 hover:border-amber-700/50 transition-all group active:scale-95">
-                            <Plus className="w-6 h-6 text-purple-500 group-hover:scale-110 transition-transform" />
-                            <span className="text-purple-200 group-hover:text-white font-serif">{TEXT_CONTENT.dailyHub.actions.newQuest}</span>
-                        </Button>
-                    </Link>
-                </motion.div>
+                        {/* Royal Scribe's Weekly Pattern Note (dismissible) */}
+                        <ScribePatternCard note={scribeNote} />
+
+                        {/* Weekly Challenges */}
+                        <WeeklyChallengesCard quests={favoritedQuests} weeklyGoldEarned={Math.max(weeklyGoldEarned, completedQuestIds.size * 15)} />
+
+                        {/* Quick actions */}
+                        <motion.div
+                            initial={{ opacity: 0, y: 15 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            transition={{ duration: 0.4 }}
+                            className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4"
+                        >
+                            <Link href="/quests" className="block">
+                                <Button variant="outline" className="w-full h-auto py-4 md:py-5 flex flex-col items-center gap-2 bg-zinc-950 border-amber-900/30 hover:bg-amber-950/30 hover:border-amber-700/50 transition-all group active:scale-95">
+                                    <ScrollText className="w-6 h-6 text-amber-500 group-hover:scale-110 transition-transform" />
+                                    <span className="text-amber-200 group-hover:text-white font-serif">{TEXT_CONTENT.dailyHub.actions.questBoard}</span>
+                                </Button>
+                            </Link>
+                            <Link href="/kingdom" className="block">
+                                <Button className="w-full h-auto py-4 md:py-5 flex flex-col items-center gap-2 btn-primary-cta transition-all group active:scale-95">
+                                    <Crown className="w-6 h-6 text-amber-200 group-hover:scale-110 transition-transform" />
+                                    <span className="font-serif">{TEXT_CONTENT.dailyHub.actions.kingdom}</span>
+                                </Button>
+                            </Link>
+                            <Link href="/realm" className="block">
+                                <Button variant="outline" className="w-full h-auto py-4 md:py-5 flex flex-col items-center gap-2 bg-zinc-950 border-amber-900/30 hover:bg-amber-950/30 hover:border-amber-700/50 transition-all group active:scale-95">
+                                    <Map className="w-6 h-6 text-blue-500 group-hover:scale-110 transition-transform" />
+                                    <span className="text-blue-200 group-hover:text-white font-serif">{TEXT_CONTENT.dailyHub.actions.realm}</span>
+                                </Button>
+                            </Link>
+                            <Link href="/quests?new=true" className="block">
+                                <Button variant="outline" className="w-full h-auto py-4 md:py-5 flex flex-col items-center gap-2 bg-zinc-950 border-amber-900/30 hover:bg-amber-950/30 hover:border-amber-700/50 transition-all group active:scale-95">
+                                    <Plus className="w-6 h-6 text-purple-500 group-hover:scale-110 transition-transform" />
+                                    <span className="text-purple-200 group-hover:text-white font-serif">{TEXT_CONTENT.dailyHub.actions.newQuest}</span>
+                                </Button>
+                            </Link>
+                        </motion.div>
                     </div>
                 )}
 
