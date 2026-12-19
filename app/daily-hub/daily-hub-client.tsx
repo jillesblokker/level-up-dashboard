@@ -729,7 +729,7 @@ export function DailyHubClient() {
             {/* Header Section with CTA */}
             <HeaderSection
                 title={getTimeBasedGreeting()}
-                subtitle="Build habits daily to grow your kingdom!"
+                subtitle="The quiet hearth of Valoreth, where each morning's small habits push back the fog of The Unfinished."
                 imageSrc="/images/headers/daily-hub-hero.webp"
                 defaultBgColor="bg-gradient-to-b from-amber-900/40 to-black"
                 className="h-[300px] md:h-[400px]"

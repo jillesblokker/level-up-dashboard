@@ -34,7 +34,7 @@ export const TEXT_CONTENT = {
     social: {
         header: {
             title: "Tavern",
-            subtitle: "Wooly Sheep and Happy Penguin welcome you by the tavern hearth: grab a seat and challenge your allies!",
+            subtitle: "A warm lantern at the edge of the kingdom, where fellow builders gather to share streaks, friendly dares, and House Cup honors.",
             guide: {
                 title: "Tavern",
                 subtitle: "The social heart of the realm",
@@ -1097,7 +1097,7 @@ export const TEXT_CONTENT = {
         header: {
             title: "Welcome, {name}!",
             defaultName: "Hero",
-            subtitle: "Your daily adventure awaits. Complete quests, maintain your streak, and grow your kingdom.",
+            subtitle: "The quiet hearth of Valoreth, where each morning's small habits push back the fog of The Unfinished.",
             cta: "Enter your kingdom"
         },
         stats: {
@@ -1150,7 +1150,7 @@ export const TEXT_CONTENT = {
     questBoard: {
         header: {
             title: "Quest board",
-            subtitle: "Happy Penguin slides in, adjusts an imaginary cravat, and presents today's ledger: 'Do consider ticking a few off before tea, sovereign.'",
+            subtitle: "The sovereign's daily ledger—every completed habit distills fresh Ether for the kingdom, the airships, and the frontier beyond.",
             guide: {
                 title: "Quests",
                 subtitle: "The foundation of your progression",
@@ -1496,7 +1496,7 @@ export const TEXT_CONTENT = {
     market: {
         header: {
             title: "Market",
-            subtitle: "Reddy minotaur gestures to his colorful crates: 'Freshly cut tiles, clean waterways, and rare landmarks for your realm!'",
+            subtitle: "Where airship cargo, rare blueprints, and Royal Mint relics change hands along the cobbled trading square.",
             back: "Back to Kingdom",
             checkout: "Checkout ({count})"
         },
@@ -1610,7 +1610,7 @@ export const TEXT_CONTENT = {
     inventory: {
         header: {
             title: "Inventory",
-            subtitle: "Manage your collected items, equipment, and resources"
+            subtitle: "The royal armory and vault—forged steel, tempered seals, and the companions who march beside you.",
         },
         ui: {
             yourItems: "Your Items",
@@ -1648,7 +1648,7 @@ export const TEXT_CONTENT = {
         header: {
             title: "Ancient Dungeon",
             titleDefault: "Adventure",
-            subtitle: "Explore the depths and find treasure",
+            subtitle: "Beneath the keep lie Necrion's sealed vaults—dark halls guarded by ancient titans and rich with alchemy reagents.",
             subtitleDefault: "Face your challenges",
             return: "Return to Map"
         },
@@ -1756,7 +1756,7 @@ export const TEXT_CONTENT = {
         },
         header: {
             title: "Realm",
-            subtitle: "Enter the wild frontiers. Explore landmarks, daily encounters, and world events!",
+            subtitle: "Beyond the castle walls lie the untamed meadows of Valoreth—yours to chart, bridge, and shape into a living frontier.",
             envoyTitle: "Friend's realm",
             envoySubtitle: "Observing a fellow pioneer's journey",
             envoyMode: "ENVOY MODE",

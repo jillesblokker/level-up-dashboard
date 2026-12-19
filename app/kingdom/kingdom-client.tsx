@@ -1801,7 +1801,7 @@ export function KingdomClient() {
 
       <HeaderSection
         title={isVisiting ? `${allyProfile?.display_name || 'Friend'}'s Kingdom` : "Kingdom"}
-        subtitle={isVisiting ? `${allyProfile ? getCurrentTitle(allyProfile.level).name : 'Squire'} • Level ${allyProfile?.level || 1}` : `${getCurrentTitle(playerLevel).name} • Level ${playerLevel}. Buldour heaves a granite slab: 'Place your tiles, gather gold taxes, and let's make this fortress unshakeable!'`}
+        subtitle={isVisiting ? `${allyProfile ? getCurrentTitle(allyProfile.level).name : 'Squire'} • Level ${allyProfile?.level || 1}` : `${getCurrentTitle(playerLevel).name} • Level ${playerLevel} — The walled heart of Thrivehaven, where steady daily work turns timber and stone into a lasting fortress.`}
         imageSrc={coverImage || "/images/headers/kingdom-header.webp"}
         canEdit={!!user?.id && !isVisiting}
         ctaButton={
