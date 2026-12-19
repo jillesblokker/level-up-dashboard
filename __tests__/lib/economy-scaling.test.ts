@@ -1,7 +1,9 @@
 import {
   calculateEscalatingTileCost,
   calculateRealmExpansionCost,
+  calculateTemperCombatBonus,
   getNextTemperConfig,
+  getPrestigeEndgameBonus,
   getTemperSealTitle,
   MAX_TEMPER_LEVEL,
 } from '@/lib/economy-scaling';
@@ -35,5 +37,29 @@ describe('Silkroad-inspired economy scaling & tempering math', () => {
     expect(withPity.effectiveSuccessRate).toBeGreaterThan(base.effectiveSuccessRate);
     expect(getNextTemperConfig(5, 20)!.effectiveSuccessRate).toBe(1);
     expect(getNextTemperConfig(MAX_TEMPER_LEVEL, 0)).toBeNull();
+  });
+
+  test('converts +1..+9 tempering slots into real Dungeon ATK/DEF bonuses', () => {
+    const bonus = calculateTemperCombatBonus({
+      weapon: { level: 6 },
+      shield: { level: 3 },
+      armor: { level: 3 },
+      mount: { level: 2 },
+      artifact: { level: 4 },
+    });
+    expect(bonus.atkPercent).toBeGreaterThan(0);
+    expect(bonus.defPercent).toBeGreaterThan(0);
+    expect(bonus.highestSeal).toBe('Seal of Moon');
+  });
+
+  test('grants permanent Prestige I-III bonuses starting at Level 100', () => {
+    expect(getPrestigeEndgameBonus(99).rank).toBe(0);
+    expect(getPrestigeEndgameBonus(100)).toEqual({
+      rank: 1,
+      etherBonusPercent: 5,
+      dungeonLootBonusPercent: 5,
+      combatBonusPercent: 3,
+    });
+    expect(getPrestigeEndgameBonus(150).rank).toBe(3);
   });
 });

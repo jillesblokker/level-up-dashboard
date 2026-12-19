@@ -8,7 +8,6 @@ import { Button } from "@/components/ui/button"
 import { useToast } from "@/components/ui/use-toast"
 import { Tile, TileType, Tile as TileInventoryItem } from '@/types/core-interfaces'
 import { MapGrid } from '../components/MapGrid'
-import { TileInventory } from '@/components/tile-inventory'
 import { Switch } from "@/components/ui/switch"
 import { useUser } from '@clerk/nextjs'
 import { useAuth } from '@clerk/nextjs'
@@ -22,8 +21,6 @@ import { useRouter, useSearchParams } from 'next/navigation'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog"
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription } from "@/components/ui/sheet"
-import { DungeonModal } from "@/components/dungeon-modal"
-import { RealmEventModal } from '@/components/realm-event-modal'
 import { gainGold } from '@/lib/gold-manager'
 import { gainExperience } from '@/lib/experience-manager'
 import { useCreatureStore } from '@/stores/creatureStore'
@@ -32,12 +29,15 @@ import { CollectibleRune } from '@/components/runes/collectible-rune'
 import { generateMysteryEvent, handleEventOutcome } from '@/lib/mystery-events'
 import { cn } from "@/lib/utils"
 import Image from 'next/image'
-import { AbbeyModal } from '@/components/kingdom/abbey-modal';
 import { setUserPreference } from "@/lib/user-preferences-manager"
-import { TravelingBardWidget } from "@/components/traveling-bard-modal"
-import { KingdomSummaryModal } from "@/components/kingdom-summary-modal";
 
 import dynamic from 'next/dynamic';
+const TileInventory = dynamic(() => import('@/components/tile-inventory').then(m => m.TileInventory), { ssr: false });
+const DungeonModal = dynamic(() => import('@/components/dungeon-modal').then(m => m.DungeonModal), { ssr: false });
+const RealmEventModal = dynamic(() => import('@/components/realm-event-modal').then(m => m.RealmEventModal), { ssr: false });
+const AbbeyModal = dynamic(() => import('@/components/kingdom/abbey-modal').then(m => m.AbbeyModal), { ssr: false });
+const TravelingBardWidget = dynamic(() => import('@/components/traveling-bard-modal').then(m => m.TravelingBardWidget), { ssr: false });
+const KingdomSummaryModal = dynamic(() => import('@/components/kingdom-summary-modal').then(m => m.KingdomSummaryModal), { ssr: false });
 import { getUserScopedItem, setUserScopedItem } from '@/lib/user-scoped-storage';
 import { getCharacterStats, updateCharacterStats, fetchFreshCharacterStats, addToCharacterStat } from '@/lib/character-stats-service';
 import { addToInventory } from '@/lib/inventory-manager';

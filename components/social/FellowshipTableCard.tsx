@@ -6,6 +6,8 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { fetchWithAuth } from "@/lib/fetchWithAuth";
 import { unwrapApiResponse } from "@/lib/api-response-unwrapper";
+import { playSFX, SOUNDS } from "@/lib/sound-manager";
+import { hapticMedium } from "@/lib/haptics";
 import { toast } from "sonner";
 
 type FellowshipCadence = "gentle" | "steady" | "ambitious";
@@ -112,6 +114,8 @@ export function FellowshipTableCard() {
         body: JSON.stringify({ action: "cheer", peerId: peer.id }),
       });
       if (res.ok) {
+        playSFX(SOUNDS.SUCCESS);
+        hapticMedium();
         toast.success(`Cheered ${peer.name} (+15 gold)`);
         setData((prev) =>
           prev

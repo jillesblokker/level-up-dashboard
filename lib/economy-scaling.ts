@@ -83,3 +83,62 @@ export function calculateRealmExpansionCost(expansionsPurchased: number, baseCos
   if (raw >= 10_000) return Math.round(raw / 500) * 500;
   return Math.round(raw / 50) * 50;
 }
+
+export const TEMPER_BONUS_STORAGE_KEY = 'thrivehaven_temper_combat_bonus';
+
+export interface TemperCombatBonus {
+  atkPercent: number;
+  defPercent: number;
+  totalLevels: number;
+  highestSeal: string | null;
+}
+
+/**
+ * Converts +1..+9 Blacksmith Tempering levels across all 5 RPG slots into
+ * real Dungeon ATK & DEF multipliers (up to +25% each) and highest Seal crest.
+ */
+export function calculateTemperCombatBonus(
+  slots: Partial<Record<EquipmentSlotId, { level: number }>> | null | undefined
+): TemperCombatBonus {
+  if (!slots) {
+    return { atkPercent: 0, defPercent: 0, totalLevels: 0, highestSeal: null };
+  }
+  const weapon = Math.max(0, Math.min(MAX_TEMPER_LEVEL, Number(slots.weapon?.level || 0)));
+  const shield = Math.max(0, Math.min(MAX_TEMPER_LEVEL, Number(slots.shield?.level || 0)));
+  const armor = Math.max(0, Math.min(MAX_TEMPER_LEVEL, Number(slots.armor?.level || 0)));
+  const mount = Math.max(0, Math.min(MAX_TEMPER_LEVEL, Number(slots.mount?.level || 0)));
+  const artifact = Math.max(0, Math.min(MAX_TEMPER_LEVEL, Number(slots.artifact?.level || 0)));
+
+  const totalLevels = weapon + shield + armor + mount + artifact;
+  const maxSlot = Math.max(weapon, shield, armor, mount, artifact);
+
+  // Weapon + Artifact + half of Mount feed ATK; Shield + Armor + half of Mount feed DEF
+  const atkPercent = Math.min(25, Math.round((weapon * 1.4 + artifact * 1.0 + mount * 0.5)));
+  const defPercent = Math.min(25, Math.round((shield * 1.4 + armor * 1.0 + mount * 0.5)));
+
+  return {
+    atkPercent,
+    defPercent,
+    totalLevels,
+    highestSeal: getTemperSealTitle(maxSlot),
+  };
+}
+
+export function getPrestigeEndgameBonus(level: number): {
+  rank: number;
+  etherBonusPercent: number;
+  dungeonLootBonusPercent: number;
+  combatBonusPercent: number;
+} {
+  const safeLevel = Math.max(1, Math.floor(level));
+  if (safeLevel < 100) {
+    return { rank: 0, etherBonusPercent: 0, dungeonLootBonusPercent: 0, combatBonusPercent: 0 };
+  }
+  const rank = Math.min(3, Math.floor((safeLevel - 100) / 25) + 1);
+  return {
+    rank,
+    etherBonusPercent: rank * 5,
+    dungeonLootBonusPercent: rank * 5,
+    combatBonusPercent: rank * 3,
+  };
+}

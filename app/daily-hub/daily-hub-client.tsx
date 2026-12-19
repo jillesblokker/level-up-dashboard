@@ -198,6 +198,21 @@ export function DailyHubClient() {
     // Citizens State
     const citizens = useCitizensStore(state => state.citizens);
     const loadCitizens = useCitizensStore(state => state.loadCitizens);
+    useEffect(() => {
+        if (stats.level <= 1) return;
+        const current = getCurrentChapter(stats.level);
+        try {
+            const key = 'thrivehaven_last_seen_chronicle_chapter';
+            const prevId = parseInt(localStorage.getItem(key) || '0', 10) || 0;
+            if (prevId > 0 && current.id > prevId) {
+                toast.success(`New Chronicle chapter unlocked: ${current.title}`);
+            }
+            if (current.id > prevId) {
+                localStorage.setItem(key, String(current.id));
+            }
+        } catch {}
+    }, [stats.level]);
+
     const citizensReadyCount = useMemo(() => citizens.filter(isHarvestReady).length, [citizens, timeState]);
 
     const onboardingState = useMemo(
@@ -758,6 +773,39 @@ export function DailyHubClient() {
                     />
                 )}
 
+                {/* Mobile 10-second Quick Check-In strip (only when uncompleted favorites exist) */}
+                {(() => {
+                    const pendingFavorites = favoritedQuests.filter((q) => !completedQuestIds.has(q.id)).slice(0, 3);
+                    if (pendingFavorites.length === 0) return null;
+                    return (
+                        <div className="md:hidden rounded-2xl bg-zinc-950/95 border border-amber-800/45 p-3.5 shadow-xl space-y-2.5">
+                            <div className="flex items-center justify-between">
+                                <span className="text-xs font-serif font-bold text-amber-300">
+                                    Quick check-in ({completedQuestIds.size}/5 today)
+                                </span>
+                                <Link href="/quests" className="text-[11px] text-amber-400 hover:text-amber-300">
+                                    All quests
+                                </Link>
+                            </div>
+                            <div className="flex flex-col gap-2">
+                                {pendingFavorites.map((q) => (
+                                    <button
+                                        key={q.id}
+                                        type="button"
+                                        onClick={() => handleCompleteQuest(q, 'full')}
+                                        className="w-full flex items-center justify-between gap-2 rounded-xl bg-zinc-900/90 hover:bg-amber-950/40 border border-amber-900/35 px-3 py-2.5 text-left transition-colors active:scale-[0.99]"
+                                    >
+                                        <span className="text-xs font-medium text-zinc-100 truncate">{q.name}</span>
+                                        <span className="text-[10px] font-mono text-emerald-300 bg-emerald-950/60 border border-emerald-700/40 px-2 py-0.5 rounded-md shrink-0">
+                                            Done
+                                        </span>
+                                    </button>
+                                ))}
+                            </div>
+                        </div>
+                    );
+                })()}
+
                 {/* BENTO ROW 1 — Expedition command & core momentum */}
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
                     {/* Bento Tile 1A: Hero companion & morning focus */}
@@ -1250,6 +1298,24 @@ export function DailyHubClient() {
                                 <ActiveTimersLedger />
                             </div>
                         </div>
+
+                        {(() => {
+                            const nextChap = getNextChapter(stats.level);
+                            if (!nextChap) return null;
+                            return (
+                                <div className="rounded-xl border border-amber-900/35 bg-zinc-950/85 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+                                    <div className="flex items-center gap-2 text-zinc-300 min-w-0">
+                                        <ScrollText className="w-4 h-4 text-amber-400 shrink-0" />
+                                        <span className="truncate">
+                                            Next Chronicle chapter at <strong className="text-amber-300">Level {nextChap.levelRequirement}</strong>: {nextChap.title}
+                                        </span>
+                                    </div>
+                                    <span className="text-[11px] font-mono text-zinc-400 shrink-0">
+                                        {Math.max(1, nextChap.levelRequirement - stats.level)} lvls to go
+                                    </span>
+                                </div>
+                            );
+                        })()}
 
                         <ChroniclesCard currentLevel={stats.level} />
 

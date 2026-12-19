@@ -9,9 +9,13 @@ import {
   EQUIPMENT_SLOTS,
   EquipmentSlotId,
   MAX_TEMPER_LEVEL,
+  TEMPER_BONUS_STORAGE_KEY,
+  calculateTemperCombatBonus,
   getNextTemperConfig,
   getTemperSealTitle,
 } from "@/lib/economy-scaling";
+import { playSFX, SOUNDS } from "@/lib/sound-manager";
+import { hapticMedium, hapticHeavy } from "@/lib/haptics";
 import { toast } from "sonner";
 
 interface SlotState {
@@ -44,6 +48,12 @@ export function EquipmentTemperCard() {
       if (unwrapped) {
         setSlots(unwrapped.slots);
         setGold(unwrapped.gold);
+        try {
+          localStorage.setItem(
+            TEMPER_BONUS_STORAGE_KEY,
+            JSON.stringify(calculateTemperCombatBonus(unwrapped.slots))
+          );
+        } catch {}
       }
     } catch {
       // Quiet fallback
@@ -70,11 +80,23 @@ export function EquipmentTemperCard() {
         return;
       }
       const result = unwrapApiResponse<any>(raw);
-      if (result?.slots) setSlots(result.slots);
+      if (result?.slots) {
+        setSlots(result.slots);
+        try {
+          localStorage.setItem(
+            TEMPER_BONUS_STORAGE_KEY,
+            JSON.stringify(calculateTemperCombatBonus(result.slots))
+          );
+        } catch {}
+      }
       if (typeof result?.remainingGold === "number") setGold(result.remainingGold);
       if (result?.succeeded) {
+        playSFX(SOUNDS.SUCCESS);
+        hapticHeavy();
         toast.success(result.message || "Tempering succeeded!");
       } else {
+        playSFX(SOUNDS.ERROR);
+        hapticMedium();
         toast.message(result?.message || "Item kept safely; forge luck increased.");
       }
       window.dispatchEvent(new Event("character-stats-update"));
@@ -96,6 +118,8 @@ export function EquipmentTemperCard() {
 
   if (!slots) return null;
 
+  const combatBonus = calculateTemperCombatBonus(slots);
+
   return (
     <div className="rounded-2xl border border-amber-800/45 bg-gradient-to-b from-zinc-950 via-zinc-950 to-amber-950/20 p-5 shadow-xl space-y-4">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
@@ -108,14 +132,21 @@ export function EquipmentTemperCard() {
               Blacksmith astral tempering
             </h3>
             <p className="text-xs text-zinc-400">
-              Temper slots from +1 to +9 for Seal of Star, Moon &amp; Sun crests. Items never break on miss—every miss builds forge luck.
+              Temper slots from +1 to +9 for real Dungeon ATK/DEF boosts and Seal crests. Items never break on miss.
             </p>
           </div>
         </div>
-        <span className="inline-flex items-center gap-1.5 text-xs font-mono text-amber-300 bg-amber-950/50 border border-amber-800/40 px-3 py-1 rounded-lg self-start sm:self-auto shrink-0">
-          <Coins className="w-3.5 h-3.5" />
-          {gold.toLocaleString()}g
-        </span>
+        <div className="flex items-center gap-2 self-start sm:self-auto shrink-0 flex-wrap">
+          {combatBonus.totalLevels > 0 && (
+            <span className="inline-flex items-center gap-1.5 text-xs font-mono text-emerald-300 bg-emerald-950/50 border border-emerald-700/40 px-2.5 py-1 rounded-lg">
+              Dungeon +{combatBonus.atkPercent}% ATK · +{combatBonus.defPercent}% DEF
+            </span>
+          )}
+          <span className="inline-flex items-center gap-1.5 text-xs font-mono text-amber-300 bg-amber-950/50 border border-amber-800/40 px-3 py-1 rounded-lg">
+            <Coins className="w-3.5 h-3.5" />
+            {gold.toLocaleString()}g
+          </span>
+        </div>
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">

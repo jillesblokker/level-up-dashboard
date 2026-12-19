@@ -4,8 +4,9 @@ import React from 'react';
 import { Card } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Sparkles, Award } from 'lucide-react';
+import { Sparkles, Award, Crown, Star, Lock, Gem } from 'lucide-react';
 import { getPrestigeData } from '@/lib/level-utils';
+import { getPrestigeEndgameBonus } from '@/lib/economy-scaling';
 import { toast } from '@/components/ui/use-toast';
 
 interface AscensionPrestigeCardProps {
@@ -13,8 +14,9 @@ interface AscensionPrestigeCardProps {
   experience: number;
 }
 
-export function AscensionPrestigeCard({ level, experience }: AscensionPrestigeCardProps) {
+export function AscensionPrestigeCard({ level }: AscensionPrestigeCardProps) {
   const prestige = getPrestigeData(level);
+  const endgameBonus = getPrestigeEndgameBonus(level);
 
   const handleAscensionCelebration = () => {
     if (typeof window !== 'undefined') {
@@ -39,12 +41,12 @@ export function AscensionPrestigeCard({ level, experience }: AscensionPrestigeCa
       {/* Header Row */}
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 relative z-10 w-full min-w-0">
         <div className="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1">
-          <div className={`w-10 h-10 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl flex items-center justify-center text-xl sm:text-2xl shrink-0 shadow-lg border ${
+          <div className={`w-10 h-10 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl flex items-center justify-center shrink-0 shadow-lg border ${
             prestige.isPrestige 
-              ? 'bg-gradient-to-br from-amber-500/20 via-purple-500/20 to-amber-500/20 border-amber-400 animate-pulse'
+              ? 'bg-gradient-to-br from-amber-500/20 via-purple-500/20 to-amber-500/20 border-amber-400'
               : 'bg-zinc-900/90 border-amber-500/30'
           }`}>
-            {prestige.isPrestige ? '👑' : '⭐'}
+            {prestige.isPrestige ? <Crown className="w-5 h-5 text-amber-300" /> : <Star className="w-5 h-5 text-amber-300" />}
           </div>
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap">
@@ -104,23 +106,25 @@ export function AscensionPrestigeCard({ level, experience }: AscensionPrestigeCa
       {/* Perks Breakdown / Tier Perks */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center text-xs font-serif relative z-10">
         <div className="p-2.5 rounded-xl bg-zinc-900/90 border border-amber-500/20">
-          <span className="text-[10px] text-zinc-400 block font-mono uppercase">Gold & EXP aura</span>
+          <span className="text-[10px] text-zinc-400 block font-mono">Gold &amp; EXP aura</span>
           <span className="text-amber-300 font-bold text-sm">{prestige.multiplierLabel}</span>
         </div>
         <div className="p-2.5 rounded-xl bg-zinc-900/90 border border-amber-500/20">
-          <span className="text-[10px] text-zinc-400 block font-mono uppercase">Avatar crest</span>
-          <span className="text-amber-300 font-bold text-sm">{prestige.isPrestige ? 'Prismatic' : 'Standard'}</span>
-        </div>
-        <div className="p-2.5 rounded-xl bg-zinc-900/90 border border-amber-500/20">
-          <span className="text-[10px] text-zinc-400 block font-mono uppercase">Floating island</span>
-          <span className={`font-bold text-xs ${prestige.rank >= 1 ? 'text-emerald-400' : 'text-zinc-500'}`}>
-            {prestige.rank >= 1 ? '✨ Unlocked' : '🔒 Prestige I'}
+          <span className="text-[10px] text-zinc-400 block font-mono">Ether &amp; loot</span>
+          <span className="text-amber-300 font-bold text-sm">
+            {endgameBonus.rank > 0 ? `+${endgameBonus.etherBonusPercent}% permanent` : '+5% at Lv 100'}
           </span>
         </div>
         <div className="p-2.5 rounded-xl bg-zinc-900/90 border border-amber-500/20">
-          <span className="text-[10px] text-zinc-400 block font-mono uppercase">Crystal cascade</span>
-          <span className={`font-bold text-xs ${prestige.rank >= 2 ? 'text-cyan-400' : 'text-zinc-500'}`}>
-            {prestige.rank >= 2 ? '💎 Unlocked' : '🔒 Prestige II'}
+          <span className="text-[10px] text-zinc-400 block font-mono">Floating island</span>
+          <span className={`font-bold text-xs inline-flex items-center justify-center gap-1 ${prestige.rank >= 1 ? 'text-emerald-400' : 'text-zinc-500'}`}>
+            {prestige.rank >= 1 ? <><Sparkles className="w-3 h-3" /> Unlocked</> : <><Lock className="w-3 h-3" /> Prestige I</>}
+          </span>
+        </div>
+        <div className="p-2.5 rounded-xl bg-zinc-900/90 border border-amber-500/20">
+          <span className="text-[10px] text-zinc-400 block font-mono">Crystal cascade</span>
+          <span className={`font-bold text-xs inline-flex items-center justify-center gap-1 ${prestige.rank >= 2 ? 'text-cyan-400' : 'text-zinc-500'}`}>
+            {prestige.rank >= 2 ? <><Gem className="w-3 h-3" /> Unlocked</> : <><Lock className="w-3 h-3" /> Prestige II</>}
           </span>
         </div>
       </div>

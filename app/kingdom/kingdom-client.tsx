@@ -519,6 +519,45 @@ export function KingdomClient() {
     }
     return 0;
   });
+  const [visitorGiftSent, setVisitorGiftSent] = useState(false);
+
+  const handleLeaveTravelerGift = async () => {
+    if (!isVisiting || visitorGiftSent) return;
+    const todayStr = new Date().toISOString().slice(0, 10);
+    const friendKey = allyProfile?.display_name || 'friend';
+    const storageKey = `thrivehaven_visitor_gifts_${todayStr}`;
+    try {
+      const sentList: string[] = JSON.parse(localStorage.getItem(storageKey) || '[]');
+      if (sentList.includes(friendKey)) {
+        setVisitorGiftSent(true);
+        toast({ title: "Gift already left", description: "You already left a traveler's gift here today." });
+        return;
+      }
+      if (sentList.length >= 3) {
+        toast({ title: "Daily gift limit reached", description: "You can leave up to 3 traveler's gifts per day." });
+        return;
+      }
+      localStorage.setItem(storageKey, JSON.stringify([...sentList, friendKey]));
+    } catch {}
+    setVisitorGiftSent(true);
+    try {
+      await fetch('/api/house-cup', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ category: 'honor', points: 5, source: 'traveler-visit-gift' }),
+      });
+      await fetch('/api/character-stats', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'add_gold', amount: 25, source: 'traveler-visit-gift' }),
+      }).catch(() => {});
+      window.dispatchEvent(new Event('character-stats-update'));
+    } catch {}
+    toast({
+      title: "Traveler's gift left!",
+      description: `You left a warm gift for ${allyProfile?.display_name || 'your ally'} and earned +25 gold & +5 Honor virtue.`,
+    });
+  };
 
   useEffect(() => {
     const handleCountUpdate = (e: Event) => {
@@ -1805,7 +1844,15 @@ export function KingdomClient() {
         imageSrc={coverImage || "/images/headers/kingdom-header.webp"}
         canEdit={!!user?.id && !isVisiting}
         ctaButton={
-          !isVisiting && collectableTaxesCount > 0 && (
+          isVisiting ? (
+            <Button
+              onClick={handleLeaveTravelerGift}
+              disabled={visitorGiftSent}
+              className="bg-amber-700 hover:bg-amber-600 text-amber-50 shadow-lg px-5 py-2.5 rounded-xl font-serif font-bold text-xs sm:text-sm"
+            >
+              {visitorGiftSent ? "Traveler's gift left" : "Leave traveler's gift (+25g · +5 Honor)"}
+            </Button>
+          ) : collectableTaxesCount > 0 ? (
             <Button
               onClick={() => {
                 setCollectableTaxesCount(0);
@@ -1829,7 +1876,7 @@ export function KingdomClient() {
                 className="text-amber-200 ml-1"
               />
             </Button>
-          )
+          ) : undefined
         }
         onImageUpload={async (file) => {
           const reader = new FileReader();

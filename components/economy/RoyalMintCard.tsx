@@ -7,6 +7,8 @@ import { Button } from "@/components/ui/button";
 import { fetchWithAuth } from "@/lib/fetchWithAuth";
 import { unwrapApiResponse } from "@/lib/api-response-unwrapper";
 import { RoyalMintRelicState, ROYAL_MINT_DRAW_COST } from "@/lib/royal-mint";
+import { playSFX, SOUNDS } from "@/lib/sound-manager";
+import { hapticHeavy, hapticMedium } from "@/lib/haptics";
 import { toast } from "sonner";
 
 interface MintPayload {
@@ -54,8 +56,11 @@ export function RoyalMintCard() {
       }
       const result = unwrapApiResponse<any>(raw);
       if (result?.won) {
+        playSFX(SOUNDS.SUCCESS);
+        hapticHeavy();
         toast.success(result.message || "You claimed a numbered Royal Mint relic!");
       } else {
+        hapticMedium();
         toast.message(result?.message || "The anvil cooled without a numbered strike.");
       }
       window.dispatchEvent(new Event("character-stats-update"));

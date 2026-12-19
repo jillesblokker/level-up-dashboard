@@ -14,6 +14,7 @@ import { unwrapApiResponse } from '@/lib/api-response-unwrapper';
 import { PerimeterFuseBorder } from "@/components/ui/perimeter-fuse-border";
 import { CollectibleRune } from "@/components/runes/collectible-rune";
 import { comprehensiveItems } from '@/app/lib/comprehensive-items';
+import { TEMPER_BONUS_STORAGE_KEY, TemperCombatBonus } from '@/lib/economy-scaling';
 import {
   CREATURE_DATA,
   CREATURE_IDS,
@@ -983,13 +984,21 @@ export default function DungeonPage() {
     const elementalHabitBuff = (elementBuffs[activeFighter.type] || 0) * 2;
     const buildingAtkBuff = buildingBuffs.atkBuff;
     const heroGear = getEquippedGearStats();
+    let temperBonus: TemperCombatBonus = { atkPercent: 0, defPercent: 0, totalLevels: 0, highestSeal: null };
+    try {
+      const savedTemper = localStorage.getItem(TEMPER_BONUS_STORAGE_KEY);
+      if (savedTemper) {
+        const parsed = JSON.parse(savedTemper);
+        if (parsed && typeof parsed.atkPercent === 'number') temperBonus = parsed;
+      }
+    } catch {}
     const heroAtkBuff = Math.round((heroGear?.atk || 0) * 0.25);
     const heroDefBuff = Math.round((heroGear?.def || 0) * 0.25);
     const heroSpdBuff = Math.round((heroGear?.spd || 0) * 0.25);
 
     const playerSpd = activeFighter.stats.spd + heroSpdBuff;
-    const playerDef = Math.round((activeFighter.stats.def + heroDefBuff) * (1 + honorMultiplier));
-    let playerAtk = Math.round((activeFighter.stats.atk + (Math.floor(Math.random() * 5)) + elementalHabitBuff + buildingAtkBuff + heroAtkBuff) * (1 + mightMultiplier));
+    const playerDef = Math.round((activeFighter.stats.def + heroDefBuff) * (1 + honorMultiplier + temperBonus.defPercent / 100));
+    let playerAtk = Math.round((activeFighter.stats.atk + (Math.floor(Math.random() * 5)) + elementalHabitBuff + buildingAtkBuff + heroAtkBuff) * (1 + mightMultiplier + temperBonus.atkPercent / 100));
 
     // Scaled enemy stats based on selected Dungeon Tier + Room Depth + 25% soft squad band
     const activeTierId: DungeonTierId = run.tierId || selectedTierId;
@@ -1010,7 +1019,20 @@ export default function DungeonPage() {
     if (elementalHabitBuff > 0) logEntries.push(`✨ Daily habits empower ${activeFighter.name}! (+${elementalHabitBuff} ATK)`);
     if (buildingAtkBuff > 0) logEntries.push(`⚔️ Blacksmith sharpens your attack! (+${buildingAtkBuff} ATK)`);
     if ((heroAtkBuff > 0 || heroDefBuff > 0) && battleLog.length === 0) {
-      logEntries.push(`👑 Sovereign Hero Vault empowers your squad! (+${heroAtkBuff} ATK, +${heroDefBuff} DEF, +${heroSpdBuff} SPD)`);
+      logEntries.push(`Sovereign Hero Vault empowers your squad! (+${heroAtkBuff} ATK, +${heroDefBuff} DEF, +${heroSpdBuff} SPD)`);
+    }
+    if (temperBonus.totalLevels > 0 && battleLog.length <= 2) {
+      logEntries.push(`Blacksmith tempering${temperBonus.highestSeal ? ` (${temperBonus.highestSeal})` : ''} boosts your squad (+${temperBonus.atkPercent}% ATK, +${temperBonus.defPercent}% DEF).`);
+    }
+    if (isBossRoom && turnNumber === 1) {
+      const NECRION_WHISPERS: Record<number, string> = {
+        5: "A crumpled note from King Necrion's old ledger drifts past: 'Task 47: Polish every shield before dawn. No exceptions.'",
+        10: "Scratched into the frost-covered pillar in Necrion's neat handwriting: 'Rest days are for people who don't want a tidy kingdom.'",
+        15: "A damp page from Necrion's copper notebook floats by: 'Double all twenty daily habits by Tuesday. Surely nothing will go wrong.'",
+        20: "A whispered echo of Necrion's old voice lingers in the vault: 'Why couldn't you finish all one hundred chores before noon?'",
+      };
+      const whisper = NECRION_WHISPERS[run.currentRoom] || NECRION_WHISPERS[5]!;
+      logEntries.push(whisper);
     }
 
     // 2. Type Multipliers & Capped Crit / Dodge (tactics beat RNG)
