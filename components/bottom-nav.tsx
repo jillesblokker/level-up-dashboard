@@ -54,11 +54,11 @@ export function BottomNav() {
     }, [pathname])
 
     const primaryNavItems = [
+        { href: "/daily-hub", label: "Daily hub", icon: Sun },
+        { href: "/quests", label: "Quests", icon: Compass },
         { href: "/kingdom", label: "Kingdom", icon: Crown },
-        { href: "/quests", label: "Tasks", icon: Compass },
         { href: "/realm", label: "Realm", icon: MapIcon },
         { href: "/social", label: "Tavern", icon: Users },
-        { href: "/profile", label: "Profile", icon: User },
     ]
 
     const secondaryDestinations: Array<{
@@ -69,11 +69,11 @@ export function BottomNav() {
         color: string
         badge?: number | string | undefined
     }> = [
-        { href: "/achievements", label: "Achievements", icon: Trophy, color: "text-yellow-400 border-yellow-500/30 bg-yellow-950/40" },
         { href: "/character", label: "Character", icon: Shield, color: "text-amber-400 border-amber-500/30 bg-amber-950/40" },
         { href: "/dungeon", label: "Dungeon", icon: Sword, color: "text-purple-400 border-purple-500/30 bg-purple-950/40" },
         { href: "/market", label: "Market", icon: ShoppingBag, color: "text-emerald-400 border-emerald-500/30 bg-emerald-950/40" },
-        { href: "/daily-hub", label: "Daily hub", icon: Sun, color: "text-amber-300 border-amber-500/30 bg-amber-950/40" },
+        { href: "/profile", label: "Profile", icon: User, color: "text-amber-300 border-amber-500/30 bg-amber-950/40" },
+        { href: "/achievements", label: "Achievements", icon: Trophy, color: "text-yellow-400 border-yellow-500/30 bg-yellow-950/40" },
         { href: "/kingdom?tab=airship", label: "Airship", icon: Ship, color: "text-cyan-400 border-cyan-500/30 bg-cyan-950/40" },
         { href: "/tales", label: "Chronicle", icon: BookOpen, color: "text-blue-400 border-blue-500/30 bg-blue-950/40" },
         { href: "/worldmap", label: "World map", icon: Globe, color: "text-indigo-400 border-indigo-500/30 bg-indigo-950/40" },

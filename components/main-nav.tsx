@@ -53,7 +53,7 @@ export function MainNav() {
             >
               {TEXT_CONTENT.navigation.kingdom}
               {readyCount > 0 && (
-                <span className="flex h-4 w-4 items-center justify-center rounded-full bg-green-500 text-[10px] font-bold text-white animate-pulse">
+                <span className="flex h-4 min-w-4 px-1 items-center justify-center rounded-full bg-emerald-700/90 border border-emerald-400/40 text-[10px] font-bold text-emerald-100">
                   {readyCount}
                 </span>
               )}

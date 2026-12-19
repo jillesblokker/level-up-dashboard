@@ -14,7 +14,7 @@ import { unwrapApiResponse } from "@/lib/api-response-unwrapper"
 import QuestCard from "@/components/quest-card"
 import { toast } from "sonner"
 import { HeaderSection } from "@/components/HeaderSection"
-import { ArrowLeft, ArrowRight, ChevronDown, Loader2, TrendingUp, Sparkles, ScrollText, Flame, Map, Plus, Clock, Wind, Star, Swords } from "lucide-react"
+import { ArrowLeft, ArrowRight, ChevronDown, Loader2, TrendingUp, Sparkles, ScrollText, Flame, Map, Plus, Clock, Wind, Star, Swords, Crown, Compass, Sun } from "lucide-react"
 import { useGameStore } from "@/stores/game-store"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
@@ -178,6 +178,7 @@ export function DailyHubClient() {
     const [restingTodaySubmitting, setRestingTodaySubmitting] = useState(false)
     const [onboardingUnlockedAll, setOnboardingUnlockedAll] = useState(false)
     const [recentCompletions, setRecentCompletions] = useState<ScribeCompletionRecord[]>([])
+    const [hubTab, setHubTab] = useState<'today' | 'sanctuary' | 'progress'>('today')
 
     // Yesterday's Report Card State
     const [showReportCard, setShowReportCard] = useState(false)
@@ -213,7 +214,7 @@ export function DailyHubClient() {
         setOnboardingUnlockedAll(true);
         try {
             localStorage.setItem(ONBOARDING_UNLOCK_ALL_KEY, 'true');
-        } catch {}
+        } catch { }
     }, []);
 
     const topVirtueToday = useMemo(() => {
@@ -241,14 +242,14 @@ export function DailyHubClient() {
             recentCompletions.length > 0
                 ? recentCompletions
                 : Array.from(completedQuestIds).map((id) => {
-                      const q = favoritedQuests.find((item) => item.id === id);
-                      return {
-                          date: todayStr,
-                          questId: id,
-                          category: q?.category,
-                          title: q?.name,
-                      };
-                  });
+                    const q = favoritedQuests.find((item) => item.id === id);
+                    return {
+                        date: todayStr,
+                        questId: id,
+                        category: q?.category,
+                        title: q?.name,
+                    };
+                });
         return analyzeWeeklyHabitPatterns(
             mergedCompletions,
             favoritedQuests.map((q) => ({ id: q.id, title: q.name, category: q.category }))
@@ -271,7 +272,7 @@ export function DailyHubClient() {
             if (localStorage.getItem(ONBOARDING_UNLOCK_ALL_KEY) === 'true') {
                 setOnboardingUnlockedAll(true);
             }
-        } catch {}
+        } catch { }
         fetchWithAuth('/api/quests/history?days=7')
             .then((res) => (res.ok ? res.json() : null))
             .then((raw) => {
@@ -294,7 +295,7 @@ export function DailyHubClient() {
                     .filter((r) => /^\d{4}-\d{2}-\d{2}$/.test(r.date));
                 setRecentCompletions(mapped);
             })
-            .catch(() => {});
+            .catch(() => { });
 
         const handleStatsUpdate = () => {
             loadCharacterStats();
@@ -904,54 +905,52 @@ export function DailyHubClient() {
                     </div>
                 </div>
 
-                {/* Habit loop guide (expandable to keep morning view clean) */}
-                <details className="group rounded-2xl border border-amber-900/40 bg-zinc-950/80 p-4 transition-all shadow-xl">
-                    <summary className="flex cursor-pointer list-none items-center justify-between text-xs font-serif font-bold text-amber-400 [&::-webkit-details-marker]:hidden">
-                        <span className="flex items-center gap-2">
-                            <span>📖</span>
-                            <span>Habit guide</span>
-                        </span>
-                        <span className="inline-flex items-center gap-1.5 text-[11px] font-sans font-normal text-zinc-400">
-                            <span className="group-open:hidden">Tap to view loop</span>
-                            <span className="hidden group-open:inline">Hide guide</span>
-                            <ChevronDown className="w-4 h-4 text-amber-400 transition-transform duration-200 group-open:rotate-180" />
-                        </span>
-                    </summary>
-                    <div className="pt-4 flex flex-col lg:flex-row gap-6 items-center border-t border-amber-900/20 mt-3">
-                        <div className="w-full lg:w-5/12 space-y-3">
-                            <div className="flex gap-3 items-center">
-                                <span className="w-6 h-6 rounded-full bg-amber-950 border border-amber-700/50 flex items-center justify-center text-xs font-bold text-amber-400 shrink-0">1</span>
-                                <span className="text-xs text-zinc-300"><strong>Daily habits:</strong> Complete routines to earn gold and essences.</span>
-                            </div>
-                            <div className="flex gap-3 items-center">
-                                <span className="w-6 h-6 rounded-full bg-amber-950 border border-amber-700/50 flex items-center justify-center text-xs font-bold text-amber-400 shrink-0">2</span>
-                                <span className="text-xs text-zinc-300"><strong>Expanding realm:</strong> Use materials to place and upgrade tiles.</span>
-                            </div>
-                            <div className="flex gap-3 items-center">
-                                <span className="w-6 h-6 rounded-full bg-amber-950 border border-amber-700/50 flex items-center justify-center text-xs font-bold text-amber-400 shrink-0">3</span>
-                                <span className="text-xs text-zinc-300"><strong>Kingdom taxes:</strong> Harvest passive resources from your settlement.</span>
-                            </div>
-                            <div className="flex gap-3 items-center">
-                                <span className="w-6 h-6 rounded-full bg-amber-950 border border-amber-700/50 flex items-center justify-center text-xs font-bold text-amber-400 shrink-0">4</span>
-                                <span className="text-xs text-zinc-300"><strong>Allies & dares:</strong> Race friends to hit your daily sweet spot.</span>
-                            </div>
-                            <div className="flex gap-3 items-center">
-                                <span className="w-6 h-6 rounded-full bg-amber-950 border border-amber-700/50 flex items-center justify-center text-xs font-bold text-amber-400 shrink-0">5</span>
-                                <span className="text-xs text-zinc-300"><strong>Character stats:</strong> Level attributes and unlock titles.</span>
-                            </div>
-                        </div>
-                        <div className="w-full lg:w-7/12 aspect-[16/10] sm:aspect-[16/9] min-h-[240px] sm:min-h-[320px] lg:min-h-[360px] relative rounded-xl overflow-hidden border border-amber-900/30 shrink-0 bg-zinc-950/90">
-                            <NextImage
-                                src="/images/placeholders/gameplay-loop.webp"
-                                alt="Gameplay loop"
-                                fill
-                                sizes="(max-width: 1024px) 100vw, 58vw"
-                                className="object-contain p-2 sm:p-3"
-                            />
-                        </div>
-                    </div>
-                </details>
+                {/* Clean 3-tab hub switcher so Daily Hub stays calm and habits-first */}
+                <div className="flex items-center gap-2 p-1.5 rounded-2xl bg-zinc-950/90 border border-amber-900/40 shadow-lg w-full sm:w-fit">
+                    <button
+                        type="button"
+                        onClick={() => setHubTab('today')}
+                        className={cn(
+                            "flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl text-xs font-serif font-bold transition-colors",
+                            hubTab === 'today'
+                                ? "bg-amber-700/90 text-amber-50 shadow-sm"
+                                : "text-zinc-400 hover:text-amber-200 hover:bg-zinc-900/70"
+                        )}
+                    >
+                        <Sun className="w-3.5 h-3.5" />
+                        Today
+                    </button>
+                    <button
+                        type="button"
+                        onClick={() => setHubTab('sanctuary')}
+                        className={cn(
+                            "flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl text-xs font-serif font-bold transition-colors",
+                            hubTab === 'sanctuary'
+                                ? "bg-amber-700/90 text-amber-50 shadow-sm"
+                                : "text-zinc-400 hover:text-amber-200 hover:bg-zinc-900/70"
+                        )}
+                    >
+                        <Flame className="w-3.5 h-3.5" />
+                        Sanctuary
+                    </button>
+                    <button
+                        type="button"
+                        onClick={() => setHubTab('progress')}
+                        className={cn(
+                            "flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl text-xs font-serif font-bold transition-colors",
+                            hubTab === 'progress'
+                                ? "bg-amber-700/90 text-amber-50 shadow-sm"
+                                : "text-zinc-400 hover:text-amber-200 hover:bg-zinc-900/70"
+                        )}
+                    >
+                        <Compass className="w-3.5 h-3.5" />
+                        Progress
+                    </button>
+                </div>
 
+                {/* TAB 1: TODAY — Habits-first calm morning view */}
+                {hubTab === 'today' && (
+                    <div className="space-y-6">
                 {/* BENTO ROW 2 — Habit execution & active perks */}
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
                     {/* Bento Tile 2A: Favorite quests */}
@@ -1173,41 +1172,11 @@ export function DailyHubClient() {
                     </div>
                 </div>
 
-                {/* BENTO ROW 3 — Dragon hatchery (Multi-day nurturing sanctuary) */}
-                {onboardingState.unlockedIds.includes('hatchery') && (
-                    <DragonHatcheryCard habitsCompletedTodayHint={completedQuestIds.size} />
-                )}
-
-                {/* BENTO ROW 4 — Realm campers (Visiting allies resting at campfire) */}
-                {onboardingState.unlockedIds.includes('harbor') && (
-                    <RealmCampersCard />
-                )}
-
-                {/* BENTO ROW 5 — Monthly royal pot (Duolingo-style shared community bounty) */}
-                {onboardingState.unlockedIds.includes('market') && (
-                    <RoyalPotCard />
-                )}
-
-                {/* Royal Scribe's Weekly Pattern Note */}
+                {/* Royal Scribe's Weekly Pattern Note (dismissible) */}
                 <ScribePatternCard note={scribeNote} />
 
-                {/* BENTO ROW 6 — Growth, consistency & challenges */}
-                <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
-                    {/* Bento Tile 3A: Weekly Challenges */}
-                    <div className="lg:col-span-7 flex flex-col [&>*]:flex-1">
-                        <WeeklyChallengesCard quests={favoritedQuests} weeklyGoldEarned={Math.max(weeklyGoldEarned, completedQuestIds.size * 15)} />
-                    </div>
-
-                    {/* Bento Tile 3B: Consistency Chart & Active Timers */}
-                    <div className="lg:col-span-5 flex flex-col gap-4">
-                        <div className="flex-1 flex flex-col [&>*]:flex-1">
-                            <ConsistencyChart />
-                        </div>
-                        <div className="flex-1 flex flex-col [&>*]:flex-1">
-                            <ActiveTimersLedger />
-                        </div>
-                    </div>
-                </div>
+                {/* Weekly Challenges */}
+                <WeeklyChallengesCard quests={favoritedQuests} weeklyGoldEarned={Math.max(weeklyGoldEarned, completedQuestIds.size * 15)} />
 
                 {/* Quick actions */}
                 <motion.div
@@ -1224,7 +1193,7 @@ export function DailyHubClient() {
                     </Link>
                     <Link href="/kingdom" className="block">
                         <Button className="w-full h-auto py-4 md:py-5 flex flex-col items-center gap-2 btn-primary-cta transition-all group active:scale-95">
-                            <span className="text-2xl group-hover:scale-110 transition-transform">👑</span>
+                            <Crown className="w-6 h-6 text-amber-200 group-hover:scale-110 transition-transform" />
                             <span className="font-serif">{TEXT_CONTENT.dailyHub.actions.kingdom}</span>
                         </Button>
                     </Link>
@@ -1241,17 +1210,96 @@ export function DailyHubClient() {
                         </Button>
                     </Link>
                 </motion.div>
+                    </div>
+                )}
 
-                {/* Chronicles */}
-                <div>
-                    <ChroniclesCard currentLevel={stats.level} />
-                </div>
+                {/* TAB 2: SANCTUARY — Dragon hatchery, Realm campers & Royal pot */}
+                {hubTab === 'sanctuary' && (
+                    <div className="space-y-6">
+                        {onboardingState.unlockedIds.includes('hatchery') && (
+                            <DragonHatcheryCard habitsCompletedTodayHint={completedQuestIds.size} />
+                        )}
+                        {onboardingState.unlockedIds.includes('harbor') && (
+                            <RealmCampersCard />
+                        )}
+                        {onboardingState.unlockedIds.includes('market') && (
+                            <RoyalPotCard />
+                        )}
+                        {!onboardingState.unlockedIds.includes('market') && (
+                            <div className="rounded-2xl border border-amber-900/35 bg-zinc-950/80 p-6 text-center space-y-2">
+                                <p className="text-sm font-serif font-bold text-amber-300">Sanctuary awakening</p>
+                                <p className="text-xs text-zinc-400">Complete 5 daily habits to welcome the Royal Pot, Realm Campers, and Dragon Hatchery.</p>
+                            </div>
+                        )}
+                    </div>
+                )}
 
-                {/* Habit Guardian */}
-                <HabitGuardian favoritedQuests={favoritedQuests} />
+                {/* TAB 3: PROGRESS — Charts, Timers, Chronicles & Habit loop guide */}
+                {hubTab === 'progress' && (
+                    <div className="space-y-6">
+                        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+                            <div className="lg:col-span-6 flex flex-col [&>*]:flex-1">
+                                <ConsistencyChart />
+                            </div>
+                            <div className="lg:col-span-6 flex flex-col [&>*]:flex-1">
+                                <ActiveTimersLedger />
+                            </div>
+                        </div>
 
-                {/* New Player Progress */}
-                <NewPlayerProgress />
+                        <ChroniclesCard currentLevel={stats.level} />
+
+                        {/* Habit loop guide */}
+                        <details className="group rounded-2xl border border-amber-900/40 bg-zinc-950/80 p-4 transition-all shadow-xl">
+                            <summary className="flex cursor-pointer list-none items-center justify-between text-xs font-serif font-bold text-amber-400 [&::-webkit-details-marker]:hidden">
+                                <span className="flex items-center gap-2">
+                                    <ScrollText className="w-4 h-4 text-amber-400" />
+                                    <span>Habit guide</span>
+                                </span>
+                                <span className="inline-flex items-center gap-1.5 text-[11px] font-sans font-normal text-zinc-400">
+                                    <span className="group-open:hidden">Tap to view loop</span>
+                                    <span className="hidden group-open:inline">Hide guide</span>
+                                    <ChevronDown className="w-4 h-4 text-amber-400 transition-transform duration-200 group-open:rotate-180" />
+                                </span>
+                            </summary>
+                            <div className="pt-4 flex flex-col lg:flex-row gap-6 items-center border-t border-amber-900/20 mt-3">
+                                <div className="w-full lg:w-5/12 space-y-3">
+                                    <div className="flex gap-3 items-center">
+                                        <span className="w-6 h-6 rounded-full bg-amber-950 border border-amber-700/50 flex items-center justify-center text-xs font-bold text-amber-400 shrink-0">1</span>
+                                        <span className="text-xs text-zinc-300"><strong>Daily habits:</strong> Complete routines to earn gold and essences.</span>
+                                    </div>
+                                    <div className="flex gap-3 items-center">
+                                        <span className="w-6 h-6 rounded-full bg-amber-950 border border-amber-700/50 flex items-center justify-center text-xs font-bold text-amber-400 shrink-0">2</span>
+                                        <span className="text-xs text-zinc-300"><strong>Expanding realm:</strong> Use materials to place and upgrade tiles.</span>
+                                    </div>
+                                    <div className="flex gap-3 items-center">
+                                        <span className="w-6 h-6 rounded-full bg-amber-950 border border-amber-700/50 flex items-center justify-center text-xs font-bold text-amber-400 shrink-0">3</span>
+                                        <span className="text-xs text-zinc-300"><strong>Kingdom taxes:</strong> Harvest passive resources from your settlement.</span>
+                                    </div>
+                                    <div className="flex gap-3 items-center">
+                                        <span className="w-6 h-6 rounded-full bg-amber-950 border border-amber-700/50 flex items-center justify-center text-xs font-bold text-amber-400 shrink-0">4</span>
+                                        <span className="text-xs text-zinc-300"><strong>Allies &amp; dares:</strong> Race friends to hit your daily sweet spot.</span>
+                                    </div>
+                                    <div className="flex gap-3 items-center">
+                                        <span className="w-6 h-6 rounded-full bg-amber-950 border border-amber-700/50 flex items-center justify-center text-xs font-bold text-amber-400 shrink-0">5</span>
+                                        <span className="text-xs text-zinc-300"><strong>Character stats:</strong> Level attributes and unlock titles.</span>
+                                    </div>
+                                </div>
+                                <div className="w-full lg:w-7/12 aspect-[16/10] sm:aspect-[16/9] min-h-[240px] sm:min-h-[320px] lg:min-h-[360px] relative rounded-xl overflow-hidden border border-amber-900/30 shrink-0 bg-zinc-950/90">
+                                    <NextImage
+                                        src="/images/placeholders/gameplay-loop.webp"
+                                        alt="Gameplay loop"
+                                        fill
+                                        sizes="(max-width: 1024px) 100vw, 58vw"
+                                        className="object-contain p-2 sm:p-3"
+                                    />
+                                </div>
+                            </div>
+                        </details>
+
+                        <HabitGuardian favoritedQuests={favoritedQuests} />
+                        <NewPlayerProgress />
+                    </div>
+                )}
             </div>
 
             {/* Daily Opening Routine Sequence & Overnight Chronicle Modal (Unified) */}
