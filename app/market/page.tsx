@@ -59,6 +59,14 @@ const MATERIALS = [
   { id: 'scroll-perkamento', name: 'Scholar parchment', icon: '📜', buyPrice: 140, sellPrice: 70, description: 'Knowledge document for library research.' },
 ]
 
+const RELIC_EXCHANGE_ITEMS = [
+  { id: 'curio-skull', name: 'Ancient curio skull', goldReward: 75, crystalReward: 1 },
+  { id: 'trophy-wyrm-fang', name: 'Wyrm fang trophy', goldReward: 120, crystalReward: 2 },
+  { id: 'lockbox-ancient', name: 'Ancient lockbox', goldReward: 95, crystalReward: 1 },
+  { id: 'medallion-sun', name: 'Sun medallion', goldReward: 85, crystalReward: 1 },
+  { id: 'talisman-moon', name: 'Moon talisman', goldReward: 85, crystalReward: 1 },
+];
+
 export default function MarketPage() {
   const { user } = useUser()
   const [goldBalance, setGoldBalance] = useState(0)
@@ -314,6 +322,72 @@ export default function MarketPage() {
     })
     setQuantities(prev => ({ ...prev, [material.id]: 0 }))
   }
+
+  const handleExchangeRelic = (relic: typeof RELIC_EXCHANGE_ITEMS[0]) => {
+    if (isProcessing) return
+    const qty = getInventoryQuantity(relic.id)
+    if (qty <= 0) return
+    setIsProcessing(true)
+    setTimeout(() => setIsProcessing(false), 500)
+
+    updateTileQuantity(relic.id as TileType, -1)
+    updateTileQuantity('material-crystal' as TileType, relic.crystalReward)
+    addToCharacterStat('gold', relic.goldReward, 'market-relic-exchange')
+    setGoldBalance(prev => prev + relic.goldReward)
+    hapticSuccess()
+    playSFX('sparkle')
+    toast({
+      title: "Relic exchanged",
+      description: `Traded ${relic.name} for +${relic.goldReward} gold and +${relic.crystalReward} Astral crystal.`
+    })
+  }
+
+  const handleSalvageGear = (item: { id: string; name: string }) => {
+    if (isProcessing) return
+    const qty = getInventoryQuantity(item.id)
+    if (qty <= 0) return
+    setIsProcessing(true)
+    setTimeout(() => setIsProcessing(false), 500)
+
+    updateTileQuantity(item.id as TileType, -1)
+    updateTileQuantity('material-iron' as TileType, 5)
+    addToCharacterStat('gold', 50, 'market-gear-salvage')
+    setGoldBalance(prev => prev + 50)
+    hapticSuccess()
+    toast({
+      title: "Gear salvaged",
+      description: `Salvaged ${item.name} for +50 gold and +5 Iron ore.`
+    })
+  }
+
+  const handleSkeletonKeyUnlock = (packId: string) => {
+    if (isProcessing) return
+    const keyQty = getInventoryQuantity('key-skeleton')
+    if (keyQty <= 0) return
+    setIsProcessing(true)
+    setTimeout(() => setIsProcessing(false), 500)
+
+    updateTileQuantity('key-skeleton' as TileType, -1)
+    const backdated = Date.now() - (3 * 60 * 60 * 1000 + 5000)
+    const updated = { ...unlockStartTimestamps, [packId]: backdated }
+    setUnlockStartTimestamps(updated)
+    try {
+      localStorage.setItem('mystic_unlock_starts', JSON.stringify(updated))
+    } catch {}
+    hapticSuccess()
+    playSFX('sparkle')
+    toast({
+      title: "Skeleton key used",
+      description: "The 3-hour lock snapped open! Your Mystery Chest is ready to claim."
+    })
+  }
+
+  const ownedRelics = RELIC_EXCHANGE_ITEMS.filter(r => getInventoryQuantity(r.id) > 0)
+  const salvageableGear = (inventoryAsItems || []).filter((item: any) => {
+    const id = String(item.id || item.type || '').toLowerCase()
+    return (id.startsWith('boots-') || id.startsWith('robe-')) && (item.quantity || 0) > 0
+  })
+  const skeletonKeyCount = getInventoryQuantity('key-skeleton')
 
   const handleSell = async (material: typeof MATERIALS[0]) => {
     if (isProcessing) return
@@ -1082,7 +1156,18 @@ export default function MarketPage() {
                             )}
                           </div>
 
-                          <div className="mt-auto pt-2">
+                          <div className="mt-auto pt-2 space-y-1.5">
+                            {isMystery && isUnlocking && skeletonKeyCount > 0 && (
+                              <Button
+                                size="sm"
+                                variant="outline"
+                                onClick={() => handleSkeletonKeyUnlock(pack.id)}
+                                disabled={isProcessing}
+                                className="w-full h-8 text-[11px] font-bold rounded-xl border-amber-500/40 bg-amber-950/50 hover:bg-amber-900/50 text-amber-200"
+                              >
+                                Use skeleton key ({skeletonKeyCount} left)
+                              </Button>
+                            )}
                             <Button 
                               className={cn(
                                 "w-full h-10 text-xs font-bold font-serif normal-case rounded-xl transition-all shadow-md",
@@ -1538,6 +1623,69 @@ export default function MarketPage() {
                 ))}
               </div>
             )}
+
+            {/* Royal Collector & Surplus Gear Salvage */}
+            <div className="mt-8 rounded-2xl border border-amber-700/35 bg-gradient-to-br from-amber-950/25 via-[#15100c] to-zinc-950 p-5 space-y-4">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-amber-900/25">
+                <div>
+                  <h3 className="text-base font-bold font-serif text-amber-300">Royal collector & gear salvage</h3>
+                  <p className="text-xs text-zinc-400">
+                    Trade dungeon curios & trophies for Astral crystals, or salvage spare boots and robes for Iron ore.
+                  </p>
+                </div>
+                {skeletonKeyCount > 0 && (
+                  <Badge className="bg-amber-950/80 border border-amber-500/40 text-amber-200 text-xs font-mono self-start sm:self-auto">
+                    {skeletonKeyCount} skeleton {skeletonKeyCount === 1 ? 'key' : 'keys'} (use on Mystery chest)
+                  </Badge>
+                )}
+              </div>
+
+              {ownedRelics.length === 0 && salvageableGear.length === 0 ? (
+                <p className="text-xs text-zinc-500">
+                  No curios, trophies, or spare robes/boots in your vault right now. Defeat dungeon monsters or explore mystery events to find them.
+                </p>
+              ) : (
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                  {ownedRelics.map((relic) => (
+                    <div key={relic.id} className="p-3.5 rounded-xl bg-zinc-950/80 border border-amber-800/35 flex items-center justify-between gap-3">
+                      <div className="min-w-0">
+                        <p className="text-xs font-bold text-amber-200 truncate">{relic.name}</p>
+                        <p className="text-[11px] text-zinc-400 font-mono tabular-nums mt-0.5">
+                          Owned: {getInventoryQuantity(relic.id)} • +{relic.goldReward}g, +{relic.crystalReward} crystal
+                        </p>
+                      </div>
+                      <Button
+                        size="sm"
+                        onClick={() => handleExchangeRelic(relic)}
+                        disabled={isProcessing}
+                        className="btn-primary-cta h-8 px-3 text-xs shrink-0"
+                      >
+                        Trade
+                      </Button>
+                    </div>
+                  ))}
+                  {salvageableGear.map((item: any) => (
+                    <div key={item.id} className="p-3.5 rounded-xl bg-zinc-950/80 border border-amber-800/35 flex items-center justify-between gap-3">
+                      <div className="min-w-0">
+                        <p className="text-xs font-bold text-amber-100 truncate">{item.name || item.id}</p>
+                        <p className="text-[11px] text-zinc-400 font-mono tabular-nums mt-0.5">
+                          Owned: {item.quantity} • +50g, +5 iron
+                        </p>
+                      </div>
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() => handleSalvageGear({ id: item.id, name: item.name || item.id })}
+                        disabled={isProcessing}
+                        className="h-8 px-3 text-xs border-amber-500/40 text-amber-200 hover:bg-amber-950/50 shrink-0"
+                      >
+                        Salvage
+                      </Button>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
           </TabsContent>
         </Tabs>
       </div>

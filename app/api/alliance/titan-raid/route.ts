@@ -47,8 +47,20 @@ export async function GET(request: NextRequest) {
     const actualPetitions = raidData.petitionsCompleted || 0;
     const petitionDmg = raidData.petitionDamage || (actualPetitions * 15);
 
-    // Calculate live habit & petition damage for current month: 1 per quest, 5 per challenge, 10 per milestone, + petition decrees
-    const calculatedDamage = (monthlyQuests * 1) + (actualChallenges * 5) + (actualMilestones * 10) + petitionDmg;
+    // Count owned/unlocked siege engines from tile_inventory for Alliance Titan Raid damage bonus (+5% each, max +30%)
+    const { data: siegeRows } = await supabaseServer
+      .from('tile_inventory')
+      .select('tile_type, quantity')
+      .eq('user_id', userId)
+      .like('tile_type', 'siege_%');
+
+    const siegeCount = (siegeRows || []).reduce((sum, row: any) => sum + (Number(row.quantity) > 0 ? 1 : 0), 0);
+    const siegeBonusPct = Math.min(30, siegeCount * 5);
+    const siegeMultiplier = 1 + siegeBonusPct / 100;
+
+    // Calculate live habit & petition damage for current month: 1 per quest, 5 per challenge, 10 per milestone, + petition decrees, boosted by siege arsenal
+    const baseDamage = (monthlyQuests * 1) + (actualChallenges * 5) + (actualMilestones * 10) + petitionDmg;
+    const calculatedDamage = Math.round(baseDamage * siegeMultiplier);
     const totalDamageDealt = Math.min(currentTitan.totalHp, Math.max(0, calculatedDamage));
 
     const remainingHp = Math.max(0, currentTitan.totalHp - totalDamageDealt);
@@ -82,6 +94,8 @@ export async function GET(request: NextRequest) {
       isDefeated,
       claimed: !!raidData.claimed,
       claimedTiers,
+      siegeCount,
+      siegeBonusPct,
       stats: {
         quests: monthlyQuests,
         challenges: actualChallenges,

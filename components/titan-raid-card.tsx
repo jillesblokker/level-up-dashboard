@@ -24,6 +24,8 @@ export function TitanRaidCard() {
   const [isDefeated, setIsDefeated] = useState(false);
   const [claimed, setClaimed] = useState(false);
   const [claimedTiers, setClaimedTiers] = useState<string[]>([]);
+  const [siegeBonusPct, setSiegeBonusPct] = useState(0);
+  const [siegeCount, setSiegeCount] = useState(0);
   const [stats, setStats] = useState({ quests: 0, challenges: 0, milestones: 0, petitions: 0 });
   const [loading, setLoading] = useState(true);
   const [claiming, setClaiming] = useState(false);
@@ -41,6 +43,8 @@ export function TitanRaidCard() {
           setIsDefeated(!!data.isDefeated);
           setClaimed(!!data.claimed);
           if (Array.isArray(data.claimedTiers)) setClaimedTiers(data.claimedTiers);
+          if (typeof data.siegeBonusPct === 'number') setSiegeBonusPct(data.siegeBonusPct);
+          if (typeof data.siegeCount === 'number') setSiegeCount(data.siegeCount);
           if (data.stats) setStats(data.stats);
         }
       } catch (err) {
@@ -192,10 +196,15 @@ export function TitanRaidCard() {
           <div className="flex items-start gap-2.5">
             <span className="text-base sm:text-lg select-none shrink-0 mt-0.5">📜</span>
             <div className="space-y-1">
-              <div className="text-xs font-medium text-amber-400/90 flex items-center gap-1.5">
+              <div className="text-xs font-medium text-amber-400/90 flex items-center flex-wrap gap-1.5">
                 <span>Threat dispatch</span>
                 <span className="text-zinc-500">•</span>
                 <span className="font-normal text-zinc-400 font-sans capitalize">{titan.element} threat</span>
+                {siegeBonusPct > 0 && (
+                  <Badge variant="outline" className="ml-1 text-[10px] font-mono border-amber-500/40 bg-amber-950/60 text-amber-300 px-2 py-0">
+                    +{siegeBonusPct}% siege dmg ({siegeCount} {siegeCount === 1 ? 'engine' : 'engines'})
+                  </Badge>
+                )}
               </div>
               <p className="text-xs sm:text-[13px] text-zinc-200 font-serif italic leading-relaxed">
                 &ldquo;{titan.storyIntro || titan.description}&rdquo;
