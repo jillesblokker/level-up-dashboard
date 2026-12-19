@@ -35,28 +35,28 @@ import { playSFX } from "@/lib/sound-manager"
 
 // Define available commodities & materials for trade (rare blueprints are excluded as dungeon/endgame rewards)
 const MATERIALS = [
-  { id: 'material-water', name: 'Water', icon: '💧', buyPrice: 40, sellPrice: 20, description: 'Essential for kingdom life and growth.' },
-  { id: 'material-logs', name: 'Logs', icon: '🪵', buyPrice: 60, sellPrice: 30, description: 'Raw wood harvested from lumber mills.' },
-  { id: 'material-stone', name: 'Stone', icon: '🪨', buyPrice: 80, sellPrice: 40, description: 'Quarried stone for foundations.' },
-  { id: 'material-planks', name: 'Planks', icon: '🪚', buyPrice: 120, sellPrice: 60, description: 'Refined lumber for kingdom structures.' },
-  { id: 'material-stone-block', name: 'Stone blocks', icon: '🧱', buyPrice: 160, sellPrice: 80, description: 'Cut masonry for fortifications and walls.' },
-  { id: 'material-iron', name: 'Iron ore', icon: '🔩', buyPrice: 200, sellPrice: 100, description: 'Heavy ore for blacksmithing and arms.' },
-  { id: 'material-steel', name: 'Steel ingots', icon: '⚔️', buyPrice: 280, sellPrice: 140, description: 'Tempered metal for siege engines and weapons.' },
-  { id: 'material-crystal', name: 'Astral crystal', icon: '🔮', buyPrice: 450, sellPrice: 225, description: 'Rare magical resource from cosmic rifts.' },
-  { id: 'material-gold', name: 'Gold ore', icon: '🪙', buyPrice: 400, sellPrice: 200, description: 'Precious ore extracted from deep mines.' },
-  { id: 'material-silver', name: 'Silver ore', icon: '🥈', buyPrice: 250, sellPrice: 125, description: 'Fine silver for minting and relics.' },
-  { id: 'golden_apple', name: 'Golden apple', icon: '🍎', buyPrice: 150, sellPrice: 75, description: 'Botanical delicacy fed to guardian pets (+5% affection).' },
-  { id: 'honeyed_berries', name: 'Honeyed berries', icon: '🫐', buyPrice: 120, sellPrice: 60, description: 'Sweet wild berries fed to guardian pets.' },
-  { id: 'food-grain-sack', name: 'Grain sack', icon: '🌾', buyPrice: 70, sellPrice: 35, description: 'Harvested crops for bakery and settlement food.' },
-  { id: 'fish-silver', name: 'Silver trout', icon: '🐟', buyPrice: 90, sellPrice: 45, description: 'Fresh river fish for citizens and tavern stew.' },
-  { id: 'fish-golden', name: 'Golden koi', icon: '🐠', buyPrice: 260, sellPrice: 130, description: 'Prized ornamental fish found in serene waters.' },
-  { id: 'fish-rainbow', name: 'Rainbow bass', icon: '🌈', buyPrice: 380, sellPrice: 190, description: 'Luminous rare fish rich in elemental mana.' },
-  { id: 'potion-health', name: 'Health potion', icon: '🧪', buyPrice: 100, sellPrice: 50, description: 'Restores vitality during dungeon expeditions.' },
-  { id: 'potion-mana', name: 'Mana potion', icon: '🧪', buyPrice: 100, sellPrice: 50, description: 'Restores spell energy for wizard strikes.' },
-  { id: 'potion-exp', name: 'Exp potion', icon: '🧪', buyPrice: 220, sellPrice: 110, description: 'Grants instant experience toward leveling.' },
-  { id: 'potion-gold', name: 'Gold potion', icon: '🧪', buyPrice: 220, sellPrice: 110, description: 'Multiplies gold yields from daily habits.' },
-  { id: 'scroll-scrolly', name: 'Ancient scroll', icon: '📜', buyPrice: 160, sellPrice: 80, description: 'Citizen training parchment for specialization.' },
-  { id: 'scroll-perkamento', name: 'Scholar parchment', icon: '📜', buyPrice: 140, sellPrice: 70, description: 'Knowledge document for library research.' },
+  { id: 'material-water', name: 'Water', icon: '💧', image: '/images/items/materials/material-water.webp', buyPrice: 40, sellPrice: 20, description: 'Essential for kingdom life and growth.' },
+  { id: 'material-logs', name: 'Logs', icon: '🪵', image: '/images/items/materials/material-logs.webp', buyPrice: 60, sellPrice: 30, description: 'Raw wood harvested from lumber mills.' },
+  { id: 'material-stone', name: 'Stone', icon: '🪨', image: '/images/items/materials/material-stone.webp', buyPrice: 80, sellPrice: 40, description: 'Quarried stone for foundations.' },
+  { id: 'material-planks', name: 'Planks', icon: '🪚', image: '/images/items/materials/material-planks.webp', buyPrice: 120, sellPrice: 60, description: 'Refined lumber for kingdom structures.' },
+  { id: 'material-stone-block', name: 'Stone blocks', icon: '🧱', image: '/images/items/materials/material-stone-block.webp', buyPrice: 160, sellPrice: 80, description: 'Cut masonry for fortifications and walls.' },
+  { id: 'material-iron', name: 'Iron ore', icon: '🔩', image: '/images/items/materials/material-damascus-steel.webp', buyPrice: 200, sellPrice: 100, description: 'Heavy ore for blacksmithing and arms.' },
+  { id: 'material-steel', name: 'Steel ingots', icon: '⚔️', image: '/images/items/materials/material-steel.webp', buyPrice: 280, sellPrice: 140, description: 'Tempered metal for siege engines and weapons.' },
+  { id: 'material-crystal', name: 'Astral crystal', icon: '🔮', image: '/images/items/materials/material-crystal.webp', buyPrice: 450, sellPrice: 225, description: 'Rare magical resource from cosmic rifts.' },
+  { id: 'material-gold', name: 'Gold ore', icon: '🪙', image: '/images/items/materials/material-gold.webp', buyPrice: 400, sellPrice: 200, description: 'Precious ore extracted from deep mines.' },
+  { id: 'material-silver', name: 'Silver ore', icon: '🥈', image: '/images/items/materials/material-silver.webp', buyPrice: 250, sellPrice: 125, description: 'Fine silver for minting and relics.' },
+  { id: 'golden_apple', name: 'Golden apple', icon: '🍎', image: '/images/items/food/golden-apple.webp', buyPrice: 150, sellPrice: 75, description: 'Botanical delicacy fed to guardian pets (+5% affection).' },
+  { id: 'honeyed_berries', name: 'Honeyed berries', icon: '🫐', image: '/images/items/food/food-royal-pastry.webp', buyPrice: 120, sellPrice: 60, description: 'Sweet wild berries fed to guardian pets.' },
+  { id: 'food-grain-sack', name: 'Grain sack', icon: '🌾', image: '/images/items/food/food-grain-sack.webp', buyPrice: 70, sellPrice: 35, description: 'Harvested crops for bakery and settlement food.' },
+  { id: 'fish-silver', name: 'Silver trout', icon: '🐟', image: '/images/items/food/fish-silver.webp', buyPrice: 90, sellPrice: 45, description: 'Fresh river fish for citizens and tavern stew.' },
+  { id: 'fish-golden', name: 'Golden koi', icon: '🐠', image: '/images/items/food/fish-golden.webp', buyPrice: 260, sellPrice: 130, description: 'Prized ornamental fish found in serene waters.' },
+  { id: 'fish-rainbow', name: 'Rainbow bass', icon: '🌈', image: '/images/items/food/fish-rainbow.webp', buyPrice: 380, sellPrice: 190, description: 'Luminous rare fish rich in elemental mana.' },
+  { id: 'potion-health', name: 'Health potion', icon: '🧪', image: '/images/items/potion/potion-health.webp', buyPrice: 100, sellPrice: 50, description: 'Restores vitality during dungeon expeditions.' },
+  { id: 'potion-mana', name: 'Mana potion', icon: '🧪', image: '/images/items/potion/potion-mana.webp', buyPrice: 100, sellPrice: 50, description: 'Restores spell energy for wizard strikes.' },
+  { id: 'potion-exp', name: 'Exp potion', icon: '🧪', image: '/images/items/potion/potion-exp.webp', buyPrice: 220, sellPrice: 110, description: 'Grants instant experience toward leveling.' },
+  { id: 'potion-gold', name: 'Gold potion', icon: '🧪', image: '/images/items/potion/potion-gold.webp', buyPrice: 220, sellPrice: 110, description: 'Multiplies gold yields from daily habits.' },
+  { id: 'scroll-scrolly', name: 'Ancient scroll', icon: '📜', image: '/images/items/scroll/scroll-scrolly.webp', buyPrice: 160, sellPrice: 80, description: 'Citizen training parchment for specialization.' },
+  { id: 'scroll-perkamento', name: 'Scholar parchment', icon: '📜', image: '/images/items/scroll/scroll-perkamento.webp', buyPrice: 140, sellPrice: 70, description: 'Knowledge document for library research.' },
 ]
 
 const RELIC_EXCHANGE_ITEMS = [
@@ -1370,7 +1370,9 @@ export default function MarketPage() {
                       </div>
                       <CardTitle className="flex items-center justify-between z-10">
                         <div className="flex items-center gap-3">
-                          <span className="text-4xl filter drop-shadow-md">{material.icon}</span>
+                          <div className="relative w-12 h-12 rounded-xl bg-zinc-950 border border-amber-900/40 flex items-center justify-center shrink-0 overflow-hidden shadow-inner">
+                            <Image src={material.image} alt={material.name} width={40} height={40} className="object-contain p-1 drop-shadow" />
+                          </div>
                           <div className="flex flex-col">
                             <span className="text-xl font-bold text-amber-100">{material.name}</span>
                             <span className="text-xs text-zinc-400 font-normal">{material.description}</span>
@@ -1543,7 +1545,9 @@ export default function MarketPage() {
                       </div>
                       <CardTitle className="flex items-center justify-between z-10">
                         <div className="flex items-center gap-3">
-                          <span className="text-4xl filter drop-shadow-md">{material.icon}</span>
+                          <div className="relative w-12 h-12 rounded-xl bg-zinc-950 border border-amber-900/40 flex items-center justify-center shrink-0 overflow-hidden shadow-inner">
+                            <Image src={material.image} alt={material.name} width={40} height={40} className="object-contain p-1 drop-shadow" />
+                          </div>
                           <div className="flex flex-col">
                             <span className="text-xl font-bold text-zinc-100">{material.name}</span>
                             <span className="text-xs text-zinc-400 font-normal">{material.description}</span>

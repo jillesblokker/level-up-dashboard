@@ -12,10 +12,10 @@ const INMATES = [
 ];
 
 const DUNGEON_BOSS_CAPTIVES = [
-  { floor: 5, name: 'Mossback Warden', reagentId: 'material-deeproot', reagentName: 'Deeproot herb', image: '/images/items/materials/material-crystal.webp' },
+  { floor: 5, name: 'Mossback Warden', reagentId: 'material-deeproot', reagentName: 'Deeproot herb', image: '/images/items/materials/material-deeproot.webp' },
   { floor: 10, name: 'Frostspire Sentinel', reagentId: 'material-astral-shard', reagentName: 'Astral shard', image: '/images/items/materials/material-crystal.webp' },
-  { floor: 15, name: 'Abyssal Leviathan', reagentId: 'material-abyssal-pearl', reagentName: 'Abyssal pearl', image: '/images/items/materials/material-crystal.webp' },
-  { floor: 20, name: 'Obsidian Wyrmlord', reagentId: 'material-dragon-scale', reagentName: 'Dragon scale', image: '/images/items/materials/material-crystal.webp' },
+  { floor: 15, name: 'Abyssal Leviathan', reagentId: 'material-abyssal-pearl', reagentName: 'Abyssal pearl', image: '/images/items/materials/material-abyssal-pearl.webp' },
+  { floor: 20, name: 'Obsidian Wyrmlord', reagentId: 'material-dragon-scale', reagentName: 'Dragon scale', image: '/images/items/materials/material-dragon-scale.webp' },
 ];
 
 export async function POST(request: NextRequest) {

@@ -18,6 +18,9 @@ import {
   CREATURE_DATA,
   CREATURE_IDS,
   MYTHIC_CREATURE_IDS,
+  DUNGEON_BASE_ENEMY_IDS,
+  DUNGEON_ELITE_ENEMY_IDS,
+  DUNGEON_BOSS_BY_TIER,
   CreatureDef,
   CreatureType,
   DungeonTierId,
@@ -135,6 +138,10 @@ function isMythicCreature(id?: string, filename?: string, isMythic?: boolean): b
 }
 
 function getCreatureImage(id?: string, filename?: string, isMythic?: boolean): string {
+  if (id && CREATURE_DATA[id]?.image) {
+    return CREATURE_DATA[id]!.image!;
+  }
+
   const isMyth = isMythicCreature(id, filename, isMythic);
 
   if (isMyth) {
@@ -168,11 +175,26 @@ function generateEncounter(
   const isMythic = isBossRoom || isEliteMythic;
 
   let creatureId = '001';
-  if (isBossRoom && forecast?.bossId && CREATURE_DATA[forecast.bossId]) {
-    creatureId = forecast.bossId;
+  if (isBossRoom) {
+    const bossTier = Math.min(4, Math.max(1, Math.floor(roomLevel / 5)));
+    creatureId = DUNGEON_BOSS_BY_TIER[bossTier] || forecast?.bossId || 'boss-floor-5';
   } else if (isMythic) {
     const mythicList = MYTHIC_CREATURE_IDS;
     creatureId = mythicList[Math.floor(Math.random() * mythicList.length)] || 'mythic-1';
+  } else if (Math.random() < 0.55) {
+    // Spawn from Dungeon-native monster roster (base + elemental tier variants on deeper rooms)
+    const useElitePool = roomLevel >= 4 || tierId !== 'tier-1';
+    const dungeonPool = useElitePool
+      ? [...DUNGEON_BASE_ENEMY_IDS, ...DUNGEON_ELITE_ENEMY_IDS]
+      : DUNGEON_BASE_ENEMY_IDS;
+    const forecastMatches = forecast?.dominantElements?.length
+      ? dungeonPool.filter((id) => {
+          const def = CREATURE_DATA[id];
+          return def && forecast.dominantElements.includes(def.type);
+        })
+      : [];
+    const pool = forecastMatches.length > 0 && Math.random() < 0.7 ? forecastMatches : dungeonPool;
+    creatureId = pool[Math.floor(Math.random() * pool.length)] || 'enemy-goblin-sapper';
   } else if (forecast && forecast.dominantElements.length > 0 && Math.random() < 0.7) {
     const matchingIds = CREATURE_IDS.filter((id) => {
       const def = CREATURE_DATA[id];
@@ -302,7 +324,7 @@ export default function DungeonPage() {
     isDuplicate: boolean;
     isFirstClear: boolean;
     bountyAmount?: number | undefined;
-    reagent: { name: string; id: string; emoji: string; desc: string; qty: number };
+    reagent: { name: string; id: string; emoji: string; image?: string; desc: string; qty: number };
     goldEarned?: number | undefined;
     xpEarned?: number | undefined;
   } | null>(null);
@@ -1224,23 +1246,23 @@ export default function DungeonPage() {
           
           const TIER_DROPS: Record<number, {
             blueprint: { name: string; img: string; desc: string; tileId: string };
-            reagent: { name: string; id: string; emoji: string; desc: string; qty: number };
+            reagent: { name: string; id: string; emoji: string; image: string; desc: string; qty: number };
           }> = {
             1: {
               blueprint: { name: 'Blueprint: Serene Lake', img: '/images/kingdom-tiles/SereneLake.webp', desc: 'Unlocks serene water canal tiles for your realm sandbox (+10 DEF).', tileId: 'serene_lake' },
-              reagent: { name: 'Deeproot moss', id: 'material-deeproot', emoji: '🌿', desc: 'Botanical moss for Apotheca vitality brewing.', qty: 2 }
+              reagent: { name: 'Deeproot moss', id: 'material-deeproot', emoji: '🌿', image: '/images/items/materials/material-deeproot.webp', desc: 'Botanical moss for Apotheca vitality brewing.', qty: 2 }
             },
             2: {
               blueprint: { name: 'Blueprint: Waterway Canal', img: '/images/kingdom-tiles/WaterwayCanal.webp', desc: 'Unlocks capital water trade canals (+30% Tax Gold).', tileId: 'waterway_canal' },
-              reagent: { name: 'Astral shard', id: 'material-astral-shard', emoji: '🌌', desc: 'Starlight crystal for Apotheca EXP elixirs.', qty: 2 }
+              reagent: { name: 'Astral shard', id: 'material-astral-shard', emoji: '🌌', image: '/images/items/materials/material-crystal.webp', desc: 'Starlight crystal for Apotheca EXP elixirs.', qty: 2 }
             },
             3: {
               blueprint: { name: 'Blueprint: Crystal Cascades', img: '/images/kingdom-tiles/CrystalCavern.webp', desc: 'Unlocks glowing crystal waterfall tiles (+20 ATK, +20 DEF).', tileId: 'crystal_cascades' },
-              reagent: { name: 'Abyssal pearl', id: 'material-abyssal-pearl', emoji: '🦪', desc: 'Deep sea pearl for Apotheca fortune draughts.', qty: 2 }
+              reagent: { name: 'Abyssal pearl', id: 'material-abyssal-pearl', emoji: '🦪', image: '/images/items/materials/material-abyssal-pearl.webp', desc: 'Deep sea pearl for Apotheca fortune draughts.', qty: 2 }
             },
             4: {
               blueprint: { name: 'Blueprint: Astral Citadel', img: '/images/kingdom-tiles/AstralCitadelMonument.webp', desc: 'Unlocks celestial star tower sanctuary (+35 ATK, +35 DEF).', tileId: 'astral_citadel' },
-              reagent: { name: 'Dragon scale', id: 'material-dragon-scale', emoji: '🐉', desc: 'Wyrm scale for Apotheca dragon vigor brews.', qty: 2 }
+              reagent: { name: 'Dragon scale', id: 'material-dragon-scale', emoji: '🐉', image: '/images/items/materials/material-dragon-scale.webp', desc: 'Wyrm scale for Apotheca dragon vigor brews.', qty: 2 }
             }
           };
 
@@ -1775,8 +1797,12 @@ export default function DungeonPage() {
 
             {/* Right Drop: Apotheca Reagent */}
             <div className="rounded-xl border border-cyan-500/40 bg-zinc-900/90 p-4 flex flex-col items-center text-center space-y-2.5">
-              <div className="w-12 h-12 rounded-xl bg-cyan-950/60 border border-cyan-500/50 flex items-center justify-center text-2xl shadow-inner animate-pulse">
-                {bossDualDrop.reagent.emoji || '🧪'}
+              <div className="w-12 h-12 rounded-xl bg-cyan-950/60 border border-cyan-500/50 flex items-center justify-center p-1.5 shadow-inner">
+                {bossDualDrop.reagent.image ? (
+                  <Image src={bossDualDrop.reagent.image} alt={bossDualDrop.reagent.name} width={36} height={36} className="w-9 h-9 object-contain" />
+                ) : (
+                  <span className="text-2xl">{bossDualDrop.reagent.emoji || '🧪'}</span>
+                )}
               </div>
               <div>
                 <Badge variant="outline" className="text-[9px] font-mono font-bold mb-1.5 border-cyan-400 text-cyan-300">
@@ -2467,7 +2493,8 @@ export default function DungeonPage() {
                             src={getCreatureImage(enemyDef.id, enemyDef.filename, enemyDef.isMythic)}
                             alt={enemyDef.name}
                             fill
-                            className={isMythic ? "object-contain p-3 block drop-shadow-2xl transition-transform duration-300 group-hover:scale-105 relative z-10 my-auto mx-auto" : "object-contain block drop-shadow-2xl transition-transform duration-300 group-hover:scale-105"}
+                            style={enemyDef.hueFilter ? { filter: enemyDef.hueFilter } : undefined}
+                            className={(isMythic || Boolean(enemyDef.image)) ? "object-contain p-3 block drop-shadow-2xl transition-transform duration-300 group-hover:scale-105 relative z-10 my-auto mx-auto" : "object-contain block drop-shadow-2xl transition-transform duration-300 group-hover:scale-105"}
                             unoptimized
                           />
                         </div>

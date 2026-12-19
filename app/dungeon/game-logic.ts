@@ -13,6 +13,8 @@ export interface CreatureDef {
     description?: string;
     isMythic?: boolean;
     filename?: string;
+    image?: string;
+    hueFilter?: string;
     rarity?: string;
     cardId?: number;
     variantId?: number;
@@ -65,7 +67,135 @@ export const MYTHIC_CREATURE_DATA: Record<string, CreatureDef> = {
 
 export const MYTHIC_CREATURE_IDS = Object.keys(MYTHIC_CREATURE_DATA);
 
-export const CREATURE_DATA: Record<string, CreatureDef> = new Proxy({ ...BASE_CREATURE_DATA, ...MYTHIC_CREATURE_DATA }, {
+export const DUNGEON_ENEMY_DATA: Record<string, CreatureDef> = {
+    'enemy-goblin-sapper': {
+        id: 'enemy-goblin-sapper',
+        name: 'Goblin sapper',
+        type: 'Fire',
+        image: '/images/Monsters/GoblinSapper.webp',
+        stats: { atk: 16, def: 10, spd: 15 },
+        description: 'A sneaky tunnel alchemist lobbing unstable ember bombs.'
+    },
+    'enemy-stone-golem': {
+        id: 'enemy-stone-golem',
+        name: 'Stone golem',
+        type: 'Rock',
+        image: '/images/Monsters/StoneGolem.webp',
+        stats: { atk: 18, def: 22, spd: 7 },
+        description: 'A rune-carved granite sentinel guarding the lower vaults.'
+    },
+    'enemy-shadow-wraith': {
+        id: 'enemy-shadow-wraith',
+        name: 'Shadow wraith',
+        type: 'Ice',
+        image: '/images/Monsters/ShadowWraith.webp',
+        stats: { atk: 20, def: 12, spd: 18 },
+        description: 'A hooded dungeon spectre carrying a chill rune lantern.'
+    },
+    'enemy-frost-drake': {
+        id: 'enemy-frost-drake',
+        name: 'Frost drake',
+        type: 'Ice',
+        image: '/images/Monsters/FrostDrake.webp',
+        stats: { atk: 22, def: 15, spd: 16 },
+        description: 'A crystalline-horned drake breathing sub-zero gusts.'
+    },
+    'enemy-ember-sapper': {
+        id: 'enemy-ember-sapper',
+        name: 'Ember sapper',
+        type: 'Fire',
+        image: '/images/Monsters/GoblinSapper.webp',
+        hueFilter: 'hue-rotate(-18deg) saturate(1.25)',
+        stats: { atk: 20, def: 12, spd: 17 },
+        description: 'A veteran pyromancer sapper armed with molten charges.'
+    },
+    'enemy-moss-golem': {
+        id: 'enemy-moss-golem',
+        name: 'Mossback golem',
+        type: 'Grass',
+        image: '/images/Monsters/StoneGolem.webp',
+        hueFilter: 'hue-rotate(65deg) saturate(1.15)',
+        stats: { atk: 20, def: 24, spd: 8 },
+        description: 'An overgrown ruin guardian bound with deeproot vines.'
+    },
+    'enemy-tide-wraith': {
+        id: 'enemy-tide-wraith',
+        name: 'Tidebound wraith',
+        type: 'Water',
+        image: '/images/Monsters/ShadowWraith.webp',
+        hueFilter: 'hue-rotate(-65deg) saturate(1.2)',
+        stats: { atk: 22, def: 14, spd: 19 },
+        description: 'A sunken crypt phantom wreathed in abyssal mist.'
+    },
+    'enemy-glacier-drake': {
+        id: 'enemy-glacier-drake',
+        name: 'Glacier drake',
+        type: 'Water',
+        image: '/images/Monsters/FrostDrake.webp',
+        hueFilter: 'hue-rotate(25deg) saturate(1.2)',
+        stats: { atk: 24, def: 18, spd: 17 },
+        description: 'A deep-cavern drake armored in frozen tidal scales.'
+    },
+    'boss-floor-5': {
+        id: 'boss-floor-5',
+        name: 'Mossback warden',
+        type: 'Grass',
+        isMythic: true,
+        image: '/images/titans/verdant_chimera.webp',
+        stats: { atk: 24, def: 22, spd: 14 },
+        description: 'Keep boss of floor 5, guardian of the deeproot vaults.'
+    },
+    'boss-floor-10': {
+        id: 'boss-floor-10',
+        name: 'Frostspire sentinel',
+        type: 'Ice',
+        isMythic: true,
+        image: '/images/titans/glacial_colossus.webp',
+        stats: { atk: 27, def: 25, spd: 16 },
+        description: 'Keep boss of floor 10, forged from glacial starlight.'
+    },
+    'boss-floor-15': {
+        id: 'boss-floor-15',
+        name: 'Abyssal leviathan',
+        type: 'Water',
+        isMythic: true,
+        image: '/images/titans/abyssal_leviathan.webp',
+        stats: { atk: 30, def: 27, spd: 18 },
+        description: 'Keep boss of floor 15, sovereign of the flooded depths.'
+    },
+    'boss-floor-20': {
+        id: 'boss-floor-20',
+        name: 'Obsidian wyrmlord',
+        type: 'Fire',
+        isMythic: true,
+        image: '/images/titans/shadowflame_drake.webp',
+        stats: { atk: 34, def: 30, spd: 22 },
+        description: 'Keep boss of floor 20, ancient tyrant of the ember keep.'
+    },
+};
+
+export const DUNGEON_BASE_ENEMY_IDS = [
+    'enemy-goblin-sapper',
+    'enemy-stone-golem',
+    'enemy-shadow-wraith',
+    'enemy-frost-drake',
+];
+
+export const DUNGEON_ELITE_ENEMY_IDS = [
+    'enemy-ember-sapper',
+    'enemy-moss-golem',
+    'enemy-tide-wraith',
+    'enemy-glacier-drake',
+];
+
+export const DUNGEON_BOSS_BY_TIER: Record<number, string> = {
+    1: 'boss-floor-5',
+    2: 'boss-floor-10',
+    3: 'boss-floor-15',
+    4: 'boss-floor-20',
+};
+
+export const CREATURE_DATA: Record<string, CreatureDef> = new Proxy({ ...BASE_CREATURE_DATA, ...MYTHIC_CREATURE_DATA, ...DUNGEON_ENEMY_DATA }, {
     get: (target, prop: string) => {
         if (target[prop]) return target[prop];
         if (typeof prop === 'string' && prop.startsWith('mythic-')) {

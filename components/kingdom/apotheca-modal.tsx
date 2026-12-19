@@ -1,6 +1,7 @@
 "use client"
 
 import { useState, useEffect } from "react"
+import Image from "next/image"
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { Button } from "@/components/ui/button"
 import { FlaskConical, Sparkles, RefreshCw, Loader2 } from "lucide-react"
@@ -325,7 +326,9 @@ export function ApothecaModal({ open, onOpenChange, onComplete }: ApothecaModalP
                       }`}
                     >
                       <div className="flex items-center justify-between w-full">
-                        <span className="text-sm">🌿</span>
+                        <div className="w-7 h-7 rounded-md bg-zinc-950/90 border border-emerald-500/30 flex items-center justify-center p-0.5 shrink-0">
+                          <Image src="/images/items/materials/material-deeproot.webp" alt="Deeproot moss" width={24} height={24} className="w-6 h-6 object-contain" />
+                        </div>
                         <span className={`text-[9px] font-mono font-bold px-1.5 py-0.5 rounded ${
                           reagentCounts.deeproot > 0 ? 'bg-emerald-950 text-emerald-300 border border-emerald-500/30' : 'text-zinc-500'
                         }`}>
@@ -349,7 +352,9 @@ export function ApothecaModal({ open, onOpenChange, onComplete }: ApothecaModalP
                       }`}
                     >
                       <div className="flex items-center justify-between w-full">
-                        <span className="text-sm">🌌</span>
+                        <div className="w-7 h-7 rounded-md bg-zinc-950/90 border border-blue-500/30 flex items-center justify-center p-0.5 shrink-0">
+                          <Image src="/images/items/materials/material-crystal.webp" alt="Astral shard" width={24} height={24} className="w-6 h-6 object-contain" />
+                        </div>
                         <span className={`text-[9px] font-mono font-bold px-1.5 py-0.5 rounded ${
                           reagentCounts.astral > 0 ? 'bg-blue-950 text-blue-300 border border-blue-500/30' : 'text-zinc-500'
                         }`}>
@@ -373,7 +378,9 @@ export function ApothecaModal({ open, onOpenChange, onComplete }: ApothecaModalP
                       }`}
                     >
                       <div className="flex items-center justify-between w-full">
-                        <span className="text-sm">🦪</span>
+                        <div className="w-7 h-7 rounded-md bg-zinc-950/90 border border-cyan-500/30 flex items-center justify-center p-0.5 shrink-0">
+                          <Image src="/images/items/materials/material-abyssal-pearl.webp" alt="Abyssal pearl" width={24} height={24} className="w-6 h-6 object-contain" />
+                        </div>
                         <span className={`text-[9px] font-mono font-bold px-1.5 py-0.5 rounded ${
                           reagentCounts.abyssal > 0 ? 'bg-cyan-950 text-cyan-300 border border-cyan-500/30' : 'text-zinc-500'
                         }`}>
@@ -397,7 +404,9 @@ export function ApothecaModal({ open, onOpenChange, onComplete }: ApothecaModalP
                       }`}
                     >
                       <div className="flex items-center justify-between w-full">
-                        <span className="text-sm">🐉</span>
+                        <div className="w-7 h-7 rounded-md bg-zinc-950/90 border border-amber-500/30 flex items-center justify-center p-0.5 shrink-0">
+                          <Image src="/images/items/materials/material-dragon-scale.webp" alt="Dragon scale" width={24} height={24} className="w-6 h-6 object-contain" />
+                        </div>
                         <span className={`text-[9px] font-mono font-bold px-1.5 py-0.5 rounded ${
                           reagentCounts.dragon > 0 ? 'bg-amber-950 text-amber-300 border border-amber-500/30' : 'text-zinc-500'
                         }`}>

@@ -33,6 +33,7 @@ import { KINGDOM_TILES } from '@/lib/kingdom-tiles'
 import {
   KingdomSeason,
   getSeasonalTileImageOverride,
+  getSeasonalGroundVariant,
   resolveKingdomSeason,
 } from '@/lib/kingdom-seasons'
 
@@ -137,7 +138,7 @@ export const KingdomTileItem = React.memo(({
     }
   }, [tile.type])
 
-  const seasonalOverride = getSeasonalTileImageOverride(type, season);
+  const seasonalOverride = getSeasonalTileImageOverride(type, season, x, y);
   const fallbackImage = (type === 'fortune_teller' || type === 'fortune-teller')
     ? '/images/kingdom-tiles/fortune_teller.webp'
     : (libraryTile?.image || tile.image || '');
@@ -206,15 +207,7 @@ export const KingdomTileItem = React.memo(({
       {/* Shared grass/snow/seasonal ground underneath transparent tiles */}
       {needsGroundBase && (
         <Image
-          src={
-            season === 'winter'
-              ? "/images/kingdom-tiles/VacantSnow.webp"
-              : season === 'autumn'
-              ? "/images/kingdom-tiles/VacantAutumn.webp"
-              : season === 'spring'
-              ? "/images/kingdom-tiles/VacantSpring.webp"
-              : "/images/kingdom-tiles/Vacant.webp"
-          }
+          src={getSeasonalGroundVariant(season, x, y)}
           alt="Ground"
           fill
           sizes="(max-width: 768px) 14vw, 8vw"

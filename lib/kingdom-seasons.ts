@@ -189,13 +189,36 @@ const SPRING_TILE_OVERRIDES: Record<string, string> = {
   straightroad: '/images/kingdom-tiles/StraightroadSpring.webp',
   cornerroad: '/images/kingdom-tiles/CornerroadSpring.webp',
   tsplitroad: '/images/kingdom-tiles/TsplitroadSpring.webp',
-  'zen-garden': '/images/kingdom-tiles/SpringPark.webp',
+  'zen-garden': '/images/kingdom-tiles/ZenGardenSpring.webp',
+  zen_garden: '/images/kingdom-tiles/ZenGardenSpring.webp',
+  meditation: '/images/kingdom-tiles/ZenGardenSpring.webp',
   pond: '/images/kingdom-tiles/SpringPark.webp',
   castle: '/images/kingdom-tiles/CastleSpring.webp',
   inn: '/images/kingdom-tiles/InnSpring.webp',
+  house: '/images/kingdom-tiles/InnSpring.webp',
   tavern: '/images/kingdom-tiles/InnSpring.webp',
   library: '/images/kingdom-tiles/LibrarySpring.webp',
   blacksmith: '/images/kingdom-tiles/BlacksmithSpring.webp',
+  market: '/images/kingdom-tiles/MarketStallsSpring.webp',
+  'market-stalls': '/images/kingdom-tiles/MarketStallsSpring.webp',
+  market_stalls: '/images/kingdom-tiles/MarketStallsSpring.webp',
+  'trading-post': '/images/kingdom-tiles/MarketStallsSpring.webp',
+  trading_post: '/images/kingdom-tiles/MarketStallsSpring.webp',
+  'royal-exchange': '/images/kingdom-tiles/MarketStallsSpring.webp',
+  royal_exchange: '/images/kingdom-tiles/MarketStallsSpring.webp',
+  sawmill: '/images/kingdom-tiles/SawmillSpring.webp',
+  lumber_mill: '/images/kingdom-tiles/SawmillSpring.webp',
+  windmill: '/images/kingdom-tiles/WindmillSpring.webp',
+  'daily-hub': '/images/kingdom-tiles/DailyhubSpring.webp',
+  dailyhub: '/images/kingdom-tiles/DailyhubSpring.webp',
+  daily_hub: '/images/kingdom-tiles/DailyhubSpring.webp',
+  archery: '/images/kingdom-tiles/ArcherySpring.webp',
+  'training-grounds': '/images/kingdom-tiles/TrainingGroundsSpring.webp',
+  training_grounds: '/images/kingdom-tiles/TrainingGroundsSpring.webp',
+  barracks: '/images/kingdom-tiles/TrainingGroundsSpring.webp',
+  'quest-board': '/images/kingdom-tiles/QuestBoardSpring.webp',
+  well: '/images/kingdom-tiles/WellSpring.webp',
+  stable: '/images/kingdom-tiles/StableSpring.webp',
 };
 
 const AUTUMN_TILE_OVERRIDES: Record<string, string> = {
@@ -208,16 +231,77 @@ const AUTUMN_TILE_OVERRIDES: Record<string, string> = {
   tsplitroad: '/images/kingdom-tiles/TsplitroadAutumn.webp',
   farmland: '/images/kingdom-tiles/PumpkinPatch.webp',
   vegetables: '/images/kingdom-tiles/PumpkinPatch.webp',
-  sawmill: '/images/kingdom-tiles/HarvestBarn.webp',
+  sawmill: '/images/kingdom-tiles/SawmillAutumn.webp',
+  lumber_mill: '/images/kingdom-tiles/SawmillAutumn.webp',
   castle: '/images/kingdom-tiles/CastleAutumn.webp',
   inn: '/images/kingdom-tiles/InnAutumn.webp',
+  house: '/images/kingdom-tiles/InnAutumn.webp',
   tavern: '/images/kingdom-tiles/InnAutumn.webp',
   library: '/images/kingdom-tiles/LibraryAutumn.webp',
   blacksmith: '/images/kingdom-tiles/BlacksmithAutumn.webp',
+  market: '/images/kingdom-tiles/MarketStallsAutumn.webp',
+  'market-stalls': '/images/kingdom-tiles/MarketStallsAutumn.webp',
+  market_stalls: '/images/kingdom-tiles/MarketStallsAutumn.webp',
+  'trading-post': '/images/kingdom-tiles/MarketStallsAutumn.webp',
+  trading_post: '/images/kingdom-tiles/MarketStallsAutumn.webp',
+  'royal-exchange': '/images/kingdom-tiles/MarketStallsAutumn.webp',
+  royal_exchange: '/images/kingdom-tiles/MarketStallsAutumn.webp',
+  windmill: '/images/kingdom-tiles/WindmillAutumn.webp',
+  'daily-hub': '/images/kingdom-tiles/DailyhubAutumn.webp',
+  dailyhub: '/images/kingdom-tiles/DailyhubAutumn.webp',
+  daily_hub: '/images/kingdom-tiles/DailyhubAutumn.webp',
+  'zen-garden': '/images/kingdom-tiles/ZenGardenAutumn.webp',
+  zen_garden: '/images/kingdom-tiles/ZenGardenAutumn.webp',
+  meditation: '/images/kingdom-tiles/ZenGardenAutumn.webp',
+  archery: '/images/kingdom-tiles/ArcheryAutumn.webp',
+  'training-grounds': '/images/kingdom-tiles/TrainingGroundsAutumn.webp',
+  training_grounds: '/images/kingdom-tiles/TrainingGroundsAutumn.webp',
+  barracks: '/images/kingdom-tiles/TrainingGroundsAutumn.webp',
+  'quest-board': '/images/kingdom-tiles/QuestBoardAutumn.webp',
+  well: '/images/kingdom-tiles/WellAutumn.webp',
+  stable: '/images/kingdom-tiles/StableAutumn.webp',
 };
 
-export function getSeasonalTileImageOverride(baseType: string, season: KingdomSeason): { src: string; isNativeSeasonArt: boolean } | null {
+const SEASONAL_GROUND_VARIANTS: Record<KingdomSeason, [string, string, string]> = {
+  summer: [
+    '/images/kingdom-tiles/Vacant.webp',
+    '/images/kingdom-tiles/Vacant2.webp',
+    '/images/kingdom-tiles/Vacant3.webp',
+  ],
+  winter: [
+    '/images/kingdom-tiles/VacantSnow.webp',
+    '/images/kingdom-tiles/VacantSnow2.webp',
+    '/images/kingdom-tiles/VacantSnow3.webp',
+  ],
+  spring: [
+    '/images/kingdom-tiles/VacantSpring.webp',
+    '/images/kingdom-tiles/VacantSpring2.webp',
+    '/images/kingdom-tiles/VacantSpring3.webp',
+  ],
+  autumn: [
+    '/images/kingdom-tiles/VacantAutumn.webp',
+    '/images/kingdom-tiles/VacantAutumn2.webp',
+    '/images/kingdom-tiles/VacantAutumn3.webp',
+  ],
+};
+
+export function getSeasonalGroundVariant(season: KingdomSeason, row: number = 0, col: number = 0): string {
+  const variants = SEASONAL_GROUND_VARIANTS[season] || SEASONAL_GROUND_VARIANTS.summer;
+  const idx = Math.abs((row * 7 + col * 13)) % variants.length;
+  return variants[idx]!;
+}
+
+export function getSeasonalTileImageOverride(
+  baseType: string,
+  season: KingdomSeason,
+  row: number = 0,
+  col: number = 0
+): { src: string; isNativeSeasonArt: boolean } | null {
   const type = baseType.toLowerCase();
+
+  if (type === 'vacant' || type === 'empty' || type === 'grass') {
+    return { src: getSeasonalGroundVariant(season, row, col), isNativeSeasonArt: true };
+  }
 
   if (season === 'winter') {
     const winterSrc = WINTER_TILE_OVERRIDES[type];
