@@ -15,6 +15,7 @@ export function BottomNav() {
     const router = useRouter()
     const [unreadCount, setUnreadCount] = useState(0)
     const [isMoreOpen, setIsMoreOpen] = useState(false)
+    const [isUnpackOpen, setIsUnpackOpen] = useState(false)
     const [touchStartY, setTouchStartY] = useState<number | null>(null)
     const [dragOffset, setDragOffset] = useState(0)
     const { onPageChange } = useNavigationAudio()
@@ -32,9 +33,17 @@ export function BottomNav() {
         window.addEventListener('newNotification', handleNewNotification)
         window.addEventListener('storage', handleNewNotification)
 
+        setIsUnpackOpen(document.body.getAttribute('data-unpack-open') === 'true')
+        const handleUnpackState = (e: Event) => {
+            const detail = (e as CustomEvent).detail
+            setIsUnpackOpen(Boolean(detail?.isOpen))
+        }
+        window.addEventListener('unpack-modal-state', handleUnpackState)
+
         return () => {
             window.removeEventListener('newNotification', handleNewNotification)
             window.removeEventListener('storage', handleNewNotification)
+            window.removeEventListener('unpack-modal-state', handleUnpackState)
         }
     }, [])
 
@@ -80,6 +89,8 @@ export function BottomNav() {
         .map(d => d.href ? (d.href.split('?')[0] || '') : '')
         .filter(Boolean)
     const isSecondaryActive = !!pathname && secondaryPaths.some(path => path !== '' && pathname.startsWith(path))
+
+    if (isUnpackOpen) return null
 
     const handleTouchStart = (e: React.TouchEvent) => {
         if (e.touches && e.touches[0]) {

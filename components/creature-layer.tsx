@@ -214,6 +214,8 @@ interface CitizenWithChatterProps {
     questStats: { total: number; completed: number } | null;
     citizen: any;
     isHarvestReady: boolean;
+    totalRows: number;
+    totalCols: number;
     dailyEncounter: {
         date: string;
         citizenId: string;
@@ -234,6 +236,8 @@ function CitizenWithChatter({
     questStats,
     citizen,
     isHarvestReady,
+    totalRows,
+    totalCols,
     dailyEncounter
 }: CitizenWithChatterProps) {
     const [chatter, setChatter] = useState<string | null>(null);
@@ -291,18 +295,42 @@ function CitizenWithChatter({
                 </div>
             )}
 
-            {/* Speech Bubble */}
-            {chatter && (
-                <div
-                    className={`absolute -top-14 left-1/2 -translate-x-1/2 z-[30] bg-zinc-950/95 text-[10px] text-amber-100 px-2.5 py-1.5 rounded-xl border border-amber-500/40 shadow-2xl transition-all duration-500 min-w-[125px] max-w-[160px] text-center font-serif pointer-events-none leading-relaxed select-none ${
-                        visible ? "opacity-100 scale-100 translate-y-0" : "opacity-0 scale-95 translate-y-2"
-                    }`}
-                >
-                    {hasEncounter && !dailyEncounter.completed ? `⭐ ${chatter}` : chatter}
-                    {/* Bubble tail */}
-                    <div className="absolute -bottom-1 left-1/2 -translate-x-1/2 w-2 h-2 bg-zinc-950 border-r border-b border-amber-500/40 rotate-45" />
-                </div>
-            )}
+            {/* Speech Bubble — edge-aware so tooltips never clip outside the Kingdom map viewport */}
+            {chatter && (() => {
+                const isTopEdge = creature.position.row <= 0;
+                const isLeftEdge = creature.position.col <= 0;
+                const isRightEdge = creature.position.col >= Math.max(1, totalCols) - 1;
+
+                const verticalPos = isTopEdge ? "top-full mt-1.5" : "-top-14";
+                const horizontalPos = isLeftEdge
+                    ? "left-0"
+                    : isRightEdge
+                        ? "right-0"
+                        : "left-1/2 -translate-x-1/2";
+                const tailHorizontal = isLeftEdge
+                    ? "left-4"
+                    : isRightEdge
+                        ? "right-4"
+                        : "left-1/2 -translate-x-1/2";
+                const tailVertical = isTopEdge
+                    ? "-top-1 border-l border-t"
+                    : "-bottom-1 border-r border-b";
+
+                return (
+                    <div
+                        className={cn(
+                            "absolute z-[30] bg-zinc-950/95 text-[10px] text-amber-100 px-2.5 py-1.5 rounded-xl border border-amber-500/40 shadow-2xl transition-all duration-500 min-w-[125px] max-w-[160px] text-center font-serif pointer-events-none leading-relaxed select-none",
+                            verticalPos,
+                            horizontalPos,
+                            visible ? "opacity-100 scale-100 translate-y-0" : "opacity-0 scale-95 translate-y-2"
+                        )}
+                    >
+                        {hasEncounter && !dailyEncounter.completed ? `⭐ ${chatter}` : chatter}
+                        {/* Edge-aware bubble tail */}
+                        <div className={cn("absolute w-2 h-2 bg-zinc-950 border-amber-500/40 rotate-45", tailVertical, tailHorizontal)} />
+                    </div>
+                );
+            })()}
 
             {/* Visual Sprite */}
             <div className="absolute inset-x-0 bottom-0 top-0">
@@ -1108,6 +1136,8 @@ export function CreatureLayer({ grid, mapType, playerPosition, onCreatureClick }
                             questStats={questStats}
                             citizen={citizen}
                             isHarvestReady={citizen ? isHarvestReady(citizen) : false}
+                            totalRows={rows}
+                            totalCols={cols}
                             dailyEncounter={dailyEncounter}
                         />
                     </div>

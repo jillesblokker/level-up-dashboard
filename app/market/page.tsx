@@ -724,7 +724,7 @@ export default function MarketPage() {
         </div>
 
         <Tabs value={activeTab} onValueChange={(val) => { setActiveTab(val); setSearchQuery(""); }} className="space-y-6">
-          <TabsList className="mb-8 bg-zinc-950 border border-amber-900/40 p-1 rounded-xl">
+          <TabsList className="mb-8 bg-zinc-950 border border-amber-900/40 p-1 rounded-xl w-full sm:w-auto flex overflow-x-auto no-scrollbar">
             <TabsTrigger value="buy" className="rounded-lg text-xs font-bold font-serif py-2.5">
               <ShoppingBag className="w-4 h-4 mr-1.5 text-amber-400" /> Buy materials
               <CollectibleRune
@@ -1230,12 +1230,12 @@ export default function MarketPage() {
                   onChange={(e) => setSearchQuery(e.target.value)}
                 />
               </div>
-              <div className="flex gap-4">
-                <div className="relative">
+              <div className="flex flex-col sm:flex-row gap-2.5 sm:gap-3 w-full md:w-auto">
+                <div className="relative w-full sm:w-auto">
                   <select
                     value={filterBy}
                     onChange={(e) => setFilterBy(e.target.value)}
-                    className="appearance-none bg-zinc-950 border border-zinc-700 text-zinc-200 rounded-lg pl-3 pr-8 py-2 text-sm focus:border-emerald-500 focus:outline-none cursor-pointer"
+                    className="w-full sm:w-auto appearance-none bg-zinc-950 border border-zinc-700 text-zinc-200 rounded-lg pl-3 pr-8 py-2 text-sm focus:border-emerald-500 focus:outline-none cursor-pointer"
                   >
                     <option value="all">All items</option>
                     <option value="owned">Owned only</option>
@@ -1244,11 +1244,11 @@ export default function MarketPage() {
                   <ChevronDown className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 w-4 h-4 text-amber-400/70" />
                 </div>
 
-                <div className="relative">
+                <div className="relative w-full sm:w-auto">
                   <select
                     value={sortBy}
                     onChange={(e) => setSortBy(e.target.value)}
-                    className="appearance-none bg-zinc-950 border border-zinc-700 text-zinc-200 rounded-lg pl-3 pr-8 py-2 text-sm focus:border-emerald-500 focus:outline-none cursor-pointer"
+                    className="w-full sm:w-auto appearance-none bg-zinc-950 border border-zinc-700 text-zinc-200 rounded-lg pl-3 pr-8 py-2 text-sm focus:border-emerald-500 focus:outline-none cursor-pointer"
                   >
                     <option value="name-asc">Name (A-Z)</option>
                     <option value="name-desc">Name (Z-A)</option>
@@ -1263,10 +1263,10 @@ export default function MarketPage() {
                   onClick={handleLiquidateSurplus}
                   disabled={isProcessing}
                   variant="outline"
-                  className="h-9 px-3 text-xs font-serif font-bold border-amber-500/40 bg-amber-950/30 hover:bg-amber-900/40 text-amber-200 rounded-lg flex items-center gap-1.5 transition-all"
+                  className="w-full sm:w-auto h-9 px-3 text-xs font-bold border-amber-500/40 bg-amber-950/30 hover:bg-amber-900/40 text-amber-200 rounded-lg flex items-center justify-center gap-1.5 transition-all"
                   title="Sell materials above 50 reserve"
                 >
-                  <span>💰</span> Liquidate surplus
+                  <Coins className="w-3.5 h-3.5 text-amber-400" /> Liquidate surplus
                 </Button>
               </div>
             </div>
@@ -1403,12 +1403,12 @@ export default function MarketPage() {
                   onChange={(e) => setSearchQuery(e.target.value)}
                 />
               </div>
-              <div className="flex gap-4">
-                <div className="relative">
+              <div className="flex flex-col sm:flex-row gap-2.5 sm:gap-3 w-full md:w-auto">
+                <div className="relative w-full sm:w-auto">
                   <select
                     value={filterBy}
                     onChange={(e) => setFilterBy(e.target.value)}
-                    className="appearance-none bg-zinc-950 border border-zinc-700 text-zinc-200 rounded-lg pl-3 pr-8 py-2 text-sm focus:border-emerald-500 focus:outline-none cursor-pointer"
+                    className="w-full sm:w-auto appearance-none bg-zinc-950 border border-zinc-700 text-zinc-200 rounded-lg pl-3 pr-8 py-2 text-sm focus:border-emerald-500 focus:outline-none cursor-pointer"
                   >
                     <option value="all">All items</option>
                     <option value="owned">Owned only</option>
@@ -1417,11 +1417,11 @@ export default function MarketPage() {
                   <ChevronDown className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 w-4 h-4 text-amber-400/70" />
                 </div>
 
-                <div className="relative">
+                <div className="relative w-full sm:w-auto">
                   <select
                     value={sortBy}
                     onChange={(e) => setSortBy(e.target.value)}
-                    className="appearance-none bg-zinc-950 border border-zinc-700 text-zinc-200 rounded-lg pl-3 pr-8 py-2 text-sm focus:border-emerald-500 focus:outline-none cursor-pointer"
+                    className="w-full sm:w-auto appearance-none bg-zinc-950 border border-zinc-700 text-zinc-200 rounded-lg pl-3 pr-8 py-2 text-sm focus:border-emerald-500 focus:outline-none cursor-pointer"
                   >
                     <option value="name-asc">Name (A-Z)</option>
                     <option value="name-desc">Name (Z-A)</option>
@@ -1436,10 +1436,10 @@ export default function MarketPage() {
                   onClick={handleLiquidateSurplus}
                   disabled={isProcessing}
                   variant="outline"
-                  className="h-9 px-3 text-xs font-serif font-bold border-amber-500/40 bg-amber-950/30 hover:bg-amber-900/40 text-amber-200 rounded-lg flex items-center gap-1.5 transition-all"
+                  className="w-full sm:w-auto h-9 px-3 text-xs font-bold border-amber-500/40 bg-amber-950/30 hover:bg-amber-900/40 text-amber-200 rounded-lg flex items-center justify-center gap-1.5 transition-all"
                   title="Sell materials above 50 reserve"
                 >
-                  <span>💰</span> Liquidate surplus
+                  <Coins className="w-3.5 h-3.5 text-amber-400" /> Liquidate surplus
                 </Button>
               </div>
             </div>

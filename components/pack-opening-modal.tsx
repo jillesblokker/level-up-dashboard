@@ -159,7 +159,12 @@ export function PackOpeningModal({ packData, ownedPackId, onClose, onClaimed }: 
   const winnerCreatureName = winnerCard ? getMythicName(winnerCard.number, winnerCard.variantIndex) : 'Mythic card';
 
   return (
-    <div className="fixed inset-0 z-[999999] flex flex-col justify-between bg-zinc-950 px-3 sm:px-5 overflow-hidden select-none min-h-dvh h-dvh max-h-dvh pt-[calc(env(safe-area-inset-top,0px)+1rem)] pb-[calc(env(safe-area-inset-bottom,0px)+1rem)]">
+    <div
+      className={cn(
+        "fixed inset-0 z-[999999] flex flex-col justify-between bg-zinc-950 px-3 sm:px-5 select-none min-h-dvh h-dvh max-h-dvh pt-[calc(env(safe-area-inset-top,0px)+1rem)] pb-[calc(env(safe-area-inset-bottom,0px)+1rem)]",
+        isWon && !showBoardOnEndScreen ? "overflow-y-auto" : "overflow-hidden"
+      )}
+    >
       {/* Background Radial Glow */}
       <div className="absolute inset-0 bg-radial from-amber-500/15 via-transparent to-transparent blur-3xl pointer-events-none" />
 
@@ -208,7 +213,12 @@ export function PackOpeningModal({ packData, ownedPackId, onClose, onClaimed }: 
       </div>
 
       {/* Main Content Area */}
-      <div className="relative w-full max-w-4xl mx-auto flex-1 flex flex-col items-center justify-center z-10 min-h-0 overflow-y-auto py-1">
+      <div
+        className={cn(
+          "relative w-full max-w-4xl mx-auto flex-1 flex flex-col items-center z-10 min-h-0 py-1",
+          isWon && !showBoardOnEndScreen ? "justify-start sm:justify-center overflow-y-auto pb-6" : "justify-center overflow-hidden"
+        )}
+      >
         {/* =========================================================================
             END SCREEN / VICTORY SHOWCASE (When 3 matching cards found or pack won)
            ========================================================================= */}
@@ -228,7 +238,7 @@ export function PackOpeningModal({ packData, ownedPackId, onClose, onClaimed }: 
             </div>
 
             {/* Prominent Claimed Creature Card Showcase */}
-            <div className="relative w-full max-w-[230px] sm:max-w-[270px] aspect-[2/3] rounded-2xl overflow-hidden border-4 border-amber-400 shadow-[0_0_50px_rgba(245,158,11,0.6)] bg-zinc-950 flex flex-col justify-end p-3 animate-pulse ring-4 ring-amber-500/40">
+            <div className="relative w-full max-w-[210px] sm:max-w-[260px] aspect-[2/3] rounded-2xl overflow-hidden border-2 border-amber-400 shadow-[0_0_40px_rgba(245,158,11,0.45)] bg-zinc-950 flex flex-col justify-end p-3 ring-2 ring-amber-500/35 shrink-0">
               {/* Background Ornate Texture */}
               <div className="absolute inset-0 z-0 opacity-40 mix-blend-luminosity pointer-events-none">
                 <Image
@@ -411,7 +421,7 @@ export function PackOpeningModal({ packData, ownedPackId, onClose, onClaimed }: 
 
       {/* Footer Claim Actions — Sticky Bottom Bar with safe area bounds */}
       {isWon && (
-        <div className="sticky bottom-0 z-50 w-full max-w-md mx-auto flex flex-col sm:flex-row gap-2.5 pt-3 pb-2 border-t border-amber-900/50 bg-zinc-950/95 backdrop-blur-md shrink-0 shadow-2xl rounded-2xl p-3">
+        <div className="sticky bottom-0 z-50 w-full max-w-md mx-auto flex flex-col sm:flex-row gap-2.5 pt-3 pb-[calc(env(safe-area-inset-bottom,0px)+0.75rem)] border-t border-amber-900/50 bg-zinc-950/95 backdrop-blur-md shrink-0 shadow-2xl rounded-2xl px-3">
           <Button 
             size="lg" 
             variant="outline"
