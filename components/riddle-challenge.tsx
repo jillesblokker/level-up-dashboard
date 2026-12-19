@@ -288,7 +288,7 @@ export function RiddleChallenge({ onEarnXp, onSpendGold, gold = 1000 }: RiddleCh
       const savedStreak = parseInt(localStorage.getItem('sphinx_riddle_streak') || '0', 10) || 0
       setDailyBonusClaimedToday(lastDate === todayKey)
       setRiddleStreak(savedStreak)
-    } catch {}
+    } catch { }
   }, [])
 
   const handleOptionSelect = (option: string) => {
@@ -320,7 +320,7 @@ export function RiddleChallenge({ onEarnXp, onSpendGold, gold = 1000 }: RiddleCh
         try {
           localStorage.setItem('sphinx_daily_riddle_date', todayKey)
           localStorage.setItem('sphinx_riddle_streak', String(nextStreak))
-        } catch {}
+        } catch { }
 
         // Grant +1 Scholar parchment (existing citizen training item)
         if (user?.id) {
@@ -340,7 +340,7 @@ export function RiddleChallenge({ onEarnXp, onSpendGold, gold = 1000 }: RiddleCh
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ category: 'knowledge', points: 10, source: 'daily-sphinx-riddle' }),
-        }).catch(() => {})
+        }).catch(() => { })
 
         toast({
           title: "Daily Sphinx riddle solved",
