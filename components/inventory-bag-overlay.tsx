@@ -1219,8 +1219,18 @@ export function InventoryBagOverlay({ open, onClose }: InventoryBagOverlayProps)
   if (!open) return null;
 
   return (
-    <div className="fixed inset-0 z-[60] flex justify-end bg-zinc-950/60" role="dialog" aria-modal="true">
-      <div className="bag-overlay-container bg-[#0f1115] w-full max-w-xl h-[100dvh] border-l border-amber-900/30 shadow-2xl flex flex-col overflow-hidden animate-in slide-in-from-right duration-300">
+    <div
+      className="fixed inset-0 z-[60] flex justify-end bg-black/60 backdrop-blur-[2px]"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+    >
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-label="Your bag"
+        className="bag-overlay-container right-0 top-0 bg-[#0f1115] w-full max-w-xl h-[100dvh] border-l border-amber-900/30 shadow-2xl flex flex-col overflow-hidden animate-in slide-in-from-right duration-300"
+      >
 
         {/* Header */}
         <div className="flex items-center justify-between px-4 py-3.5 sm:p-5 border-b border-amber-900/20 bg-[#13161b] shrink-0">
