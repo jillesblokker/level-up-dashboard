@@ -1,14 +1,16 @@
 "use client"
 
-import { useState } from "react"
+import { useState, useEffect } from "react"
 import { useParams } from "next/navigation"
 import Link from "next/link"
-import { ChevronLeft } from "lucide-react"
+import { ChevronLeft, ScrollText, TrendingUp, TrendingDown, Minus } from "lucide-react"
 import Image from "next/image"
 
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { getCityData, type CityLocation } from "@/lib/city-data"
+import { getSettlementLore } from "@/lib/settlement-lore"
+import { getCharacterStats } from "@/lib/character-stats-service"
 import { TEXT_CONTENT } from "@/lib/text-content"
 import { HeaderSection } from "@/components/HeaderSection"
 import { HabitFocusCard } from "@/components/kingdom/habit-focus-card"
@@ -22,6 +24,14 @@ export default function CityPage() {
   const [tarotOpen, setTarotOpen] = useState(false)
   const [riddleOpen, setRiddleOpen] = useState(false)
   const [labyrinthOpen, setLabyrinthOpen] = useState(false)
+  const [playerLevel, setPlayerLevel] = useState(1)
+
+  useEffect(() => {
+    try {
+      const stats = getCharacterStats()
+      if (stats?.level) setPlayerLevel(stats.level)
+    } catch {}
+  }, [])
 
   if (!params) {
     return (
@@ -47,18 +57,25 @@ export default function CityPage() {
     )
   }
 
+  const isMegapolis = cityName.toLowerCase().includes('megapolis')
+  const settlementLore = getSettlementLore(
+    isMegapolis ? 'megapolis' : 'city',
+    cityData.name,
+    playerLevel
+  )
+
   return (
     <div className="flex min-h-screen flex-col bg-black text-white">
       <HeaderSection
         title={cityData.name}
-        subtitle={cityData.description}
+        subtitle={settlementLore.charterSubtitle}
         imageSrc={cityData.coverImage}
         shouldRevealImage={true}
         className="mb-8"
       />
 
       <main className="flex-1 p-4 md:p-6 space-y-6">
-        <div className="flex items-center justify-between mb-6">
+        <div className="flex items-center justify-between mb-2">
           <div>
             <Link href="/realm">
               <Button
@@ -73,9 +90,30 @@ export default function CityPage() {
           </div>
         </div>
 
+        {/* Valoreth Charter & Frontier Dispatch */}
+        <Card className="rounded-2xl bg-zinc-950/95 border border-amber-900/35 shadow-lg">
+          <CardContent className="p-4 sm:p-5 space-y-2.5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="inline-flex items-center gap-1.5 text-xs font-serif font-bold text-amber-300">
+                <ScrollText className="w-4 h-4 text-amber-400 shrink-0" />
+                <span>{settlementLore.specialtyLabel}</span>
+              </span>
+              <span className="text-[11px] font-mono text-zinc-400">
+                {settlementLore.chapterTitle}
+              </span>
+            </div>
+            <p className="text-xs sm:text-sm text-zinc-200 leading-relaxed">
+              {settlementLore.specialtyNote}
+            </p>
+            <p className="text-xs text-zinc-400 leading-relaxed border-t border-amber-900/20 pt-2">
+              {settlementLore.dispatch}
+            </p>
+          </CardContent>
+        </Card>
+
         <HabitFocusCard
           locationName={cityName}
-          locationType={cityName.toLowerCase().includes('megapolis') ? 'megapolis' : 'city'}
+          locationType={isMegapolis ? 'megapolis' : 'city'}
         />
 
         {(() => {
@@ -116,14 +154,15 @@ export default function CityPage() {
                         {location.id === 'marketplace' && (() => {
                           const avgTrend = getAveragePriceAdjustment();
                           return (
-                            <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full border shrink-0 ${
+                            <span className={`inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full border shrink-0 ${
                               avgTrend > 0 
                                 ? 'bg-red-950/40 text-red-400 border-red-900/30' 
                                 : avgTrend < 0 
                                   ? 'bg-emerald-950/40 text-emerald-400 border-emerald-900/30' 
                                   : 'bg-zinc-950/40 text-zinc-400 border-zinc-900/30'
                             }`}>
-                              {avgTrend > 0 ? '📈 +' : avgTrend < 0 ? '📉 ' : '↔️ '}{avgTrend}% Today
+                              {avgTrend > 0 ? <TrendingUp className="w-3 h-3" /> : avgTrend < 0 ? <TrendingDown className="w-3 h-3" /> : <Minus className="w-3 h-3" />}
+                              <span>{avgTrend > 0 ? `+${avgTrend}%` : `${avgTrend}%`} today</span>
                             </span>
                           );
                         })()}
@@ -152,27 +191,27 @@ export default function CityPage() {
 
                 const minigameCardData = {
                   fortune_teller: {
-                    name: "Fortune Teller's Shrine",
-                    subtitle: "Mystic Tarot Chamber",
-                    description: "Draw a daily fortune card to receive active daily habit blessings and gold offerings.",
+                    name: "Fortune teller's shrine",
+                    subtitle: "Quiet tarot chamber",
+                    description: "Draw a daily card for a habit blessing and a modest pouch of gold.",
                     image: "/images/encounters/fortune_teller_sanctum_shop.png",
-                    badge: isMinigameDone ? "Completed Today ✓" : "1/1 Available",
+                    badge: isMinigameDone ? "Completed today" : "1/1 available",
                     action: () => setTarotOpen(true)
                   },
                   riddle: {
-                    name: "Scholar's Archive",
-                    subtitle: "Ancient Wisdom Vault",
-                    description: "Solve the daily scholar riddle to unearth lost realm blueprints, XP, and gold.",
+                    name: "Scholar's archive",
+                    subtitle: "Valoreth riddle vault",
+                    description: "Answer the daily Valoreth riddle to recover lost blueprints, XP, and gold.",
                     image: "/images/encounters/scholar_archive_shop.png",
-                    badge: isMinigameDone ? "Completed Today ✓" : "1/1 Available",
+                    badge: isMinigameDone ? "Completed today" : "1/1 available",
                     action: () => setRiddleOpen(true)
                   },
                   plank_labyrinth: {
-                    name: "Craftsman's Labyrinth",
-                    subtitle: "Wooden Plank Maze",
-                    description: "Solve the 6x6 ancient keystone sliding puzzle to retrieve gold and building materials.",
+                    name: "Craftsman's labyrinth",
+                    subtitle: "Wooden plank puzzle",
+                    description: "Slide the timber blocks free to earn gold and fresh building materials for your realm.",
                     image: "/images/encounters/craftsman_labyrinth_shop.png",
-                    badge: isMinigameDone ? "Completed Today ✓" : "1/1 Available",
+                    badge: isMinigameDone ? "Completed today" : "1/1 available",
                     action: () => setLabyrinthOpen(true)
                   }
                 }[assignedType];

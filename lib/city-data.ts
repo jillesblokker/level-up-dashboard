@@ -1,3 +1,5 @@
+import { getResolvedLocationName } from '@/lib/location-names'
+
 export interface CityLocation {
   id: string
   name: string
@@ -15,36 +17,36 @@ export interface CityData {
 
 const defaultCityData: CityData = {
   name: "Grand Citadel",
-  description: "A magnificent city with towering spires and bustling markets. The heart of commerce and culture in the realm.",
+  description: "A proud frontier city under Castle Valoreth, keeping the trade roads bright against the fog of The Unfinished.",
   coverImage: "/images/locations/city.webp",
   locations: [
     {
       id: "tavern",
       name: "The Dragon's Rest",
-      subtitle: "The social heart of the realm",
-      description: 'Rest and recover while listening to local gossip, forming alliances, or challenging rivals.',
+      subtitle: "Warm hearth and frontier news",
+      description: "Trade stories over spiced broth, catch up on rumours from Castle Valoreth, or challenge a rival to a friendly duel.",
       image: "/images/headers/allies-header.webp"
     },
     {
       id: 'marketplace',
-      name: 'Kingdom Marketplace',
-      subtitle: "Trading Center",
-      description: 'A bustling marketplace for trading and buying artifacts, scrolls, and books.',
+      name: 'Kingdom marketplace',
+      subtitle: "Valoreth caravan square",
+      description: "Browse Ether-carried cargo, rare relics, alchemy supplies, and travel scrolls brought in from across the realm.",
       image: '/images/locations/kingdom-marketplace.webp'
     },
     {
       id: "embers-anvil",
       name: "Ember's Anvil",
-      subtitle: "Blacksmith's Forge",
-      description: 'A forge where weapons and armor are crafted with dragonfire.',
+      subtitle: "Dragonfire smithy",
+      description: "A loud, soot-warmed forge where weapons and shields are tempered for heroes heading down into the Dungeon Keep.",
       image: "/images/locations/embers-anvil.webp"
     },
     {
       id: 'royal-stables',
-      name: 'Royal Stables',
-      subtitle: "Horse Breeding Grounds",
-      description: 'Where the finest horses and magical mounts in the realm are groomed.',
-      image: '/images/locations/royal-stables.webp'
+      name: 'Royal stables',
+      subtitle: "Prized mounts and warhorses",
+      description: "Home to the swift horses and hardy mounts that carry Valoreth couriers across the outer frontier.",
+      image: "/images/locations/royal-stables.webp"
     }
   ]
 }
@@ -52,54 +54,57 @@ const defaultCityData: CityData = {
 export function getCityData(cityName: string): CityData | null {
   if (cityName && cityName.toLowerCase().includes('megapolis')) {
     return {
-      name: cityName.replace(/-/g, ' ').replace(/\b\w/g, c => c.toUpperCase()),
-      description: "A colossal megapolis protected by triple-layered walls and a mountain fortress. Six unique districts offer extensive trading opportunities.",
+      name: getResolvedLocationName('city', cityName),
+      description: "A grand walled capital of the Valoreth frontier with six busy guild districts and steady Ether trade.",
       coverImage: "/images/locations/city.webp",
       locations: [
         {
           id: "marketplace-weapons",
-          name: "Weapons Market",
-          subtitle: "Blade and bows",
-          description: "Purchase weapons of all tiers and shapes from legendary smiths.",
+          name: "Weapons market",
+          subtitle: "Blades, bows, and steel",
+          description: "Compare well-balanced swords and bows forged for deep runs in the Dungeon Keep.",
           image: "/images/locations/embers-anvil.webp"
         },
         {
           id: "marketplace-armor",
-          name: "Armor Market",
-          subtitle: "Shield and plate",
-          description: "Protect yourself with the strongest shields and armor available in the realm.",
+          name: "Armour market",
+          subtitle: "Shields and heavy plate",
+          description: "Pick up sturdy shields and fitted armour built to shrug off King Necrion's toughest sentries.",
           image: "/images/locations/royal-stables.webp"
         },
         {
           id: "marketplace-potions",
-          name: "Apothecary Shop",
-          subtitle: "Potions and elixirs",
-          description: "Stock up on health potions, mana, and buffing brews.",
+          name: "Apothecary shop",
+          subtitle: "Potions and daily elixirs",
+          description: "Stock up on health potions, mana draughts, and fresh herbal brews from the Grand Apotheca.",
           image: "/images/locations/kingdom-marketplace.webp"
         },
         {
           id: "marketplace-scrolls",
-          name: "Arcane Scrolls Shop",
-          subtitle: "Magical parchments",
-          description: "Obtain scrolls for spells, streak recovery, and magical boosts.",
+          name: "Arcane scrolls shop",
+          subtitle: "Charters and parchments",
+          description: "Find streak recovery scrolls, scholar notes, and neatly inked spells from Castle Valoreth.",
           image: "/images/headers/allies-header.webp"
         },
         {
           id: "marketplace-artifacts",
-          name: "Relics & Artifacts",
-          subtitle: "Ancient wonders",
-          description: "Obtain rare items and magical artifacts of lost eras.",
+          name: "Relics & artifacts",
+          subtitle: "Wonders of older eras",
+          description: "Inspect rare keepsakes and oddities recovered from beyond the fog of The Unfinished.",
           image: "/images/locations/kingdom-marketplace.webp"
         },
         {
           id: "marketplace-food",
-          name: "Tavern Provisions",
-          subtitle: "Food and ingredients",
-          description: "Stock up on food supplies, rations, and rare chef ingredients.",
+          name: "Tavern provisions",
+          subtitle: "Rations and hearth fare",
+          description: "Gather warm loaves, travel rations, and treats for your citizens and guardian pets.",
           image: "/images/headers/allies-header.webp"
         }
       ]
     };
   }
-  return defaultCityData;
+  return {
+    ...defaultCityData,
+    name: getResolvedLocationName('city', cityName),
+  };
 }

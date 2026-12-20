@@ -3,25 +3,34 @@
 import { useState, useEffect } from "react"
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { Button } from "@/components/ui/button"
-import { Church, Sun, Coins, CheckCircle, Loader2 } from "lucide-react"
+import { Church, Sun, Coins, CheckCircle, Loader2, ScrollText } from "lucide-react"
 import { toast } from "@/components/ui/use-toast"
-import { fetchFreshCharacterStats } from "@/lib/character-stats-service"
+import { fetchFreshCharacterStats, getCharacterStats } from "@/lib/character-stats-service"
+import { getSettlementLore } from "@/lib/settlement-lore"
+import { getResolvedLocationName } from "@/lib/location-names"
 
 interface AbbeyModalProps {
   open: boolean
   onOpenChange: (open: boolean) => void
   onComplete?: () => void
+  abbeyName?: string
+  coordinates?: { x: number; y: number }
 }
 
-export function AbbeyModal({ open, onOpenChange, onComplete }: AbbeyModalProps) {
+export function AbbeyModal({ open, onOpenChange, onComplete, abbeyName, coordinates }: AbbeyModalProps) {
   const [loading, setLoading] = useState(false)
   const [vowState, setVowState] = useState<{ vowFulfilled: boolean; todayCompletedCount: number } | null>(null)
   const [resultMessage, setResultMessage] = useState<string | null>(null)
+  const [playerLevel, setPlayerLevel] = useState(1)
 
   useEffect(() => {
     if (open) {
       setResultMessage(null)
       fetchVow()
+      try {
+        const stats = getCharacterStats()
+        if (stats?.level) setPlayerLevel(stats.level)
+      } catch {}
     }
   }, [open])
 
@@ -127,6 +136,9 @@ export function AbbeyModal({ open, onOpenChange, onComplete }: AbbeyModalProps) 
     }
   }
 
+  const resolvedAbbeyName = getResolvedLocationName('abbey', abbeyName, coordinates)
+  const abbeyLore = getSettlementLore('abbey', resolvedAbbeyName, playerLevel)
+
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-sm sm:max-w-md w-full bg-zinc-950 border border-purple-900/40 text-white rounded-2xl p-5 shadow-2xl font-serif max-h-[85dvh] flex flex-col overflow-y-auto">
@@ -135,12 +147,24 @@ export function AbbeyModal({ open, onOpenChange, onComplete }: AbbeyModalProps) 
             <Church className="w-5 h-5" />
           </div>
           <DialogTitle className="text-xl font-medieval text-purple-200 tracking-tight font-bold break-words">
-            Silent abbey
+            {resolvedAbbeyName}
           </DialogTitle>
-          <DialogDescription className="text-xs text-zinc-400">
-            Monastery of silent vows & benedictine grace
+          <DialogDescription className="text-xs text-zinc-400 leading-relaxed">
+            {abbeyLore.charterSubtitle}
           </DialogDescription>
         </DialogHeader>
+
+        <div className="rounded-xl bg-zinc-900/70 border border-purple-900/35 p-3 space-y-1.5 text-left">
+          <div className="flex items-center justify-between gap-2 text-[11px]">
+            <span className="inline-flex items-center gap-1.5 font-bold text-purple-200">
+              <ScrollText className="w-3.5 h-3.5 text-purple-400 shrink-0" />
+              <span>{abbeyLore.specialtyLabel}</span>
+            </span>
+            <span className="text-[10px] font-mono text-zinc-400 shrink-0">{abbeyLore.chapterTitle}</span>
+          </div>
+          <p className="text-[11px] text-zinc-300 font-sans leading-relaxed">{abbeyLore.specialtyNote}</p>
+          <p className="text-[11px] text-zinc-400 font-sans leading-relaxed border-t border-purple-900/25 pt-1.5">{abbeyLore.dispatch}</p>
+        </div>
 
         {vowState ? (
           <div className="space-y-3 my-1">

@@ -2926,6 +2926,7 @@ function RealmPageContent() {
                     <AbbeyModal
                         open={abbeyEventOpen}
                         onOpenChange={setAbbeyEventOpen}
+                        coordinates={characterPosition}
                     />
                 )}
 

@@ -5,13 +5,15 @@ import { Button } from '@/components/ui/button'
 import Image from "next/image"
 import { useEffect, useState } from 'react'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { ArrowLeft, Building, ShoppingBag, Swords, Home, Ship, ArrowRight } from "lucide-react"
+import { ArrowLeft, Building, ShoppingBag, Swords, Home, Ship, ArrowRight, ScrollText } from "lucide-react"
 import Link from "next/link"
 import { setUserPreference } from '@/lib/user-preferences-manager'
 import { TEXT_CONTENT } from '@/lib/text-content'
 import { HeaderSection } from "@/components/HeaderSection"
 import { HabitFocusCard } from "@/components/kingdom/habit-focus-card"
 import { getResolvedLocationName } from "@/lib/location-names"
+import { getSettlementLore, type SettlementLore } from "@/lib/settlement-lore"
+import { getCharacterStats } from "@/lib/character-stats-service"
 import { SwordLoader } from '@/components/ui/sword-loader'
 
 interface TownData {
@@ -63,37 +65,45 @@ interface Props {
 export default function TownClient({ slug }: Props) {
   const router = useRouter()
   const [townData, setTownData] = useState<TownData | null>(null)
+  const [settlementLore, setSettlementLore] = useState<SettlementLore | null>(null)
   const [isLoading, setIsLoading] = useState(true)
 
   useEffect(() => {
     const decodedSlug = decodeURIComponent(slug || '').trim();
     const isSettlement = decodedSlug.toLowerCase().includes('settlement') || decodedSlug.toLowerCase() === 'akercity';
     const resolvedName = getResolvedLocationName(isSettlement ? 'settlement' : 'town', decodedSlug);
+    let level = 1;
+    try {
+      const stats = getCharacterStats();
+      if (stats?.level) level = stats.level;
+    } catch {}
+    const lore = getSettlementLore(isSettlement ? 'settlement' : 'town', resolvedName, level);
+    setSettlementLore(lore);
 
     if (isSettlement) {
       setTownData({
         name: resolvedName,
         type: 'town',
-        description: 'A cozy frontier settlement equipped with trading stalls, a welcoming hearth tavern, and resting quarters for weary adventurers.',
+        description: lore.charterSubtitle,
         locations: [
           {
             id: 'kingdom-marketplace',
-            name: 'Settlement Trading Post',
-            description: 'Buy, sell, and barter goods with local frontier merchants.',
+            name: 'Settlement trading post',
+            description: 'Barter frontier timber, provisions, and Ether cargo with passing Valoreth merchants.',
             icon: 'ShoppingBag',
             image: '/images/locations/kingdom-marketplace.webp'
           },
           {
             id: 'the-dragons-rest',
             name: "The Wayfarer's Hearth",
-            description: 'Rest by the hearth, recover stamina, and listen to frontier tales.',
+            description: 'Warm your boots by the stove, share frontier rumours, and hear what Castle Valoreth sent this week.',
             icon: 'Home',
             image: '/images/locations/the-dragons-rest-tavern.webp'
           },
           {
             id: 'royal-stables',
-            name: 'Frontier Stables',
-            description: 'Stabling, mounts, and provisions for your long journey.',
+            name: 'Frontier stables',
+            description: 'Hardy pack mules, sturdy riding ponies, and dry hay for travellers heading past the fog line.',
             icon: 'Swords',
             image: '/images/locations/royal-stables.webp'
           }
@@ -103,6 +113,30 @@ export default function TownClient({ slug }: Props) {
       setTownData({
         ...defaultTownData,
         name: resolvedName,
+        description: lore.charterSubtitle,
+        locations: [
+          {
+            id: 'kingdom-marketplace',
+            name: 'Market square',
+            description: 'Honest bargains, fresh rations, and Ether-shipped supplies from Castle Valoreth.',
+            icon: 'ShoppingBag',
+            image: '/images/locations/kingdom-marketplace.webp'
+          },
+          {
+            id: 'the-dragons-rest',
+            name: "The Dragon's Rest",
+            description: 'A warm timber inn known for spiced broth, dry rooms, and quiet news from the capital.',
+            icon: 'Home',
+            image: '/images/locations/the-dragons-rest-tavern.webp'
+          },
+          {
+            id: 'royal-stables',
+            name: 'Town stables',
+            description: 'Reliable riding horses and courier mounts kept ready for the Valoreth road.',
+            icon: 'Swords',
+            image: '/images/locations/royal-stables.webp'
+          }
+        ]
       });
     }
     setIsLoading(false);
@@ -167,6 +201,28 @@ export default function TownClient({ slug }: Props) {
       />
 
       <main className="flex-1 p-4 md:p-6 space-y-6">
+        {settlementLore && (
+          <Card className="rounded-2xl bg-zinc-950/95 border border-amber-900/35 shadow-lg">
+            <CardContent className="p-4 sm:p-5 space-y-2.5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="inline-flex items-center gap-1.5 text-xs font-serif font-bold text-amber-300">
+                  <ScrollText className="w-4 h-4 text-amber-400 shrink-0" />
+                  <span>{settlementLore.specialtyLabel}</span>
+                </span>
+                <span className="text-[11px] font-mono text-zinc-400">
+                  {settlementLore.chapterTitle}
+                </span>
+              </div>
+              <p className="text-xs sm:text-sm text-zinc-200 leading-relaxed">
+                {settlementLore.specialtyNote}
+              </p>
+              <p className="text-xs text-zinc-400 leading-relaxed border-t border-amber-900/20 pt-2">
+                {settlementLore.dispatch}
+              </p>
+            </CardContent>
+          </Card>
+        )}
+
         <HabitFocusCard
           locationName={townData.name}
           locationType={townData.name.toLowerCase().includes('settlement') || townData.name.toLowerCase().includes('outpost') || townData.name.toLowerCase() === 'akercity' ? 'settlement' : 'town'}
