@@ -51,11 +51,11 @@ export function AchievementUnlockModal({
 
             <DialogHeader className="relative z-10 text-center items-center">
               <div className="flex items-center justify-center gap-2 mb-1">
-                <Trophy className="w-6 h-6 text-amber-400 animate-bounce" />
+                <Trophy className="w-6 h-6 text-amber-400 " />
                 <DialogTitle className="text-3xl font-serif text-amber-300 tracking-wide">
                   Discovery!
                 </DialogTitle>
-                <Trophy className="w-6 h-6 text-amber-400 animate-bounce" />
+                <Trophy className="w-6 h-6 text-amber-400 " />
               </div>
               <DialogDescription className="text-amber-200/70 italic font-light">
                 A new creature joins your collection

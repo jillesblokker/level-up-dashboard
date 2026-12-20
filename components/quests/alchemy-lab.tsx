@@ -587,7 +587,7 @@ export function AlchemyLab() {
                 {/* Cauldron base flame */}
                 <div className="absolute -bottom-4 flex justify-center w-full">
                   <Flame className="w-10 h-10 text-orange-600 animate-pulse" />
-                  <Flame className="w-8 h-8 text-yellow-500 animate-bounce -ml-2" />
+                  <Flame className="w-8 h-8 text-yellow-500  -ml-2" />
                 </div>
               </div>
 
@@ -637,7 +637,7 @@ export function AlchemyLab() {
                     exit={{ opacity: 0, scale: 0.8 }}
                     className="absolute inset-0 bg-black/95 flex flex-col items-center justify-center p-6 z-20"
                   >
-                    <div className="p-6 rounded-full bg-emerald-500/10 border-2 border-emerald-500 text-emerald-400 text-5xl mb-4 animate-bounce">
+                    <div className="p-6 rounded-full bg-emerald-500/10 border-2 border-emerald-500 text-emerald-400 text-5xl mb-4 ">
                       {brewedPotion.emoji}
                     </div>
                     <h3 className="font-serif text-xl font-bold text-white mb-1">
@@ -668,7 +668,7 @@ export function AlchemyLab() {
                     exit={{ opacity: 0, scale: 0.8 }}
                     className="absolute inset-0 bg-black/95 flex flex-col items-center justify-center p-6 z-20 text-center"
                   >
-                    <div className="p-6 rounded-full bg-red-500/10 border-2 border-red-500 text-red-400 text-5xl mb-4 animate-bounce">
+                    <div className="p-6 rounded-full bg-red-500/10 border-2 border-red-500 text-red-400 text-5xl mb-4 ">
                       💥
                     </div>
                     <h3 className="font-serif text-xl font-bold text-white mb-1">Brewing Failed!</h3>
@@ -691,7 +691,7 @@ export function AlchemyLab() {
           {/* COMPANION PET PANEL */}
           {guardian && (
             <div className="p-4 bg-zinc-950/70 border border-amber-900/30 rounded-3xl flex items-center gap-4 relative w-full">
-              <div className="text-5xl select-none animate-bounce flex-shrink-0" style={{ animationDuration: '3s' }}>
+              <div className="text-5xl select-none  flex-shrink-0" style={{ animationDuration: '3s' }}>
                 {guardian.emoji}
               </div>
               <div className="flex-1 min-w-0">

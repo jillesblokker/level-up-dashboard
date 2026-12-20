@@ -9,7 +9,6 @@ import {
     DialogTitle,
 } from "@/components/ui/dialog"
 import { Button } from "@/components/ui/button"
-import { ScrollArea } from "@/components/ui/scroll-area"
 import { HelpCircle, LucideIcon } from "lucide-react"
 import { renderSafeNode } from "@/lib/utils"
 
@@ -49,7 +48,7 @@ export function PageGuide({ title, subtitle, sections }: PageGuideProps) {
                         </DialogDescription>
                     </DialogHeader>
 
-                    <ScrollArea className="flex-1 min-h-0 overflow-y-auto pr-3 -mr-2 mt-2">
+                    <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain pr-2 mt-2">
                         <div className="space-y-6 text-sm pb-6">
                             {sections.map((section, idx) => (
                                 <section key={idx} className="space-y-3 p-4 rounded-xl bg-amber-950/20 border border-amber-800/20 hover:border-amber-800/40 transition-all">
@@ -63,7 +62,7 @@ export function PageGuide({ title, subtitle, sections }: PageGuideProps) {
                                 </section>
                             ))}
                         </div>
-                    </ScrollArea>
+                    </div>
 
                     <div className="pt-3 border-t border-amber-900/40 shrink-0">
                         <Button

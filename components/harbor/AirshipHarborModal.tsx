@@ -141,7 +141,7 @@ export function AirshipHarborModal({ isOpen, onClose }: AirshipHarborModalProps)
           <div className="absolute bottom-2 right-6 text-cyan-400/40 text-[10px] font-mono">💨 Altitude: 8,400 ft</div>
 
           <div className="relative z-10 flex items-center gap-3">
-            <div className="w-14 h-14 rounded-2xl bg-cyan-950/80 border-2 border-cyan-400/80 flex items-center justify-center text-3xl shadow-[0_0_20px_rgba(6,182,212,0.6)] animate-bounce" style={{ animationDuration: '3s' }}>
+            <div className="w-14 h-14 rounded-2xl bg-cyan-950/80 border-2 border-cyan-400/80 flex items-center justify-center text-3xl shadow-[0_0_20px_rgba(6,182,212,0.6)] " style={{ animationDuration: '3s' }}>
               🛸
             </div>
             <div>
@@ -213,7 +213,7 @@ export function AirshipHarborModal({ isOpen, onClose }: AirshipHarborModalProps)
                   onClick={() => toast({ title: "📦 Blueprint Crate Unboxed!", description: "Unlocked Kingdom Blueprint: Floating Island & Crystal Cascades!" })}
                   className="cursor-pointer bg-zinc-900/90 border border-amber-500/50 p-2 rounded-xl text-center space-y-0.5 shadow-md hover:border-amber-400 hover:scale-105 transition-all"
                 >
-                  <div className="text-amber-400 text-sm animate-bounce">📜</div>
+                  <div className="text-amber-400 text-sm ">📜</div>
                   <span className="text-[9px] font-bold text-amber-200 block truncate">Blueprint crate</span>
                   <span className="text-[8px] text-emerald-400 font-mono font-bold block">Tap to unbox ✨</span>
                 </div>
@@ -221,7 +221,7 @@ export function AirshipHarborModal({ isOpen, onClose }: AirshipHarborModalProps)
                   onClick={() => toast({ title: "🧪 Reagents Crate Unboxed!", description: "Retrieved +5x Botanical Crystal Essences!" })}
                   className="cursor-pointer bg-zinc-900/90 border border-cyan-500/50 p-2 rounded-xl text-center space-y-0.5 shadow-md hover:border-cyan-400 hover:scale-105 transition-all"
                 >
-                  <div className="text-cyan-400 text-sm animate-bounce">🧪</div>
+                  <div className="text-cyan-400 text-sm ">🧪</div>
                   <span className="text-[9px] font-bold text-cyan-200 block truncate">Reagents crate</span>
                   <span className="text-[8px] text-emerald-400 font-mono font-bold block">Tap to unbox ✨</span>
                 </div>
@@ -229,7 +229,7 @@ export function AirshipHarborModal({ isOpen, onClose }: AirshipHarborModalProps)
                   onClick={() => toast({ title: "⚔️ Citizen Gear Crate Unboxed!", description: "Retrieved Mythic Vanguard Shield & Arcane Tome!" })}
                   className="cursor-pointer bg-zinc-900/90 border border-purple-500/50 p-2 rounded-xl text-center space-y-0.5 shadow-md hover:border-purple-400 hover:scale-105 transition-all"
                 >
-                  <div className="text-purple-400 text-sm animate-bounce">⚔️</div>
+                  <div className="text-purple-400 text-sm ">⚔️</div>
                   <span className="text-[9px] font-bold text-purple-200 block truncate">Citizen gear</span>
                   <span className="text-[8px] text-emerald-400 font-mono font-bold block">Tap to unbox ✨</span>
                 </div>

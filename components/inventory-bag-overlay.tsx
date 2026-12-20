@@ -417,7 +417,7 @@ export function InventoryBagOverlay({ open, onClose }: InventoryBagOverlayProps)
               forgeLuckCharges: (current.forgeLuckCharges || 0) + 1
             });
             toast({
-              title: "Forge Luck Activated! 🧪✨",
+              title: "Forge luck activated",
               description: "Tempering success rate increased by +10% for your next upgrade attempt."
             });
           } else if (item.id === 'potion-combat-protection') {
@@ -427,7 +427,7 @@ export function InventoryBagOverlay({ open, onClose }: InventoryBagOverlayProps)
               combatProtectionCharges: (current.combatProtectionCharges || 0) + 1
             });
             toast({
-              title: "Shield Barrier Activated! 🧪🛡️",
+              title: "Shield barrier activated",
               description: "Your gold is safe from losses on the next round failure in Monster Battles."
             });
           } else if (item.id === 'potion-double-harvest') {
@@ -438,7 +438,7 @@ export function InventoryBagOverlay({ open, onClose }: InventoryBagOverlayProps)
               doubleHarvestUntil: next24h
             });
             toast({
-              title: "Nourishing Draught Consumed! 🧪🐟",
+              title: "Nourishing draught consumed",
               description: "Citizen harvesting yields are doubled for the next 24 hours!"
             });
           } else if (item.id === 'potion-health') {
@@ -462,7 +462,7 @@ export function InventoryBagOverlay({ open, onClose }: InventoryBagOverlayProps)
               body: JSON.stringify({ stats: { health: nextHealth } })
             });
             toast({
-              title: "Health Restored! ❤️",
+              title: "Health restored",
               description: `Restored 50 HP. Health: ${nextHealth}/${maxHealth}`
             });
           } else if (item.id === 'potion-mana') {
@@ -486,7 +486,7 @@ export function InventoryBagOverlay({ open, onClose }: InventoryBagOverlayProps)
               body: JSON.stringify({ stats: { mana: nextMana } })
             });
             toast({
-              title: "Mana Restored! ✨",
+              title: "Mana restored",
               description: `Restored 50 Mana. Mana: ${nextMana}/${maxMana}`
             });
           } else if (item.id === 'potion-stamina') {
@@ -510,7 +510,7 @@ export function InventoryBagOverlay({ open, onClose }: InventoryBagOverlayProps)
               body: JSON.stringify({ stats: { stamina: nextStamina } })
             });
             toast({
-              title: "Stamina Restored! 💪",
+              title: "Stamina restored",
               description: `Restored 75 Stamina. Current: ${nextStamina}/${maxStamina}`
             });
           } else if (item.id === 'potion-exp') {
@@ -530,7 +530,7 @@ export function InventoryBagOverlay({ open, onClose }: InventoryBagOverlayProps)
               body: JSON.stringify({ deltas: [{ stat: 'gold', delta: 200 }] })
             });
             toast({
-              title: "Gold potion consumed! 🪙",
+              title: "Gold potion consumed",
               description: "Added +200 gold to your character stats."
             });
           } else if (item.id === 'currency-gold-pile' || item.id === 'currency-pouch') {
@@ -542,7 +542,7 @@ export function InventoryBagOverlay({ open, onClose }: InventoryBagOverlayProps)
             });
             window.dispatchEvent(new CustomEvent('gold-update', { detail: { delta: goldToAdd } }));
             toast({
-              title: "Gold claimed! 💰",
+              title: "Gold claimed",
               description: `Added +${goldToAdd} gold to your treasury.`
             });
           } else if (item.id === 'shelter-tent') {
@@ -555,12 +555,12 @@ export function InventoryBagOverlay({ open, onClose }: InventoryBagOverlayProps)
             }
             localStorage.setItem('dungeon_fighter_hp_map', JSON.stringify(savedHpMap));
             toast({
-              title: "Traveler tent pitched! ⛺",
+              title: "Traveler tent pitched",
               description: "Your field shelter was pitched! All dungeon fighters rested and recovered +50 HP."
             });
           } else if (item.id === 'food-grain-sack') {
             toast({
-              title: "Grain distributed! 🌾",
+              title: "Grain distributed",
               description: "Citizen rations provided! Your hungry citizens in the kingdom have been fed."
             });
           } else {
@@ -954,13 +954,13 @@ export function InventoryBagOverlay({ open, onClose }: InventoryBagOverlayProps)
 
       if (data.upgraded) {
         toast({
-          title: "Tempering Success! 🔨✨",
+          title: "Tempering succeeded",
           description: `Upgraded ${item.name} to level +${data.nextLevel}!`,
         });
         setSelectedUpgradeItem(prev => prev ? { ...prev, name: data.name, stats: data.stats } : null);
       } else if (data.degraded) {
         toast({
-          title: "Tempering Failure 💢",
+          title: "Tempering failed",
           description: `Failed! The item's level degraded to +${data.nextLevel}.`,
           variant: "destructive",
         });
@@ -1102,12 +1102,12 @@ export function InventoryBagOverlay({ open, onClose }: InventoryBagOverlayProps)
                 <div className="flex items-center gap-1.5 mt-1.5 font-mono text-[10px] flex-wrap">
                   {item.stats.attack ? (
                     <Badge className="bg-red-950/80 border-red-500/40 text-red-300 font-bold px-1.5 py-0">
-                      ⚔️ +{item.stats.attack} ATK
+                      +{item.stats.attack} ATK
                     </Badge>
                   ) : null}
                   {item.stats.defense ? (
                     <Badge className="bg-blue-950/80 border-blue-500/40 text-blue-300 font-bold px-1.5 py-0">
-                      🛡️ +{item.stats.defense} DEF
+                      +{item.stats.defense} DEF
                     </Badge>
                   ) : null}
                 </div>
@@ -1269,7 +1269,7 @@ export function InventoryBagOverlay({ open, onClose }: InventoryBagOverlayProps)
                       : "text-zinc-400 hover:text-white"
                   )}
                 >
-                  <span>👑 Hero loadout</span>
+                  <span>Hero loadout</span>
                   <Badge variant="secondary" className="text-[10px] py-0 px-1.5 bg-black/40 text-amber-200 border-0">
                     {equippedInventoryView.length}
                   </Badge>
@@ -1283,7 +1283,7 @@ export function InventoryBagOverlay({ open, onClose }: InventoryBagOverlayProps)
                       : "text-zinc-400 hover:text-white"
                   )}
                 >
-                  <span>👥 Citizen loadouts</span>
+                  <span>Citizen loadouts</span>
                   <Badge variant="secondary" className="text-[10px] py-0 px-1.5 bg-black/40 text-amber-200 border-0">
                     {citizens.filter(c => c.equipment && Object.values(c.equipment).some(Boolean)).length}
                   </Badge>
@@ -1346,9 +1346,9 @@ export function InventoryBagOverlay({ open, onClose }: InventoryBagOverlayProps)
                                 </div>
                               </div>
                               <div className="flex items-center gap-2 font-mono text-[11px]">
-                                <span className="px-2 py-0.5 rounded bg-red-950/60 text-red-300 border border-red-500/30">⚔️ {stats.atk} ATK</span>
-                                <span className="px-2 py-0.5 rounded bg-blue-950/60 text-blue-300 border border-blue-500/30">🛡️ {stats.def} DEF</span>
-                                <span className="px-2 py-0.5 rounded bg-amber-950/60 text-amber-300 border border-amber-500/30">⚡ {stats.spd} SPD</span>
+                                <span className="px-2 py-0.5 rounded bg-red-950/60 text-red-300 border border-red-500/30">{stats.atk} ATK</span>
+                                <span className="px-2 py-0.5 rounded bg-blue-950/60 text-blue-300 border border-blue-500/30">{stats.def} DEF</span>
+                                <span className="px-2 py-0.5 rounded bg-amber-950/60 text-amber-300 border border-amber-500/30">{stats.spd} SPD</span>
                               </div>
                             </div>
 
@@ -1358,7 +1358,7 @@ export function InventoryBagOverlay({ open, onClose }: InventoryBagOverlayProps)
                                 const item = citizen.equipment?.[slot];
                                 return (
                                   <div key={slot} className="p-2 rounded-lg bg-black/40 border border-white/5 flex flex-col justify-between min-h-[96px]">
-                                    <div className="flex items-center justify-between text-[9px] text-zinc-400 font-mono uppercase">
+                                    <div className="flex items-center justify-between text-[9px] text-zinc-400 font-mono ">
                                       <span>{slot}</span>
                                       {item && (
                                         <button
@@ -1418,7 +1418,7 @@ export function InventoryBagOverlay({ open, onClose }: InventoryBagOverlayProps)
                     key={cat.value}
                     onClick={() => setStoredFilter(cat.value)}
                     className={cn(
-                      'px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wide border transition-all duration-200',
+                      'px-2.5 py-1 rounded-full text-[10px] font-bold  tracking-wide border transition-all duration-200',
                       storedFilter === cat.value
                         ? 'bg-amber-950/80 border-amber-500 text-amber-200 shadow-[0_0_10px_rgba(245,158,11,0.45)]'
                         : 'bg-[#1a1d24] border-white/5 text-zinc-400 hover:border-white/15 hover:text-zinc-200'
@@ -1617,7 +1617,7 @@ export function InventoryBagOverlay({ open, onClose }: InventoryBagOverlayProps)
                             exit={{ opacity: 0, scale: 0.8 }}
                             className="absolute inset-0 bg-black/95 flex flex-col items-center justify-center p-6 z-20 rounded-3xl"
                           >
-                            <div className="p-6 rounded-full bg-emerald-500/10 border-2 border-emerald-500 text-emerald-400 text-5xl mb-4 animate-bounce">
+                            <div className="p-6 rounded-full bg-emerald-500/10 border-2 border-emerald-500 text-emerald-400 text-5xl mb-4 ">
                               {forgedItem.emoji}
                             </div>
                             <h3 className="font-serif text-xl font-bold text-white mb-1">
@@ -1633,7 +1633,7 @@ export function InventoryBagOverlay({ open, onClose }: InventoryBagOverlayProps)
                               {forgedItem.rarity}
                             </Badge>
                             {forgedItem.newlyDiscovered && (
-                              <p className="text-xs font-bold text-amber-400 mt-3 animate-pulse">🎉 New Blueprint Discovered!</p>
+                              <p className="text-xs font-bold text-amber-400 mt-3 animate-pulse">New blueprint discovered</p>
                             )}
                             <p className="text-xs text-zinc-400 mt-3 mb-6 max-w-xs text-center">
                               Your forged equipment has been placed in your stored inventory. Go equip it!
@@ -1657,7 +1657,7 @@ export function InventoryBagOverlay({ open, onClose }: InventoryBagOverlayProps)
                             exit={{ opacity: 0, scale: 0.8 }}
                             className="absolute inset-0 bg-black/95 flex flex-col items-center justify-center p-6 z-20 text-center rounded-3xl"
                           >
-                            <div className="p-6 rounded-full bg-red-500/10 border-2 border-red-500 text-red-400 text-5xl mb-4 animate-bounce">
+                            <div className="p-6 rounded-full bg-red-500/10 border-2 border-red-500 text-red-400 text-5xl mb-4 ">
                               💥
                             </div>
                             <h3 className="font-serif text-xl font-bold text-white mb-1">Forging Failed!</h3>
@@ -1929,7 +1929,7 @@ export function InventoryBagOverlay({ open, onClose }: InventoryBagOverlayProps)
                               <span className="text-2xl">{selectedUpgradeItem.emoji}</span>
                               <div>
                                 <h4 className="font-bold text-white text-sm">{selectedUpgradeItem.name}</h4>
-                                <p className="text-[10px] text-zinc-500 uppercase font-bold tracking-wider">{rarity} {selectedUpgradeItem.type}</p>
+                                <p className="text-[10px] text-zinc-500  font-bold tracking-wider">{rarity} {selectedUpgradeItem.type}</p>
                               </div>
                             </div>
                             <Button
@@ -1945,16 +1945,16 @@ export function InventoryBagOverlay({ open, onClose }: InventoryBagOverlayProps)
                           {/* Stats Preview Panel */}
                           <div className="grid grid-cols-3 items-center justify-center p-3 bg-zinc-900/60 border border-white/5 rounded-lg text-center">
                             <div>
-                              <p className="text-[10px] text-zinc-400 font-bold uppercase">Current</p>
+                              <p className="text-[10px] text-zinc-400 font-bold ">Current</p>
                               <p className="font-bold text-sm text-zinc-300 mt-0.5">+{curLvl}</p>
                               <p className="text-xs text-zinc-400 mt-0.5">{statLabel}: {curStat}</p>
                             </div>
                             <div className="flex flex-col items-center justify-center text-orange-500">
                               <ArrowRight className="w-5 h-5 animate-pulse" />
-                              <span className="text-[9px] uppercase font-bold mt-1 text-orange-400/80">Tempering</span>
+                              <span className="text-[9px]  font-bold mt-1 text-orange-400/80">Tempering</span>
                             </div>
                             <div>
-                              <p className="text-[10px] text-orange-400 font-bold uppercase">Upgraded</p>
+                              <p className="text-[10px] text-orange-400 font-bold ">Upgraded</p>
                               <p className="font-bold text-sm text-orange-400 mt-0.5">+{nextLvl}</p>
                               <p className="text-xs text-emerald-400 font-bold mt-0.5">{statLabel}: {nextStat}</p>
                             </div>
@@ -1975,21 +1975,21 @@ export function InventoryBagOverlay({ open, onClose }: InventoryBagOverlayProps)
                             <Progress value={successRate * 100} className="h-1.5 bg-zinc-800" indicatorClassName="bg-gradient-to-r from-orange-600 to-amber-400" />
                             {curLvl >= 5 && (
                               <p className="text-[10px] text-red-400 font-bold mt-1">
-                                ⚠️ Failure Risk: At +5 or higher, failures have a 50% chance to degrade the item level by 1.
+                                Failure risk: At +5 or higher, failures have a 50% chance to degrade the item level by 1.
                               </p>
                             )}
                           </div>
 
                           {/* Requirements Checklist */}
                           <div className="space-y-2">
-                            <h5 className="text-[10px] uppercase font-bold text-zinc-400 tracking-wider">Required Materials:</h5>
+                            <h5 className="text-[10px]  font-bold text-zinc-400 tracking-wider">Required Materials:</h5>
                             <div className="grid grid-cols-2 gap-2">
                               {/* Gold requirement */}
                               <div className={cn(
                                 'p-2 rounded-lg border text-xs flex justify-between items-center',
                                 metGold ? 'bg-emerald-950/10 border-emerald-500/20 text-emerald-400' : 'bg-red-950/10 border-red-500/20 text-red-400'
                               )}>
-                                <span className="flex items-center gap-1 font-medium">🪙 Gold Required</span>
+                                <span className="flex items-center gap-1 font-medium">Gold required</span>
                                 <span className="font-bold">{reqs.goldCost}g</span>
                               </div>
 
@@ -2018,7 +2018,7 @@ export function InventoryBagOverlay({ open, onClose }: InventoryBagOverlayProps)
                           {/* Upgrade Action Button */}
                           <div className="pt-2">
                             {curLvl >= 10 ? (
-                              <Button disabled className="w-full bg-zinc-800 text-zinc-500 border border-zinc-700 cursor-not-allowed text-xs font-bold py-5 rounded-xl uppercase tracking-wider">
+                              <Button disabled className="w-full bg-zinc-800 text-zinc-500 border border-zinc-700 cursor-not-allowed text-xs font-bold py-5 rounded-xl  tracking-wider">
                                 Max Upgrade Reached (+10)
                               </Button>
                             ) : (
@@ -2026,16 +2026,16 @@ export function InventoryBagOverlay({ open, onClose }: InventoryBagOverlayProps)
                                 disabled={!canUpgrade || isUpgrading}
                                 onClick={() => handleUpgrade(selectedUpgradeItem)}
                                 className={cn(
-                                  'w-full text-xs font-bold py-5 rounded-xl uppercase tracking-wider transition-all flex items-center justify-center gap-2',
+                                  'w-full text-xs font-bold py-5 rounded-xl  tracking-wider transition-all flex items-center justify-center gap-2',
                                   canUpgrade 
                                     ? 'bg-gradient-to-r from-orange-600 to-amber-500 text-black font-extrabold shadow-lg hover:brightness-110 active:scale-95' 
                                     : 'bg-zinc-800 text-zinc-500 border border-zinc-700 cursor-not-allowed'
                                 )}
                               >
                                 {isUpgrading ? (
-                                  <>⏳ Hammering Forge...</>
+                                  <>Hammering forge...</>
                                 ) : (
-                                  <>🔨 Temper equipment</>
+                                  <>Temper equipment</>
                                 )}
                               </Button>
                             )}

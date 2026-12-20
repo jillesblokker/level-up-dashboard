@@ -6,9 +6,8 @@ import { Tile } from '@/types/tiles';
 import { cn } from '@/lib/utils';
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { ScrollArea } from "@/components/ui/scroll-area";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Coins, LayoutGrid, Gem, Check } from "lucide-react";
+import { Coins, LayoutGrid, Gem, Check, Castle, ScrollText, Lock } from "lucide-react";
 import { comprehensiveItems } from "@/app/lib/comprehensive-items";
 import { AnimatedNumber } from "@/components/ui/animated-number";
 
@@ -170,7 +169,7 @@ export function KingdomPropertiesInventory({
         <div className="flex items-center justify-between px-4 py-3 sm:p-5 border-b border-amber-900/20 bg-[#13161b] rounded-t-2xl sm:rounded-none">
           <div className="flex items-center gap-3">
             <h2 className="text-lg sm:text-xl font-bold font-serif text-amber-300 flex items-center gap-2.5 drop-shadow-sm">
-              <span className="text-2xl filter drop-shadow-md">🏢</span>
+              <Castle className="w-5 h-5 text-amber-400 shrink-0" />
               Kingdom properties
             </h2>
           </div>
@@ -188,15 +187,15 @@ export function KingdomPropertiesInventory({
         <div className="px-6 py-3 bg-[#13161b] border-b border-white/5 flex items-center justify-between shrink-0">
            <div className="flex gap-4">
              <div className="flex flex-col">
-               <span className="text-[10px] uppercase font-bold text-amber-500/70 tracking-wider">Build Tokens</span>
+               <span className="text-[10px] font-bold text-amber-500/80">Build tokens</span>
                <div className="flex items-center gap-2">
-                 <span className="text-xl">📜</span>
+                 <ScrollText className="w-4 h-4 text-amber-300" />
                  <span className="text-xl font-mono font-bold text-amber-100">{tokens}</span>
                </div>
              </div>
              <div className="w-px h-8 bg-white/10" />
              <div className="flex flex-col">
-               <span className="text-[10px] uppercase font-bold text-amber-500/70 tracking-wider">Kingdom Gold</span>
+               <span className="text-[10px] font-bold text-amber-500/80">Kingdom gold</span>
                 <div className="flex items-center gap-2">
                   <Coins className="w-5 h-5 text-amber-400" />
                   <AnimatedNumber value={playerGold} className="text-xl font-mono font-bold text-amber-400" />
@@ -206,26 +205,26 @@ export function KingdomPropertiesInventory({
         </div>
 
         {/* Content */}
-        <Tabs value={activeTab} onValueChange={setActiveTab} className="flex-1 flex flex-col h-full overflow-hidden">
-          <div className="px-6 py-4 border-b border-white/5 bg-[#1a1d24]">
+        <Tabs value={activeTab} onValueChange={setActiveTab} className="flex-1 flex flex-col min-h-0 overflow-hidden">
+          <div className="px-4 sm:px-6 py-3 border-b border-white/5 bg-[#1a1d24] shrink-0">
             <TabsList className="grid grid-cols-2 bg-[#0f1115] border border-white/5 p-1 rounded-xl shadow-inner">
-              <TabsTrigger value="place" className="rounded-lg data-[state=active]:bg-amber-600 data-[state=active]:text-white transition-all text-xs font-bold tracking-wide uppercase flex items-center gap-2">
+              <TabsTrigger value="place" className="rounded-lg data-[state=active]:bg-amber-600 data-[state=active]:text-white transition-all text-xs font-bold flex items-center gap-2">
                 <LayoutGrid className="w-3 h-3" /> Place
               </TabsTrigger>
-              <TabsTrigger value="buy" className="rounded-lg data-[state=active]:bg-emerald-600 data-[state=active]:text-white transition-all text-xs font-bold tracking-wide uppercase flex items-center gap-2">
+              <TabsTrigger value="buy" className="rounded-lg data-[state=active]:bg-emerald-600 data-[state=active]:text-white transition-all text-xs font-bold flex items-center gap-2">
                 <Coins className="w-3 h-3" /> Buy
               </TabsTrigger>
             </TabsList>
           </div>
 
-          <ScrollArea className="flex-1 px-6 bg-[#13161b] custom-scrollbar">
+          <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain px-4 sm:px-6 pb-28 sm:pb-12 pb-safe bg-[#13161b]">
 
             {/* ── PLACE tab ────────────────────────────────────────────── */}
             <TabsContent value="place" className="mt-4">
               {inventory.filter(i => (i.quantity || 0) > 0 && tiles.some(t => t.id === i.id || t.id === i.type)).length === 0 ? (
                 <div className="flex flex-col items-center justify-center py-16 text-center text-zinc-400 border border-dashed border-zinc-700 rounded-xl bg-zinc-950">
-                  <span className="text-5xl mb-4">🏗️</span>
-                  <h3 className="text-lg font-medium text-amber-500/80 mb-1">No Properties Found</h3>
+                  <Castle className="w-10 h-10 text-amber-500/60 mb-3" />
+                  <h3 className="text-lg font-medium text-amber-500/80 mb-1">No properties found</h3>
                   <p className="text-sm max-w-xs mb-4">Buy properties from the Buy tab or claim Siege Engines from the Siege Workshop to place them in your kingdom.</p>
                   <Button variant="outline" onClick={() => setActiveTab('buy')} className="border-emerald-500/30 text-emerald-400 hover:bg-emerald-950/30">
                     Go to Buy Tab
@@ -263,8 +262,8 @@ export function KingdomPropertiesInventory({
                       {!unlocked && (
                         <div className="absolute inset-0 z-10 flex items-center justify-center bg-black/60 rounded-xl backdrop-blur-[2px]">
                           <div className="text-center bg-zinc-900/90 px-4 py-2 rounded-lg border border-red-500/30">
-                            <span className="text-xl mb-1 block">🔒</span>
-                            <p className="text-xs font-bold text-red-400">Unlocks at Level {tile.levelRequired}</p>
+                            <Lock className="w-5 h-5 text-red-400 mx-auto mb-1" />
+                            <p className="text-xs font-bold text-red-400">Unlocks at level {tile.levelRequired}</p>
                           </div>
                         </div>
                       )}
@@ -284,7 +283,7 @@ export function KingdomPropertiesInventory({
               </div>
             </TabsContent>
 
-          </ScrollArea>
+          </div>
         </Tabs>
       </div>
     </div>

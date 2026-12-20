@@ -205,7 +205,7 @@ export default function ArchiveOfTriumphsPage() {
 
                     <div className="mt-4 pt-3 border-t border-amber-900/30 w-full text-xs text-amber-200/70 flex justify-between">
                       <span>Virtue energy: <strong className="text-amber-300">{season.virtuePoints} pts</strong></span>
-                      <span>Top: <strong className="text-amber-300 uppercase">{season.topVirtue}</strong></span>
+                      <span>Top: <strong className="text-amber-300 ">{season.topVirtue}</strong></span>
                     </div>
                   </CardContent>
                 </Card>
@@ -289,7 +289,7 @@ export default function ArchiveOfTriumphsPage() {
                           Lvl {citizen.level || 1}
                         </Badge>
                       </div>
-                      <p className="text-amber-500/80 text-sm font-semibold uppercase tracking-wider">{citizen.type} • Affection {citizen.affection || 0}%</p>
+                      <p className="text-amber-500/80 text-sm font-semibold  tracking-wider">{citizen.type} • Affection {citizen.affection || 0}%</p>
                     </CardContent>
                   </Card>
                 </div>
@@ -311,7 +311,7 @@ export default function ArchiveOfTriumphsPage() {
                 <Shield className="w-24 h-24 text-amber-500" />
               </div>
               <CardContent className="p-6 relative z-10">
-                <p className="text-zinc-500 text-xs font-bold uppercase tracking-wider mb-2">Highest level reached</p>
+                <p className="text-zinc-500 text-xs font-bold  tracking-wider mb-2">Highest level reached</p>
                 <div className="text-4xl font-serif text-amber-400 font-bold">{stats.level}</div>
                 <div className="mt-4 h-1 w-12 bg-amber-600/50" />
               </CardContent>
@@ -322,7 +322,7 @@ export default function ArchiveOfTriumphsPage() {
                 <Trophy className="w-24 h-24 text-amber-500" />
               </div>
               <CardContent className="p-6 relative z-10">
-                <p className="text-zinc-500 text-xs font-bold uppercase tracking-wider mb-2">Total experience</p>
+                <p className="text-zinc-500 text-xs font-bold  tracking-wider mb-2">Total experience</p>
                 <div className="text-3xl font-mono text-amber-400 font-bold">{stats.experience?.toLocaleString() || 0}</div>
                 <div className="mt-4 h-1 w-12 bg-amber-600/50" />
               </CardContent>
@@ -333,7 +333,7 @@ export default function ArchiveOfTriumphsPage() {
                 <Crown className="w-24 h-24 text-amber-500" />
               </div>
               <CardContent className="p-6 relative z-10">
-                <p className="text-zinc-500 text-xs font-bold uppercase tracking-wider mb-2">Titles unlocked</p>
+                <p className="text-zinc-500 text-xs font-bold  tracking-wider mb-2">Titles unlocked</p>
                 <div className="text-3xl font-mono text-amber-400 font-bold">
                   {(() => {
                     try {
@@ -354,7 +354,7 @@ export default function ArchiveOfTriumphsPage() {
                 <Star className="w-24 h-24 text-amber-500" />
               </div>
               <CardContent className="p-6 relative z-10">
-                <p className="text-zinc-500 text-xs font-bold uppercase tracking-wider mb-2">Active perks</p>
+                <p className="text-zinc-500 text-xs font-bold  tracking-wider mb-2">Active perks</p>
                 <div className="text-3xl font-mono text-amber-400 font-bold">{stats.perks?.active || 0}</div>
                 <div className="mt-4 h-1 w-12 bg-amber-600/50" />
               </CardContent>

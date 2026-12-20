@@ -658,7 +658,7 @@ export function TavernDiceGame() {
               <CardTitle className="font-serif text-xl sm:text-2xl font-bold tracking-wider text-[#f5e6c8] flex items-center gap-2">
                 Liar&apos;s dice tavern
                 {phase !== 'difficultySelect' && (
-                  <Badge variant="outline" className="text-[10px] font-mono border-amber-500/40 text-amber-300 uppercase">
+                  <Badge variant="outline" className="text-[10px] font-mono border-amber-500/40 text-amber-300 ">
                     {selectedTier.name} ({selectedTier.multiplier}x)
                   </Badge>
                 )}
@@ -746,11 +746,11 @@ export function TavernDiceGame() {
                       </div>
                       
                       {isLocked ? (
-                        <span className="text-[9px] uppercase tracking-wider text-red-400 font-extrabold block pt-0.5">
+                        <span className="text-[9px]  tracking-wider text-red-400 font-extrabold block pt-0.5">
                           Req Lvl {tier.requiredLevel} 🔒
                         </span>
                       ) : (
-                        <span className="text-[9px] uppercase tracking-wider text-emerald-400 font-extrabold block pt-0.5">
+                        <span className="text-[9px]  tracking-wider text-emerald-400 font-extrabold block pt-0.5">
                           {tier.multiplier}x Payout Multiplier
                         </span>
                       )}
@@ -864,7 +864,7 @@ export function TavernDiceGame() {
                 {/* Current Claimed Bid Display Banner (Using IDENTICAL Die3D size="md" as hand dice) */}
                 {currentBid ? (
                   <div className="space-y-1">
-                    <div className="text-[11px] uppercase tracking-widest font-bold text-zinc-400">
+                    <div className="text-[11px]  tracking-widest font-bold text-zinc-400">
                       Current Claimed Bid
                     </div>
                     <div className="inline-flex items-center gap-3 bg-gradient-to-r from-amber-950/90 via-zinc-950 to-amber-950/90 px-6 py-2.5 rounded-2xl border border-amber-500/50 shadow-xl">
@@ -1050,7 +1050,7 @@ export function TavernDiceGame() {
               <div className="bg-zinc-950 border-2 border-amber-500/50 rounded-2xl p-6 text-center space-y-4 shadow-2xl animate-in zoom-in-95 duration-300">
                 
                 {/* Simplified Realistic Callout Banner */}
-                <div className="text-xs uppercase tracking-widest font-mono text-amber-400 font-bold">
+                <div className="text-xs  tracking-widest font-mono text-amber-400 font-bold">
                   {challengeInfo.challenger === 'player' ? `You called ${selectedTier.opponentName}'s claim a bluff!` : `${selectedTier.opponentName} called your claim a bluff!`}
                 </div>
 
@@ -1095,7 +1095,7 @@ export function TavernDiceGame() {
                 {playerDiceCount > 0 ? (
                   <div className="space-y-3">
                     <Trophy className="w-16 h-16 text-amber-400 mx-auto filter drop-shadow-[0_0_20px_#f59e0b] animate-bounce" />
-                    <h2 className="font-serif text-3xl font-black text-amber-300 tracking-wider uppercase">VICTORY!</h2>
+                    <h2 className="font-serif text-3xl font-black text-amber-300 tracking-wider ">VICTORY!</h2>
                     <p className="text-sm text-zinc-300 max-w-md mx-auto">
                       You have outwitted {selectedTier.opponentName} and claimed your tavern prize!
                     </p>
@@ -1106,7 +1106,7 @@ export function TavernDiceGame() {
                 ) : (
                   <div className="space-y-3">
                     <Skull className="w-16 h-16 text-red-500 mx-auto filter drop-shadow-[0_0_20px_#ef4444]" />
-                    <h2 className="font-serif text-3xl font-black text-red-400 tracking-wider uppercase">DEFEAT!</h2>
+                    <h2 className="font-serif text-3xl font-black text-red-400 tracking-wider ">DEFEAT!</h2>
                     <p className="text-sm text-zinc-300 max-w-md mx-auto">
                       The dice have betrayed you. Better luck at the tavern tables next time!
                     </p>

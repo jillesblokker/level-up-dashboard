@@ -546,14 +546,14 @@ export function AlchemyLabTab() {
                       <div className="flex justify-between items-start">
                         <div>
                           <h4 className="font-bold text-white text-sm">{g.name}</h4>
-                          <span className="text-[9px] font-bold text-zinc-500 uppercase tracking-wider">
+                          <span className="text-[9px] font-bold text-zinc-500  tracking-wider">
                             Focus: {g.focus}
                           </span>
                         </div>
                         <Badge
                           variant="outline"
                           className={cn(
-                            "text-[8px] uppercase font-bold",
+                            "text-[8px]  font-bold",
                             isEnhanced ? "bg-purple-950/20 text-purple-300 border-purple-500/30 animate-pulse" : "text-zinc-600 border-zinc-900"
                           )}
                         >
@@ -593,7 +593,7 @@ export function AlchemyLabTab() {
                       <div className="space-y-2">
                         {isEnhanced ? (
                           <>
-                            <h5 className="text-[8px] uppercase tracking-wider font-extrabold text-purple-400">Active Effects:</h5>
+                            <h5 className="text-[8px]  tracking-wider font-extrabold text-purple-400">Active Effects:</h5>
                             <div className="space-y-1.5">
                               {activeEnhancementsList.map((act, i) => {
                                 const IconComponent = act.icon;
@@ -767,7 +767,7 @@ export function AlchemyLabTab() {
                             />
                           </div>
                           <h5 className="font-bold text-white text-xs truncate max-w-[90px]">{citizen.name}</h5>
-                          <Badge className="bg-emerald-600/25 text-emerald-400 border border-emerald-500/30 text-[8px] uppercase tracking-wider font-extrabold px-1.5 py-0.5">
+                          <Badge className="bg-emerald-600/25 text-emerald-400 border border-emerald-500/30 text-[8px]  tracking-wider font-extrabold px-1.5 py-0.5">
                             x2 Yields
                           </Badge>
                         </div>
@@ -780,7 +780,7 @@ export function AlchemyLabTab() {
                               transition={{ duration: 2, repeat: Infinity, ease: "linear" }}
                             />
                           </div>
-                          <span className="text-[8px] font-bold text-zinc-500 block mt-1 uppercase">Harvesting...</span>
+                          <span className="text-[8px] font-bold text-zinc-500 block mt-1 ">Harvesting...</span>
                         </div>
                       </div>
                     ))}

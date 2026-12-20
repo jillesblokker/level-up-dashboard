@@ -184,9 +184,9 @@ export default function NotificationsPage() {
       <div className="absolute bottom-0 left-0 w-full h-1 bg-gradient-to-r from-transparent via-amber-500/50 to-transparent" />
 
       {/* Animated background elements */}
-      <div className="absolute top-8 left-8 w-3 h-3 bg-amber-500/20 rounded-full animate-bounce"></div>
+      <div className="absolute top-8 left-8 w-3 h-3 bg-amber-500/20 rounded-full "></div>
       <div className="absolute top-16 right-12 w-2 h-2 bg-amber-400/30 rounded-full animate-ping"></div>
-      <div className="absolute bottom-12 left-12 w-2.5 h-2.5 bg-amber-300/20 rounded-full animate-bounce" style={{ animationDelay: '0.5s' }}></div>
+      <div className="absolute bottom-12 left-12 w-2.5 h-2.5 bg-amber-300/20 rounded-full " style={{ animationDelay: '0.5s' }}></div>
       <div className="absolute bottom-8 right-8 w-1.5 h-1.5 bg-amber-400/25 rounded-full animate-ping" style={{ animationDelay: '1s' }}></div>
 
       {/* Main content */}

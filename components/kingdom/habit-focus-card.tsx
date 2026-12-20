@@ -512,7 +512,7 @@ export function HabitFocusCard({ locationName, locationType }: HabitFocusCardPro
             <div className="space-y-4">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <div className="text-[10px] font-bold text-amber-400/80 uppercase tracking-widest flex items-center gap-1">
+                  <div className="text-[10px] font-bold text-amber-400/80  tracking-widest flex items-center gap-1">
                     <Sparkles className="w-3.5 h-3.5 text-amber-400" /> City focus categories:
                   </div>
                   <div className="p-4 bg-zinc-950/80 rounded-2xl border border-amber-900/40 space-y-2.5 min-h-[110px] shadow-lg flex flex-col justify-between">
@@ -541,7 +541,7 @@ export function HabitFocusCard({ locationName, locationType }: HabitFocusCardPro
                 </div>
 
                 <div className="space-y-2">
-                  <div className="text-[10px] font-bold text-amber-400/80 uppercase tracking-widest flex items-center justify-between">
+                  <div className="text-[10px] font-bold text-amber-400/80  tracking-widest flex items-center justify-between">
                     <span>Guild Power Altar:</span>
                     <span className="text-amber-300 font-mono font-bold">{focusData.guildCharges || 0} / 5 Charges ⚡</span>
                   </div>
@@ -568,7 +568,7 @@ export function HabitFocusCard({ locationName, locationType }: HabitFocusCardPro
                       onClick={handleActivateBlessing}
                       size="sm"
                       className={cn(
-                        "w-full py-3 font-extrabold uppercase text-xs tracking-wider rounded-xl transition-all shadow-lg flex items-center justify-center gap-2",
+                        "w-full py-3 font-extrabold  text-xs tracking-wider rounded-xl transition-all shadow-lg flex items-center justify-center gap-2",
                         (focusData.guildCharges || 0) >= 5
                           ? "bg-gradient-to-r from-amber-500 via-yellow-400 to-amber-500 text-zinc-950 shadow-[0_0_20px_rgba(245,158,11,0.5)] animate-pulse hover:brightness-110"
                           : "bg-zinc-900 border border-amber-900/40 text-amber-400/50 cursor-not-allowed opacity-60"
@@ -593,7 +593,7 @@ export function HabitFocusCard({ locationName, locationType }: HabitFocusCardPro
                 <div className="flex justify-between items-start border-b border-white/5 pb-2">
                   <div>
                     <h4 className="font-cardo font-bold text-white text-sm">{focusData.monumentName}</h4>
-                    <p className="text-[9px] text-zinc-500 font-bold uppercase tracking-wider mt-0.5">
+                    <p className="text-[9px] text-zinc-500 font-bold  tracking-wider mt-0.5">
                       Monument Focus: {focusData.categories[0]} habits
                     </p>
                   </div>
@@ -612,7 +612,7 @@ export function HabitFocusCard({ locationName, locationType }: HabitFocusCardPro
                   disabled={(focusData.monumentProgress || 0) < 10 || isCollecting}
                   onClick={handleClaimMonumentChest}
                   className={cn(
-                    "w-full text-xs font-bold py-4 rounded-xl uppercase tracking-wider flex items-center justify-center gap-1.5",
+                    "w-full text-xs font-bold py-4 rounded-xl  tracking-wider flex items-center justify-center gap-1.5",
                     (focusData.monumentProgress || 0) >= 10
                       ? "bg-gradient-to-r from-emerald-600 to-emerald-500 text-black font-extrabold shadow-lg hover:brightness-110"
                       : "bg-zinc-950 text-zinc-600 border border-zinc-800 cursor-not-allowed"
@@ -743,7 +743,7 @@ export function HabitFocusCard({ locationName, locationType }: HabitFocusCardPro
                         )}
                       >
                         <h4 className="font-bold text-white text-xs">{m.name}</h4>
-                        <p className="text-[9px] text-zinc-500 font-bold uppercase">Focus: {m.category} habits</p>
+                        <p className="text-[9px] text-zinc-500 font-bold ">Focus: {m.category} habits</p>
                       </div>
                     );
                   })}

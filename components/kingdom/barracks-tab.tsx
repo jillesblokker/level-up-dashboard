@@ -409,14 +409,14 @@ export function BarracksTab() {
                             {c.name}
                           </h4>
                           {c.isMythic && (
-                            <Badge className="bg-orange-600/20 text-orange-400 border border-orange-500/30 text-[8px] px-1 py-0 uppercase shrink-0">
+                            <Badge className="bg-orange-600/20 text-orange-400 border border-orange-500/30 text-[8px] px-1 py-0  shrink-0">
                               Mythic
                             </Badge>
                           )}
                         </div>
 
                         <div className="flex items-center gap-2 mt-1 flex-wrap">
-                          <span className="text-[10px] text-amber-400 font-extrabold uppercase">
+                          <span className="text-[10px] text-amber-400 font-extrabold ">
                             Lv.{c.level || 1}
                           </span>
                           <span className={cn("text-[9px] px-1.5 py-0.2 rounded border font-semibold flex items-center gap-1", elem.bg)}>
@@ -502,14 +502,14 @@ export function BarracksTab() {
                           <div className="flex items-center gap-2 flex-wrap">
                             <h4 className="font-cardo font-bold text-white text-xl sm:text-2xl">{c.name}</h4>
                             {c.isMythic && (
-                              <Badge className="bg-orange-600/20 text-orange-400 border border-orange-500/40 text-[9px] uppercase font-bold">
+                              <Badge className="bg-orange-600/20 text-orange-400 border border-orange-500/40 text-[9px]  font-bold">
                                 ✨ Mythic Card
                               </Badge>
                             )}
                           </div>
 
                           <div className="flex items-center gap-2 flex-wrap pt-0.5">
-                            <Badge className="bg-amber-500/20 text-amber-300 border border-amber-500/30 font-extrabold text-[10px] uppercase">
+                            <Badge className="bg-amber-500/20 text-amber-300 border border-amber-500/30 font-extrabold text-[10px] ">
                               Level {lvl} / 10
                             </Badge>
                             <span className={cn("text-[10px] px-2 py-0.5 rounded-md border font-bold flex items-center gap-1", elem.bg)}>
@@ -595,7 +595,7 @@ export function BarracksTab() {
                             🛡️
                           </div>
                           <div>
-                            <span className="text-[10px] text-zinc-400 font-bold block uppercase">Armor Slot</span>
+                            <span className="text-[10px] text-zinc-400 font-bold block ">Armor Slot</span>
                             <span className="text-xs text-blue-300 font-bold">Apprentice Cuirass (+20 DEF)</span>
                           </div>
                         </div>

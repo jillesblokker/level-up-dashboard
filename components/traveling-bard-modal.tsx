@@ -149,10 +149,10 @@ export function TravelingBardWidget({ level = 10, displayName = 'Hero' }: { leve
 
             {/* Floating Music Notes Animation */}
             <div className="absolute inset-0 pointer-events-none overflow-hidden">
-              <span className="absolute top-4 left-10 text-amber-300/60 text-lg animate-bounce" style={{ animationDuration: '3s' }}>♪</span>
-              <span className="absolute top-8 right-12 text-purple-300/70 text-xl animate-bounce" style={{ animationDuration: '2.4s' }}>♫</span>
-              <span className="absolute top-16 left-24 text-amber-200/50 text-base animate-bounce" style={{ animationDuration: '2.8s' }}>♩</span>
-              <span className="absolute top-6 right-28 text-purple-200/60 text-lg animate-bounce" style={{ animationDuration: '3.2s' }}>♬</span>
+              <span className="absolute top-4 left-10 text-amber-300/60 text-lg " style={{ animationDuration: '3s' }}>♪</span>
+              <span className="absolute top-8 right-12 text-purple-300/70 text-xl " style={{ animationDuration: '2.4s' }}>♫</span>
+              <span className="absolute top-16 left-24 text-amber-200/50 text-base " style={{ animationDuration: '2.8s' }}>♩</span>
+              <span className="absolute top-6 right-28 text-purple-200/60 text-lg " style={{ animationDuration: '3.2s' }}>♬</span>
             </div>
 
             <Badge className="absolute top-3 left-3 bg-purple-950/90 border border-purple-400/50 text-purple-300 font-medieval text-[10px] uppercase tracking-widest px-2.5 py-1 shadow-md">

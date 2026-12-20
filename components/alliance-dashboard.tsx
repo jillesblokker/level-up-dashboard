@@ -167,7 +167,7 @@ export function AllianceDashboard() {
             ? "bg-green-950/30 border-green-800/40"
             : "bg-amber-950/30 border-amber-700/40"
         }`}>
-            <p className="text-[11px] font-bold uppercase tracking-widest text-amber-500/70 mb-2 flex items-center gap-1.5">
+            <p className="text-[11px] font-bold  tracking-widest text-amber-500/70 mb-2 flex items-center gap-1.5">
                 <Flame className="w-3.5 h-3.5 text-orange-500" />
                 The oath of brotherhood: daily reward
             </p>
@@ -177,19 +177,19 @@ export function AllianceDashboard() {
             <div className="grid grid-cols-3 gap-2 text-center">
                 <div className="bg-zinc-950 rounded-lg p-2.5 border border-amber-900/30">
                     <div className="text-lg font-bold text-amber-400">+50</div>
-                    <div className="text-[10px] text-amber-500/60 uppercase tracking-wide font-semibold">XP</div>
+                    <div className="text-[10px] text-amber-500/60  tracking-wide font-semibold">XP</div>
                     <div className="text-[9px] text-zinc-600 mt-0.5">per oath</div>
                 </div>
                 <div className="bg-zinc-950 rounded-lg p-2.5 border border-amber-900/30">
                     <div className="text-lg font-bold text-yellow-400">+10</div>
-                    <div className="text-[10px] text-amber-500/60 uppercase tracking-wide font-semibold">Gold</div>
+                    <div className="text-[10px] text-amber-500/60  tracking-wide font-semibold">Gold</div>
                     <div className="text-[9px] text-zinc-600 mt-0.5">per oath</div>
                 </div>
                 <div className={`rounded-lg p-2.5 border ${streak >= 7 ? "bg-orange-950/40 border-orange-700/50" : "bg-zinc-950 border-amber-900/30"}`}>
                     <div className="text-lg font-bold text-orange-400 flex items-center justify-center gap-0.5">
                         {streak > 0 ? <><Flame className="w-4 h-4" />{streak}</> : <span className="text-zinc-600">—</span>}
                     </div>
-                    <div className="text-[10px] text-amber-500/60 uppercase tracking-wide font-semibold">Streak</div>
+                    <div className="text-[10px] text-amber-500/60  tracking-wide font-semibold">Streak</div>
                     <div className="text-[9px] text-zinc-600 mt-0.5">days kept</div>
                 </div>
             </div>
@@ -312,7 +312,7 @@ export function AllianceDashboard() {
                         <Gift className="w-4 h-4 text-amber-500" />
                         <span className="text-sm font-bold text-amber-200">Daily fellowship chest</span>
                     </div>
-                    <span className="text-xs text-amber-500/60 uppercase tracking-widest font-bold">Fellowship might: {totalLevel}</span>
+                    <span className="text-xs text-amber-500/60  tracking-widest font-bold">Fellowship might: {totalLevel}</span>
                 </div>
 
                 <div className="w-full flex flex-col items-center">
@@ -372,7 +372,7 @@ export function AllianceDashboard() {
 
                         {/* Benefit preview cards */}
                         <div className="w-full max-w-sm rounded-xl border border-amber-900/30 bg-amber-950/20 p-4 text-left space-y-3">
-                            <p className="text-[11px] font-bold uppercase tracking-widest text-amber-500/60 text-center">Why join a fellowship?</p>
+                            <p className="text-[11px] font-bold  tracking-widest text-amber-500/60 text-center">Why join a fellowship?</p>
                             <div className="space-y-2.5 text-sm text-amber-100/60">
                                 <div className="flex items-start gap-2.5">
                                     <div className="w-7 h-7 rounded-lg bg-orange-950/50 border border-orange-900/40 flex items-center justify-center shrink-0 mt-0.5">

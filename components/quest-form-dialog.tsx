@@ -154,7 +154,7 @@ export function QuestFormDialog({
 
                 <div className="relative z-10 flex-1 overflow-y-auto p-6 scrollbar-hide">
                     <DialogHeader className="text-center items-center pb-6 px-4 sm:px-6">
-                        <div className={`inline-flex items-center gap-2 px-3 py-1 rounded-full ${config.bgColor} ${config.borderColor} border text-[10px] font-bold uppercase tracking-widest mb-4 ${config.color} shadow-sm`}>
+                        <div className={`inline-flex items-center gap-2 px-3 py-1 rounded-full ${config.bgColor} ${config.borderColor} border text-[10px] font-bold  tracking-widest mb-4 ${config.color} shadow-sm`}>
                             <Plus className="w-3 h-3" />
                             {config.scrollName}
                         </div>
@@ -168,7 +168,7 @@ export function QuestFormDialog({
 
                     <div className="space-y-6 py-2">
                         <div className="space-y-2">
-                            <Label htmlFor={`quest-name-${category}`} className="text-xs font-bold uppercase tracking-widest text-zinc-500 ml-1">
+                            <Label htmlFor={`quest-name-${category}`} className="text-xs font-bold  tracking-widest text-zinc-500 ml-1">
                                 Quest Title
                             </Label>
                             <Input
@@ -182,7 +182,7 @@ export function QuestFormDialog({
 
                         <div className="grid grid-cols-2 gap-4">
                             <div className="space-y-2">
-                                <Label htmlFor={`quest-icon-${category}`} className="text-xs font-bold uppercase tracking-widest text-zinc-500 ml-1">
+                                <Label htmlFor={`quest-icon-${category}`} className="text-xs font-bold  tracking-widest text-zinc-500 ml-1">
                                     Icon (Emoji)
                                 </Label>
                                 <Input
@@ -194,7 +194,7 @@ export function QuestFormDialog({
                                 />
                             </div>
                             <div className="space-y-2">
-                                <Label htmlFor={`quest-frequency-${category}`} className="text-xs font-bold uppercase tracking-widest text-zinc-500 ml-1">
+                                <Label htmlFor={`quest-frequency-${category}`} className="text-xs font-bold  tracking-widest text-zinc-500 ml-1">
                                     Frequency
                                 </Label>
                                 <Input
@@ -209,7 +209,7 @@ export function QuestFormDialog({
 
                         <div className="grid grid-cols-2 gap-4">
                             <div className="space-y-2">
-                                <Label htmlFor={`quest-experience-${category}`} className="text-xs font-bold uppercase tracking-widest text-zinc-500 ml-1">
+                                <Label htmlFor={`quest-experience-${category}`} className="text-xs font-bold  tracking-widest text-zinc-500 ml-1">
                                     XP Reward
                                 </Label>
                                 <Input
@@ -221,7 +221,7 @@ export function QuestFormDialog({
                                 />
                             </div>
                             <div className="space-y-2">
-                                <Label htmlFor={`quest-gold-${category}`} className="text-xs font-bold uppercase tracking-widest text-zinc-500 ml-1">
+                                <Label htmlFor={`quest-gold-${category}`} className="text-xs font-bold  tracking-widest text-zinc-500 ml-1">
                                     Gold Reward
                                 </Label>
                                 <Input

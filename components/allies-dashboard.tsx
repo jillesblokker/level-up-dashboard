@@ -129,7 +129,7 @@ function AllyDashboardCard({
                 }}
               />
             </div>
-            <Badge className="px-4 py-1 bg-amber-950/60 border-amber-500/40 text-amber-300 uppercase tracking-widest font-medieval text-[10px]">
+            <Badge className="px-4 py-1 bg-amber-950/60 border-amber-500/40 text-amber-300  tracking-widest font-medieval text-[10px]">
               {titleInfo.name}
             </Badge>
           </div>
@@ -137,28 +137,28 @@ function AllyDashboardCard({
           {/* Stats Grid */}
           <div className="grid grid-cols-4 divide-x divide-amber-900/30 border-y border-amber-900/40 bg-zinc-950/80">
             <div className="p-2.5 text-center">
-              <div className="text-[9px] uppercase tracking-widest text-amber-400/60 font-bold">Level</div>
+              <div className="text-[9px]  tracking-widest text-amber-400/60 font-bold">Level</div>
               <div className="font-medieval text-base text-amber-200 flex items-center justify-center gap-1 mt-0.5">
                 <Crown className="w-3 h-3 text-amber-400" />
                 {level}
               </div>
             </div>
             <div className="p-2.5 text-center">
-              <div className="text-[9px] uppercase tracking-widest text-amber-400/60 font-bold">Quests</div>
+              <div className="text-[9px]  tracking-widest text-amber-400/60 font-bold">Quests</div>
               <div className="font-medieval text-base text-amber-200 flex items-center justify-center gap-1 mt-0.5">
                 <Scroll className="w-3 h-3 text-blue-400" />
                 {friend.stats?.questsFinished || 0}
               </div>
             </div>
             <div className="p-2.5 text-center">
-              <div className="text-[9px] uppercase tracking-widest text-amber-400/60 font-bold">Might</div>
+              <div className="text-[9px]  tracking-widest text-amber-400/60 font-bold">Might</div>
               <div className="font-medieval text-base text-amber-200 flex items-center justify-center gap-1 mt-0.5">
                 <Sword className="w-3 h-3 text-red-400" />
                 {friend.stats?.challengesFinished || 0}
               </div>
             </div>
             <div className="p-2.5 text-center">
-              <div className="text-[9px] uppercase tracking-widest text-amber-400/60 font-bold">Gifts</div>
+              <div className="text-[9px]  tracking-widest text-amber-400/60 font-bold">Gifts</div>
               <div className="font-medieval text-base text-amber-200 flex items-center justify-center gap-1 mt-0.5">
                 <Gift className="w-3 h-3 text-pink-400" />
                 {friend.stats?.giftsShared || 0}
@@ -465,7 +465,7 @@ export function AlliesDashboard() {
   if (isLoading) return (
     <div className="flex flex-col items-center justify-center p-12 space-y-4">
       <div className="w-8 h-8 border-2 border-amber-500 border-t-transparent rounded-full animate-spin" />
-      <span className="text-amber-500/50 font-medieval tracking-widest uppercase text-xs">Summoning your friends...</span>
+      <span className="text-amber-500/50 font-medieval tracking-widest  text-xs">Summoning your friends...</span>
     </div>
   );
 
@@ -620,7 +620,7 @@ export function AlliesDashboard() {
             <div className="text-center py-24 bg-zinc-950 border border-dashed border-amber-950/40 rounded-3xl space-y-4">
               <Mail className="w-12 h-12 mx-auto mb-4 text-amber-950/20" />
               <p className="text-amber-950/40 font-serif italic text-lg tracking-wide">Your mailbox is quiet tonight.</p>
-               <Button onClick={() => setActiveTab("add")} variant="ghost" className="text-amber-500/30 hover:text-amber-500 hover:bg-transparent font-medieval tracking-widest text-xs uppercase">Seek New Bonds</Button>
+               <Button onClick={() => setActiveTab("add")} variant="ghost" className="text-amber-500/30 hover:text-amber-500 hover:bg-transparent font-medieval tracking-widest text-xs ">Seek New Bonds</Button>
             </div>
           ) : (
             <div className="grid gap-6">
@@ -656,7 +656,7 @@ export function AlliesDashboard() {
                         size="sm" 
                         variant="ghost" 
                         onClick={() => respondToRequest(req.id, 'reject')} 
-                        className="text-amber-900 hover:text-red-500 font-medieval tracking-widest uppercase text-[10px]"
+                        className="text-amber-900 hover:text-red-500 font-medieval tracking-widest  text-[10px]"
                       >
                         {req.isSender ? "Withdraw Summons" : "Decline Join"}
                       </Button>
@@ -684,7 +684,7 @@ export function AlliesDashboard() {
 
               <div className="space-y-5 pt-4">
                   <div className="space-y-2">
-                      <Label className="text-amber-500/70 font-medieval uppercase text-[10px] tracking-widest">Scroll Heading</Label>
+                      <Label className="text-amber-500/70 font-medieval  text-[10px] tracking-widest">Scroll Heading</Label>
                       <Input
                           value={questForm.title}
                           onChange={e => setQuestForm({ ...questForm, title: e.target.value })}
@@ -693,7 +693,7 @@ export function AlliesDashboard() {
                       />
                   </div>
                   <div className="space-y-2">
-                    <Label className="text-amber-500/70 font-medieval uppercase text-[10px] tracking-widest">Decree Details</Label>
+                    <Label className="text-amber-500/70 font-medieval  text-[10px] tracking-widest">Decree Details</Label>
                     <Textarea 
                       value={questForm.description}
                       onChange={e => setQuestForm({...questForm, description: e.target.value})}
@@ -703,7 +703,7 @@ export function AlliesDashboard() {
                   </div>
                   <div className="grid grid-cols-2 gap-4">
                     <div className="space-y-2">
-                      <Label className="text-amber-500/70 font-medieval uppercase text-[10px] tracking-widest">Path Category</Label>
+                      <Label className="text-amber-500/70 font-medieval  text-[10px] tracking-widest">Path Category</Label>
                       <Select value={questForm.category} onValueChange={v => setQuestForm({...questForm, category: v})}>
                         <SelectTrigger className="bg-zinc-950 border-amber-900/30 text-amber-100">
                           <SelectValue />
@@ -717,7 +717,7 @@ export function AlliesDashboard() {
                       </Select>
                     </div>
                     <div className="space-y-2">
-                      <Label className="text-amber-500/70 font-medieval uppercase text-[10px] tracking-widest">Difficulty</Label>
+                      <Label className="text-amber-500/70 font-medieval  text-[10px] tracking-widest">Difficulty</Label>
                       <Select value={questForm.difficulty} onValueChange={v => setQuestForm({...questForm, difficulty: v})}>
                         <SelectTrigger className="bg-zinc-950 border-amber-900/30 text-amber-100">
                           <SelectValue />
@@ -749,7 +749,7 @@ export function AlliesDashboard() {
       <Dialog open={compareModalOpen} onOpenChange={setCompareModalOpen}>
           <DialogContent className="medieval-card border-amber-500/30 text-white max-w-2xl max-h-[88dvh] overflow-y-auto custom-scrollbar">
               <DialogHeader>
-                  <DialogTitle className="text-2xl font-medieval text-amber-500 text-center tracking-widest uppercase">Chronicle Comparison</DialogTitle>
+                  <DialogTitle className="text-2xl font-medieval text-amber-500 text-center tracking-widest ">Chronicle Comparison</DialogTitle>
                   <DialogDescription className="text-center font-serif italic text-amber-900/40">Sizing up the legends of {selectedFriend?.username}.</DialogDescription>
               </DialogHeader>
 
@@ -783,7 +783,7 @@ export function AlliesDashboard() {
                    </div>
 
                    <div className="space-y-4 bg-zinc-950 p-6 rounded-2xl border border-amber-900/20 shadow-inner">
-                      <div className="flex justify-between items-center text-xs uppercase tracking-[0.2em] text-amber-500/50 font-black mb-4">
+                      <div className="flex justify-between items-center text-xs  tracking-[0.2em] text-amber-500/50 font-black mb-4">
                         <span>The Archive</span>
                         <div className="flex gap-2">
                            <div className="w-2 h-2 rounded-full bg-zinc-800" />

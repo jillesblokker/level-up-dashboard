@@ -3342,7 +3342,7 @@ export default function QuestsPage() {
               </div>
 
               <div className="space-y-2">
-                <label className="text-sm font-bold uppercase tracking-wider text-amber-500/80 ml-1">Name</label>
+                <label className="text-sm font-bold  tracking-wider text-amber-500/80 ml-1">Name</label>
                 <input
                   className="w-full p-4 bg-zinc-950 border-2 border-amber-900/10 rounded-xl focus:border-amber-500/30 focus:bg-zinc-900 outline-none transition-all duration-300 text-white placeholder:text-zinc-700"
                   value={editingQuest.name}
@@ -3353,7 +3353,7 @@ export default function QuestsPage() {
               </div>
 
               <div className="space-y-2">
-                <label className="text-sm font-bold uppercase tracking-wider text-amber-500/80 ml-1">Description</label>
+                <label className="text-sm font-bold  tracking-wider text-amber-500/80 ml-1">Description</label>
                 <textarea
                   className="w-full p-4 bg-zinc-950 border-2 border-amber-900/10 rounded-xl focus:border-amber-500/30 focus:bg-zinc-900 outline-none transition-all duration-300 min-h-[100px] resize-none text-zinc-200 placeholder:text-zinc-700"
                   value={editingQuest.description}
@@ -3364,7 +3364,7 @@ export default function QuestsPage() {
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <label className="text-sm font-bold uppercase tracking-wider text-amber-500/80 ml-1">{TEXT_CONTENT.quests.form.categoryLabel}</label>
+                  <label className="text-sm font-bold  tracking-wider text-amber-500/80 ml-1">{TEXT_CONTENT.quests.form.categoryLabel}</label>
                   <Select
                     value={editingQuest.category}
                     onValueChange={(val) => setEditingQuest({ ...editingQuest, category: val })}
@@ -3388,7 +3388,7 @@ export default function QuestsPage() {
                 </div>
 
                 <div className="space-y-2">
-                  <label className="text-sm font-bold uppercase tracking-wider text-amber-500/80 ml-1">{TEXT_CONTENT.quests.form.difficultyLabel}</label>
+                  <label className="text-sm font-bold  tracking-wider text-amber-500/80 ml-1">{TEXT_CONTENT.quests.form.difficultyLabel}</label>
                   <Select
                     value={editingQuest.difficulty}
                     onValueChange={(val) => setEditingQuest({ ...editingQuest, difficulty: val })}
@@ -3405,7 +3405,7 @@ export default function QuestsPage() {
                             </div>
                             <div>
                               <div className="font-bold text-zinc-200">{value.label}</div>
-                              <div className="text-[10px] text-zinc-500 uppercase flex gap-2">
+                              <div className="text-[10px] text-zinc-500  flex gap-2">
                                 <span>+{value.gold} Gold</span>
                                 <span>+{value.xp} XP</span>
                               </div>
@@ -3421,12 +3421,12 @@ export default function QuestsPage() {
               {/* Strategic Mandate Section */}
               <div className="space-y-4 p-5 bg-zinc-950 border-2 border-amber-900/20 rounded-2xl">
                 <div className="flex items-center justify-between">
-                  <label className="text-sm font-bold uppercase tracking-wider text-amber-500/80">{TEXT_CONTENT.quests.mastery.form.sectionTitle}</label>
+                  <label className="text-sm font-bold  tracking-wider text-amber-500/80">{TEXT_CONTENT.quests.mastery.form.sectionTitle}</label>
                 </div>
 
                 <div className="grid grid-cols-2 gap-4">
                   <div className="space-y-2">
-                    <label className="text-xs font-bold uppercase tracking-widest text-zinc-500 ml-1">{TEXT_CONTENT.quests.mastery.form.periodLabel}</label>
+                    <label className="text-xs font-bold  tracking-widest text-zinc-500 ml-1">{TEXT_CONTENT.quests.mastery.form.periodLabel}</label>
                     <Select
                       value={editingQuest.mandate_period || 'daily'}
                       onValueChange={(val) => setEditingQuest({ ...editingQuest, mandate_period: val as any })}
@@ -3443,7 +3443,7 @@ export default function QuestsPage() {
                   </div>
 
                   <div className="space-y-2">
-                    <label className="text-xs font-bold uppercase tracking-widest text-zinc-500 ml-1">{TEXT_CONTENT.quests.mastery.form.countLabel}</label>
+                    <label className="text-xs font-bold  tracking-widest text-zinc-500 ml-1">{TEXT_CONTENT.quests.mastery.form.countLabel}</label>
                     <div className="flex items-center gap-2">
                       <input
                         type="number"
@@ -3480,14 +3480,14 @@ export default function QuestsPage() {
                 <Button
                   type="button"
                   variant="outline"
-                  className="h-12 px-6 rounded-xl border-amber-900/30 text-amber-500 hover:bg-amber-500/10 transition-all font-bold uppercase tracking-widest text-[10px]"
+                  className="h-12 px-6 rounded-xl border-amber-900/30 text-amber-500 hover:bg-amber-500/10 transition-all font-bold  tracking-widest text-[10px]"
                   onClick={() => { setEditModalOpen(false); setEditingQuest(null); }}
                 >
                   {TEXT_CONTENT.questBoard.modals.editQuest.cancel}
                 </Button>
                 <Button
                   type="button"
-                  className="h-12 px-8 rounded-xl bg-amber-500 hover:bg-amber-600 text-white shadow-lg shadow-amber-500/20 transition-all font-bold uppercase tracking-widest text-[10px]"
+                  className="h-12 px-8 rounded-xl bg-amber-500 hover:bg-amber-600 text-white shadow-lg shadow-amber-500/20 transition-all font-bold  tracking-widest text-[10px]"
                   onClick={() => handleEditQuestSubmit(editingQuest)}
                 >
                   {TEXT_CONTENT.questBoard.modals.editQuest.save}
@@ -3506,7 +3506,7 @@ export default function QuestsPage() {
           {editingChallenge && (
             <div className="space-y-6 py-4">
               <div className="space-y-2">
-                <label className="text-sm font-bold uppercase tracking-wider text-red-500/80 ml-1">Name</label>
+                <label className="text-sm font-bold  tracking-wider text-red-500/80 ml-1">Name</label>
                 <input
                   className="w-full p-4 bg-zinc-950 border-2 border-red-900/10 rounded-xl focus:border-red-500/30 focus:bg-zinc-900 outline-none transition-all duration-300 text-white placeholder:text-zinc-800"
                   value={editingChallenge.name}
@@ -3517,7 +3517,7 @@ export default function QuestsPage() {
               </div>
 
               <div className="space-y-2">
-                <label className="text-sm font-bold uppercase tracking-wider text-red-500/80 ml-1">Description</label>
+                <label className="text-sm font-bold  tracking-wider text-red-500/80 ml-1">Description</label>
                 <textarea
                   className="w-full p-4 bg-zinc-950 border-2 border-red-900/10 rounded-xl focus:border-red-500/30 focus:bg-zinc-900 outline-none transition-all duration-300 min-h-[100px] resize-none text-zinc-200 placeholder:text-zinc-800"
                   value={editingChallenge.description}
@@ -3528,7 +3528,7 @@ export default function QuestsPage() {
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <label className="text-sm font-bold uppercase tracking-wider text-red-500/80 ml-1">Category</label>
+                  <label className="text-sm font-bold  tracking-wider text-red-500/80 ml-1">Category</label>
                   <Select
                     value={editingChallenge.category}
                     onValueChange={(val) => setEditingChallenge({ ...editingChallenge, category: val })}
@@ -3545,7 +3545,7 @@ export default function QuestsPage() {
                 </div>
 
                 <div className="space-y-2">
-                  <label className="text-sm font-bold uppercase tracking-wider text-red-500/80 ml-1">Difficulty</label>
+                  <label className="text-sm font-bold  tracking-wider text-red-500/80 ml-1">Difficulty</label>
                   <Select
                     value={editingChallenge.difficulty}
                     onValueChange={(val) => setEditingChallenge({ ...editingChallenge, difficulty: val })}
@@ -3566,12 +3566,12 @@ export default function QuestsPage() {
               {/* Strategic Mandate Section */}
               <div className="space-y-4 p-5 bg-red-950/10 border-2 border-red-900/20 rounded-2xl">
                 <div className="flex items-center justify-between">
-                  <label className="text-sm font-bold uppercase tracking-wider text-red-500/80">{TEXT_CONTENT.quests.mastery.form.sectionTitle}</label>
+                  <label className="text-sm font-bold  tracking-wider text-red-500/80">{TEXT_CONTENT.quests.mastery.form.sectionTitle}</label>
                 </div>
 
                 <div className="grid grid-cols-2 gap-4">
                   <div className="space-y-2">
-                    <label className="text-xs font-bold uppercase tracking-widest text-zinc-500 ml-1">{TEXT_CONTENT.quests.mastery.form.periodLabel}</label>
+                    <label className="text-xs font-bold  tracking-widest text-zinc-500 ml-1">{TEXT_CONTENT.quests.mastery.form.periodLabel}</label>
                     <Select
                       value={editingChallenge.mandate_period || 'daily'}
                       onValueChange={(val) => setEditingChallenge({ ...editingChallenge, mandate_period: val as any })}
@@ -3588,7 +3588,7 @@ export default function QuestsPage() {
                   </div>
 
                   <div className="space-y-2">
-                    <label className="text-xs font-bold uppercase tracking-widest text-zinc-500 ml-1">{TEXT_CONTENT.quests.mastery.form.countLabel}</label>
+                    <label className="text-xs font-bold  tracking-widest text-zinc-500 ml-1">{TEXT_CONTENT.quests.mastery.form.countLabel}</label>
                     <div className="flex items-center gap-2">
                       <input
                         type="number"
@@ -3607,14 +3607,14 @@ export default function QuestsPage() {
                 <Button
                   type="button"
                   variant="outline"
-                  className="h-12 px-6 rounded-xl border-red-900/30 text-red-500 hover:bg-red-500/10 transition-all font-bold uppercase tracking-widest text-[10px]"
+                  className="h-12 px-6 rounded-xl border-red-900/30 text-red-500 hover:bg-red-500/10 transition-all font-bold  tracking-widest text-[10px]"
                   onClick={() => { setEditChallengeModalOpen(false); setEditingChallenge(null); }}
                 >
                   {TEXT_CONTENT.questBoard.modals.editChallenge.cancel}
                 </Button>
                 <Button
                   type="button"
-                  className="h-12 px-8 rounded-xl bg-red-500 hover:bg-red-600 text-white shadow-lg shadow-red-500/20 transition-all font-bold uppercase tracking-widest text-[10px]"
+                  className="h-12 px-8 rounded-xl bg-red-500 hover:bg-red-600 text-white shadow-lg shadow-red-500/20 transition-all font-bold  tracking-widest text-[10px]"
                   onClick={() => handleEditChallengeSubmit(editingChallenge)}
                 >
                   {TEXT_CONTENT.questBoard.modals.editChallenge.save}
@@ -3633,7 +3633,7 @@ export default function QuestsPage() {
           {editingMilestone && (
             <div className="space-y-6 py-4">
               <div className="space-y-2">
-                <label className="text-sm font-bold uppercase tracking-wider text-blue-500/80 ml-1">Name</label>
+                <label className="text-sm font-bold  tracking-wider text-blue-500/80 ml-1">Name</label>
                 <input
                   className="w-full p-4 bg-blue-950/10 border-2 border-blue-900/10 rounded-xl focus:border-blue-500/30 focus:bg-blue-900/20 outline-none transition-all duration-300 text-white placeholder:text-blue-900/30"
                   value={editingMilestone.name}
@@ -3644,7 +3644,7 @@ export default function QuestsPage() {
               </div>
 
               <div className="space-y-2">
-                <label className="text-sm font-bold uppercase tracking-wider text-blue-500/80 ml-1">Description</label>
+                <label className="text-sm font-bold  tracking-wider text-blue-500/80 ml-1">Description</label>
                 <textarea
                   className="w-full p-4 bg-blue-950/10 border-2 border-blue-900/10 rounded-xl focus:border-blue-500/30 focus:bg-blue-900/20 outline-none transition-all duration-300 min-h-[100px] resize-none text-zinc-200 placeholder:text-blue-900/30"
                   value={editingMilestone.description}
@@ -3655,7 +3655,7 @@ export default function QuestsPage() {
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <label className="text-sm font-bold uppercase tracking-wider text-blue-500/80 ml-1">{TEXT_CONTENT.quests.form.categoryLabel}</label>
+                  <label className="text-sm font-bold  tracking-wider text-blue-500/80 ml-1">{TEXT_CONTENT.quests.form.categoryLabel}</label>
                   <Select
                     value={editingMilestone.category}
                     onValueChange={(val) => setEditingMilestone({ ...editingMilestone, category: val })}
@@ -3679,7 +3679,7 @@ export default function QuestsPage() {
                 </div>
 
                 <div className="space-y-2">
-                  <label className="text-sm font-bold uppercase tracking-wider text-blue-500/80 ml-1">{TEXT_CONTENT.quests.form.difficultyLabel}</label>
+                  <label className="text-sm font-bold  tracking-wider text-blue-500/80 ml-1">{TEXT_CONTENT.quests.form.difficultyLabel}</label>
                   <Select
                     value={editingMilestone.difficulty}
                     onValueChange={(val) => setEditingMilestone({ ...editingMilestone, difficulty: val })}
@@ -3698,7 +3698,7 @@ export default function QuestsPage() {
 
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <label className="text-sm font-bold uppercase tracking-wider text-blue-500/80 ml-1">Target</label>
+                  <label className="text-sm font-bold  tracking-wider text-blue-500/80 ml-1">Target</label>
                   <input
                     type="number"
                     className="w-full p-4 bg-blue-950/10 border-2 border-blue-900/10 rounded-xl focus:border-blue-500/30 focus:bg-blue-900/20 outline-none transition-all duration-300 text-white"
@@ -3708,7 +3708,7 @@ export default function QuestsPage() {
                   />
                 </div>
                 <div className="space-y-2">
-                  <label className="text-sm font-bold uppercase tracking-wider text-blue-500/80 ml-1">Unit</label>
+                  <label className="text-sm font-bold  tracking-wider text-blue-500/80 ml-1">Unit</label>
                   <input
                     className="w-full p-4 bg-blue-950/10 border-2 border-blue-900/10 rounded-xl focus:border-blue-500/30 focus:bg-blue-900/20 outline-none transition-all duration-300 text-white placeholder:text-blue-900/30"
                     value={editingMilestone.unit}
@@ -3722,14 +3722,14 @@ export default function QuestsPage() {
                 <Button
                   type="button"
                   variant="outline"
-                  className="h-12 px-6 rounded-xl border-blue-900/30 text-blue-500 hover:bg-blue-500/10 transition-all font-bold uppercase tracking-widest text-[10px]"
+                  className="h-12 px-6 rounded-xl border-blue-900/30 text-blue-500 hover:bg-blue-500/10 transition-all font-bold  tracking-widest text-[10px]"
                   onClick={() => { setEditMilestoneModalOpen(false); setEditingMilestone(null); }}
                 >
                   {TEXT_CONTENT.questBoard.modals.editMilestone.cancel}
                 </Button>
                 <Button
                   type="button"
-                  className="h-12 px-8 rounded-xl bg-blue-500 hover:bg-blue-600 text-white shadow-lg shadow-blue-500/20 transition-all font-bold uppercase tracking-widest text-[10px]"
+                  className="h-12 px-8 rounded-xl bg-blue-500 hover:bg-blue-600 text-white shadow-lg shadow-blue-500/20 transition-all font-bold  tracking-widest text-[10px]"
                   onClick={() => handleEditMilestoneSubmit(editingMilestone)}
                 >
                   {TEXT_CONTENT.questBoard.modals.editMilestone.save}

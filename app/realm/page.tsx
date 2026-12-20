@@ -2407,7 +2407,7 @@ function RealmPageContent() {
                                 {selectedTile && (
                                     <div className="hidden sm:flex items-center gap-3 bg-zinc-900 border border-amber-500/30 rounded-lg px-3 py-1 mr-1 shadow-inner shadow-black/50 animate-in fade-in zoom-in-95 duration-200">
                                         <div className="flex flex-col items-start min-w-[60px]">
-                                            <span className="text-[9px] text-zinc-400 uppercase tracking-wider font-semibold">{TEXT_CONTENT.realm.modes.selected}</span>
+                                            <span className="text-[9px] text-zinc-400  tracking-wider font-semibold">{TEXT_CONTENT.realm.modes.selected}</span>
                                             <span className="text-xs font-bold text-amber-400 truncate max-w-[100px]">{selectedTile.name}</span>
                                         </div>
                                         <div className="h-6 w-px bg-zinc-700 mx-1"></div>
@@ -2717,7 +2717,7 @@ function RealmPageContent() {
                                         </div>
                                         <div className="flex-1 text-left">
                                             <h3 className="font-bold text-amber-400 text-sm font-serif">{activeExpedition.scoutName}</h3>
-                                            <p className="text-zinc-500 text-[10px] uppercase font-bold tracking-wider mt-0.5">
+                                            <p className="text-zinc-500 text-[10px]  font-bold tracking-wider mt-0.5">
                                                 Exploring: {activeExpedition.destination === 'woods' ? '🌲 Whispering Woods' : activeExpedition.destination === 'caves' ? '🪨 Shimmering Caves' : '🏰 Forgotten Ruins'}
                                             </p>
                                         </div>
@@ -2729,7 +2729,7 @@ function RealmPageContent() {
                                             <div className="text-emerald-400 font-bold text-sm">✓ Expedition Complete! Scout has returned.</div>
                                         ) : (
                                             <div className="space-y-1.5">
-                                                <span className="text-[10px] text-zinc-500 uppercase font-bold tracking-wider">Time Remaining</span>
+                                                <span className="text-[10px] text-zinc-500  font-bold tracking-wider">Time Remaining</span>
                                                 <div className="text-amber-500 font-serif font-bold text-xl font-mono">
                                                     {(() => {
                                                         const diff = activeExpedition.endTime - currentTime;
@@ -2755,7 +2755,7 @@ function RealmPageContent() {
 
                                     {/* Log Screen */}
                                     <div className="space-y-1.5">
-                                        <span className="text-[10px] text-zinc-500 uppercase font-bold tracking-wider text-left block">Expedition Log</span>
+                                        <span className="text-[10px] text-zinc-500  font-bold tracking-wider text-left block">Expedition Log</span>
                                         <ScrollArea className="h-32 bg-zinc-950/80 rounded-xl p-3 border border-zinc-800 font-mono text-[10px] text-zinc-300">
                                             <div className="flex flex-col gap-2 text-left">
                                                 {activeExpedition.logs.map((log, index) => (
@@ -2807,7 +2807,7 @@ function RealmPageContent() {
 
                             <div className="relative z-10 p-6 flex flex-col items-center">
                                 <DialogHeader className="w-full text-center items-center px-4 sm:px-6">
-                                    <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-zinc-900 border border-blue-500/30 text-xs font-bold uppercase tracking-widest mb-4 text-blue-400">
+                                    <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-zinc-900 border border-blue-500/30 text-xs font-bold  tracking-widest mb-4 text-blue-400">
                                         <Compass className="w-3 h-3" />
                                         Exploration Event
                                     </div>
@@ -2937,7 +2937,7 @@ function RealmPageContent() {
                         <DialogContent className="w-[92%] sm:max-w-[420px] bg-zinc-950 border-zinc-800 text-zinc-100 max-h-[88dvh] overflow-y-auto custom-scrollbar p-6 rounded-2xl">
                             <div className="absolute inset-0 bg-amber-500/5 opacity-40 pointer-events-none blur-[100px]" />
                             <DialogHeader className="text-center items-center px-4 sm:px-6">
-                                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-zinc-900 border border-amber-500/30 text-xs font-bold uppercase tracking-widest mb-4 text-amber-400">
+                                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-zinc-900 border border-amber-500/30 text-xs font-bold  tracking-widest mb-4 text-amber-400">
                                     <Crown className="w-3 h-3" />
                                     Monolith of Devotion
                                 </div>
@@ -3259,7 +3259,7 @@ function RealmPageContent() {
                         <DialogContent className="w-[92%] sm:max-w-[420px] bg-zinc-950 border-zinc-900 text-zinc-100 max-h-[88dvh] overflow-y-auto custom-scrollbar p-6 rounded-2xl">
                             <div className="absolute inset-0 bg-red-950/10 opacity-30 pointer-events-none blur-[100px]" />
                             <DialogHeader className="text-center items-center px-4 sm:px-6">
-                                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-zinc-900 border border-red-500/30 text-xs font-bold uppercase tracking-widest mb-4 text-red-400">
+                                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-zinc-900 border border-red-500/30 text-xs font-bold  tracking-widest mb-4 text-red-400">
                                     <ShieldCheck className="w-3 h-3" />
                                     Sphinx&apos;s Gates
                                 </div>
@@ -3296,7 +3296,7 @@ function RealmPageContent() {
                         <DialogContent className="w-[92%] sm:max-w-[420px] bg-zinc-950 border-zinc-800 text-zinc-100 max-h-[88dvh] overflow-y-auto custom-scrollbar p-6 rounded-2xl">
                             <div className="absolute inset-0 bg-emerald-950/10 opacity-30 pointer-events-none blur-[100px]" />
                             <DialogHeader className="text-center items-center px-4 sm:px-6">
-                                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-zinc-900 border border-emerald-500/30 text-xs font-bold uppercase tracking-widest mb-4 text-emerald-400">
+                                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-zinc-900 border border-emerald-500/30 text-xs font-bold  tracking-widest mb-4 text-emerald-400">
                                     <Tent className="w-3 h-3" />
                                     Whispering Canopy
                                 </div>
@@ -3313,7 +3313,7 @@ function RealmPageContent() {
                             ) : canopyEvent.pact ? (
                                 <div className="space-y-4 mt-4">
                                     <div className="bg-zinc-900/60 p-4 border border-zinc-800 rounded-xl space-y-2">
-                                        <p className="text-xs uppercase text-emerald-400 font-bold tracking-wider">Active Focus Pledge</p>
+                                        <p className="text-xs  text-emerald-400 font-bold tracking-wider">Active Focus Pledge</p>
                                         <p className="text-sm font-medium text-white">{canopyEvent.pact.title}</p>
                                         <p className="text-xs text-zinc-400 mt-2">
                                             {canopyEvent.pact.completed ? (
@@ -3417,7 +3417,7 @@ function RealmPageContent() {
                                                 }}
                                             >
                                                 <span className="truncate mr-2 font-medium">{q.title}</span>
-                                                <span className="shrink-0 text-[10px] text-emerald-400 font-bold uppercase tracking-wider">PLEDGE</span>
+                                                <span className="shrink-0 text-[10px] text-emerald-400 font-bold  tracking-wider">PLEDGE</span>
                                             </button>
                                         ))}
                                     </div>
@@ -3439,7 +3439,7 @@ function RealmPageContent() {
                         <DialogContent className="w-[92%] sm:max-w-[420px] bg-zinc-950 border-zinc-800 text-zinc-100 max-h-[88dvh] overflow-y-auto custom-scrollbar p-6 rounded-2xl">
                             <div className="absolute inset-0 bg-blue-950/10 opacity-30 pointer-events-none blur-[100px]" />
                             <DialogHeader className="text-center items-center px-4 sm:px-6">
-                                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-zinc-900 border border-blue-500/30 text-xs font-bold uppercase tracking-widest mb-4 text-blue-400">
+                                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-zinc-900 border border-blue-500/30 text-xs font-bold  tracking-widest mb-4 text-blue-400">
                                     <Compass className="w-3 h-3" />
                                     Frostfire Obelisk
                                 </div>
@@ -3598,7 +3598,7 @@ function RealmPageContent() {
                         <DialogContent className="w-[92%] sm:max-w-[420px] bg-zinc-950 border-zinc-800 text-zinc-100 max-h-[88dvh] overflow-y-auto custom-scrollbar p-6 rounded-2xl">
                             <div className="absolute inset-0 bg-amber-950/10 opacity-30 pointer-events-none blur-[100px]" />
                             <DialogHeader className="text-center items-center px-4 sm:px-6">
-                                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-zinc-900 border border-amber-500/30 text-xs font-bold uppercase tracking-widest mb-4 text-amber-400">
+                                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-zinc-900 border border-amber-500/30 text-xs font-bold  tracking-widest mb-4 text-amber-400">
                                     <Crown className="w-3 h-3" />
                                     Fairy Ring
                                 </div>
@@ -3868,7 +3868,7 @@ function ExpeditionLauncher({
         <div className="space-y-4 text-left">
             {/* Choose Scout */}
             <div className="space-y-1.5">
-                <label className="text-xs font-bold uppercase text-zinc-500 tracking-wider">1. Choose a Scout</label>
+                <label className="text-xs font-bold  text-zinc-500 tracking-wider">1. Choose a Scout</label>
                 {citizens.length === 0 ? (
                     <div className="bg-zinc-950/40 p-4 border border-zinc-800 rounded-xl text-center text-xs text-zinc-400">
                         No citizens available. Unlock citizens in the main Kingdom tab!
@@ -3911,7 +3911,7 @@ function ExpeditionLauncher({
 
             {/* Choose Destination */}
             <div className="space-y-1.5">
-                <label className="text-xs font-bold uppercase text-zinc-500 tracking-wider">2. Select Destination</label>
+                <label className="text-xs font-bold  text-zinc-500 tracking-wider">2. Select Destination</label>
                 <div className="space-y-2">
                     {destinations.map((dest) => {
                         const selected = selectedDestination === dest.id;

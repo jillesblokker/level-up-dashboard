@@ -140,7 +140,7 @@ export function CitizensTab() {
           }).catch(() => {});
         }
         toast({
-          title: "Districts mobilized! 🌲⛏️",
+          title: "Districts mobilized",
           description: `Auto-assigned ${res.assignedCount} idle citizen(s) to matching kingdom workshops and resource nodes!`,
         });
         await loadCitizens(user.id);
@@ -181,7 +181,7 @@ export function CitizensTab() {
           }).catch(() => {});
         }
         toast({
-          title: "Grand banquet hall constructed! 🏰🍖",
+          title: "Grand banquet hall constructed",
           description: "Your kingdom now features the grand banquet hall! You can now hold royal feasts to feed all citizens in 1-tap.",
         });
       } else {
@@ -420,7 +420,7 @@ export function CitizensTab() {
             body: JSON.stringify({ achievementId: requirement.evolvesTo })
         });
         
-        toast({ title: "Evolution complete! ✨", description: `${citizen.name} has evolved into a new form!` });
+        toast({ title: "Evolution complete", description: `${citizen.name} has evolved into a new form!` });
         
         await loadCitizens(user.id);
     } catch (e) {
@@ -555,7 +555,7 @@ export function CitizensTab() {
                   <div className="flex items-center gap-2">
                     <h3 className="text-lg font-serif font-bold text-amber-300">Grand banquet hall</h3>
                     <Badge className="bg-emerald-950/80 border-emerald-500/40 text-emerald-300 text-[10px] font-mono">
-                      ✨ Active
+                      Active
                     </Badge>
                   </div>
                   <p className="text-xs text-zinc-300 max-w-xl leading-relaxed">
@@ -570,7 +570,7 @@ export function CitizensTab() {
                   {hungryCitizens.length > 0 && (
                     <div className="flex flex-wrap items-center gap-2 pt-1 text-[11px] text-zinc-400">
                       <span className="bg-zinc-900/90 border border-amber-900/40 px-2.5 py-0.5 rounded-full text-amber-300 font-mono">
-                        💰 {feastGoldCost.toLocaleString()} gold ({hungryCitizens.length <= 8 ? '200g / citizen' : `scaled per 8 citizens`})
+                        {feastGoldCost.toLocaleString()} gold ({hungryCitizens.length <= 8 ? '200g / citizen' : `scaled per 8 citizens`})
                       </span>
                       <span className={cn(
                         "px-2.5 py-0.5 rounded-full font-mono border",
@@ -578,7 +578,7 @@ export function CitizensTab() {
                           ? "bg-zinc-900/90 border-emerald-900/40 text-emerald-300"
                           : "bg-red-950/60 border-red-800/60 text-red-300"
                       )}>
-                        🍖 {hungryCitizens.length} food portions ({totalPantryFood} available in pantry)
+                        {hungryCitizens.length} food portions ({totalPantryFood} available in pantry)
                       </span>
                     </div>
                   )}
@@ -615,7 +615,7 @@ export function CitizensTab() {
               <div className="flex items-center gap-2">
                 <h3 className="text-lg font-serif font-bold text-emerald-300">Kingdom district labor</h3>
                 <Badge className="bg-emerald-950 border-emerald-500/40 text-emerald-300 text-[10px] font-mono">
-                  🌲 Passive yields
+                  Passive yields
                 </Badge>
               </div>
               <p className="text-xs text-zinc-300 max-w-xl leading-relaxed">
@@ -625,16 +625,16 @@ export function CitizensTab() {
               {/* District Workers Breakdown */}
               <div className="flex flex-wrap items-center gap-2 pt-1 text-xs">
                 <span className="bg-zinc-900/90 border border-emerald-800/40 px-2.5 py-1 rounded-lg text-emerald-300 font-mono flex items-center gap-1.5">
-                  🌲 Lumbermill: <strong>{districtCounts.lumbermill}</strong> (+{districtCounts.lumbermill} logs/hr)
+                  Lumbermill: <strong>{districtCounts.lumbermill}</strong> (+{districtCounts.lumbermill} logs/hr)
                 </span>
                 <span className="bg-zinc-900/90 border border-amber-800/40 px-2.5 py-1 rounded-lg text-amber-300 font-mono flex items-center gap-1.5">
-                  ⛏️ Quarry: <strong>{districtCounts.quarry}</strong> (+{districtCounts.quarry} stone/hr)
+                  Quarry: <strong>{districtCounts.quarry}</strong> (+{districtCounts.quarry} stone/hr)
                 </span>
                 <span className="bg-zinc-900/90 border border-cyan-800/40 px-2.5 py-1 rounded-lg text-cyan-300 font-mono flex items-center gap-1.5">
-                  🔮 Arcane: <strong>{districtCounts.arcane}</strong> (+{districtCounts.arcane} crystal/hr)
+                  Arcane: <strong>{districtCounts.arcane}</strong> (+{districtCounts.arcane} crystal/hr)
                 </span>
                 <span className="bg-zinc-900/90 border border-teal-800/40 px-2.5 py-1 rounded-lg text-teal-300 font-mono flex items-center gap-1.5">
-                  🌾 Farm: <strong>{districtCounts.farm}</strong> (+{districtCounts.farm} food/hr)
+                  Farm: <strong>{districtCounts.farm}</strong> (+{districtCounts.farm} food/hr)
                 </span>
               </div>
             </div>
@@ -651,7 +651,7 @@ export function CitizensTab() {
                 )}
               >
                 <Sparkles className="w-4 h-4 text-emerald-300" />
-                {idleCitizens.length === 0 ? "All citizens assigned ✨" : `Auto-assign (${idleCitizens.length} idle)`}
+                {idleCitizens.length === 0 ? "All citizens assigned" : `Auto-assign (${idleCitizens.length} idle)`}
               </Button>
             </div>
           </div>
@@ -699,14 +699,14 @@ export function CitizensTab() {
                   <SelectValue placeholder="All Creature Types" />
                 </SelectTrigger>
                 <SelectContent className="bg-zinc-950 border-amber-900/40 text-amber-100">
-                  <SelectItem value="all">🐾 All Creature Types</SelectItem>
-                  <SelectItem value="fire">🔥 Fire Species</SelectItem>
-                  <SelectItem value="water">💧 Water Species</SelectItem>
-                  <SelectItem value="earth">🪨 Earth Species</SelectItem>
-                  <SelectItem value="nature">🍃 Nature Species</SelectItem>
-                  <SelectItem value="ice">❄️ Ice Species</SelectItem>
-                  <SelectItem value="monster">😈 Monster Beasts</SelectItem>
-                  <SelectItem value="special">🌟 Special Mythics</SelectItem>
+                  <SelectItem value="all">All creature types</SelectItem>
+                  <SelectItem value="fire">Fire species</SelectItem>
+                  <SelectItem value="water">Water species</SelectItem>
+                  <SelectItem value="earth">Earth species</SelectItem>
+                  <SelectItem value="nature">Nature species</SelectItem>
+                  <SelectItem value="ice">Ice species</SelectItem>
+                  <SelectItem value="monster">Monster beasts</SelectItem>
+                  <SelectItem value="special">Special mythics</SelectItem>
                 </SelectContent>
               </Select>
             </div>
@@ -734,8 +734,8 @@ export function CitizensTab() {
             {/* Mobile Touch Carousel */}
             <div className="md:hidden space-y-3">
               <div className="flex items-center justify-between px-1 text-xs text-amber-400 font-bold">
-                <span>🐾 {filteredCitizens.length} {citizenFilter === 'all' ? 'Kingdom Citizens' : citizenFilter}</span>
-                <span className="text-[10px] text-zinc-500 font-mono uppercase tracking-wider">Swipe 👉</span>
+                <span>{filteredCitizens.length} {citizenFilter === 'all' ? 'Kingdom Citizens' : citizenFilter}</span>
+                <span className="text-[10px] text-zinc-500 font-mono uppercase tracking-wider">Swipe</span>
               </div>
               <div className="flex overflow-x-auto snap-x snap-mandatory gap-4 pb-4 scrollbar-none scroll-smooth -mx-3 px-3">
                 {filteredCitizens.map((citizen) => {
@@ -796,7 +796,7 @@ export function CitizensTab() {
                               if (group && group[1].length > 1) {
                                 return (
                                   <Badge className="bg-purple-900/80 border-purple-500/40 text-purple-200 text-[9px] font-mono shrink-0">
-                                    ✨ {group[1].length} copies
+                                    {group[1].length} copies
                                   </Badge>
                                 );
                               }
@@ -841,17 +841,17 @@ export function CitizensTab() {
                                   <SelectValue placeholder="Assign Role" />
                                 </SelectTrigger>
                                 <SelectContent className="bg-zinc-950 border-amber-900/50 text-amber-100">
-                                  <SelectItem value="none">💤 Idle / None</SelectItem>
-                                  <SelectItem value="Lumbermill">🌲 Lumbermill</SelectItem>
-                                  <SelectItem value="Quarry">⛏️ Quarry</SelectItem>
-                                  <SelectItem value="ArcaneWorkshop">🔮 Arcane</SelectItem>
-                                  <SelectItem value="Farm">🌾 Farm</SelectItem>
-                                  <SelectItem value="Barracks">⚔️ Barracks</SelectItem>
+                                  <SelectItem value="none">Idle / none</SelectItem>
+                                  <SelectItem value="Lumbermill">Lumbermill</SelectItem>
+                                  <SelectItem value="Quarry">Quarry</SelectItem>
+                                  <SelectItem value="ArcaneWorkshop">Arcane</SelectItem>
+                                  <SelectItem value="Farm">Farm</SelectItem>
+                                  <SelectItem value="Barracks">Barracks</SelectItem>
                                 </SelectContent>
                               </Select>
                             </div>
                             <p className="text-[10px] text-zinc-400 italic px-2 py-1 bg-zinc-950/60 rounded border border-zinc-900/60">
-                              💬 {getCitizenDistrictGreeting(citizen)}
+                              {getCitizenDistrictGreeting(citizen)}
                             </p>
 
                             <div className="flex justify-between items-center bg-zinc-950/80 p-2 rounded-lg border border-zinc-800/40">
@@ -864,7 +864,7 @@ export function CitizensTab() {
                             <div className="flex justify-between items-center bg-zinc-950/80 p-2 rounded-lg border border-zinc-800/40">
                               <span className="text-zinc-400">Fed Duration:</span>
                               {isHungry ? (
-                                <span className="text-red-400 font-bold">Hungry 🥩</span>
+                                <span className="text-red-400 font-bold">Hungry</span>
                               ) : (
                                 <span className="text-emerald-400 font-bold">Fed ({fedRemaining})</span>
                               )}
@@ -875,7 +875,7 @@ export function CitizensTab() {
                               {isHungry ? (
                                 <span className="text-zinc-500">Requires Feed</span>
                               ) : isReadyToHarvest ? (
-                                <span className="text-emerald-400 font-bold animate-pulse">Collect taxes ✨</span>
+                                <span className="text-emerald-400 font-bold animate-pulse">Collect taxes</span>
                               ) : (
                                 <span className="text-zinc-500 font-mono">{harvestRemaining}</span>
                               )}
@@ -888,7 +888,7 @@ export function CitizensTab() {
                               className="w-full flex items-center justify-between bg-zinc-950/70 hover:bg-zinc-900/80 px-2 py-1 rounded border border-zinc-800/30 hover:border-amber-500/40 transition-colors group text-left cursor-pointer"
                             >
                               <span className="text-[10px] text-zinc-500 group-hover:text-amber-300 font-mono flex items-center gap-1">
-                                Loadout: <span className="text-[9px] text-zinc-600 group-hover:text-amber-400">Manage ⚔️</span>
+                                Loadout: <span className="text-[9px] text-zinc-600 group-hover:text-amber-400">Manage</span>
                               </span>
                               <div className="flex items-center gap-1">
                                 {getCitizenMiniGear(citizen).map((gear, gIdx) => (
@@ -981,7 +981,7 @@ export function CitizensTab() {
                                           const success = await feedCitizen(user!.id, citizen.id, f.id);
                                           if (success) {
                                             toast({
-                                              title: "Citizen fed! 🍖",
+                                              title: "Citizen fed",
                                               description: `${citizen.name} is now fed with ${f.name.toLowerCase()} for ${getFoodActiveDays(f.id, f)} day(s) and will produce gold!`,
                                             });
                                             await loadInventoryFood();
@@ -1105,7 +1105,7 @@ export function CitizensTab() {
                             if (group && group[1].length > 1) {
                               return (
                                 <Badge className="bg-purple-900/80 border-purple-500/40 text-purple-200 text-[9px] font-mono shrink-0 px-1.5 py-0">
-                                  ✨ {group[1].length} copies
+                                  {group[1].length} copies
                                 </Badge>
                               );
                             }
@@ -1126,7 +1126,7 @@ export function CitizensTab() {
                               const elementIcon = elementIcons[citizen.type] || '🐾';
                               return (
                                 <Badge className={isEvolved ? "bg-amber-950/80 border-amber-500/40 text-amber-300 text-[9px] font-bold py-0 shadow-sm" : "bg-zinc-900 border-zinc-700 text-zinc-400 text-[9px] font-medium py-0"}>
-                                  {elementIcon} {isEvolved ? "Evolved Form (+20% Yield) ✨" : "Evolves at Lvl 50"}
+                                  {elementIcon} {isEvolved ? "Evolved form (+20% yield)" : "Evolves at Lvl 50"}
                                 </Badge>
                               );
                             })()
@@ -1181,12 +1181,12 @@ export function CitizensTab() {
                             <SelectValue placeholder="Assign Role" />
                           </SelectTrigger>
                           <SelectContent className="bg-zinc-950 border-amber-900/50 text-amber-100">
-                            <SelectItem value="none">💤 Idle / None</SelectItem>
-                            <SelectItem value="Lumbermill">🌲 Lumbermill</SelectItem>
-                            <SelectItem value="Quarry">⛏️ Quarry</SelectItem>
-                            <SelectItem value="ArcaneWorkshop">🔮 Arcane</SelectItem>
-                            <SelectItem value="Farm">🌾 Farm</SelectItem>
-                            <SelectItem value="Barracks">⚔️ Barracks</SelectItem>
+                            <SelectItem value="none">Idle / none</SelectItem>
+                            <SelectItem value="Lumbermill">Lumbermill</SelectItem>
+                            <SelectItem value="Quarry">Quarry</SelectItem>
+                            <SelectItem value="ArcaneWorkshop">Arcane</SelectItem>
+                            <SelectItem value="Farm">Farm</SelectItem>
+                            <SelectItem value="Barracks">Barracks</SelectItem>
                           </SelectContent>
                         </Select>
                       </div>
@@ -1204,7 +1204,7 @@ export function CitizensTab() {
                         <span className="text-zinc-400">Fed Duration:</span>
                         {isHungry ? (
                           <span className="text-red-400 font-semibold flex items-center gap-1">
-                            Hungry 🥩
+                            Hungry
                           </span>
                         ) : (
                           <span className="text-green-400 font-semibold flex items-center gap-1">
@@ -1239,7 +1239,7 @@ export function CitizensTab() {
                           <span className="text-zinc-500">Requires Feed</span>
                         ) : isReadyToHarvest ? (
                           <span className="text-emerald-400 font-semibold flex items-center gap-1 animate-pulse">
-                            Collect taxes ✨
+                            Collect taxes
                           </span>
                         ) : (
                           <span className="text-zinc-500 flex items-center gap-1">
@@ -1255,7 +1255,7 @@ export function CitizensTab() {
                         className="w-full flex items-center justify-between bg-zinc-950/70 hover:bg-zinc-900/80 px-2 py-1 rounded border border-zinc-800/30 hover:border-amber-500/40 transition-colors group text-left cursor-pointer"
                       >
                         <span className="text-[10px] text-zinc-500 group-hover:text-amber-300 font-mono flex items-center gap-1">
-                          Loadout: <span className="text-[9px] text-zinc-600 group-hover:text-amber-400">Manage ⚔️</span>
+                          Loadout: <span className="text-[9px] text-zinc-600 group-hover:text-amber-400">Manage</span>
                         </span>
                         <div className="flex items-center gap-1">
                           {getCitizenMiniGear(citizen).map((gear, gIdx) => (
@@ -1360,7 +1360,7 @@ export function CitizensTab() {
                                     const success = await feedCitizen(user!.id, citizen.id, f.id);
                                     if (success) {
                                       toast({
-                                        title: "Citizen fed! 🍖",
+                                        title: "Citizen fed",
                                         description: `${citizen.name} is now fed with ${f.name.toLowerCase()} for ${getFoodActiveDays(f.id, f)} day(s) and will produce gold!`,
                                       });
                                       await loadInventoryFood();
