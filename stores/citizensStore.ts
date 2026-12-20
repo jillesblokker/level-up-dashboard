@@ -126,30 +126,153 @@ export function getCitizenImageSrc(citizen: Citizen): string {
   return `/images/creatures/${citizen.id}.webp`;
 }
 
+const NAMED_CITIZEN_LORE_LINES: Record<string, { idle: string; work: string }> = {
+  turtoisy: {
+    idle: "Kettle's nearly boiled. One steady habit clears more of The Unfinished than a week of panic.",
+    work: "I am supervising at a measured pace. Even Castle Valoreth was not rebuilt before lunch.",
+  },
+  buldour: {
+    idle: "Still missing three granite blocks—Turtoisy swears they went to the Realm frontier.",
+    work: "Square corners, honest mortar. If Queen Valandriel wants rushed walls, she can hire someone else.",
+  },
+  rockie: {
+    idle: "Found two pink daisies by the north gate. Buldour still insists they aren't structural.",
+    work: "Hauling stone at a sensible rhythm—and taking a proper nap when the bell rings.",
+  },
+  valerion: {
+    idle: "As Chief Water Pipe Inspector, I am pleased to report zero leaks in the courtyard today.",
+    work: "Keeping Valoreth's pipes and ledgers running at 100% regulation pressure.",
+  },
+  flamio: {
+    idle: "Only singed one signpost this morning. The blacksmith calls that personal growth.",
+    work: "Stoking the hearths cleanly—Drakon gets grumpy if the chimney runs cold.",
+  },
+  embera: {
+    idle: "Warm embers hold the winter fog back far better than frantic midnight shifts.",
+    work: "Keeping the flames steady—no running too hot like the old Sunspire days.",
+  },
+  vulcana: {
+    idle: "A calm forge lasts a century. Even I learned to bank the coals after sunset.",
+    work: "Tempering Valoreth's steel with real Ether—steady work, zero shortcuts.",
+  },
+  ignisio: {
+    idle: "Promised Turtoisy I wouldn't keep the bellows roaring past tea time anymore.",
+    work: "Channeling clean heat for the kingdom's craft—with mandatory rest breaks now.",
+  },
+  flippur: {
+    idle: "The watermills are humming nicely now that nobody's screaming at the gears.",
+    work: "Guiding the millstream smoothly so the bakery and harbor stay well supplied.",
+  },
+  divero: {
+    idle: "Scouted the flooded vaults below the keep—quiet waters, rich reagents.",
+    work: "Charting the deep canals between Castle Valoreth and the outer Realm.",
+  },
+  dolpio: {
+    idle: "Splashing along the aqueducts while Valerion isn't looking.",
+    work: "Keeping the courtyard cisterns fresh and the mood unhurried.",
+  },
+  dolphio: {
+    idle: "Splashing along the aqueducts while Valerion isn't looking.",
+    work: "Keeping the courtyard cisterns fresh and the mood unhurried.",
+  },
+  leaf: {
+    idle: "Three new clover shoots by the wall—the grey fog hates a tidy garden.",
+    work: "Tending the courtyard beds one small promise at a time.",
+  },
+  oaky: {
+    idle: "Queen Valandriel wanted oak trees by Tuesday. I explained how roots work.",
+    work: "Slow timber, deep roots. That is how Valoreth outlasts every storm.",
+  },
+  seqoio: {
+    idle: "Standing watch over the old courtyard—far calmer since the Burnout King took up reading.",
+    work: "Guarding the timberlands and reminding younger saplings not to rush.",
+  },
+  icey: {
+    idle: "Wrapped in a wool scarf by the bakery. A snowstorm is only a brisk breeze, really.",
+    work: "Keeping the pantry chilled and the streak fires respected.",
+  },
+  hailey: {
+    idle: "Crisp air clears the mind faster than any potion in the Apotheca.",
+    work: "Working with quiet precision—every habit counts toward the realm's calm.",
+  },
+  blizzey: {
+    idle: "Standing guard on the north wall so The Unfinished stays outside the moat.",
+    work: "Holding the winter perimeter while the citizens rest properly indoors.",
+  },
+  montano: {
+    idle: "Ordinary mornings build mountains. I've seen it happen right here in Valoreth.",
+    work: "Setting bedrock deep enough to hold Castle Valoreth for a thousand years.",
+  },
+  drakon: {
+    idle: "The blacksmith's chimney is legally my residence. Do try not to drop dust on my nose.",
+    work: "Lending a polite puff of white fire to the district—then straight back to my nap.",
+  },
+  necrion: {
+    idle: "Five honest habits and a mug of tea. Honestly, I feel rather silly about that hundred-chore list.",
+    work: "Reviewing the Royal Library ledgers—and making sure nobody skips their rest day.",
+  },
+  penguin: {
+    idle: "Cravat straightened, ledger dusted. Always a pleasure serving Valoreth, sovereign.",
+    work: "Keeping the district accounts immaculate and the tea service strictly on time.",
+  },
+  wooly: {
+    idle: "The tavern hearth is warm and the Fellowship table has saved you a chair.",
+    work: "Sharing a calm pace with the district—no frantic vows on my watch.",
+  },
+  sparky: {
+    idle: "Crackling gently by the watchtower—ready whenever you enter the Dungeon Keep.",
+    work: "Keeping the airship telegraph and workshop humming with fresh Ether.",
+  },
+};
+
 export function getCitizenDistrictGreeting(citizen: Citizen): string {
   const role = citizen.districtRole;
   const name = citizen.name || 'Citizen';
-  
+  const lowName = name.toLowerCase();
+
+  for (const [key, lines] of Object.entries(NAMED_CITIZEN_LORE_LINES)) {
+    if (lowName.includes(key)) {
+      return `${name}: "${role ? lines.work : lines.idle}"`;
+    }
+  }
+
+  if (citizen.isMythic) {
+    const title = (citizen.loreTitle || 'mythic ally').toLowerCase();
+    if (role === 'Barracks') {
+      return `${name}: "As Valoreth's ${title}, I keep the watch steady against the lower keep vaults."`;
+    }
+    if (role === 'Quarry' || role === 'Lumbermill') {
+      return `${name}: "Turtoisy's summoning brought me home—happy to lend polite muscle to the ${role.toLowerCase()}."`;
+    }
+    if (role) {
+      return `${name}: "Quietly serving Valoreth at the ${role.replace(/([A-Z])/g, ' $1').trim().toLowerCase()}—with proper tea breaks."`;
+    }
+    return `${name}: "Summoned by Turtoisy's cards, staying for the dry roofs and steady company."`;
+  }
+
   if (role === 'Lumbermill') {
-    return `${name}: "Felling sturdy timber logs for kingdom roofs and harbor ships!"`;
+    return `${name}: "Cutting seasoned timber for Valoreth's roofs and the harbor airships."`;
   }
   if (role === 'Quarry') {
-    return `${name}: "Chipping granite blocks and searching for deep crystal veins!"`;
+    return `${name}: "Shaping granite for Buldour's north wall—and watching for Ether veins."`;
   }
   if (role === 'ArcaneWorkshop') {
-    return `${name}: "Attuning ether crystals to empower potions and spells."`;
+    return `${name}: "Distilling fresh habit Ether for the Grand Apotheca's shelves."`;
   }
   if (role === 'Farm') {
-    return `${name}: "Harvesting golden wheat bushels for the bakery and granary!"`;
+    return `${name}: "Tending golden grain for the bakery so nobody faces winter on an empty stomach."`;
   }
   if (role === 'Barracks') {
-    return `${name}: "Drilling combat stances to defend against dungeon keep beasts!"`;
+    return `${name}: "Drilling calm, steady stances for the vaults beneath Castle Valoreth."`;
   }
-  
+  if (role === 'Harbor') {
+    return `${name}: "Checking the mooring ropes—waiting on today's habits to top up the Ether tanks."`;
+  }
+
   if (citizen.greetings && citizen.greetings.length > 0) {
     return `${name}: "${citizen.greetings[0]}"`;
   }
-  return `${name}: "Enjoying the gentle breeze around the town square."`;
+  return `${name}: "Enjoying the clear air over Castle Valoreth now that the grey fog has lifted."`;
 }
 
 interface CitizensStore {
@@ -624,9 +747,9 @@ export const useCitizensStore = create<CitizensStore>((set, get) => ({
           filename: `Mythic${cardId}${colorName}.webp`,
           type: getMythicType(cardId),
           greetings: [
-            `I am the ${mythicMeta.loreTitle}. Ancient card power courses through me!`,
-            "Rare to meet in the mortal plane. What deeds shall we achieve today?",
-            "My card variant shines with elemental pride. Stand strong, Sovereign!"
+            `Turtoisy's summoning card brought me to Valoreth as ${mythicMeta.loreTitle.toLowerCase()}. Remarkably dry roofs here—I approve.`,
+            "Polite manners and steady daily habits—that is how a lasting kingdom is kept.",
+            "Whenever the fog of The Unfinished creeps past the gate, I am ready, sovereign."
           ],
           scale: 0.95,
           isMythic: true,
