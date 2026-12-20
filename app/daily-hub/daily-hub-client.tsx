@@ -1187,46 +1187,49 @@ export function DailyHubClient() {
                                                     <div
                                                         key={buff.id}
                                                         className={cn(
-                                                            "p-2.5 sm:p-3 rounded-xl border flex flex-col justify-between gap-3 h-full transition-all shadow-sm group",
+                                                            "p-2.5 sm:p-3 rounded-xl border flex flex-col gap-3 h-full transition-all shadow-sm group",
                                                             buff.theme.bg,
                                                             buff.theme.border
                                                         )}
                                                     >
-                                                        <div className="space-y-2.5">
-                                                            <div className={cn(
-                                                                "relative w-full aspect-[4/3] rounded-lg border overflow-hidden",
-                                                                buff.theme.previewBg
+                                                        {/* Fill: artwork grows to use available vertical space so nothing is cropped or wasted */}
+                                                        <div className={cn(
+                                                            "relative w-full flex-1 aspect-square sm:aspect-auto min-h-[190px] rounded-lg border overflow-hidden",
+                                                            buff.theme.previewBg
+                                                        )}>
+                                                            <NextImage
+                                                                src={buff.image}
+                                                                alt={buff.name}
+                                                                fill
+                                                                sizes="(max-width: 640px) 280px, 240px"
+                                                                className="object-cover object-center transition-transform duration-300 group-hover:scale-105"
+                                                            />
+                                                            <div className="absolute inset-x-0 bottom-0 h-10 bg-gradient-to-t from-black/60 to-transparent pointer-events-none" />
+                                                            <span className={cn(
+                                                                "absolute top-2 right-2 text-[10px] font-mono font-bold px-2 py-0.5 rounded-md border backdrop-blur-sm shadow-sm",
+                                                                buff.theme.badge
                                                             )}>
-                                                                <NextImage
-                                                                    src={buff.image}
-                                                                    alt={buff.name}
-                                                                    fill
-                                                                    sizes="(max-width: 640px) 280px, 220px"
-                                                                    className="object-cover object-center transition-transform duration-300 group-hover:scale-105"
-                                                                />
-                                                                <div className="absolute inset-x-0 bottom-0 h-8 bg-gradient-to-t from-black/60 to-transparent pointer-events-none" />
-                                                                <span className={cn(
-                                                                    "absolute top-2 right-2 text-[10px] font-mono font-bold px-2 py-0.5 rounded-md border backdrop-blur-sm shadow-sm",
-                                                                    buff.theme.badge
-                                                                )}>
-                                                                    {buff.durationHours}h
-                                                                </span>
-                                                            </div>
+                                                                {buff.durationHours}h
+                                                            </span>
+                                                        </div>
+
+                                                        {/* Hug: title, effect, and CTA stay compact at the bottom with zero dead space */}
+                                                        <div className="shrink-0 flex flex-col gap-2.5">
                                                             <div className="px-0.5 text-center">
                                                                 <h5 className="font-bold text-sm text-white font-serif normal-case leading-snug">{buff.name}</h5>
                                                                 <p className="text-xs text-zinc-400 font-sans leading-snug mt-0.5">
                                                                     {buff.effect}
                                                                 </p>
                                                             </div>
+                                                            <Button
+                                                                size="sm"
+                                                                onClick={() => handleActivateBuff(buff)}
+                                                                disabled={activatingBuffId === buff.id}
+                                                                className="w-full h-9 text-xs font-sans font-bold normal-case rounded-lg bg-amber-500/20 text-amber-200 border border-amber-500/40 hover:bg-amber-500/30 hover:text-amber-100 active:scale-95 transition-all shadow-sm"
+                                                            >
+                                                                {activatingBuffId === buff.id ? "Activating..." : "Activate"}
+                                                            </Button>
                                                         </div>
-                                                        <Button
-                                                            size="sm"
-                                                            onClick={() => handleActivateBuff(buff)}
-                                                            disabled={activatingBuffId === buff.id}
-                                                            className="w-full h-9 text-xs font-sans font-bold normal-case rounded-lg bg-amber-500/20 text-amber-200 border border-amber-500/40 hover:bg-amber-500/30 hover:text-amber-100 active:scale-95 transition-all shadow-sm mt-auto"
-                                                        >
-                                                            {activatingBuffId === buff.id ? "Activating..." : "Activate"}
-                                                        </Button>
                                                     </div>
                                                 ))}
                                             </div>
@@ -1676,8 +1679,8 @@ function DailyChestStatusWidget() {
                 </span>
             </div>
 
-            {/* Centered hero chest showcase filling vertical space with clean margin */}
-            <div className="flex-1 flex items-center justify-center py-2 relative min-h-[150px] sm:min-h-[176px]">
+            {/* Centered hero chest showcase filling available vertical space */}
+            <div className="flex-1 w-full flex items-center justify-center p-2 relative min-h-[140px]">
                 <div
                     className={cn(
                         "absolute w-40 h-40 rounded-full blur-3xl pointer-events-none",
@@ -1686,7 +1689,7 @@ function DailyChestStatusWidget() {
                 />
                 <div
                     className={cn(
-                        "relative w-36 h-36 sm:w-44 sm:h-44 transition-transform duration-300",
+                        "relative w-full h-full min-h-[128px] max-w-[200px] max-h-[200px] aspect-square transition-transform duration-300",
                         isReady ? "hover:scale-105" : "opacity-80"
                     )}
                 >
@@ -1694,7 +1697,7 @@ function DailyChestStatusWidget() {
                         src="/images/items/artifacts/royal-pot-chest.webp"
                         alt="Daily treasure chest"
                         fill
-                        sizes="(max-width: 640px) 144px, 176px"
+                        sizes="200px"
                         className="object-contain drop-shadow-[0_14px_24px_rgba(0,0,0,0.7)]"
                     />
                 </div>
