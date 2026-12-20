@@ -32,6 +32,8 @@ export function CollectibleRune({
   const [collected, setCollected] = useState<boolean>(true); // start true during SSR to avoid flash
   const [clicks, setClicks] = useState<number>(0);
   const [isDissolving, setIsDissolving] = useState<boolean>(false);
+  const clicksRef = useRef<number>(0);
+  const lastTapAtRef = useRef<number>(0);
   const timerRef = useRef<NodeJS.Timeout | null>(null);
 
   useEffect(() => {
@@ -53,19 +55,23 @@ export function CollectibleRune({
     return null;
   }
 
-  const handleClick = async (e: React.MouseEvent | React.TouchEvent) => {
-    e.stopPropagation();
-    e.preventDefault();
-
+  const registerTap = async () => {
     if (isDissolving) return;
 
-    // Reset click timer
+    // Guard against duplicate synthetic pointer/click events within 60ms
+    const now = Date.now();
+    if (now - lastTapAtRef.current < 60) return;
+    lastTapAtRef.current = now;
+
+    // Reset click timer (generous 4.5s window for mobile tapping)
     if (timerRef.current) clearTimeout(timerRef.current);
     timerRef.current = setTimeout(() => {
+      clicksRef.current = 0;
       setClicks(0);
-    }, 3500);
+    }, 4500);
 
-    const nextClicks = clicks + 1;
+    const nextClicks = clicksRef.current + 1;
+    clicksRef.current = nextClicks;
 
     if (nextClicks === 1) {
       setClicks(1);
@@ -74,7 +80,7 @@ export function CollectibleRune({
       setClicks(2);
       hapticMedium();
     } else if (nextClicks >= 3) {
-      // 3rd click: Collected!
+      // 3rd tap: Collected!
       setClicks(3);
       setIsDissolving(true);
       hapticSuccess();
@@ -89,7 +95,7 @@ export function CollectibleRune({
         });
       } else if (res.unlockedRunesCount === res.totalRunes) {
         toast({
-          title: `✦ Elder Runic Master! ✦`,
+          title: `Elder Runic Master`,
           description: `All ${res.totalRunes} sacred Elder Runes have answered your call!`,
         });
       } else {
@@ -104,7 +110,28 @@ export function CollectibleRune({
       setTimeout(() => {
         setCollected(true);
         setIsDissolving(false);
+        clicksRef.current = 0;
       }, 450);
+    }
+  };
+
+  // Intercept pointerDown so Radix TabsTrigger / parent buttons never steal mobile taps
+  const handlePointerDown = (e: React.PointerEvent) => {
+    e.stopPropagation();
+    e.preventDefault();
+    void registerTap();
+  };
+
+  const handleClick = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    e.preventDefault();
+  };
+
+  const handleKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.stopPropagation();
+      e.preventDefault();
+      void registerTap();
     }
   };
 
@@ -112,15 +139,16 @@ export function CollectibleRune({
     <span
       role="button"
       tabIndex={0}
+      onPointerDown={handlePointerDown}
       onClick={handleClick}
-      onTouchStart={handleClick}
+      onKeyDown={handleKeyDown}
       title={`${symbol} (${name}): ${meaning}`}
       className={cn(
-        'cursor-pointer select-none font-mono transition-all duration-300 inline-flex items-center justify-center',
-        clicks === 0 && 'text-amber-500/80 hover:text-amber-300 hover:scale-110 active:scale-95',
-        clicks === 1 && 'text-amber-300 scale-125 animate-pulse drop-shadow-[0_0_6px_rgba(251,191,36,0.6)]',
-        clicks === 2 && 'text-amber-200 scale-150 animate-bounce drop-shadow-[0_0_12px_rgba(251,191,36,1)]',
-        isDissolving && 'scale-200 opacity-0 -translate-y-2 blur-[1px]',
+        'cursor-pointer select-none font-mono transition-all duration-200 inline-flex items-center justify-center min-w-[28px] min-h-[28px] px-1 rounded-md touch-manipulation',
+        clicks === 0 && 'text-amber-500/85 hover:text-amber-300 hover:scale-110 active:scale-95',
+        clicks === 1 && 'text-amber-300 scale-125 bg-amber-500/15 drop-shadow-[0_0_6px_rgba(251,191,36,0.6)]',
+        clicks === 2 && 'text-amber-100 scale-150 bg-amber-500/25 drop-shadow-[0_0_12px_rgba(251,191,36,1)]',
+        isDissolving && 'scale-150 opacity-0 -translate-y-2 blur-[1px]',
         className
       )}
     >

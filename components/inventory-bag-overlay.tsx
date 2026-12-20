@@ -6,7 +6,6 @@ import { motion, AnimatePresence } from "framer-motion";
 import { cn } from '@/lib/utils';
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { ScrollArea } from "@/components/ui/scroll-area";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Hammer, Coins, Sword, Shield, ArrowRight, Zap, Sparkles, RefreshCw, Flame, Check } from "lucide-react";
@@ -1220,15 +1219,15 @@ export function InventoryBagOverlay({ open, onClose }: InventoryBagOverlayProps)
   if (!open) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex justify-end bg-zinc-950/50 " role="dialog" aria-modal="true">
-      <div className="bag-overlay-container bg-[#0f1115] w-full max-w-xl h-full border-l border-amber-900/30 shadow-2xl flex flex-col animate-in slide-in-from-right duration-300">
+    <div className="fixed inset-0 z-[60] flex justify-end bg-zinc-950/60" role="dialog" aria-modal="true">
+      <div className="bag-overlay-container bg-[#0f1115] w-full max-w-xl h-[100dvh] border-l border-amber-900/30 shadow-2xl flex flex-col overflow-hidden animate-in slide-in-from-right duration-300">
 
         {/* Header */}
-        <div className="flex items-center justify-between p-6 border-b border-amber-900/20 bg-[#13161b]">
-          <div className="flex items-center gap-6">
-            <h2 className="text-2xl font-bold font-serif text-amber-300 flex items-center gap-3 drop-shadow-sm">
-              <Image src="/images/ui/medieval-backpack.png" alt="Medieval Backpack" width={32} height={32} className="object-contain drop-shadow" unoptimized />
-              Your Bag
+        <div className="flex items-center justify-between px-4 py-3.5 sm:p-5 border-b border-amber-900/20 bg-[#13161b] shrink-0">
+          <div className="flex items-center gap-3">
+            <h2 className="text-xl sm:text-2xl font-bold font-serif text-amber-300 flex items-center gap-2.5 drop-shadow-sm">
+              <Image src="/images/ui/medieval-backpack.png" alt="Medieval Backpack" width={28} height={28} className="object-contain drop-shadow" unoptimized />
+              Your bag
             </h2>
           </div>
           <Button
@@ -1242,21 +1241,21 @@ export function InventoryBagOverlay({ open, onClose }: InventoryBagOverlayProps)
         </div>
 
         {/* Content */}
-        <Tabs value={activeTab} onValueChange={setActiveTab} className="flex-1 flex flex-col h-full overflow-hidden">
-          <div className="px-6 py-4 border-b border-white/5 bg-[#1a1d24]">
+        <Tabs value={activeTab} onValueChange={setActiveTab} className="flex-1 flex flex-col min-h-0 overflow-hidden">
+          <div className="px-4 sm:px-6 py-3 border-b border-white/5 bg-[#1a1d24] shrink-0">
             <TabsList className="grid grid-cols-4 bg-[#0f1115] border border-white/5 p-1 rounded-xl shadow-inner">
-              <TabsTrigger value="equipped" className="rounded-lg data-[state=active]:bg-amber-600 data-[state=active]:text-white transition-all text-[10px] sm:text-xs font-bold tracking-wide uppercase">Equipped</TabsTrigger>
-              <TabsTrigger value="stored" className="rounded-lg data-[state=active]:bg-amber-600 data-[state=active]:text-white transition-all text-[10px] sm:text-xs font-bold tracking-wide uppercase">Stored</TabsTrigger>
-              <TabsTrigger value="forge" className="rounded-lg data-[state=active]:bg-orange-600 data-[state=active]:text-white transition-all text-[10px] sm:text-xs font-bold tracking-wide uppercase flex items-center gap-1 sm:gap-2 justify-center">
-                <Hammer className="w-3 h-3" /> Forge
+              <TabsTrigger value="equipped" className="rounded-lg data-[state=active]:bg-amber-600 data-[state=active]:text-white transition-all text-[11px] sm:text-xs font-bold">Equipped</TabsTrigger>
+              <TabsTrigger value="stored" className="rounded-lg data-[state=active]:bg-amber-600 data-[state=active]:text-white transition-all text-[11px] sm:text-xs font-bold">Stored</TabsTrigger>
+              <TabsTrigger value="forge" className="rounded-lg data-[state=active]:bg-orange-600 data-[state=active]:text-white transition-all text-[11px] sm:text-xs font-bold flex items-center gap-1 justify-center">
+                <Hammer className="w-3 h-3 shrink-0" /> Forge
               </TabsTrigger>
-              <TabsTrigger value="alchemy" className="rounded-lg data-[state=active]:bg-purple-600 data-[state=active]:text-white transition-all text-[10px] sm:text-xs font-bold tracking-wide uppercase flex items-center gap-1 sm:gap-2 justify-center">
-                <Zap className="w-3 h-3 text-purple-200" /> Alchemy
+              <TabsTrigger value="alchemy" className="rounded-lg data-[state=active]:bg-purple-600 data-[state=active]:text-white transition-all text-[11px] sm:text-xs font-bold flex items-center gap-1 justify-center">
+                <Zap className="w-3 h-3 text-purple-200 shrink-0" /> Alchemy
               </TabsTrigger>
             </TabsList>
           </div>
 
-          <ScrollArea className="flex-1 px-6 bg-[#13161b] custom-scrollbar">
+          <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain px-4 sm:px-6 pb-28 sm:pb-12 pb-safe bg-[#13161b]">
             {/* ── EQUIPPED tab ──────────────────────────────────────────── */}
             <TabsContent value="equipped" className="mt-4">
               {/* Loadout Toggle */}
@@ -1446,80 +1445,104 @@ export function InventoryBagOverlay({ open, onClose }: InventoryBagOverlayProps)
             </TabsContent>
 
             {/* ── FORGE tab ─────────────────────────────────────────────── */}
-            <TabsContent value="forge" className="mt-4">
-              <div className="mb-6 p-4 rounded-xl bg-orange-950/20 border border-orange-500/30 flex items-center justify-between shadow-inner">
-                <div>
-                  <h3 className="font-bold text-orange-400 flex items-center gap-2">
-                    <Hammer className="w-4 h-4" /> The Forge
+            <TabsContent value="forge" className="mt-4 space-y-4">
+              <div className="p-3.5 sm:p-4 rounded-xl bg-orange-950/20 border border-orange-500/30 flex items-center justify-between gap-3 shadow-inner">
+                <div className="min-w-0">
+                  <h3 className="font-bold text-orange-400 flex items-center gap-2 text-sm sm:text-base">
+                    <Hammer className="w-4 h-4 shrink-0" /> The forge
                   </h3>
-                  <p className="text-xs text-orange-400/70 mt-1">Combine materials to craft powerful items.</p>
+                  <p className="text-xs text-orange-300/75 mt-0.5">Combine materials to craft stronger gear.</p>
                 </div>
-                <div className="flex items-center gap-2 bg-black/50 px-3 py-1.5 rounded-lg border border-orange-900/50">
+                <div className="flex items-center gap-1.5 bg-black/50 px-3 py-1.5 rounded-lg border border-orange-900/50 shrink-0">
                   <Coins className="w-4 h-4 text-amber-400" />
-                  <span className="font-bold text-amber-400">{playerGold}</span>
+                  <span className="font-bold font-mono text-xs sm:text-sm text-amber-400">{playerGold.toLocaleString()}</span>
                 </div>
               </div>
 
               {/* Sub-tabs for Craft vs Tempering */}
-              <div className="flex gap-2 mb-4 bg-zinc-950 p-1 rounded-xl border border-white/5">
+              <div className="flex gap-2 bg-zinc-950 p-1 rounded-xl border border-white/5">
                 <Button
                   size="sm"
                   variant="ghost"
                   onClick={() => setForgeSubTab('craft')}
                   className={cn(
-                    'flex-1 text-xs font-bold py-1.5 rounded-lg transition-all',
+                    'flex-1 text-xs font-bold py-2 rounded-lg transition-all',
                     forgeSubTab === 'craft' 
                       ? 'bg-orange-950/40 text-orange-400 border border-orange-500/30 shadow' 
                       : 'text-zinc-400 hover:text-white border border-transparent'
                   )}
                 >
-                  🔨 Craft Recipes
+                  Craft recipes
                 </Button>
                 <Button
                   size="sm"
                   variant="ghost"
                   onClick={() => setForgeSubTab('upgrade')}
                   className={cn(
-                    'flex-1 text-xs font-bold py-1.5 rounded-lg transition-all',
+                    'flex-1 text-xs font-bold py-2 rounded-lg transition-all',
                     forgeSubTab === 'upgrade' 
                       ? 'bg-orange-950/40 text-orange-400 border border-orange-500/30 shadow' 
                       : 'text-zinc-400 hover:text-white border border-transparent'
                   )}
                 >
-                  ✨ Tempering (Upgrade)
+                  Tempering
                 </Button>
               </div>
 
               {forgeSubTab === 'craft' ? (
-                <div className="flex flex-col space-y-6 w-full pb-8">
+                <div className="flex flex-col space-y-4 w-full pb-6">
                   {/* 1. ANVIL CARD */}
-                  <Card className="bg-zinc-950/70 border-amber-900/30 shadow-2xl relative overflow-hidden rounded-3xl w-full">
-                    <CardHeader className="border-b border-white/5 pb-4">
-                      <div className="flex justify-between items-center">
-                        <div>
-                          <CardTitle className="font-serif text-lg text-white">Anvil Station</CardTitle>
-                          <CardDescription className="text-zinc-400 text-xs">Place materials on the anvil to craft equipment</CardDescription>
+                  <Card className="bg-zinc-950/80 border-amber-900/30 shadow-xl relative overflow-hidden rounded-2xl w-full">
+                    <CardHeader className="border-b border-white/5 p-4">
+                      <div className="flex items-center justify-between gap-2">
+                        <div className="min-w-0">
+                          <CardTitle className="font-serif text-base text-white">Anvil station</CardTitle>
+                          <CardDescription className="text-zinc-400 text-xs">Tap a blueprint or materials below to load the anvil</CardDescription>
                         </div>
                         <Button
                           variant="ghost"
                           size="sm"
                           onClick={clearAnvil}
                           disabled={forgeState === "crafting" || Object.keys(anvil).length === 0}
-                          className="text-zinc-500 hover:text-red-400 text-xs font-bold flex items-center gap-1.5"
+                          className="text-zinc-400 hover:text-red-400 text-xs font-semibold flex items-center gap-1 shrink-0 h-8 px-2.5"
                         >
-                          <RefreshCw className="w-3.5 h-3.5" /> Clear Anvil
+                          <RefreshCw className="w-3.5 h-3.5" /> Clear
                         </Button>
                       </div>
                     </CardHeader>
-                    <CardContent className="p-8 flex flex-col items-center relative min-h-[380px]">
-                      
-                      {/* Anvil Area */}
-                      <div className="relative w-64 h-64 flex items-center justify-center select-none">
-                        
+                    <CardContent className="p-4 sm:p-6 flex flex-col items-center relative gap-4">
+                      {/* Loaded ingredients tray in normal document flow (never overlaps header) */}
+                      <div className="w-full min-h-[42px] rounded-xl bg-zinc-900/70 border border-amber-900/30 px-3 py-2 flex gap-2 flex-wrap items-center justify-center select-none">
+                        {Object.entries(anvil).map(([id, qty]) => {
+                          const isRawMat = id.startsWith('material-');
+                          const item = isRawMat 
+                            ? comprehensiveItems.find(i => i.id === id) 
+                            : storedItems.find(i => i.id === id || i.dbId === id);
+                          return (
+                            <motion.button
+                              key={id}
+                              initial={{ scale: 0.9, opacity: 0 }}
+                              animate={{ scale: 1, opacity: 1 }}
+                              exit={{ scale: 0.9, opacity: 0 }}
+                              onClick={() => removeMaterialFromAnvil(id)}
+                              className="px-2.5 py-1 bg-zinc-950 border border-orange-500/30 rounded-lg flex items-center gap-1.5 hover:border-red-500/50 group shadow-sm"
+                            >
+                              <span className="text-xs font-medium text-zinc-200">{item?.name || id}</span>
+                              <span className="text-[10px] font-mono font-bold text-orange-300 group-hover:text-red-400">×{qty}</span>
+                            </motion.button>
+                          )
+                        })}
+                        {Object.keys(anvil).length === 0 && forgeState === "idle" && (
+                          <span className="text-zinc-500 text-xs italic font-serif">Select materials or a blueprint to load the anvil...</span>
+                        )}
+                      </div>
+
+                      {/* Compact Anvil Stage */}
+                      <div className="relative w-52 h-32 flex items-center justify-center select-none my-1">
                         {/* Glowing backdrop */}
-                        <div className={`absolute inset-0 rounded-full blur-2xl opacity-20 transition-colors duration-1000 ${
+                        <div className={`absolute inset-2 rounded-full blur-2xl opacity-20 transition-colors duration-700 ${
                           forgeState === "idle" ? "bg-orange-600" :
-                          forgeState === "crafting" ? "bg-yellow-500 animate-pulse" :
+                          forgeState === "crafting" ? "bg-yellow-500" :
                           forgeState === "success" ? "bg-emerald-500" : "bg-red-800"
                         }`} />
 
@@ -1528,7 +1551,7 @@ export function InventoryBagOverlay({ open, onClose }: InventoryBagOverlayProps)
                           {forgeState !== "error" && renderAnvilSparks()}
                         </AnimatePresence>
 
-                        {/* Anvil Graphic (HTML/CSS styled) */}
+                        {/* Anvil Graphic */}
                         <motion.div
                           animate={forgeState === "crafting" ? {
                             x: [0, -2, 2, -2, 2, 0],
@@ -1536,59 +1559,24 @@ export function InventoryBagOverlay({ open, onClose }: InventoryBagOverlayProps)
                             rotate: [0, -1, 1, -1, 1, 0]
                           } : {}}
                           transition={{ duration: 0.25, repeat: Infinity }}
-                          className="absolute bottom-6 w-48 h-28 flex flex-col items-center justify-end select-none"
+                          className="relative w-44 h-24 flex flex-col items-center justify-end select-none"
                         >
-                          {/* Anvil top horn left & body */}
-                          <div className="relative w-full h-14 bg-gradient-to-b from-zinc-700 via-zinc-800 to-zinc-900 rounded-t-xl border-t border-zinc-500 shadow-xl flex items-center justify-center">
-                            {/* Left horn of anvil */}
-                            <div className="absolute top-0 -left-6 w-8 h-8 bg-gradient-to-br from-zinc-700 to-zinc-900 rounded-bl-[20px] rounded-tl-sm border-t border-l border-zinc-500 transform skew-y-12" />
-                            {/* Right flat face */}
-                            <div className="absolute top-0 -right-4 w-6 h-10 bg-gradient-to-bl from-zinc-700 to-zinc-900 border-t border-r border-zinc-500 rounded-tr-sm" />
-                            
-                            {/* Glowing hot metal center */}
-                            <div className={`w-20 h-1 rounded-full blur-[2px] transition-colors duration-1000 ${
+                          <div className="relative w-full h-12 bg-gradient-to-b from-zinc-700 via-zinc-800 to-zinc-900 rounded-t-xl border-t border-zinc-500 shadow-xl flex items-center justify-center">
+                            <div className="absolute top-0 -left-5 w-7 h-7 bg-gradient-to-br from-zinc-700 to-zinc-900 rounded-bl-[18px] rounded-tl-sm border-t border-l border-zinc-500 transform skew-y-12" />
+                            <div className="absolute top-0 -right-3.5 w-5 h-9 bg-gradient-to-bl from-zinc-700 to-zinc-900 border-t border-r border-zinc-500 rounded-tr-sm" />
+                            <div className={`w-16 h-1 rounded-full blur-[2px] transition-colors duration-700 ${
                               forgeState === "idle" ? "bg-orange-500/40" :
-                              forgeState === "crafting" ? "bg-yellow-400 animate-pulse shadow-[0_0_8px_#fbbf24]" :
+                              forgeState === "crafting" ? "bg-yellow-400 shadow-[0_0_8px_#fbbf24]" :
                               forgeState === "success" ? "bg-emerald-400 shadow-[0_0_8px_#34d399]" :
                               "bg-red-500"
                             }`} />
                           </div>
-                          {/* Anvil pillar/waist */}
-                          <div className="w-24 h-6 bg-gradient-to-b from-zinc-800 to-zinc-950 border-x border-zinc-900" />
-                          {/* Anvil base feet */}
-                          <div className="w-40 h-8 bg-gradient-to-b from-zinc-900 to-black rounded-b-xl border-b border-zinc-950 shadow-2xl" />
+                          <div className="w-20 h-5 bg-gradient-to-b from-zinc-800 to-zinc-950 border-x border-zinc-900" />
+                          <div className="w-36 h-7 bg-gradient-to-b from-zinc-900 to-black rounded-b-xl border-b border-zinc-950 shadow-2xl" />
                         </motion.div>
 
-                        {/* Display floating ingredients loaded in anvil */}
-                        <div className="absolute -top-12 left-0 right-0 flex gap-2 flex-wrap justify-center z-10 select-none px-4">
-                          {Object.entries(anvil).map(([id, qty]) => {
-                            const isRawMat = id.startsWith('material-');
-                            const item = isRawMat 
-                              ? comprehensiveItems.find(i => i.id === id) 
-                              : storedItems.find(i => i.id === id || i.dbId === id);
-                            return (
-                              <motion.button
-                                key={id}
-                                initial={{ scale: 0 }}
-                                animate={{ scale: 1 }}
-                                exit={{ scale: 0 }}
-                                onClick={() => removeMaterialFromAnvil(id)}
-                                className="px-2 py-1 bg-zinc-900/90 border border-orange-500/20 rounded-lg flex items-center gap-1 hover:border-red-500/40 group shadow-lg"
-                              >
-                                <span className="text-sm">{item?.emoji || "📦"}</span>
-                                <span className="text-[10px] font-bold text-zinc-400 group-hover:text-red-400">x{qty}</span>
-                              </motion.button>
-                            )
-                          })}
-                          {Object.keys(anvil).length === 0 && forgeState === "idle" && (
-                            <span className="text-zinc-500 text-xs italic font-serif">Place materials on the anvil...</span>
-                          )}
-                        </div>
-
-                        {/* Anvil base flame */}
-                        <div className="absolute -bottom-4 flex justify-center w-full">
-                          <Flame className="w-10 h-10 text-orange-600 animate-pulse" />
-                          <Flame className="w-8 h-8 text-yellow-500 animate-bounce -ml-2" />
+                        <div className="absolute -bottom-1 flex justify-center w-full pointer-events-none">
+                          <Flame className="w-7 h-7 text-orange-500/80" />
                         </div>
                       </div>
 
@@ -1599,22 +1587,22 @@ export function InventoryBagOverlay({ open, onClose }: InventoryBagOverlayProps)
                           recipe.materials.every(req => (anvil[req.itemId] || 0) === req.quantity)
                         );
                         return (
-                          <div className="mt-8 z-10 flex flex-col items-center gap-2">
+                          <div className="w-full z-10 flex flex-col items-center gap-2">
                             {matchedAnvilRecipe && (
-                              <span className="text-[11px] font-bold text-amber-400">
-                                <Coins className="w-3 h-3 inline mr-1" />{matchedAnvilRecipe.goldCost}g required
+                              <span className="text-xs font-mono font-bold text-amber-400">
+                                <Coins className="w-3.5 h-3.5 inline mr-1" />{matchedAnvilRecipe.goldCost}g required
                               </span>
                             )}
                             <Button
                               onClick={forgeAnvilItem}
                               disabled={forgeState === "crafting" || Object.keys(anvil).length === 0}
-                              className={`px-8 py-3.5 rounded-2xl font-extrabold shadow-lg transition-all ${
+                              className={`w-full sm:w-auto px-8 py-3 rounded-xl font-bold shadow-lg transition-all ${
                                 Object.keys(anvil).length === 0
                                   ? "bg-zinc-800 border-zinc-700 text-zinc-500 cursor-not-allowed"
-                                  : "bg-orange-600 hover:bg-orange-700 text-white shadow-orange-500/20 hover:scale-105"
+                                  : "bg-orange-600 hover:bg-orange-700 text-white shadow-orange-500/20"
                               }`}
                             >
-                              {forgeState === "crafting" ? "🔨 Hammering..." : matchedAnvilRecipe ? `🔨 Forge Item (${matchedAnvilRecipe.goldCost}g)` : "🔨 Forge Item"}
+                              {forgeState === "crafting" ? "Hammering..." : matchedAnvilRecipe ? `Forge item (${matchedAnvilRecipe.goldCost}g)` : "Forge item"}
                             </Button>
                           </div>
                         );
@@ -2065,7 +2053,7 @@ export function InventoryBagOverlay({ open, onClose }: InventoryBagOverlayProps)
               <AlchemyLab />
             </TabsContent>
 
-          </ScrollArea>
+          </div>
         </Tabs>
 
         {floatingCosts.map(f => (
