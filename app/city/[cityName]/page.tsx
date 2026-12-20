@@ -65,56 +65,60 @@ export default function CityPage() {
   )
 
   return (
-    <div className="flex min-h-screen flex-col bg-black text-white">
+    <div className="flex min-h-screen flex-col bg-black text-white pb-24 md:pb-12">
       <HeaderSection
         title={cityData.name}
         subtitle={settlementLore.charterSubtitle}
         imageSrc={cityData.coverImage}
         shouldRevealImage={true}
-        className="mb-8"
+        className="h-[320px] sm:h-[380px] md:h-[440px]"
+        topLeftAction={
+          <Link href="/realm">
+            <Button
+              variant="outline"
+              size="sm"
+              className="bg-black/65 backdrop-blur-md border border-amber-500/35 text-amber-200 hover:bg-black/85 hover:text-amber-100 text-xs font-serif shadow-lg rounded-xl h-9 px-3 gap-1.5"
+              aria-label={TEXT_CONTENT.city.back}
+            >
+              <ChevronLeft className="h-4 w-4" aria-hidden="true" />
+              <span>{TEXT_CONTENT.city.back}</span>
+            </Button>
+          </Link>
+        }
       />
 
-      <main className="flex-1 p-4 md:p-6 space-y-6">
-        <div className="flex items-center justify-between mb-2">
-          <div>
-            <Link href="/realm">
-              <Button
-                variant="outline"
-                className="border-amber-800/20 text-amber-500"
-                aria-label={TEXT_CONTENT.city.back}
-              >
-                <ChevronLeft className="h-4 w-4" aria-hidden="true" />
-                {TEXT_CONTENT.city.back}
-              </Button>
-            </Link>
+      <main className="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+        {/* Unified Bento Row: Valoreth Charter + Habit Focus Configuration */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+          <Card className="lg:col-span-5 rounded-2xl bg-zinc-950/95 border border-amber-900/35 shadow-xl flex flex-col justify-between">
+            <CardContent className="p-5 flex flex-col justify-between gap-4 flex-1">
+              <div className="space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-amber-900/20">
+                  <span className="inline-flex items-center gap-2 text-sm font-serif font-bold text-amber-300">
+                    <ScrollText className="w-4 h-4 text-amber-400 shrink-0" />
+                    <span>{settlementLore.specialtyLabel}</span>
+                  </span>
+                  <span className="text-[11px] font-mono text-zinc-400 shrink-0">
+                    {settlementLore.chapterTitle}
+                  </span>
+                </div>
+                <p className="text-sm text-zinc-200 leading-relaxed">
+                  {settlementLore.specialtyNote}
+                </p>
+              </div>
+              <div className="rounded-xl bg-zinc-900/70 border border-amber-900/25 p-3.5 text-xs text-zinc-300 leading-relaxed">
+                {settlementLore.dispatch}
+              </div>
+            </CardContent>
+          </Card>
+
+          <div className="lg:col-span-7 flex flex-col">
+            <HabitFocusCard
+              locationName={cityName}
+              locationType={isMegapolis ? 'megapolis' : 'city'}
+            />
           </div>
         </div>
-
-        {/* Valoreth Charter & Frontier Dispatch */}
-        <Card className="rounded-2xl bg-zinc-950/95 border border-amber-900/35 shadow-lg">
-          <CardContent className="p-4 sm:p-5 space-y-2.5">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="inline-flex items-center gap-1.5 text-xs font-serif font-bold text-amber-300">
-                <ScrollText className="w-4 h-4 text-amber-400 shrink-0" />
-                <span>{settlementLore.specialtyLabel}</span>
-              </span>
-              <span className="text-[11px] font-mono text-zinc-400">
-                {settlementLore.chapterTitle}
-              </span>
-            </div>
-            <p className="text-xs sm:text-sm text-zinc-200 leading-relaxed">
-              {settlementLore.specialtyNote}
-            </p>
-            <p className="text-xs text-zinc-400 leading-relaxed border-t border-amber-900/20 pt-2">
-              {settlementLore.dispatch}
-            </p>
-          </CardContent>
-        </Card>
-
-        <HabitFocusCard
-          locationName={cityName}
-          locationType={isMegapolis ? 'megapolis' : 'city'}
-        />
 
         {(() => {
           const getAveragePriceAdjustment = (): number => {
@@ -134,7 +138,7 @@ export default function CityPage() {
           };
 
           return (
-            <div className="grid gap-12 sm:grid-cols-2 lg:grid-cols-3" aria-label="city-locations-grid">
+            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3" aria-label="city-locations-grid">
               {cityData.locations.map((location: CityLocation) => (
                 <Link key={location.id} href={`/city/${params['cityName']}/${location.id}`} aria-label={`Enter ${location.name}`} className="block">
                   <Card className="overflow-hidden bg-black border border-amber-800/20 hover:border-amber-500 transition-colors cursor-pointer" aria-label={`${location.name}-card`}>

@@ -142,28 +142,28 @@ export function AbbeyModal({ open, onOpenChange, onComplete, abbeyName, coordina
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-sm sm:max-w-md w-full bg-zinc-950 border border-purple-900/40 text-white rounded-2xl p-5 shadow-2xl font-serif max-h-[85dvh] flex flex-col overflow-y-auto">
-        <DialogHeader className="text-center flex flex-col items-center pb-2 px-8 sm:px-10">
-          <div className="p-2.5 rounded-full bg-purple-500/10 border border-purple-500/30 text-purple-400 mb-1.5 shadow-[0_0_15px_rgba(168,85,247,0.2)]">
-            <Church className="w-5 h-5" />
+        <DialogHeader className="text-center flex flex-col items-center pb-1 px-6">
+          <div className="p-2 rounded-full bg-purple-500/10 border border-purple-500/30 text-purple-400 mb-1">
+            <Church className="w-4 h-4" />
           </div>
-          <DialogTitle className="text-xl font-medieval text-purple-200 tracking-tight font-bold break-words">
+          <DialogTitle className="text-lg font-medieval text-purple-200 tracking-tight font-bold break-words">
             {resolvedAbbeyName}
           </DialogTitle>
-          <DialogDescription className="text-xs text-zinc-400 leading-relaxed">
+          <DialogDescription className="text-xs text-zinc-400 leading-snug">
             {abbeyLore.charterSubtitle}
           </DialogDescription>
         </DialogHeader>
 
         <div className="rounded-xl bg-zinc-900/70 border border-purple-900/35 p-3 space-y-1.5 text-left">
-          <div className="flex items-center justify-between gap-2 text-[11px]">
+          <div className="flex flex-wrap items-center justify-between gap-1.5 text-[11px]">
             <span className="inline-flex items-center gap-1.5 font-bold text-purple-200">
               <ScrollText className="w-3.5 h-3.5 text-purple-400 shrink-0" />
               <span>{abbeyLore.specialtyLabel}</span>
             </span>
             <span className="text-[10px] font-mono text-zinc-400 shrink-0">{abbeyLore.chapterTitle}</span>
           </div>
-          <p className="text-[11px] text-zinc-300 font-sans leading-relaxed">{abbeyLore.specialtyNote}</p>
-          <p className="text-[11px] text-zinc-400 font-sans leading-relaxed border-t border-purple-900/25 pt-1.5">{abbeyLore.dispatch}</p>
+          <p className="text-[11px] text-zinc-300 font-sans leading-snug">{abbeyLore.specialtyNote}</p>
+          <p className="text-[11px] text-zinc-400 font-sans leading-snug border-t border-purple-900/25 pt-1.5">{abbeyLore.dispatch}</p>
         </div>
 
         {vowState ? (

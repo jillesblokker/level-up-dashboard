@@ -409,15 +409,15 @@ export function HabitFocusCard({ locationName, locationType }: HabitFocusCardPro
   );
 
   return (
-    <Card className="bg-[#0f1115] border border-amber-950/30 rounded-3xl p-6 shadow-2xl relative overflow-hidden mb-6">
+    <Card className="bg-zinc-950/95 border border-amber-900/35 rounded-2xl p-5 shadow-xl relative overflow-hidden h-full flex flex-col">
       {/* Background Lighting Flare */}
       <div className="absolute -top-12 -right-12 w-32 h-32 bg-amber-500/5 blur-3xl rounded-full pointer-events-none" />
 
       {focusData ? (
         /* Active Focus District Display */
-        <div className="space-y-5 animate-in fade-in duration-500">
+        <div className="space-y-4 flex-1 flex flex-col animate-in fade-in duration-500">
           
-          <div className="flex justify-between items-start border-b border-white/5 pb-4">
+          <div className="flex justify-between items-start border-b border-amber-900/20 pb-3.5">
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 rounded-xl bg-amber-950/20 border border-amber-500/20 flex items-center justify-center shrink-0">
                 <Compass className="w-5 h-5 text-amber-500" />
@@ -455,7 +455,10 @@ export function HabitFocusCard({ locationName, locationType }: HabitFocusCardPro
                   </div>
                   <div className="flex justify-between text-xs font-bold pt-1">
                     <span className="text-zinc-500">Current streak:</span>
-                    <span className="text-orange-400">{focusData.streak || 0} days 🔥</span>
+                    <span className="inline-flex items-center gap-1 text-orange-400">
+                      <Flame className="w-3.5 h-3.5" />
+                      <span>{focusData.streak || 0} days</span>
+                    </span>
                   </div>
                 </div>
               </div>
@@ -518,18 +521,18 @@ export function HabitFocusCard({ locationName, locationType }: HabitFocusCardPro
                   <div className="p-4 bg-zinc-950/80 rounded-2xl border border-amber-900/40 space-y-2.5 min-h-[110px] shadow-lg flex flex-col justify-between">
                     <div className="flex flex-wrap gap-1.5">
                       {focusData.categories.map(cat => (
-                        <Badge key={cat} className="bg-amber-500/20 text-amber-300 border border-amber-500/40 text-[10px] tracking-wider font-extrabold capitalize px-2.5 py-1 shadow-[0_0_8px_rgba(245,158,11,0.2)]">
-                          {cat === 'might' ? '⚔️ Might' : cat === 'knowledge' ? '📚 Knowledge' : cat === 'wellness' ? '🌿 Wellness' : cat}
+                        <Badge key={cat} className="bg-amber-500/20 text-amber-300 border border-amber-500/40 text-[10px] tracking-wider font-extrabold capitalize px-2.5 py-1">
+                          {cat}
                         </Badge>
                       ))}
                     </div>
                     {focusData.guildBlessingUntil && new Date(focusData.guildBlessingUntil).getTime() > Date.now() ? (
                       <div className="space-y-1 bg-emerald-950/60 p-2.5 rounded-xl border border-emerald-500/40 shadow-md">
                         <p className="text-xs text-emerald-300 font-bold flex items-center gap-1.5 font-serif">
-                          <Sparkles className="w-4 h-4 animate-spin text-emerald-400" /> Guild Blessing Active! (+20% Forge & Double EXP)
+                          <Sparkles className="w-4 h-4 text-emerald-400 shrink-0" /> Guild blessing active (+20% forge &amp; double EXP)
                         </p>
                         <span className="text-[10px] text-emerald-400/90 font-mono font-bold block">
-                          ⏱️ Expires in {Math.max(0, Math.floor((new Date(focusData.guildBlessingUntil).getTime() - Date.now()) / 3600000))}h {Math.max(0, Math.floor(((new Date(focusData.guildBlessingUntil).getTime() - Date.now()) % 3600000) / 60000))}m
+                          Expires in {Math.max(0, Math.floor((new Date(focusData.guildBlessingUntil).getTime() - Date.now()) / 3600000))}h {Math.max(0, Math.floor(((new Date(focusData.guildBlessingUntil).getTime() - Date.now()) % 3600000) / 60000))}m
                         </span>
                       </div>
                     ) : (

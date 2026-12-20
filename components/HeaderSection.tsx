@@ -21,6 +21,7 @@ interface HeaderSectionProps {
   ctaButton?: React.ReactNode;
   ctaHref?: string;
   guideComponent?: React.ReactNode;
+  topLeftAction?: React.ReactNode;
 }
 
 export const HeaderSection: React.FC<HeaderSectionProps> = ({
@@ -38,6 +39,7 @@ export const HeaderSection: React.FC<HeaderSectionProps> = ({
   ctaButton,
   ctaHref,
   guideComponent,
+  topLeftAction,
 }) => {
   const [isHovering, setIsHovering] = useState(false);
   const [showUploadModal, setShowUploadModal] = useState(false);
@@ -115,7 +117,14 @@ export const HeaderSection: React.FC<HeaderSectionProps> = ({
         )}
         aria-hidden="true"
       />
-      <div className="relative z-10 p-6 sm:p-8 pt-[env(safe-area-inset-top,1.5rem)] sm:pt-8 w-full flex flex-col items-center justify-center">
+      <div
+        className={cn(
+          "relative z-10 p-6 sm:p-8 w-full flex flex-col items-center justify-center",
+          topLeftAction
+            ? "pt-16 sm:pt-12"
+            : "pt-[env(safe-area-inset-top,1.5rem)] sm:pt-8"
+        )}
+      >
         <h1 className="text-3xl sm:text-4xl md:text-5xl font-medieval text-amber-200 drop-shadow-[0_4px_12px_rgba(0,0,0,0.9)] text-center tracking-wide">
           {title || 'Untitled'}
         </h1>
@@ -128,6 +137,11 @@ export const HeaderSection: React.FC<HeaderSectionProps> = ({
           </div>
         )}
       </div>
+      {topLeftAction && (
+        <div className="absolute top-4 left-4 sm:top-6 sm:left-6 z-20">
+          {renderSafeNode(topLeftAction)}
+        </div>
+      )}
       {guideComponent && (
         <div className="absolute top-3 sm:top-4 right-3 sm:right-4 z-20">
           {renderSafeNode(guideComponent)}

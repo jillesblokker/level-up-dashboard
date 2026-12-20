@@ -88,21 +88,21 @@ export default function TownClient({ slug }: Props) {
         locations: [
           {
             id: 'kingdom-marketplace',
-            name: 'Settlement trading post',
+            name: lore.shopNames.marketplace,
             description: 'Barter frontier timber, provisions, and Ether cargo with passing Valoreth merchants.',
             icon: 'ShoppingBag',
             image: '/images/locations/kingdom-marketplace.webp'
           },
           {
             id: 'the-dragons-rest',
-            name: "The Wayfarer's Hearth",
+            name: lore.shopNames.tavern,
             description: 'Warm your boots by the stove, share frontier rumours, and hear what Castle Valoreth sent this week.',
             icon: 'Home',
             image: '/images/locations/the-dragons-rest-tavern.webp'
           },
           {
             id: 'royal-stables',
-            name: 'Frontier stables',
+            name: lore.shopNames.stables,
             description: 'Hardy pack mules, sturdy riding ponies, and dry hay for travellers heading past the fog line.',
             icon: 'Swords',
             image: '/images/locations/royal-stables.webp'
@@ -117,21 +117,21 @@ export default function TownClient({ slug }: Props) {
         locations: [
           {
             id: 'kingdom-marketplace',
-            name: 'Market square',
+            name: lore.shopNames.marketplace,
             description: 'Honest bargains, fresh rations, and Ether-shipped supplies from Castle Valoreth.',
             icon: 'ShoppingBag',
             image: '/images/locations/kingdom-marketplace.webp'
           },
           {
             id: 'the-dragons-rest',
-            name: "The Dragon's Rest",
+            name: lore.shopNames.tavern,
             description: 'A warm timber inn known for spiced broth, dry rooms, and quiet news from the capital.',
             icon: 'Home',
             image: '/images/locations/the-dragons-rest-tavern.webp'
           },
           {
             id: 'royal-stables',
-            name: 'Town stables',
+            name: lore.shopNames.stables,
             description: 'Reliable riding horses and courier mounts kept ready for the Valoreth road.',
             icon: 'Swords',
             image: '/images/locations/royal-stables.webp'
@@ -179,81 +179,83 @@ export default function TownClient({ slug }: Props) {
   }
 
   return (
-    <div className="flex min-h-screen flex-col bg-black text-white">
-      {/* Cover image banner */}
+    <div className="flex min-h-screen flex-col bg-black text-white pb-24 md:pb-12">
+      {/* Cover image banner with top-left Back to realm action */}
       <HeaderSection
         title={townData.name}
         subtitle={townData.description}
         imageSrc="/images/locations/town.webp"
         shouldRevealImage={true}
-        className="mb-6"
-        guideComponent={
+        className="h-[320px] sm:h-[380px] md:h-[440px]"
+        topLeftAction={
           <Button
             onClick={() => router.push('/realm')}
             variant="outline"
-            className="bg-black/60 backdrop-blur-md border border-amber-500/30 text-amber-300 hover:bg-black/80 hover:text-amber-200 text-xs font-serif shadow-lg"
+            size="sm"
+            className="bg-black/65 backdrop-blur-md border border-amber-500/35 text-amber-200 hover:bg-black/85 hover:text-amber-100 text-xs font-serif shadow-lg rounded-xl h-9 px-3 gap-1.5"
             aria-label="Back to realm"
           >
-            <ArrowLeft className="h-3.5 w-3.5 mr-1.5" aria-hidden="true" />
-            Back to realm
+            <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>Back to realm</span>
           </Button>
         }
       />
 
-      <main className="flex-1 p-4 md:p-6 space-y-6">
-        {settlementLore && (
-          <Card className="rounded-2xl bg-zinc-950/95 border border-amber-900/35 shadow-lg">
-            <CardContent className="p-4 sm:p-5 space-y-2.5">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="inline-flex items-center gap-1.5 text-xs font-serif font-bold text-amber-300">
-                  <ScrollText className="w-4 h-4 text-amber-400 shrink-0" />
-                  <span>{settlementLore.specialtyLabel}</span>
-                </span>
-                <span className="text-[11px] font-mono text-zinc-400">
-                  {settlementLore.chapterTitle}
-                </span>
-              </div>
-              <p className="text-xs sm:text-sm text-zinc-200 leading-relaxed">
-                {settlementLore.specialtyNote}
-              </p>
-              <p className="text-xs text-zinc-400 leading-relaxed border-t border-amber-900/20 pt-2">
-                {settlementLore.dispatch}
-              </p>
-            </CardContent>
-          </Card>
-        )}
+      <main className="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+        {/* Unified Bento Row: Valoreth Charter + Airship link on left, Habit Focus on right */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+          {settlementLore && (
+            <Card className="lg:col-span-5 rounded-2xl bg-zinc-950/95 border border-amber-900/35 shadow-xl flex flex-col justify-between">
+              <CardContent className="p-5 flex flex-col justify-between gap-4 flex-1">
+                <div className="space-y-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-amber-900/20">
+                    <span className="inline-flex items-center gap-2 text-sm font-serif font-bold text-amber-300">
+                      <ScrollText className="w-4 h-4 text-amber-400 shrink-0" />
+                      <span>{settlementLore.specialtyLabel}</span>
+                    </span>
+                    <span className="text-[11px] font-mono text-zinc-400 shrink-0">
+                      {settlementLore.chapterTitle}
+                    </span>
+                  </div>
+                  <p className="text-sm text-zinc-200 leading-relaxed">
+                    {settlementLore.specialtyNote}
+                  </p>
+                  <div className="rounded-xl bg-zinc-900/70 border border-amber-900/25 p-3.5 text-xs text-zinc-300 leading-relaxed">
+                    {settlementLore.dispatch}
+                  </div>
+                </div>
 
-        <HabitFocusCard
-          locationName={townData.name}
-          locationType={townData.name.toLowerCase().includes('settlement') || townData.name.toLowerCase().includes('outpost') || townData.name.toLowerCase() === 'akercity' ? 'settlement' : 'town'}
-        />
+                {/* Integrated compact Airship trade route footer */}
+                <div className="pt-3 border-t border-amber-900/20 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <div className="w-8 h-8 rounded-lg bg-amber-950/70 border border-amber-500/30 flex items-center justify-center shrink-0">
+                      <Ship className="w-4 h-4 text-amber-300" />
+                    </div>
+                    <div className="min-w-0">
+                      <p className="text-xs font-serif font-bold text-amber-200 truncate">Airship trade route</p>
+                      <p className="text-[11px] text-zinc-400 truncate">Reagents, parchment, apples &amp; crystals</p>
+                    </div>
+                  </div>
+                  <Link href="/kingdom?tab=airship" className="w-full sm:w-auto shrink-0">
+                    <Button size="sm" className="btn-primary-cta w-full sm:w-auto h-9 px-3.5 text-xs inline-flex items-center justify-center gap-1.5">
+                      <span>Dispatch</span>
+                      <ArrowRight className="w-3.5 h-3.5" />
+                    </Button>
+                  </Link>
+                </div>
+              </CardContent>
+            </Card>
+          )}
 
-        {/* Airship Trade Route Connection (reuses existing consumable late-game cargo) */}
-        <Card className="bg-gradient-to-br from-amber-950/30 via-[#15100c] to-zinc-950 border border-amber-700/40 rounded-2xl overflow-hidden">
-          <CardContent className="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div className="flex items-start gap-3.5 min-w-0">
-              <div className="w-10 h-10 rounded-xl bg-amber-950/70 border border-amber-500/35 flex items-center justify-center shrink-0 mt-0.5">
-                <Ship className="w-5 h-5 text-amber-300" />
-              </div>
-              <div className="min-w-0">
-                <h3 className="text-sm font-serif font-bold text-amber-200">
-                  Airship trade route: {townData.name}
-                </h3>
-                <p className="text-xs text-zinc-300 mt-0.5 leading-relaxed">
-                  Power airship voyages with your daily habits to import repeatable late-game supplies: <strong className="text-amber-300">Alchemy reagents, Scholar parchments, Golden apples, and Astral crystals</strong>.
-                </p>
-              </div>
-            </div>
-            <Link href="/kingdom?tab=airship" className="w-full sm:w-auto shrink-0">
-              <Button size="sm" className="btn-primary-cta w-full sm:w-auto h-10 px-4 text-xs inline-flex items-center justify-center gap-1.5">
-                <span>Dispatch airship</span>
-                <ArrowRight className="w-3.5 h-3.5" />
-              </Button>
-            </Link>
-          </CardContent>
-        </Card>
+          <div className={settlementLore ? "lg:col-span-7 flex flex-col" : "lg:col-span-12 flex flex-col"}>
+            <HabitFocusCard
+              locationName={townData.name}
+              locationType={townData.name.toLowerCase().includes('settlement') || townData.name.toLowerCase().includes('outpost') || townData.name.toLowerCase() === 'akercity' ? 'settlement' : 'town'}
+            />
+          </div>
+        </div>
 
-        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3" aria-label="town-locations-grid">
+        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3" aria-label="town-locations-grid">
           {townData.locations.map((location) => (
             <Link
               key={location.id}
