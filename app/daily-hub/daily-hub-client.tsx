@@ -22,16 +22,33 @@ import { formatGold } from "@/lib/utils"
 import { AnimatedNumber } from "@/components/ui/animated-number"
 import { motion } from "framer-motion"
 import { TEXT_CONTENT } from "@/lib/text-content"
-import { NewPlayerProgress } from "@/components/onboarding/NewPlayerProgress"
 import { MorningFocusCard } from "@/components/daily-hub/MorningFocusCard"
-import { KingdomAwakeningCard } from "@/components/daily-hub/KingdomAwakeningCard"
-import { ScribePatternCard } from "@/components/daily-hub/ScribePatternCard"
 import { getOnboardingState, ONBOARDING_UNLOCK_ALL_KEY } from "@/lib/onboarding-progression"
 import { analyzeWeeklyHabitPatterns, ScribeCompletionRecord } from "@/lib/scribe-pattern-note"
 import { useCitizensStore, isHarvestReady } from "@/stores/citizensStore"
 
 import { hapticHeavy, hapticMedium } from '@/lib/haptics'
 import dynamic from 'next/dynamic'
+const NewPlayerProgress = dynamic(
+    () => import('@/components/onboarding/NewPlayerProgress').then((mod) => mod.NewPlayerProgress),
+    { ssr: false }
+)
+const KingdomAwakeningCard = dynamic(
+    () => import('@/components/daily-hub/KingdomAwakeningCard').then((mod) => mod.KingdomAwakeningCard),
+    { ssr: false }
+)
+const ScribePatternCard = dynamic(
+    () => import('@/components/daily-hub/ScribePatternCard').then((mod) => mod.ScribePatternCard),
+    { ssr: false }
+)
+const HabitGuardian = dynamic(
+    () => import('@/components/kingdom/habit-guardian').then((mod) => mod.HabitGuardian),
+    { ssr: false }
+)
+const ActiveTimersLedger = dynamic(
+    () => import('@/components/active-timers-ledger').then((mod) => mod.ActiveTimersLedger),
+    { ssr: false }
+)
 const WeeklyChallengesCard = dynamic(
     () => import('@/components/weekly-challenges-card').then((mod) => mod.WeeklyChallengesCard),
     { ssr: false }
@@ -63,8 +80,6 @@ const DragonHatcheryCard = dynamic(
 import NextImage from "next/image"
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog"
 import { getCurrentChapter, getNextChapter } from "@/lib/chronicles-data"
-import { HabitGuardian } from "@/components/kingdom/habit-guardian"
-import { ActiveTimersLedger } from "@/components/active-timers-ledger"
 import { getUserAlliances, checkInToAlliance, Alliance } from "@/lib/alliance-manager"
 import { useToast } from "@/components/ui/use-toast"
 import { useSound, SOUNDS, playSFX } from "@/lib/sound-manager"

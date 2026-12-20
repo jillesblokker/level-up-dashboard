@@ -316,8 +316,8 @@ export function RpgHudStatusBar() {
       {isPoisoned && (
         <div className="fixed inset-0 pointer-events-none z-[9990] overflow-hidden">
           <div className="absolute inset-0 shadow-[inset_0_0_90px_rgba(34,197,94,0.45)] border-4 border-emerald-500/30 animate-pulse" />
-          <div className="absolute bottom-6 left-12 text-emerald-400 text-sm animate-bounce opacity-80">🟢</div>
-          <div className="absolute bottom-16 left-24 text-green-300 text-xs animate-pulse opacity-70">🫧</div>
+          <div className="absolute bottom-6 left-12 text-emerald-400 text-sm animate-bounce opacity-80"></div>
+          <div className="absolute bottom-16 left-24 text-green-300 text-xs animate-pulse opacity-70"></div>
         </div>
       )}
 
@@ -430,7 +430,7 @@ export function RpgHudStatusBar() {
                   <div className="flex items-center justify-between gap-3 animate-fadeIn">
                     {/* Health Bar */}
                     <div className="flex items-center gap-1.5 cursor-pointer hover:opacity-80 transition-opacity" onClick={() => openDrawer('health')} title={`Health: ${health}%`}>
-                      <span className="text-xs">{isPoisoned ? '🟢' : '❤️'}</span>
+                      <span className="text-xs">{isPoisoned ? '' : ''}</span>
                       <div className="w-20 h-2 bg-zinc-950 rounded-full border border-red-900/60 overflow-hidden">
                         <div className={cn("h-full transition-all duration-500 rounded-full", isPoisoned ? "bg-emerald-400" : "bg-red-500")} style={{ width: `${health}%` }} />
                       </div>
@@ -446,7 +446,7 @@ export function RpgHudStatusBar() {
                         setShowSpellModal(true);
                       }}
                     >
-                      <span className="text-xs">🔵</span>
+                      <span className="text-xs"></span>
                       <div className="w-20 h-2 bg-zinc-950 rounded-full border border-cyan-900/60 overflow-hidden">
                         <div className="h-full bg-cyan-400 transition-all duration-500 rounded-full" style={{ width: `${mana}%` }} />
                       </div>
@@ -462,7 +462,7 @@ export function RpgHudStatusBar() {
 
                     {/* Gold Pill */}
                     <div className="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-950/60 border border-amber-500/40 text-amber-300 text-xs font-mono font-bold cursor-pointer hover:bg-amber-900/60 transition-colors" onClick={() => openDrawer('gold')} title={`Gold: ${charStats.gold.toLocaleString()}`}>
-                      <span>🟡</span>
+           <span></span>
                       <span>{formatShortGold(charStats.gold)}</span>
                     </div>
 
@@ -475,14 +475,14 @@ export function RpgHudStatusBar() {
                         const res = drinkHealthPotion();
                         if (res.success) {
                           hapticSuccess();
-                          toast({ title: "🧪 Drank Health Potion!", description: `Restored +30% Health!` });
+             toast({ title: "Drank Health Potion!", description: `Restored +30% Health!` });
                         } else {
                           hapticSuccess();
                           window.dispatchEvent(new CustomEvent('open-inventory-bag', { detail: { tab: 'stored', filter: 'consumable' } }));
                         }
                       }}
                     >
-                      <span>🧪</span> <span>Potion</span>
+           <span></span> <span>Potion</span>
                     </button>
                   </div>
                 )}
@@ -507,13 +507,13 @@ export function RpgHudStatusBar() {
                     </div>
 
                     <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-950/60 border border-emerald-500/40 text-emerald-300 cursor-pointer hover:bg-emerald-900/60 transition-colors" onClick={() => openDrawer('essences')}>
-                      <span>✨</span> <span>12 Essences</span>
+           <span></span> <span>12 Essences</span>
                     </div>
                     <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-blue-950/60 border border-blue-500/40 text-blue-300 cursor-pointer hover:bg-blue-900/60 transition-colors" onClick={() => openDrawer('fuel')}>
-                      <span>⚡</span> <span>{etherFuel}% Fuel</span>
+           <span></span> <span>{etherFuel}% Fuel</span>
                     </div>
                     <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-cyan-950/60 border border-cyan-500/40 text-cyan-300 cursor-pointer hover:bg-cyan-900/60 transition-colors" onClick={() => openDrawer('freeze')}>
-                      <span>❄️</span> <span>1 Freeze</span>
+           <span></span> <span>1 Freeze</span>
                     </div>
                   </div>
                 )}
@@ -543,9 +543,9 @@ export function RpgHudStatusBar() {
                         sanctuaryMode ? "bg-indigo-950 border-indigo-400 text-indigo-200" : "bg-zinc-900 border-zinc-700 text-zinc-400"
                       )}
                     >
-                      <span>🛡️</span> <span>Sanctuary</span>
+           <span></span> <span>Sanctuary</span>
                     </button>
-                    <span className="px-2.5 py-1 rounded-lg bg-orange-950/80 border border-orange-500/40 text-orange-300 shrink-0 cursor-pointer" onClick={() => openDrawer('buffs')}>⚔️ Might x4</span>
+                    <span className="px-2.5 py-1 rounded-lg bg-orange-950/80 border border-orange-500/40 text-orange-300 shrink-0 cursor-pointer" onClick={() => openDrawer('buffs')}>Might x4</span>
                   </div>
                 )}
 
@@ -554,12 +554,12 @@ export function RpgHudStatusBar() {
                 {activeSlide % 5 === 3 && (
                   <div className="flex items-center justify-between gap-2 text-xs font-mono font-bold animate-fadeIn py-0.5">
                     <div className="flex items-center gap-1.5 px-3 py-1 rounded-lg bg-amber-950/60 border border-amber-500/40 text-amber-200 cursor-pointer" onClick={() => openDrawer('recovery')}>
-                      <span>🛡️</span> <span>Recovery (0/2)</span>
+           <span></span> <span>Recovery (0/2)</span>
                     </div>
                     <div className="flex items-center gap-2 font-mono font-bold text-xs cursor-pointer" onClick={() => openDrawer('buffs')}>
-                      <span className="px-2.5 py-1 rounded-lg bg-orange-950/80 text-orange-300 border border-orange-500/40">⚔️ +15% ATK</span>
-                      <span className="px-2.5 py-1 rounded-lg bg-sky-950/80 text-sky-300 border border-sky-500/40">🪄 +10% Magic</span>
-                      <span className="px-2.5 py-1 rounded-lg bg-slate-900/80 text-slate-200 border border-slate-500/40">🛡️ +10% Armor</span>
+                      <span className="px-2.5 py-1 rounded-lg bg-orange-950/80 text-orange-300 border border-orange-500/40">+15% ATK</span>
+                      <span className="px-2.5 py-1 rounded-lg bg-sky-950/80 text-sky-300 border border-sky-500/40">+10% Magic</span>
+                      <span className="px-2.5 py-1 rounded-lg bg-slate-900/80 text-slate-200 border border-slate-500/40">+10% Armor</span>
                     </div>
                   </div>
                 )}
@@ -574,7 +574,7 @@ export function RpgHudStatusBar() {
                         const res = drinkHealthPotion();
                         if (res.success) {
                           hapticSuccess();
-                          toast({ title: "🧪 Drank Health Potion!", description: "Restored +30% Health!" });
+             toast({ title: "Drank Health Potion!", description: "Restored +30% Health!" });
                         } else {
                           hapticSuccess();
                           window.dispatchEvent(new CustomEvent('open-inventory-bag', { detail: { tab: 'stored', filter: 'consumable' } }));
@@ -582,7 +582,7 @@ export function RpgHudStatusBar() {
                       }}
                       className="flex items-center gap-1.5 px-3 py-1 rounded-lg bg-amber-950/80 border border-amber-500/50 text-amber-300 hover:bg-amber-900 transition-colors cursor-pointer"
                     >
-                      <span>🧪</span> <span>Auto-Potion (+30% HP)</span>
+           <span></span> <span>Auto-Potion (+30% HP)</span>
                     </button>
 
                     <button
@@ -594,7 +594,7 @@ export function RpgHudStatusBar() {
                       }}
                       className="flex items-center gap-1.5 px-3 py-1 rounded-lg bg-purple-950/80 border border-purple-500/50 text-purple-200 hover:bg-purple-900 transition-colors cursor-pointer"
                     >
-                      <span>🧠</span> <span>Quick focus ({charStats.focus_points ?? 0} FP)</span>
+           <span></span> <span>Quick focus ({charStats.focus_points ?? 0} FP)</span>
                     </button>
 
                     <button
@@ -606,7 +606,7 @@ export function RpgHudStatusBar() {
                       }}
                       className="flex items-center gap-1.5 px-3 py-1 rounded-lg bg-cyan-950/80 border border-cyan-500/50 text-cyan-200 hover:bg-cyan-900 transition-colors cursor-pointer"
                     >
-                      <span>🪄</span> <span>Arcane Spells</span>
+           <span></span> <span>Arcane Spells</span>
                     </button>
                   </div>
                 )}
@@ -618,7 +618,7 @@ export function RpgHudStatusBar() {
                 {activeSlide % 6 === 0 && (
                   <div className="flex items-center justify-between gap-2 animate-fadeIn">
                     <div className="flex items-center gap-1 cursor-pointer active:scale-95 transition-transform" onClick={() => openDrawer('health')}>
-                      <span className="text-xs">{isPoisoned ? '🟢' : '❤️'}</span>
+                      <span className="text-xs">{isPoisoned ? '' : ''}</span>
                       <div className="w-12 h-2 bg-zinc-950 rounded-full border border-red-900/60 overflow-hidden">
                         <div className={cn("h-full transition-all rounded-full", isPoisoned ? "bg-emerald-400" : "bg-red-500")} style={{ width: `${health}%` }} />
                       </div>
@@ -632,7 +632,7 @@ export function RpgHudStatusBar() {
                         setShowSpellModal(true);
                       }}
                     >
-                      <span className="text-xs">🔵</span>
+                      <span className="text-xs"></span>
                       <div className="w-12 h-2 bg-zinc-950 rounded-full border border-cyan-900/60 overflow-hidden">
                         <div className="h-full bg-cyan-400 transition-all rounded-full" style={{ width: `${mana}%` }} />
                       </div>
@@ -651,7 +651,7 @@ export function RpgHudStatusBar() {
                 {activeSlide % 6 === 1 && (
                   <div className="flex items-center justify-between gap-1.5 animate-fadeIn">
                     <div className="flex items-center gap-1 text-xs font-mono font-bold text-amber-300 cursor-pointer active:scale-95 transition-transform" onClick={() => openDrawer('gold')}>
-                      <span>🟡</span>
+           <span></span>
                       <span>{formatShortGold(charStats.gold)}</span>
                     </div>
 
@@ -663,14 +663,14 @@ export function RpgHudStatusBar() {
                         const res = drinkHealthPotion();
                         if (res.success) {
                           hapticSuccess();
-                          toast({ title: "🧪 Drank Potion!", description: `Restored +30% Health!` });
+             toast({ title: "Drank Potion!", description: `Restored +30% Health!` });
                         } else {
                           hapticSuccess();
                           window.dispatchEvent(new CustomEvent('open-inventory-bag', { detail: { tab: 'stored', filter: 'consumable' } }));
                         }
                       }}
                     >
-                      <span>🧪</span> <span>Potion</span>
+           <span></span> <span>Potion</span>
                     </button>
 
                     <div
@@ -693,13 +693,13 @@ export function RpgHudStatusBar() {
                 {activeSlide % 6 === 2 && (
                   <div className="flex items-center justify-around gap-2 text-xs font-mono font-bold animate-fadeIn">
                     <div className="flex items-center gap-1 text-emerald-300 cursor-pointer active:scale-95 transition-transform" onClick={() => openDrawer('essences')}>
-                      <span>✨</span> <span>12</span>
+           <span></span> <span>12</span>
                     </div>
                     <div className="flex items-center gap-1 text-blue-300 cursor-pointer active:scale-95 transition-transform" onClick={() => openDrawer('fuel')}>
-                      <span>⚡</span> <span>{etherFuel}%</span>
+           <span></span> <span>{etherFuel}%</span>
                     </div>
                     <div className="flex items-center gap-1 text-cyan-300 cursor-pointer active:scale-95 transition-transform" onClick={() => openDrawer('freeze')}>
-                      <span>❄️</span> <span>1</span>
+           <span></span> <span>1</span>
                     </div>
                   </div>
                 )}
@@ -726,9 +726,9 @@ export function RpgHudStatusBar() {
                         sanctuaryMode ? "bg-indigo-950 border-indigo-400 text-indigo-200" : "bg-zinc-900 border-zinc-700 text-zinc-400"
                       )}
                     >
-                      <span>🛡️</span> <span>Sanctuary</span>
+           <span></span> <span>Sanctuary</span>
                     </button>
-                    <span className="px-1.5 py-0.5 rounded bg-orange-950 border border-orange-500/40 text-orange-300 cursor-pointer" onClick={() => openDrawer('buffs')}>⚔️ x4</span>
+                    <span className="px-1.5 py-0.5 rounded bg-orange-950 border border-orange-500/40 text-orange-300 cursor-pointer" onClick={() => openDrawer('buffs')}>x4</span>
                   </div>
                 )}
 
@@ -736,11 +736,11 @@ export function RpgHudStatusBar() {
                 {activeSlide % 6 === 4 && (
                   <div className="flex items-center justify-between gap-1 text-[10px] font-mono font-bold animate-fadeIn">
                     <span className="px-1.5 py-0.5 rounded bg-amber-950/60 border border-amber-500/30 text-amber-200 cursor-pointer" onClick={() => openDrawer('recovery')}>
-                      🛡️ Recovery (0/2)
+           Recovery (0/2)
                     </span>
                     <div className="flex items-center gap-1 font-mono font-bold cursor-pointer" onClick={() => openDrawer('buffs')}>
-                      <span className="px-1 py-0.5 rounded bg-orange-950 text-orange-300 border border-orange-500/40">⚔️ +15%</span>
-                      <span className="px-1 py-0.5 rounded bg-sky-950 text-sky-300 border border-sky-500/40">🪄 +10%</span>
+                      <span className="px-1 py-0.5 rounded bg-orange-950 text-orange-300 border border-orange-500/40">+15%</span>
+                      <span className="px-1 py-0.5 rounded bg-sky-950 text-sky-300 border border-sky-500/40">+10%</span>
                     </div>
                   </div>
                 )}
@@ -755,7 +755,7 @@ export function RpgHudStatusBar() {
                         const res = drinkHealthPotion();
                         if (res.success) {
                           hapticSuccess();
-                          toast({ title: "🧪 Drank Potion!", description: "Restored +30% Health!" });
+             toast({ title: "Drank Potion!", description: "Restored +30% Health!" });
                         } else {
                           hapticSuccess();
                           window.dispatchEvent(new CustomEvent('open-inventory-bag', { detail: { tab: 'stored', filter: 'consumable' } }));
@@ -763,7 +763,7 @@ export function RpgHudStatusBar() {
                       }}
                       className="flex items-center gap-1 px-2 py-0.5 rounded bg-amber-950 border border-amber-500/50 text-amber-300 active:scale-95 transition-transform"
                     >
-                      <span>🧪</span> <span>Auto-Potion</span>
+           <span></span> <span>Auto-Potion</span>
                     </button>
 
                     <button
@@ -775,7 +775,7 @@ export function RpgHudStatusBar() {
                       }}
                       className="flex items-center gap-1 px-2 py-0.5 rounded bg-purple-950 border border-purple-500/50 text-purple-200 active:scale-95 transition-transform"
                     >
-                      <span>🧠</span> <span>Focus ({charStats.focus_points ?? 0})</span>
+           <span></span> <span>Focus ({charStats.focus_points ?? 0})</span>
                     </button>
 
                     <button
@@ -787,7 +787,7 @@ export function RpgHudStatusBar() {
                       }}
                       className="flex items-center gap-1 px-2 py-0.5 rounded bg-cyan-950 border border-cyan-500/50 text-cyan-200 active:scale-95 transition-transform"
                     >
-                      <span>🪄</span> <span>Spells</span>
+           <span></span> <span>Spells</span>
                     </button>
                   </div>
                 )}
@@ -844,15 +844,15 @@ export function RpgHudStatusBar() {
             <div className="flex items-center justify-between pb-3 border-b border-zinc-800 pt-[max(0.25rem,env(safe-area-inset-top))] md:pt-0">
               <div className="flex items-center gap-2.5">
                 <span className="text-2xl">
-                  {activeDrawer === 'health' && '❤️'}
-                  {activeDrawer === 'level' && '🟢'}
-                  {activeDrawer === 'gold' && '🟡'}
-                  {activeDrawer === 'essences' && '✨'}
-                  {activeDrawer === 'fuel' && '⚡'}
-                  {activeDrawer === 'freeze' && '❄️'}
-                  {activeDrawer === 'event' && '🔥'}
-                  {activeDrawer === 'recovery' && '🛡️'}
-                  {activeDrawer === 'buffs' && '⚔️'}
+         {activeDrawer === 'health' && ''}
+         {activeDrawer === 'level' && ''}
+         {activeDrawer === 'gold' && ''}
+         {activeDrawer === 'essences' && ''}
+         {activeDrawer === 'fuel' && ''}
+         {activeDrawer === 'freeze' && ''}
+         {activeDrawer === 'event' && ''}
+         {activeDrawer === 'recovery' && ''}
+         {activeDrawer === 'buffs' && ''}
                 </span>
                 <div>
                   <h3 className="font-serif font-bold text-lg text-amber-300 leading-none capitalize">
@@ -891,7 +891,7 @@ export function RpgHudStatusBar() {
                       <div className={cn("h-full transition-all", isPoisoned ? "bg-emerald-400" : "bg-red-500")} style={{ width: `${health}%` }} />
                     </div>
                     <p className="text-[11px] text-zinc-400 italic mt-1">
-                      {isPeakKing ? '👑 100% Health! Kingdom tax output boosted by +10%.' : health >= 50 ? '🛡️ Healthy. 1.0x Normal tax output.' : '💀 Low Health. Sluggish tax penalties active!'}
+           {isPeakKing ? '100% Health! Kingdom tax output boosted by +10%.' : health >= 50 ? 'Healthy. 1.0x Normal tax output.' : 'Low Health. Sluggish tax penalties active!'}
                     </p>
                   </div>
 
@@ -901,7 +901,7 @@ export function RpgHudStatusBar() {
                         const res = drinkHealthPotion();
                         if (res.success) {
                           hapticSuccess();
-                          toast({ title: "🧪 Drank Protection Potion!", description: `Restored +30% Health!` });
+             toast({ title: "Drank Protection Potion!", description: `Restored +30% Health!` });
                           setActiveDrawer(null);
                         } else {
                           hapticSuccess();
@@ -911,7 +911,7 @@ export function RpgHudStatusBar() {
                       }}
                       className="w-full bg-amber-600 hover:bg-amber-500 text-white font-bold h-10"
                     >
-                      🧪 Drink Protection Potion (+30% HP)
+           Drink Protection Potion (+30% HP)
                     </Button>
                   </div>
                 </div>
@@ -938,7 +938,7 @@ export function RpgHudStatusBar() {
                       }}
                       className="w-full bg-emerald-700 hover:bg-emerald-600 text-white font-bold h-10 flex items-center justify-center gap-2"
                     >
-                      <span>👤 Hero character vault</span>
+           <span>Hero character vault</span>
                     </Button>
                     <Button
                       onClick={() => {
@@ -947,7 +947,7 @@ export function RpgHudStatusBar() {
                       }}
                       className="w-full bg-amber-600 hover:bg-amber-500 text-white font-bold h-10 flex items-center justify-center gap-2"
                     >
-                      <span>🏆 Achievements & runes</span>
+           <span>Achievements & runes</span>
                     </Button>
                   </div>
                 </div>
@@ -969,7 +969,7 @@ export function RpgHudStatusBar() {
                     }}
                     className="w-full bg-amber-600 hover:bg-amber-500 text-white font-bold h-10 flex items-center justify-center gap-2"
                   >
-                    🏪 Visit Royal Market <ArrowRight className="w-4 h-4" />
+                    Visit Royal Market <ArrowRight className="w-4 h-4" />
                   </Button>
                 </div>
               )}
@@ -977,7 +977,7 @@ export function RpgHudStatusBar() {
               {activeDrawer === 'essences' && (
                 <div className="space-y-3">
                   <div className="p-3 bg-emerald-950/40 border border-emerald-500/40 rounded-xl space-y-1">
-                    <h4 className="font-bold text-emerald-300">✨ 12 Botanical Essences</h4>
+                    <h4 className="font-bold text-emerald-300">12 Botanical Essences</h4>
                     <p className="text-zinc-400 text-[11px]">Harvested from Zen Gardens, Forests, and Botanical buildings. Used for Apotheca potion brewing & citizen training.</p>
                   </div>
                   <Button
@@ -987,7 +987,7 @@ export function RpgHudStatusBar() {
                     }}
                     className="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold h-10 flex items-center justify-center gap-2"
                   >
-                    🧪 Open Apotheca Lab <ArrowRight className="w-4 h-4" />
+                    Open Apotheca Lab <ArrowRight className="w-4 h-4" />
                   </Button>
                 </div>
               )}
@@ -995,7 +995,7 @@ export function RpgHudStatusBar() {
               {activeDrawer === 'fuel' && (
                 <div className="space-y-3">
                   <div className="p-3 bg-blue-950/40 border border-blue-500/40 rounded-xl space-y-1">
-                    <h4 className="font-bold text-blue-300">⚡ {etherFuel}% Ether voyage fuel</h4>
+                    <h4 className="font-bold text-blue-300">{etherFuel}% Ether voyage fuel</h4>
                     <p className="text-zinc-400 text-[11px]">Propelled by real-world habit completion. Knowledge habits increase flight speed and 7+ day streaks double voyage speed!</p>
                   </div>
                   <Button
@@ -1005,7 +1005,7 @@ export function RpgHudStatusBar() {
                     }}
                     className="w-full bg-blue-600 hover:bg-blue-500 text-white font-bold h-10 flex items-center justify-center gap-2"
                   >
-                    ⛵ Airship Voyages <ArrowRight className="w-4 h-4" />
+                    Airship Voyages <ArrowRight className="w-4 h-4" />
                   </Button>
                 </div>
               )}
@@ -1013,7 +1013,7 @@ export function RpgHudStatusBar() {
               {activeDrawer === 'freeze' && (
                 <div className="space-y-3">
                   <div className="p-3 bg-cyan-950/40 border border-cyan-500/40 rounded-xl space-y-1">
-                    <h4 className="font-bold text-cyan-300">❄️ 1 Streak Freeze Shield</h4>
+                    <h4 className="font-bold text-cyan-300">1 Streak Freeze Shield</h4>
                     <p className="text-zinc-400 text-[11px]">Automatically protects your habit streak from resetting if you miss a day or need a rest day!</p>
                   </div>
                   <Button
@@ -1023,7 +1023,7 @@ export function RpgHudStatusBar() {
                     }}
                     className="w-full bg-cyan-600 hover:bg-cyan-500 text-white font-bold h-10 flex items-center justify-center gap-2 font-serif text-xs"
                   >
-                    🛡️ Open streak save & recovery <ArrowRight className="w-4 h-4" />
+                    Open streak save & recovery <ArrowRight className="w-4 h-4" />
                   </Button>
                 </div>
               )}
@@ -1066,7 +1066,7 @@ export function RpgHudStatusBar() {
                               />
                             </div>
                             {seasonalFound >= seasonalTotal && (
-                              <p className="text-emerald-400 text-[10px] font-mono font-bold">🎉 Hunt complete! Claim your {seasonalConfig.goldReward}g reward!</p>
+                              <p className="text-emerald-400 text-[10px] font-mono font-bold">Hunt complete! Claim your {seasonalConfig.goldReward}g reward!</p>
                             )}
                           </div>
                         )}
@@ -1094,7 +1094,7 @@ export function RpgHudStatusBar() {
               {activeDrawer === 'recovery' && (
                 <div className="space-y-3">
                   <div className="p-3 bg-amber-950/40 border border-amber-500/40 rounded-xl space-y-1">
-                    <h4 className="font-serif font-bold text-amber-300">❤️‍🩹 Streak healing & campfire guard</h4>
+                    <h4 className="font-serif font-bold text-amber-300">‍Streak healing & campfire guard</h4>
                     <p className="text-zinc-400 text-[11px]">Visiting distant lands or missed a day? Light the campfire guard vacation mode or fulfill 3 gentle mercy rituals to heal your sacred flame without penalty.</p>
                   </div>
                   <Button
@@ -1104,7 +1104,7 @@ export function RpgHudStatusBar() {
                     }}
                     className="w-full bg-amber-600 hover:bg-amber-500 text-white font-bold h-10 flex items-center justify-center gap-2 font-serif text-xs"
                   >
-                    ❤️‍🩹 Open streaks hub <ArrowRight className="w-4 h-4" />
+                    ‍Open streaks hub <ArrowRight className="w-4 h-4" />
                   </Button>
                 </div>
               )}
@@ -1112,15 +1112,15 @@ export function RpgHudStatusBar() {
               {activeDrawer === 'buffs' && (
                 <div className="space-y-3">
                   <div className="p-3 bg-gradient-to-r from-red-950/60 via-zinc-900 to-blue-950/60 border border-red-500/40 rounded-xl space-y-2.5">
-                    <h4 className="font-serif font-bold text-amber-300">⚔️ Combat & District Multipliers</h4>
+                    <h4 className="font-serif font-bold text-amber-300">Combat & District Multipliers</h4>
                     <p className="text-zinc-400 text-[11px]">Completing today&apos;s habits grants dynamic multipliers across dungeon combat and kingdom districts!</p>
 
                     <div className="space-y-1 pt-1">
                       <h5 className="text-[10px] font-bold uppercase tracking-wider text-zinc-400 font-mono">Dungeon Combat Buffs</h5>
                       <div className="flex flex-wrap gap-1.5">
-                        <span className="px-2 py-0.5 rounded bg-orange-950 text-orange-300 border border-orange-500/40 font-mono text-xs">⚔️ Might: +15% ATK</span>
-                        <span className="px-2 py-0.5 rounded bg-sky-950 text-sky-300 border border-sky-500/40 font-mono text-xs">🪄 Knowledge: +10% Magic</span>
-                        <span className="px-2 py-0.5 rounded bg-slate-900 text-slate-200 border border-slate-500/40 font-mono text-xs">🛡️ Castle: +10% Armor</span>
+                        <span className="px-2 py-0.5 rounded bg-orange-950 text-orange-300 border border-orange-500/40 font-mono text-xs">Might: +15% ATK</span>
+                        <span className="px-2 py-0.5 rounded bg-sky-950 text-sky-300 border border-sky-500/40 font-mono text-xs">Knowledge: +10% Magic</span>
+                        <span className="px-2 py-0.5 rounded bg-slate-900 text-slate-200 border border-slate-500/40 font-mono text-xs">Castle: +10% Armor</span>
                       </div>
                     </div>
 
@@ -1128,19 +1128,19 @@ export function RpgHudStatusBar() {
                       <h5 className="text-[10px] font-bold uppercase tracking-wider text-amber-400 font-mono">Active District Multipliers</h5>
                       <div className="grid grid-cols-2 sm:grid-cols-3 gap-1.5 text-xs font-mono">
                         <span className="px-2 py-1 rounded bg-zinc-950 text-orange-300 border border-orange-500/30 flex items-center justify-between">
-                          <span>⚔️ Barracks</span> <span className="font-bold">+4 ATK</span>
+                          <span>Barracks</span> <span className="font-bold">+4 ATK</span>
                         </span>
                         <span className="px-2 py-1 rounded bg-zinc-950 text-blue-300 border border-blue-500/30 flex items-center justify-between">
-                          <span>🧪 Apotheca</span> <span className="font-bold">+5 HP</span>
+                          <span>Apotheca</span> <span className="font-bold">+5 HP</span>
                         </span>
                         <span className="px-2 py-1 rounded bg-zinc-950 text-amber-300 border border-amber-500/30 flex items-center justify-between">
-                          <span>🔨 Forge</span> <span className="font-bold">+15% Ore</span>
+                          <span>Forge</span> <span className="font-bold">+15% Ore</span>
                         </span>
                         <span className="px-2 py-1 rounded bg-zinc-950 text-purple-300 border border-purple-500/30 flex items-center justify-between">
-                          <span>📜 Library</span> <span className="font-bold">+15% XP</span>
+                          <span>Library</span> <span className="font-bold">+15% XP</span>
                         </span>
                         <span className="px-2 py-1 rounded bg-zinc-950 text-emerald-300 border border-emerald-500/30 flex items-center justify-between">
-                          <span>🛸 Airship</span> <span className="font-bold">+10% Maps</span>
+                          <span>Airship</span> <span className="font-bold">+10% Maps</span>
                         </span>
                       </div>
                     </div>
@@ -1153,7 +1153,7 @@ export function RpgHudStatusBar() {
                     }}
                     className="w-full bg-orange-700 hover:bg-orange-600 text-white font-bold h-10 flex items-center justify-center gap-2"
                   >
-                    <span>⚔️ Delve into dungeon keep</span>
+          <span>Delve into dungeon keep</span>
                   </Button>
                 </div>
               )}

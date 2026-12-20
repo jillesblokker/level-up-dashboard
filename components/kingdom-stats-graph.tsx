@@ -116,14 +116,14 @@ function EmptyState({ title, description, href, buttonText }: EmptyStateProps) {
           fallbackSrc="/images/creatures/007.webp"
           alt="Leaf"
           borderClass="border-emerald-500/40"
-          emojiFallback="🌱"
+     emojiFallback=""
         />
         <EmptyStateCreature
           src="/images/creatures/Turtoisy.webp"
           fallbackSrc="/images/creatures/Turtlo.webp"
           alt="Turtoisy"
           borderClass="border-amber-500/40"
-          emojiFallback="🐢"
+     emojiFallback=""
         />
       </div>
 
@@ -142,7 +142,7 @@ function EmptyState({ title, description, href, buttonText }: EmptyStateProps) {
             className="btn-primary-cta w-full sm:w-auto text-xs px-6 py-2.5 h-auto shadow-lg shadow-amber-500/20 flex items-center justify-center gap-2 font-serif font-bold"
             aria-label={buttonText}
           >
-            <span>⚔️</span> {buttonText}
+      <span></span> {buttonText}
           </Button>
         </Link>
       </div>
@@ -225,14 +225,14 @@ function ChartTypeToggle({ chartType, setChartType }: { chartType: 'bar' | 'line
         onClick={() => setChartType('bar')}
         aria-label="Bar chart view"
       >
-        <span role="img" aria-label="Bar chart">📊</span>
+    <span role="img" aria-label="Bar chart"></span>
       </button>
       <button
         className={`px-3 py-1 rounded-md text-xl font-semibold transition-colors duration-200 ${chartType === 'line' ? 'bg-amber-700 text-white' : 'bg-zinc-800 text-zinc-300'}`}
         onClick={() => setChartType('line')}
         aria-label="Line chart view"
       >
-        <span role="img" aria-label="Line chart">📈</span>
+    <span role="img" aria-label="Line chart"></span>
       </button>
     </div>
   );
@@ -240,15 +240,15 @@ function ChartTypeToggle({ chartType, setChartType }: { chartType: 'bar' | 'line
 
 // Category emoji mapping
 const categoryEmojis: Record<string, string> = {
-  'might': '⚔️',
-  'vitality': '💪',
-  'knowledge': '📚',
-  'wellness': '🧘',
-  'honor': '🏆',
-  'exploration': '🗺️',
-  'craft': '🔨',
-  'castle': '🏰',
-  'unknown': '❓'
+ 'might': '',
+ 'vitality': '',
+ 'knowledge': '',
+ 'wellness': '',
+ 'honor': '',
+ 'exploration': '',
+ 'craft': '',
+ 'castle': '',
+ 'unknown': ''
 };
 
 // Custom tooltip for both chart types
@@ -275,7 +275,7 @@ function CustomTooltip({ active, payload, label }: any) {
             <div className="text-xs text-zinc-400 mb-1">Categories:</div>
             {Object.entries(categories).map(([category, count]) => (
               <div key={category} className="flex items-center gap-2">
-                <span className="text-sm">{categoryEmojis[category] || '❓'}</span>
+                <span className="text-sm">{categoryEmojis[category] || ''}</span>
                 <span className="text-white text-xs font-medium">{category}</span>
                 <span className="text-zinc-400 text-xs">({count as number})</span>
               </div>
@@ -602,7 +602,7 @@ export function KingdomStatsBlock({ userId }: { userId: string | null }) {
 
     try {
       setIsLoading(true);
-      logger.debug('[Kingdom Stats Component] 🚀 Fetching data from API...');
+   logger.debug('[Kingdom Stats Component] Fetching data from API...');
 
       // Add cache-busting parameter to force fresh API call and see backend debugging
       const timestamp = Date.now();
@@ -617,11 +617,11 @@ export function KingdomStatsBlock({ userId }: { userId: string | null }) {
         apiUrl += `&date=${dateParam}`;
       }
 
-      logger.debug('[Kingdom Stats Component] 🔗 API URL:', apiUrl);
-      logger.debug('[Kingdom Stats Component] 🔑 Auth token present:', !!getToken);
+   logger.debug('[Kingdom Stats Component] API URL:', apiUrl);
+   logger.debug('[Kingdom Stats Component] Auth token present:', !!getToken);
 
       const token = await getToken({ template: 'supabase' });
-      logger.debug('[Kingdom Stats Component] 🔑 Token retrieved, length:', token?.length || 0);
+   logger.debug('[Kingdom Stats Component] Token retrieved, length:', token?.length || 0);
 
       const res = await fetch(apiUrl, {
         headers: {
@@ -629,9 +629,9 @@ export function KingdomStatsBlock({ userId }: { userId: string | null }) {
         },
       });
 
-      logger.debug('[Kingdom Stats Component] 📡 Response status:', res.status);
-      logger.debug('[Kingdom Stats Component] 📡 Response headers:', Object.fromEntries(res.headers.entries()));
-      logger.debug('[Kingdom Stats Component] 📡 Response URL:', res.url);
+   logger.debug('[Kingdom Stats Component] Response status:', res.status);
+   logger.debug('[Kingdom Stats Component] Response headers:', Object.fromEntries(res.headers.entries()));
+   logger.debug('[Kingdom Stats Component] Response URL:', res.url);
 
       if (!res.ok) {
         let errorDetail = '';
@@ -645,8 +645,8 @@ export function KingdomStatsBlock({ userId }: { userId: string | null }) {
       }
 
       const data = await res.json();
-      logger.debug('[Kingdom Stats Component] ✅ API response:', data);
-      logger.debug('[Kingdom Stats Component] 📋 Response structure:', {
+   logger.debug('[Kingdom Stats Component] API response:', data);
+   logger.debug('[Kingdom Stats Component] Response structure:', {
         hasData: !!data.data,
         dataType: typeof data.data,
         isArray: Array.isArray(data.data),
@@ -658,10 +658,10 @@ export function KingdomStatsBlock({ userId }: { userId: string | null }) {
 
       // Check if we have data in the response
       if (data.data && Array.isArray(data.data) && data.data.length > 0) {
-        logger.debug('[Kingdom Stats Component] 📊 Setting graph data:', data.data);
-        logger.debug('[Kingdom Stats Component] 🔍 Week view data sample:', data.data.slice(0, 3));
-        logger.debug('[Kingdom Stats Component] 🔍 FULL Week view data:', data.data);
-        logger.debug('[Kingdom Stats Component] 🔍 Week view data details:', data.data.map((item: any) => ({
+    logger.debug('[Kingdom Stats Component] Setting graph data:', data.data);
+    logger.debug('[Kingdom Stats Component] Week view data sample:', data.data.slice(0, 3));
+    logger.debug('[Kingdom Stats Component] FULL Week view data:', data.data);
+    logger.debug('[Kingdom Stats Component] Week view data details:', data.data.map((item: any) => ({
           day: item.day,
           value: item.value,
           valueType: typeof item.value,
@@ -670,10 +670,10 @@ export function KingdomStatsBlock({ userId }: { userId: string | null }) {
         setGraphData(data.data);
       } else if (data.data && Array.isArray(data.data)) {
         // Success but empty or zero-value data
-        logger.debug('[Kingdom Stats Component] 📊 Setting graph data (empty or all-zero):', data.data);
+    logger.debug('[Kingdom Stats Component] Setting graph data (empty or all-zero):', data.data);
         setGraphData(data.data);
       } else {
-        logger.debug('[Kingdom Stats Component] ⚠️ API returned no valid data structure:', data);
+    logger.debug('[Kingdom Stats Component] API returned no valid data structure:', data);
         setGraphData([]);
       }
     } catch (err) {
@@ -692,7 +692,7 @@ export function KingdomStatsBlock({ userId }: { userId: string | null }) {
   // Create debounced version of fetchData to prevent excessive API calls
   const debouncedFetchData = useDebounce(fetchData, 1000); // 1 second delay
 
-  // 🎯 REAL-TIME SUPABASE SUBSCRIPTIONS for instant updates
+ // REAL-TIME SUPABASE SUBSCRIPTIONS for instant updates
   useSupabaseRealtimeSync({
     table: 'quest_completion',
     userId: authUserId,
@@ -804,14 +804,14 @@ export function KingdomStatsBlock({ userId }: { userId: string | null }) {
                     setNavigationDate(null);
                     fetchData();
                   }}>
-                    🏠 Current Period
+          Current Period
                   </DropdownMenuItem>
                   <DropdownMenuItem onClick={fetchData}>
                     <RefreshCw className="h-4 w-4" />
                     Refresh
                   </DropdownMenuItem>
                   <DropdownMenuItem onClick={() => setChartType(chartType === 'bar' ? 'line' : 'bar')}>
-                    {chartType === 'bar' ? '📈' : '📊'} {chartType === 'bar' ? 'Line Chart' : 'Bar Chart'}
+          {chartType === 'bar' ? '' : ''} {chartType === 'bar' ? 'Line Chart' : 'Bar Chart'}
                   </DropdownMenuItem>
                 </DropdownMenuContent>
               </DropdownMenu>
@@ -1031,8 +1031,8 @@ export function KingStatsBlock({ userId }: { userId: string | null }) {
         apiUrl += `&date=${dateParam}`;
       }
 
-      logger.debug('[Gains Component] 🔗 API URL:', apiUrl);
-      logger.debug('[Gains Component] 🔑 Token length:', token.length);
+   logger.debug('[Gains Component] API URL:', apiUrl);
+   logger.debug('[Gains Component] Token length:', token.length);
 
       const res = await fetch(apiUrl, {
         headers: {
@@ -1041,9 +1041,9 @@ export function KingStatsBlock({ userId }: { userId: string | null }) {
         },
       });
 
-      logger.debug('[Gains Component] 📡 Response status:', res.status);
-      logger.debug('[Gains Component] 📡 Response headers:', Object.fromEntries(res.headers.entries()));
-      logger.debug('[Gains Component] 📡 Response URL:', res.url);
+   logger.debug('[Gains Component] Response status:', res.status);
+   logger.debug('[Gains Component] Response headers:', Object.fromEntries(res.headers.entries()));
+   logger.debug('[Gains Component] Response URL:', res.url);
 
       if (!res.ok) {
         let errorDetail = '';
@@ -1057,7 +1057,7 @@ export function KingStatsBlock({ userId }: { userId: string | null }) {
       }
 
       const { data } = await res.json();
-      logger.debug('[Gains Component] ✅ API response data:', data);
+   logger.debug('[Gains Component] API response data:', data);
       setGraphData(data || []);
     } catch (err) {
       logger.error('[Gains Component] Error fetching king stats:', err);
@@ -1075,7 +1075,7 @@ export function KingStatsBlock({ userId }: { userId: string | null }) {
   // Create debounced version of fetchData to prevent excessive API calls
   const debouncedFetchData = useDebounce(fetchData, 1000); // 1 second delay
 
-  // 🎯 REAL-TIME SUPABASE SUBSCRIPTIONS for instant updates
+ // REAL-TIME SUPABASE SUBSCRIPTIONS for instant updates
   useSupabaseRealtimeSync({
     table: 'quest_completion',
     userId: authUserId,
@@ -1187,14 +1187,14 @@ export function KingStatsBlock({ userId }: { userId: string | null }) {
                     setNavigationDate(null);
                     fetchData();
                   }}>
-                    🏠 Current Period
+          Current Period
                   </DropdownMenuItem>
                   <DropdownMenuItem onClick={fetchData}>
                     <RefreshCw className="h-4 w-4" />
                     Refresh
                   </DropdownMenuItem>
                   <DropdownMenuItem onClick={() => setChartType(chartType === 'bar' ? 'line' : 'bar')}>
-                    {chartType === 'bar' ? '📈' : '📊'} {chartType === 'bar' ? 'Line Chart' : 'Bar Chart'}
+          {chartType === 'bar' ? '' : ''} {chartType === 'bar' ? 'Line Chart' : 'Bar Chart'}
                   </DropdownMenuItem>
                 </DropdownMenuContent>
               </DropdownMenu>

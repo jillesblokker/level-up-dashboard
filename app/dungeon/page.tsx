@@ -444,7 +444,7 @@ export default function DungeonPage() {
       savePersistentPartyHp(updatedParty);
 
       toast({
-        title: "Fighter healed! ❤️",
+    title: "Fighter healed! ",
         description: `Uncorked Health potion for ${target.name}! Restored +50 HP.`
       });
     } catch (e) {
@@ -483,7 +483,7 @@ export default function DungeonPage() {
       savePersistentPartyHp(updatedParty);
 
       toast({
-        title: "Traveler tent pitched! ⛺",
+    title: "Traveler tent pitched! ",
         description: "Your squad rested at the field shelter! All fighters recovered 50% HP."
       });
     } catch (e) {
@@ -762,7 +762,7 @@ export default function DungeonPage() {
     }
 
     if (data.count >= 3) {
-      setMessage('🛑 Daily limit reached (3/3)! The dungeon is closed until tomorrow.');
+   setMessage('Daily limit reached (3/3)! The dungeon is closed until tomorrow.');
       return;
     }
 
@@ -871,7 +871,7 @@ export default function DungeonPage() {
 
   const selectFighter = (creature: DungeonPartyMember) => {
     if (creature.hp <= 0) {
-      setMessage(`🛑 ${creature.name} has fainted and cannot fight!`);
+   setMessage(`${creature.name} has fainted and cannot fight!`);
       return;
     }
     const isMidBattleSwap = Boolean(selectedCreature && selectedCreature.id !== creature.id && run?.currentEncounter.type === 'monster' && (run.currentEncounter.hp || 0) > 0);
@@ -895,7 +895,7 @@ export default function DungeonPage() {
             currentEncounter: { ...prev.currentEncounter, hp: remainingEnemyHp }
           } : prev);
           setTagInCooldown(2);
-          logs.push(`⚡ TAG-IN STRIKE! ${creature.name} ambushed ${enemyDef.name} on entry for ${tagDmg} ${creature.type} damage!`);
+     logs.push(`TAG-IN STRIKE! ${creature.name} ambushed ${enemyDef.name} on entry for ${tagDmg} ${creature.type} damage!`);
         }
 
         setBattleLog(prev => [...prev, ...logs]);
@@ -1014,10 +1014,10 @@ export default function DungeonPage() {
     const activeCombo = getElementalComboBuff(activeFighter.type, benchTypes);
     const passive = getCreaturePassive(activeFighter);
 
-    if (mightMultiplier > 0) logEntries.push(`⚔️ Might habits empower your strikes! (+${Math.round(mightMultiplier * 100)}% ATK)`);
-    if (honorMultiplier > 0) logEntries.push(`🛡️ Honor habits harden your defenses! (+${Math.round(honorMultiplier * 100)}% DEF)`);
-    if (elementalHabitBuff > 0) logEntries.push(`✨ Daily habits empower ${activeFighter.name}! (+${elementalHabitBuff} ATK)`);
-    if (buildingAtkBuff > 0) logEntries.push(`⚔️ Blacksmith sharpens your attack! (+${buildingAtkBuff} ATK)`);
+  if (mightMultiplier > 0) logEntries.push(`Might habits empower your strikes! (+${Math.round(mightMultiplier * 100)}% ATK)`);
+  if (honorMultiplier > 0) logEntries.push(`Honor habits harden your defenses! (+${Math.round(honorMultiplier * 100)}% DEF)`);
+  if (elementalHabitBuff > 0) logEntries.push(`Daily habits empower ${activeFighter.name}! (+${elementalHabitBuff} ATK)`);
+  if (buildingAtkBuff > 0) logEntries.push(`Blacksmith sharpens your attack! (+${buildingAtkBuff} ATK)`);
     if ((heroAtkBuff > 0 || heroDefBuff > 0) && battleLog.length === 0) {
       logEntries.push(`Sovereign Hero Vault empowers your squad! (+${heroAtkBuff} ATK, +${heroDefBuff} DEF, +${heroSpdBuff} SPD)`);
     }
@@ -1054,23 +1054,23 @@ export default function DungeonPage() {
     // 3. Action Type Resolution
     if (actionType === 'potion') {
       healAmount = Math.max(50, Math.round(activeFighter.maxHp * 0.45));
-      logEntries.push(`🧪 ${activeFighter.name} drank a Health potion! Restored +${healAmount} HP!`);
+   logEntries.push(`${activeFighter.name} drank a Health potion! Restored +${healAmount} HP!`);
     } else if (actionType === 'status') {
       const statusSpell = getStatusSpell(activeFighter.type);
       if (statusSpell.type === 'heal') {
         healAmount = Math.floor(activeFighter.maxHp * 0.35);
-        logEntries.push(`💚 ${activeFighter.name} cast ${statusSpell.emoji} ${statusSpell.name}! Restored +${healAmount} HP!`);
+    logEntries.push(`${activeFighter.name} cast ${statusSpell.emoji} ${statusSpell.name}! Restored +${healAmount} HP!`);
       } else if (statusSpell.type === 'sleep') {
         if ((nextStatusState.statusImmuneTurns || 0) > 0) {
-          logEntries.push(`🛡️ ${enemyDef.name} resisted ${statusSpell.name} (status immunity active)!`);
+     logEntries.push(`${enemyDef.name} resisted ${statusSpell.name} (status immunity active)!`);
         } else {
           const hitChance = isBossRoom ? 0.45 : 0.75;
           if (Math.random() < hitChance) {
             const sleepTurns = isBossRoom ? 1 : (Math.floor(Math.random() * 2) + 1);
             nextStatusState = { ...nextStatusState, sleepTurns, statusImmuneTurns: sleepTurns + 2 };
-            logEntries.push(`💤 ${activeFighter.name} cast ${statusSpell.emoji} ${statusSpell.name}! ${enemyDef.name} is incapacitated for ${sleepTurns} turn(s)!`);
+      logEntries.push(`${activeFighter.name} cast ${statusSpell.emoji} ${statusSpell.name}! ${enemyDef.name} is incapacitated for ${sleepTurns} turn(s)!`);
           } else {
-            logEntries.push(`💨 ${enemyDef.name} resisted ${statusSpell.name}!`);
+      logEntries.push(`${enemyDef.name} resisted ${statusSpell.name}!`);
           }
         }
       } else if (statusSpell.type === 'confusion') {
@@ -1078,9 +1078,9 @@ export default function DungeonPage() {
         if (Math.random() < hitChance) {
           const confusionTurns = 2;
           nextStatusState = { ...nextStatusState, confusionTurns };
-          logEntries.push(`💫 ${activeFighter.name} cast ${statusSpell.emoji} ${statusSpell.name}! ${enemyDef.name} is confused for ${confusionTurns} turns!`);
+     logEntries.push(`${activeFighter.name} cast ${statusSpell.emoji} ${statusSpell.name}! ${enemyDef.name} is confused for ${confusionTurns} turns!`);
         } else {
-          logEntries.push(`💨 ${enemyDef.name} shook off ${statusSpell.name}!`);
+     logEntries.push(`${enemyDef.name} shook off ${statusSpell.name}!`);
         }
       }
     } else if (actionType === 'signature') {
@@ -1097,8 +1097,8 @@ export default function DungeonPage() {
       playerFinalDmg = rawSigDmg;
       nextStatusState = { ...nextStatusState, burnTurns: Math.max(nextStatusState.burnTurns, 2) };
 
-      logEntries.push(`🔱 ${activeFighter.name} unleashes ${sigMove.emoji} ${sigMove.name}! ${isPlayerCrit ? '💥 CRITICAL!' : ''}`);
-      if (knowledgeMultiplier > 0) logEntries.push(`🔮 Knowledge habits amplify spell power! (+${Math.round(knowledgeMultiplier * 100)}% DMG)`);
+   logEntries.push(`${activeFighter.name} unleashes ${sigMove.emoji} ${sigMove.name}! ${isPlayerCrit ? 'CRITICAL!' : ''}`);
+   if (knowledgeMultiplier > 0) logEntries.push(`Knowledge habits amplify spell power! (+${Math.round(knowledgeMultiplier * 100)}% DMG)`);
       logEntries.push(`Dealt ${playerFinalDmg} ${activeFighter.type} signature damage to ${enemyDef.name}!`);
     } else if (actionType === 'elemental') {
       const skill = getElementalSkill(activeFighter.type);
@@ -1113,48 +1113,48 @@ export default function DungeonPage() {
       }
       playerFinalDmg = rawElemDmg;
 
-      logEntries.push(`✨ ${activeFighter.name} casts ${skill.emoji} ${skill.name}! ${isPlayerCrit ? '💥 CRITICAL!' : ''}`);
+   logEntries.push(`${activeFighter.name} casts ${skill.emoji} ${skill.name}! ${isPlayerCrit ? 'CRITICAL!' : ''}`);
       if (skill.effect === 'burn') {
         nextStatusState = { ...nextStatusState, burnTurns: 2 };
-        logEntries.push(`🔥 Applied Burn (2 turns) to ${enemyDef.name}!`);
+    logEntries.push(`Applied Burn (2 turns) to ${enemyDef.name}!`);
       } else if (skill.effect === 'soak') {
         nextStatusState = { ...nextStatusState, soakTurns: 2 };
         healAmount += Math.max(5, Math.round(activeFighter.maxHp * 0.10));
-        logEntries.push(`🌊 Soaked ${enemyDef.name} (-25% ATK for 2 turns) and restored +${healAmount} HP!`);
+    logEntries.push(`Soaked ${enemyDef.name} (-25% ATK for 2 turns) and restored +${healAmount} HP!`);
       } else if (skill.effect === 'chill') {
         nextStatusState = { ...nextStatusState, chillTurns: 2 };
-        logEntries.push(`❄️ Chilled ${enemyDef.name} (-25% heavy damage & 0% enemy crit for 2 turns)!`);
+    logEntries.push(`Chilled ${enemyDef.name} (-25% heavy damage & 0% enemy crit for 2 turns)!`);
       } else if (skill.effect === 'fortify') {
         nextPlayerFortify = true;
-        logEntries.push(`🪨 Earth Bastion raised! Next incoming hit reduced by 30%.`);
+    logEntries.push(`Earth Bastion raised! Next incoming hit reduced by 30%.`);
       } else if (skill.effect === 'leech') {
         nextStatusState = { ...nextStatusState, leechTurns: 2 };
         const drained = Math.max(4, Math.round(playerFinalDmg * 0.25));
         healAmount += drained;
-        logEntries.push(`🍃 Briar Leech drained +${drained} HP and applied Thorns!`);
+    logEntries.push(`Briar Leech drained +${drained} HP and applied Thorns!`);
       }
       if (passive.id === 'abyssal_pressure') {
         const tidalHeal = Math.max(3, Math.round(activeFighter.maxHp * 0.06));
         healAmount += tidalHeal;
-        logEntries.push(`💧 Passive (${passive.name}): +${tidalHeal} HP.`);
+    logEntries.push(`Passive (${passive.name}): +${tidalHeal} HP.`);
       }
     } else if (actionType === 'counter') {
-      logEntries.push(`🛡️ ${activeFighter.name} raises Counter Guard!`);
+   logEntries.push(`${activeFighter.name} raises Counter Guard!`);
       playerFinalDmg = Math.max(1, Math.floor((playerAtk * 0.75 * playerTypeMult) - (enemyDefStat * 0.4)));
       logEntries.push(`Dealt ${playerFinalDmg} guarding strike damage while preparing to riposte.`);
     } else {
       isPlayerCrit = Math.random() < playerCritChance;
       const critMult = isPlayerCrit ? 1.45 : 1.0;
       playerFinalDmg = Math.max(1, Math.floor((playerAtk * playerTypeMult * critMult) - (enemyDefStat * 0.4)));
-      if (isPlayerCrit) logEntries.push(`🎯 Critical strike! ${activeFighter.name} hits ${enemyDef.name} for ${playerFinalDmg} damage!`);
-      else logEntries.push(`⚔️ ${activeFighter.name} strikes ${enemyDef.name} for ${playerFinalDmg} damage.`);
+   if (isPlayerCrit) logEntries.push(`Critical strike! ${activeFighter.name} hits ${enemyDef.name} for ${playerFinalDmg} damage!`);
+   else logEntries.push(`${activeFighter.name} strikes ${enemyDef.name} for ${playerFinalDmg} damage.`);
     }
 
     // Apply Passive: Scorch Fury (+20% vs burning enemy)
     if (playerFinalDmg > 0 && passive.id === 'wildfire_fang' && nextStatusState.burnTurns > 0) {
       const bonus = Math.max(2, Math.round(playerFinalDmg * 0.2));
       playerFinalDmg += bonus;
-      logEntries.push(`🔥 Passive (${passive.name}): +${bonus} bonus damage vs burning foe!`);
+   logEntries.push(`Passive (${passive.name}): +${bonus} bonus damage vs burning foe!`);
     }
 
     // Apply REAL Elemental Combo Bonus from Squad
@@ -1164,7 +1164,7 @@ export default function DungeonPage() {
       if (activeCombo.name.includes('Overgrowth')) {
         healAmount += 5;
       }
-      logEntries.push(`✨ ${activeCombo.name}: +${comboBonus} combo damage!`);
+   logEntries.push(`${activeCombo.name}: +${comboBonus} combo damage!`);
     }
 
     // Boss Phase 2 Shield absorption / break mechanic
@@ -1172,12 +1172,12 @@ export default function DungeonPage() {
       const breaksInstantly = playerTypeMult > 1 || actionType === 'elemental' || actionType === 'signature';
       if (breaksInstantly) {
         nextStatusState = { ...nextStatusState, bossShieldHits: 0 };
-        logEntries.push(`💥 SHIELD SHATTERED! Super-effective / elemental power broke ${enemyDef.name}'s barrier!`);
+    logEntries.push(`SHIELD SHATTERED! Super-effective / elemental power broke ${enemyDef.name}'s barrier!`);
       } else {
         playerFinalDmg = Math.max(1, Math.round(playerFinalDmg * 0.5));
         const left = Math.max(0, (nextStatusState.bossShieldHits || 1) - 1);
         nextStatusState = { ...nextStatusState, bossShieldHits: left };
-        logEntries.push(`🛡️ Boss shield halved damage (${left} hit left — use an Elemental or 2× move to shatter!).`);
+    logEntries.push(`Boss shield halved damage (${left} hit left — use an Elemental or 2× move to shatter!).`);
       }
     }
 
@@ -1186,14 +1186,14 @@ export default function DungeonPage() {
     if (nextStatusState.burnTurns > 0) {
       const burnDmg = Math.max(2, Math.floor((run.currentEncounter.maxHp || 50) * 0.08));
       dotDmg += burnDmg;
-      logEntries.push(`🔥 ${enemyDef.name} takes ${burnDmg} Burn damage!`);
+   logEntries.push(`${enemyDef.name} takes ${burnDmg} Burn damage!`);
       nextStatusState = { ...nextStatusState, burnTurns: Math.max(0, nextStatusState.burnTurns - 1) };
     }
     if ((nextStatusState.leechTurns || 0) > 0) {
       const leechDmg = Math.max(2, Math.floor((run.currentEncounter.maxHp || 50) * 0.06));
       dotDmg += leechDmg;
       healAmount += leechDmg;
-      logEntries.push(`🍃 Briar Leech drains ${leechDmg} HP from ${enemyDef.name}!`);
+   logEntries.push(`Briar Leech drains ${leechDmg} HP from ${enemyDef.name}!`);
       nextStatusState = { ...nextStatusState, leechTurns: Math.max(0, (nextStatusState.leechTurns || 1) - 1) };
     }
 
@@ -1208,7 +1208,7 @@ export default function DungeonPage() {
         sleepTurns: 0,
         confusionTurns: 0,
       };
-      logEntries.push(`🌋 PHASE 2 ENRAGE! ${enemyDef.name} shrugs off crowd control and raises a 2-hit Boss Shield!`);
+   logEntries.push(`PHASE 2 ENRAGE! ${enemyDef.name} shrugs off crowd control and raises a 2-hit Boss Shield!`);
     }
 
     setMonsterStatus(nextStatusState);
@@ -1245,13 +1245,13 @@ export default function DungeonPage() {
         setIsEnemyFainting(true);
         setMonsterStatus({ burnTurns: 0, sleepTurns: 0, confusionTurns: 0 });
 
-        const victoryLogs: string[] = [`🏆 ${enemyDef.name} fainted! Victory!`];
+    const victoryLogs: string[] = [`${enemyDef.name} fainted! Victory!`];
 
         // Record bounty kill
         const completedBounty = recordBountyKill(enemyDef.type);
         setBountyProgress(loadBountyProgress());
         if (completedBounty) {
-          victoryLogs.push(`🎯 Daily bounty complete! Vanquished 2 ${completedBounty.targetType} monsters! Claim your reward in the Bounty drawer!`);
+     victoryLogs.push(`Daily bounty complete! Vanquished 2 ${completedBounty.targetType} monsters! Claim your reward in the Bounty drawer!`);
           toast({
             title: "Daily bounty completed",
             description: `Vanquished required ${completedBounty.targetType} monsters! Claim +${completedBounty.rewardGems} gems and +${completedBounty.rewardGold} gold!`,
@@ -1260,7 +1260,7 @@ export default function DungeonPage() {
 
         const loot = generateLoot(run.currentRoom);
         let newLoot = loot ? [...run.lootCollected, loot] : run.lootCollected;
-        if (loot) victoryLogs.push(`✨ Loot found: ${loot.name}`);
+    if (loot) victoryLogs.push(`Loot found: ${loot.name}`);
 
         // BOSS DUAL DROPS: Tiered Kingdom Blueprints AND Apotheca Potion Brewing Reagents on Boss Floors (every 5 rooms)
         if (run.currentRoom % 5 === 0) {
@@ -1398,17 +1398,17 @@ export default function DungeonPage() {
           });
 
           const dropText = isFirstClear
-            ? `🏆 FIRST CLEAR DUAL DROPS: ${bp.name} AND ${reagent.name} (x${reagent.qty})!`
+      ? `FIRST CLEAR DUAL DROPS: ${bp.name} AND ${reagent.name} (x${reagent.qty})!`
             : isDuplicate
-              ? `🏰 BOSS REPEAT CLEAR: Royal Architect's Bounty (+250g) AND ${reagent.name} (x${reagent.qty})!`
+       ? `BOSS REPEAT CLEAR: Royal Architect's Bounty (+250g) AND ${reagent.name} (x${reagent.qty})!`
               : rollBlueprint
-                ? `🏰 BOSS DUAL DROPS: ${bp.name} AND ${reagent.name} (x${reagent.qty})!`
-                : `🏰 BOSS CLEAR: Keep Conqueror's Cache (+150g) AND ${reagent.name} (x${reagent.qty})!`;
+        ? `BOSS DUAL DROPS: ${bp.name} AND ${reagent.name} (x${reagent.qty})!`
+        : `BOSS CLEAR: Keep Conqueror's Cache (+150g) AND ${reagent.name} (x${reagent.qty})!`;
 
           victoryLogs.push(dropText);
 
           toast({
-            title: isFirstClear ? "🏆 First clear: Boss keep conquered!" : "🏆 Boss keep cleared!",
+      title: isFirstClear ? "First clear: Boss keep conquered!" : "Boss keep cleared!",
             description: isFirstClear
               ? `Unlocked ${bp.name} & harvested ${reagent.name} (x${reagent.qty}) for the Grand Apotheca!`
               : `Defeated room ${run.currentRoom} boss! Harvested ${reagent.name} (x${reagent.qty}) & bonus gold!`,
@@ -1472,15 +1472,15 @@ export default function DungeonPage() {
       const updatedEnemyStatus: MonsterStatusState = { ...nextStatusState };
 
       if (updatedEnemyStatus.sleepTurns > 0) {
-        enemyLogs.push(`💤 ${enemyDef.name} is incapacitated and skips its turn!`);
+    enemyLogs.push(`${enemyDef.name} is incapacitated and skips its turn!`);
         updatedEnemyStatus.sleepTurns = Math.max(0, updatedEnemyStatus.sleepTurns - 1);
       } else if (updatedEnemyStatus.confusionTurns > 0 && Math.random() < 0.5) {
         const selfHitDmg = Math.max(2, Math.floor(enemyAtk * 0.8));
         reflectedEnemyDmg += selfHitDmg;
-        enemyLogs.push(`💫 ${enemyDef.name} is confused and hits itself for ${selfHitDmg} damage!`);
+    enemyLogs.push(`${enemyDef.name} is confused and hits itself for ${selfHitDmg} damage!`);
         updatedEnemyStatus.confusionTurns = Math.max(0, updatedEnemyStatus.confusionTurns - 1);
       } else if (isPlayerDodge) {
-        enemyLogs.push(`💨 ${activeFighter.name} dodged ${enemyDef.name}'s ${currentIntent.moveName}!`);
+    enemyLogs.push(`${activeFighter.name} dodged ${enemyDef.name}'s ${currentIntent.moveName}!`);
       } else {
         let intentMult = currentIntent.multiplier;
         if ((updatedEnemyStatus.soakTurns || 0) > 0) {
@@ -1495,14 +1495,14 @@ export default function DungeonPage() {
         // Passive: Stone Bulwark (-25% damage from heavy telegraphs)
         if (passive.id === 'stone_bulwark' && currentIntent.isHeavyWarning) {
           rawEnemyDmg = Math.max(1, Math.round(rawEnemyDmg * 0.75));
-          enemyLogs.push(`🪨 Passive (${passive.name}) softened heavy blow by 25%!`);
+     enemyLogs.push(`Passive (${passive.name}) softened heavy blow by 25%!`);
         }
 
         // Rock Fortify shield (-30% next hit)
         if (nextPlayerFortify) {
           rawEnemyDmg = Math.max(1, Math.round(rawEnemyDmg * 0.7));
           setPlayerFortify(false);
-          enemyLogs.push(`🛡️ Earth Bastion barrier absorbed 30% damage!`);
+     enemyLogs.push(`Earth Bastion barrier absorbed 30% damage!`);
         }
 
         if (actionType === 'counter') {
@@ -1510,11 +1510,11 @@ export default function DungeonPage() {
           const rockRiposteBoost = activeFighter.type === 'Rock' ? 1.4 : 1.0;
           const riposteDmg = Math.max(3, Math.floor((enemyAtk * 0.9 + activeFighter.stats.def * 0.4) * rockRiposteBoost));
           reflectedEnemyDmg += riposteDmg;
-          enemyLogs.push(`🛡️ Counter Guard absorbed 65% of ${currentIntent.moveName}! Took only ${enemyFinalDmg} dmg.`);
-          enemyLogs.push(`⚡ RIPOSTE COUNTER! ${activeFighter.name} struck ${enemyDef.name} back for ${riposteDmg} real damage!`);
+     enemyLogs.push(`Counter Guard absorbed 65% of ${currentIntent.moveName}! Took only ${enemyFinalDmg} dmg.`);
+     enemyLogs.push(`RIPOSTE COUNTER! ${activeFighter.name} struck ${enemyDef.name} back for ${riposteDmg} real damage!`);
         } else {
           enemyFinalDmg = rawEnemyDmg;
-          if (isEnemyCrit) enemyLogs.push(`⚠️ ${enemyDef.name} landed a critical ${currentIntent.moveName} for ${enemyFinalDmg}!`);
+     if (isEnemyCrit) enemyLogs.push(`${enemyDef.name} landed a critical ${currentIntent.moveName} for ${enemyFinalDmg}!`);
           else enemyLogs.push(`${enemyDef.name} used ${currentIntent.moveName} for ${enemyFinalDmg} damage.`);
         }
 
@@ -1522,7 +1522,7 @@ export default function DungeonPage() {
         if (enemyFinalDmg > 0 && (passive.id === 'grove_vitality' || (updatedEnemyStatus.leechTurns || 0) > 0)) {
           const thornsDmg = Math.max(2, Math.round(enemyFinalDmg * 0.18));
           reflectedEnemyDmg += thornsDmg;
-          enemyLogs.push(`🌿 Thorns reflected ${thornsDmg} damage back to ${enemyDef.name}!`);
+     enemyLogs.push(`Thorns reflected ${thornsDmg} damage back to ${enemyDef.name}!`);
         }
       }
 
@@ -1561,7 +1561,7 @@ export default function DungeonPage() {
 
       if (phoenixTriggered) {
         setPhoenixRevivedIds(prev => [...prev, selectedCreature.id]);
-        enemyLogs.push(`✨ ASHEN REBIRTH! ${selectedCreature.name} rose from the flames with 30% HP!`);
+    enemyLogs.push(`ASHEN REBIRTH! ${selectedCreature.name} rose from the flames with 30% HP!`);
       }
 
       savePersistentPartyHp(updatedParty);
@@ -1570,7 +1570,7 @@ export default function DungeonPage() {
       const isFighterFainted = activeFighterAfterDamage.hp <= 0;
 
       if (!isFighterFainted && buildingBuffs.healingBuff > 0) {
-        enemyLogs.push(`🍞 Bakery heals ${selectedCreature.name} for ${buildingBuffs.healingBuff} HP!`);
+    enemyLogs.push(`Bakery heals ${selectedCreature.name} for ${buildingBuffs.healingBuff} HP!`);
       }
 
       const totalTeamHpAfterDamage = updatedParty.reduce((sum, member) => sum + member.hp, 0);
@@ -1637,7 +1637,7 @@ export default function DungeonPage() {
           setTimeout(() => {
             setIsPlayerFainting(false);
             setIsProcessing(false);
-            setBattleLog(prev => [...prev, "💀 Hailey glides in and covers the team in a protective frost: 'Squad down! Retreating to the safety camp.'"]);
+      setBattleLog(prev => [...prev, "Hailey glides in and covers the team in a protective frost: 'Squad down! Retreating to the safety camp.'"]);
             completeRun({
               ...run,
               party: updatedParty,
@@ -1652,7 +1652,7 @@ export default function DungeonPage() {
           setTimeout(() => {
             setIsPlayerFainting(false);
             setIsProcessing(false);
-            setBattleLog(prev => [...prev, `💀 ${selectedCreature.name} fainted! Deploy another fighter to continue the battle!`]);
+      setBattleLog(prev => [...prev, `${selectedCreature.name} fainted! Deploy another fighter to continue the battle!`]);
             setSelectedCreature(null);
             setBattlePhase('select');
             setMessage(`${selectedCreature.name} fainted! Select another fighter!`);
@@ -1704,7 +1704,7 @@ export default function DungeonPage() {
       }
     }
     notificationService.addNotification(
-      "🏃 Safe Retreat!",
+   "Safe Retreat!",
       "You safely fled the dungeon. Your daily entry attempt was not consumed!",
       "monster",
       "medium"
@@ -1740,7 +1740,7 @@ export default function DungeonPage() {
       const data = await response.json();
 
       notificationService.addNotification(
-        finalRun.status === 'completed' ? "Dungeon Completed! 🏆" : "Dungeon Run Ended 💀",
+    finalRun.status === 'completed' ? "Dungeon Completed! " : "Dungeon Run Ended ",
         finalRun.status === 'completed'
           ? `You successfully cleared the dungeon and earned ${data.rewards?.gold || 0} gold and ${data.rewards?.xp || 0} XP!`
           : `Your run ended in defeat, but you recovered ${data.rewards?.gold || 0} gold and ${data.rewards?.xp || 0} XP.`,
@@ -1754,7 +1754,7 @@ export default function DungeonPage() {
 
       if (data.discoveredRecipe) {
         notificationService.addNotification(
-          "📖 Recipe Discovered!",
+     "Recipe Discovered!",
           `You discovered the formula for the ${data.discoveredRecipe.emoji} ${data.discoveredRecipe.name}! It is now available in your Alchemist Cauldron.`,
           "monster",
           "high"
@@ -1850,7 +1850,7 @@ export default function DungeonPage() {
                 {bossDualDrop.reagent.image ? (
                   <Image src={bossDualDrop.reagent.image} alt={bossDualDrop.reagent.name} width={36} height={36} className="w-9 h-9 object-contain" />
                 ) : (
-                  <span className="text-2xl">{bossDualDrop.reagent.emoji || '🧪'}</span>
+                  <span className="text-2xl">{bossDualDrop.reagent.emoji || ''}</span>
                 )}
               </div>
               <div>
@@ -1892,8 +1892,7 @@ export default function DungeonPage() {
             }}
             className="w-full btn-primary-cta py-3 text-xs rounded-xl shadow-lg"
           >
-            Claim victory & continue ✨
-          </Button>
+      Claim victory & continue           </Button>
         </DialogContent>
       )}
     </Dialog>
@@ -1906,8 +1905,7 @@ export default function DungeonPage() {
         <div className="max-w-xl w-full text-center space-y-4 sm:space-y-6 my-auto">
           <div className="space-y-2">
             <div className="text-5xl sm:text-7xl mb-2">
-              💀
-            </div>
+                   </div>
             <h1 className="text-3xl sm:text-5xl font-black tracking-tight text-red-500 drop-shadow-[0_0_20px_rgba(239,68,68,0.5)]">
               Defeated
             </h1>
@@ -1948,7 +1946,7 @@ export default function DungeonPage() {
               </Button>
               <div>
                 <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-white flex items-center gap-2">
-                  <span>⚔️</span> Dungeon keep
+         <span></span> Dungeon keep
                 </h1>
                 <p className="text-xs text-zinc-400">Brave the elemental depths, fight creatures, and earn rare blueprints.</p>
               </div>
@@ -1964,7 +1962,7 @@ export default function DungeonPage() {
                 onClick={() => router.push('/kingdom?tab=barracks')}
                 className="border-amber-500/40 text-amber-300 hover:bg-amber-950/40 h-9 px-3 rounded-xl text-xs font-bold flex items-center gap-1.5"
               >
-                <span>🛡️</span> Squad management
+        <span></span> Squad management
               </Button>
             </div>
           </div>
@@ -1977,7 +1975,7 @@ export default function DungeonPage() {
               <div className="space-y-3">
                 <div className="flex items-center justify-between border-b border-white/5 pb-3">
                   <div className="flex items-center gap-2">
-                    <span className="text-base">🔥</span>
+                    <span className="text-base"></span>
                     <h2 className="text-sm sm:text-base font-bold text-white">Active habit combat multipliers</h2>
                   </div>
                   <span className="text-[10px] font-mono text-amber-300 bg-amber-950/50 border border-amber-500/30 px-2 py-0.5 rounded-md">
@@ -1991,7 +1989,7 @@ export default function DungeonPage() {
                 {/* 4 Multiplier stat cards */}
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-1">
                   <div className="bg-zinc-950/90 p-3.5 rounded-xl border border-red-500/30 text-center space-y-1 hover:border-red-500/50 transition-colors shadow-sm">
-                    <div className="text-xl">⚔️</div>
+                    <div className="text-xl"></div>
                     <div className="text-xs font-semibold text-zinc-200">Might</div>
                     <div className="font-mono text-xs font-bold text-red-400">
                       +{Math.min(25, (habitCategoryCounts['might'] || 0) * 5)}% ATK
@@ -2001,7 +1999,7 @@ export default function DungeonPage() {
                     </span>
                   </div>
                   <div className="bg-zinc-950/90 p-3.5 rounded-xl border border-blue-500/30 text-center space-y-1 hover:border-blue-500/50 transition-colors shadow-sm">
-                    <div className="text-xl">🔮</div>
+                    <div className="text-xl"></div>
                     <div className="text-xs font-semibold text-zinc-200">Knowledge</div>
                     <div className="font-mono text-xs font-bold text-blue-400">
                       +{Math.min(25, (habitCategoryCounts['knowledge'] || 0) * 5)}% spell
@@ -2011,7 +2009,7 @@ export default function DungeonPage() {
                     </span>
                   </div>
                   <div className="bg-zinc-950/90 p-3.5 rounded-xl border border-emerald-500/30 text-center space-y-1 hover:border-emerald-500/50 transition-colors shadow-sm">
-                    <div className="text-xl">🧘</div>
+                    <div className="text-xl"></div>
                     <div className="text-xs font-semibold text-zinc-200">Wellness</div>
                     <div className="font-mono text-xs font-bold text-emerald-400">
                       +{Math.min(25, ((habitCategoryCounts['wellness'] || 0) + (habitCategoryCounts['vitality'] || 0)) * 5)}% HP
@@ -2021,7 +2019,7 @@ export default function DungeonPage() {
                     </span>
                   </div>
                   <div className="bg-zinc-950/90 p-3.5 rounded-xl border border-yellow-500/30 text-center space-y-1 hover:border-yellow-500/50 transition-colors shadow-sm">
-                    <div className="text-xl">👑</div>
+                    <div className="text-xl"></div>
                     <div className="text-xs font-semibold text-zinc-200">Honor</div>
                     <div className="font-mono text-xs font-bold text-amber-300">
                       +{Math.min(25, (habitCategoryCounts['honor'] || 0) * 5)}% def
@@ -2036,7 +2034,7 @@ export default function DungeonPage() {
               {/* Elemental Resonance status bar */}
               <div className="bg-zinc-950/90 border border-white/5 rounded-xl p-3 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 text-xs">
                 <div className="flex items-center gap-1.5 text-zinc-300 font-medium">
-                  <span className="text-amber-400">⚡ Elemental resonance:</span>
+                  <span className="text-amber-400">Elemental resonance:</span>
                   {Object.entries(elementBuffs).filter(([, count]) => count > 0).length > 0 ? (
                     <span className="text-emerald-400 font-mono font-bold">
                       {Object.entries(elementBuffs)
@@ -2065,7 +2063,7 @@ export default function DungeonPage() {
               <div className="space-y-3 relative z-10">
                 <div className="flex items-center justify-between border-b border-amber-500/20 pb-3">
                   <div className="flex items-center gap-2">
-                    <span className="text-lg">🎯</span>
+                    <span className="text-lg"></span>
                     <h2 className="text-sm sm:text-base font-serif font-bold text-amber-300">Expedition command</h2>
                   </div>
                   <Badge variant="outline" className={`text-xs font-mono font-bold px-2 py-0.5 ${dailyCount >= 3 ? 'border-red-500/40 text-red-400 bg-red-950/40' : 'border-emerald-500/40 text-emerald-400 bg-emerald-950/40'}`}>
@@ -2114,7 +2112,7 @@ export default function DungeonPage() {
                       : 'bg-emerald-600 hover:bg-emerald-500 text-white border border-emerald-400/40 shadow-lg shadow-emerald-950/50 active:scale-95'
                   }`}
                 >
-                  {dailyCount >= 3 ? '🔒 Daily entries exhausted' : '⚔️ Enter dungeon'}
+         {dailyCount >= 3 ? 'Daily entries exhausted' : 'Enter dungeon'}
                 </Button>
 
                 {dailyCount >= 3 && (
@@ -2123,7 +2121,7 @@ export default function DungeonPage() {
                       const stats = getCharacterStats();
                       if ((stats.focus_points || 0) < 5) {
                         toast({
-                          title: "Insufficient focus points 🧠",
+             title: "Insufficient focus points ",
                           description: "You need 5 focus points. Complete daily habits to earn more!",
                           variant: "destructive"
                         });
@@ -2137,14 +2135,14 @@ export default function DungeonPage() {
                       localStorage.setItem(`dungeon_daily_runs_${todayStr}`, String(newCount));
 
                       toast({
-                        title: "🧠 Extra attempt unlocked!",
+            title: "Extra attempt unlocked!",
                         description: "Spent 5 focus points. You gained +1 dungeon entry today!"
                       });
                     }}
                     size="sm"
                     className="w-full h-10 text-xs font-bold bg-purple-950/80 hover:bg-purple-900 text-purple-200 border border-purple-500/40 rounded-xl"
                   >
-                    🧠 Spend 5 focus points for +1 extra attempt
+          Spend 5 focus points for +1 extra attempt
                   </Button>
                 )}
               </div>
@@ -2170,7 +2168,7 @@ export default function DungeonPage() {
               <div className="space-y-3">
                 <div className="flex items-center justify-between border-b border-white/5 pb-3">
                   <div className="flex items-center gap-2">
-                    <span className="text-base">🎯</span>
+                    <span className="text-base"></span>
                     <h2 className="text-sm sm:text-base font-bold text-white">Active daily bounties</h2>
                   </div>
                   <Badge variant="outline" className="text-[10px] font-mono border-purple-500/40 text-purple-300 bg-purple-950/40">
@@ -2199,7 +2197,7 @@ export default function DungeonPage() {
                                 ? 'bg-emerald-950 text-emerald-300 border border-emerald-500/40 animate-pulse'
                                 : 'bg-purple-950/80 text-purple-300'
                             }`}>
-                              {bounty.claimed ? 'Claimed ✓' : `${bounty.currentKills}/${bounty.requiredKills} kills`}
+               {bounty.claimed ? 'Claimed ' : `${bounty.currentKills}/${bounty.requiredKills} kills`}
                             </span>
                           </div>
                           <p className="text-xs text-zinc-400 leading-relaxed">
@@ -2208,8 +2206,8 @@ export default function DungeonPage() {
                         </div>
                         <div className="flex sm:flex-col items-center sm:items-end justify-between sm:justify-center gap-2 font-mono text-xs shrink-0 pt-1.5 sm:pt-0 border-t sm:border-t-0 border-white/5">
                           <div className="flex items-center gap-2">
-                            <span className="text-purple-300 font-bold">💎 +{bounty.rewardGems} gems</span>
-                            <span className="text-amber-400 font-bold">🪙 +{bounty.rewardGold} gold</span>
+                            <span className="text-purple-300 font-bold">+{bounty.rewardGems} gems</span>
+                            <span className="text-amber-400 font-bold">+{bounty.rewardGold} gold</span>
                           </div>
                           {isReady && (
                             <Button
@@ -2233,7 +2231,7 @@ export default function DungeonPage() {
               <div className="space-y-4 flex flex-col flex-1">
                 <div className="flex items-center justify-between border-b border-white/5 pb-3">
                   <div className="flex items-center gap-2">
-                    <span className="text-base">🐾</span>
+                    <span className="text-base"></span>
                     <h2 className="text-sm sm:text-base font-bold text-white">Guardian pet striker support</h2>
                   </div>
                   <Badge variant="outline" className="text-[10px] font-mono border-amber-500/40 text-amber-300 bg-amber-950/40">
@@ -2272,7 +2270,7 @@ export default function DungeonPage() {
 
                 <div className="mt-auto bg-zinc-950/70 p-3.5 rounded-xl border border-amber-900/30 flex items-center justify-between gap-3 text-xs">
                   <div className="flex items-center gap-2 min-w-0">
-                    <span className="text-base">⚡</span>
+                    <span className="text-base"></span>
                     <div className="min-w-0">
                       <span className="font-semibold text-zinc-200 block truncate">Support striker synergy</span>
                       <span className="text-[11px] text-zinc-400 block truncate">Increases boss floor victory drops</span>
@@ -2310,7 +2308,7 @@ export default function DungeonPage() {
         {/* TOP HEADER: Clean Expedition Bar & Collapsible Bounty Drawer */}
         <div className="bg-gradient-to-r from-amber-950/40 via-zinc-950/90 to-amber-950/40 border border-amber-500/20 p-3 rounded-2xl flex flex-col sm:flex-row items-center justify-between gap-3 text-xs shadow-lg">
           <div className="flex items-center gap-3">
-            <span className="text-xl">🛡️</span>
+            <span className="text-xl"></span>
             <div>
               <h2 className="font-serif font-bold text-amber-300 text-sm flex items-center gap-2">
                 Dungeon keep expedition — room {run.currentRoom} of {run.maxRooms}
@@ -2338,7 +2336,7 @@ export default function DungeonPage() {
               onClick={() => setShowBounties(!showBounties)}
               className="text-xs font-bold border-purple-500/40 text-purple-300 bg-purple-950/30 hover:bg-purple-900/50 h-8 rounded-xl"
             >
-              🎯 Daily bounties ({bountyProgress.filter(b => !b.claimed).length} active) {showBounties ? '▲' : '▼'}
+       Daily bounties ({bountyProgress.filter(b => !b.claimed).length} active) {showBounties ? '▲' : '▼'}
             </Button>
             <Button
               variant="ghost"
@@ -2381,14 +2379,14 @@ export default function DungeonPage() {
                             ? 'bg-emerald-950 text-emerald-300 border border-emerald-500/40 animate-pulse'
                             : 'bg-purple-950/80 text-purple-300'
                         }`}>
-                          {bounty.claimed ? 'Claimed ✓' : `${bounty.currentKills}/${bounty.requiredKills} kills`}
+             {bounty.claimed ? 'Claimed ' : `${bounty.currentKills}/${bounty.requiredKills} kills`}
                         </span>
                       </div>
                     </div>
                     <div className="flex items-center justify-between pt-1 border-t border-white/5 font-mono text-[11px]">
                       <div className="flex items-center gap-2">
-                        <span className="text-purple-300 font-bold">💎 +{bounty.rewardGems}</span>
-                        <span className="text-amber-400 font-bold">🪙 +{bounty.rewardGold}</span>
+                        <span className="text-purple-300 font-bold">+{bounty.rewardGems}</span>
+                        <span className="text-amber-400 font-bold">+{bounty.rewardGold}</span>
                       </div>
                       {isReady && (
                         <Button
@@ -2417,7 +2415,7 @@ export default function DungeonPage() {
               <div className="flex items-center gap-2 flex-wrap">
                 <span className="font-bold text-amber-300">Guardian pet striker: {activePet.name}</span>
                 <Badge variant="outline" className="text-[9px] border-amber-500/40 text-amber-400 bg-amber-950/50 font-mono">
-                  {petStrikerUsed ? '⏳ Recharging' : `✨ ${activePet.skill}`}
+         {petStrikerUsed ? '⏳ Recharging' : `${activePet.skill}`}
                 </Badge>
               </div>
               <p className="text-[11px] text-zinc-400 mt-0.5">Executes active support strikes alongside your squad in dungeon turns.</p>
@@ -2426,7 +2424,7 @@ export default function DungeonPage() {
 
           <div className="flex items-center gap-2 shrink-0 flex-wrap">
             <div className="px-3 py-1.5 rounded-xl bg-zinc-900/90 border border-amber-500/30 text-[11px] font-mono text-emerald-400 font-bold flex items-center gap-1.5">
-              <span>⚡ Today&apos;s habit buffs:</span>
+       <span>Today&apos;s habit buffs:</span>
               {Object.entries(elementBuffs).filter(([, count]) => count > 0).length > 0 ? (
                 <span className="text-amber-300">
                   {Object.entries(elementBuffs)
@@ -2466,7 +2464,7 @@ export default function DungeonPage() {
                       </div>
                       {(monsterStatus.bossShieldHits || 0) > 0 && (
                         <div className="w-full bg-purple-950/60 border border-purple-400/50 px-2.5 py-1 rounded-lg text-[11px] text-purple-200 text-center font-mono font-bold">
-                          🛡️ Boss shield active ({monsterStatus.bossShieldHits} hits) — break with Elemental or 2× attack!
+             Boss shield active ({monsterStatus.bossShieldHits} hits) — break with Elemental or 2× attack!
                         </div>
                       )}
                     </div>
@@ -2536,7 +2534,7 @@ export default function DungeonPage() {
                           <div className="absolute top-2.5 right-2.5 z-20 flex items-center gap-1.5">
                             {selectedCreature && (
                               <span className="text-[10px] font-mono font-bold px-2 py-1 bg-amber-950/90 border border-amber-500/40 text-amber-300 rounded-lg shadow-md">
-                                ⚡ {getMatchupMultiplier(selectedCreature.type, enemyDef.type)}x Matchup
+                {getMatchupMultiplier(selectedCreature.type, enemyDef.type)}x Matchup
                               </span>
                             )}
                             <span className="p-1.5 bg-zinc-950/90 border border-white/10 rounded-lg text-lg filter drop-shadow-lg inline-block">
@@ -2610,7 +2608,7 @@ export default function DungeonPage() {
                   <div className="w-full space-y-4">
                     <div className="flex justify-between items-center border-b border-white/5 pb-3">
                       <h4 className="text-xs font-bold text-white flex items-center gap-2 tracking-wider">
-                        <span>🛡️ Deploy fighter</span>
+            <span>Deploy fighter</span>
                       </h4>
                       <Badge variant="outline" className="text-xs font-mono text-emerald-400 border-emerald-500/30 bg-emerald-950/30 font-bold px-2.5 py-0.5">
                         {run.party ? run.party.filter(c => c.hp > 0).length : 0} / 6 ready
@@ -2620,7 +2618,7 @@ export default function DungeonPage() {
                     {/* Field Camp & Medical Supplies (Outside Combat Healing & Tent) */}
                     <div className="bg-zinc-950/80 border border-emerald-950/40 rounded-xl p-3 flex flex-col sm:flex-row items-center justify-between gap-2.5">
                       <div className="flex items-center gap-2">
-                        <span className="text-sm">⛺</span>
+                        <span className="text-sm"></span>
                         <div className="flex flex-col">
                           <span className="text-xs font-serif font-bold text-amber-200">Field shelter & supplies</span>
                           <span className="text-[10px] text-zinc-400">Heal wounded squad fighters before entering battle</span>
@@ -2638,7 +2636,7 @@ export default function DungeonPage() {
                               : 'bg-zinc-900 border border-zinc-800 text-zinc-500 opacity-50 cursor-not-allowed'
                           }`}
                         >
-                          <span>🧪</span>
+             <span></span>
                           <span>Heal (+50 HP)</span>
                           <span className="text-[9px] font-mono px-1 rounded bg-black/40">({healthPotionsCount})</span>
                         </Button>
@@ -2654,7 +2652,7 @@ export default function DungeonPage() {
                               : 'bg-zinc-900 border border-zinc-800 text-zinc-500 opacity-50 cursor-not-allowed'
                           }`}
                         >
-                          <span>⛺</span>
+             <span></span>
                           <span>Rest at tent (50% all)</span>
                           <span className="text-[9px] font-mono px-1 rounded bg-black/40">({shelterTentsCount})</span>
                         </Button>
@@ -2768,9 +2766,9 @@ export default function DungeonPage() {
                                  />
                                </div>
                                <div className="grid grid-cols-3 gap-0.5 text-[8px] font-mono text-center pt-0.5">
-                                 <span>⚔️{creature.stats.atk}</span>
-                                 <span>🛡️{creature.stats.def}</span>
-                                 <span>💨{creature.stats.spd}</span>
+                 <span>{creature.stats.atk}</span>
+                 <span>{creature.stats.def}</span>
+                 <span>{creature.stats.spd}</span>
                                </div>
                              </div>
                           </button>
@@ -2789,10 +2787,10 @@ export default function DungeonPage() {
                       let matchupLabel = "NEUTRAL (1.0x DMG)";
                       let matchupBadgeColor = "text-zinc-300 border-zinc-700 bg-zinc-900/90";
                       if (mult > 1) {
-                        matchupLabel = `STRONG 🟢 (x${mult} DMG)`;
+            matchupLabel = `STRONG (x${mult} DMG)`;
                         matchupBadgeColor = "text-emerald-300 border-emerald-500/50 bg-emerald-950/95 font-extrabold shadow-lg shadow-emerald-950/50";
                       } else if (mult < 1) {
-                        matchupLabel = `WEAK 🔴 (x${mult} DMG)`;
+            matchupLabel = `WEAK (x${mult} DMG)`;
                         matchupBadgeColor = "text-red-300 border-red-500/50 bg-red-950/95 font-extrabold shadow-lg shadow-red-950/50";
                       }
 
@@ -2826,7 +2824,7 @@ export default function DungeonPage() {
                                         </span>
                                         {selectedCreature?.isMythic && (
                                           <span className="text-[9px] text-amber-100 font-extrabold bg-gradient-to-r from-amber-500 to-purple-600 px-1.5 py-0.5 rounded border border-amber-300/40">
-                                            ✨ Mythic
+                      Mythic
                                           </span>
                                         )}
                                       </div>
@@ -2878,7 +2876,7 @@ export default function DungeonPage() {
                                 return (
                                   <div className="flex items-center justify-between bg-gradient-to-r from-emerald-950/90 via-zinc-950 to-emerald-950/90 p-2.5 rounded-xl border border-emerald-500/50 text-xs shadow-lg">
                                     <div className="flex items-center gap-2">
-                                      <span className="text-base">💡</span>
+                                      <span className="text-base"></span>
                                       <span className="text-emerald-200 font-medium text-[11px]">
                                         Tactical Suggestion: Swap to <strong className="text-emerald-300 font-bold">{bestBench.name} ({getTypeEmoji(bestBench.type)} {bestBench.type})</strong> for <strong className="text-emerald-400">x2.0 Super Effective DMG!</strong>
                                       </span>
@@ -2888,8 +2886,7 @@ export default function DungeonPage() {
                                       onClick={() => selectFighter(bestBench)}
                                       className="bg-emerald-600 hover:bg-emerald-500 text-black font-bold text-[10px] h-7 px-3 rounded-lg shrink-0 ml-2"
                                     >
-                                      Swap Now ⚡
-                                    </Button>
+                   Swap Now                                     </Button>
                                   </div>
                                 );
                               })()}
@@ -2907,7 +2904,7 @@ export default function DungeonPage() {
                                   onClick={() => setBattlePhase('select')}
                                   className={`text-xs text-amber-400 hover:text-amber-300 hover:bg-amber-950/30 h-6 px-2 ${telegraphWarning ? 'border border-amber-400/80 font-bold bg-amber-950/50' : ''}`}
                                 >
-                                  🔄 Swap fighter
+                 Swap fighter
                                 </Button>
                               </div>
                             </div>
@@ -2930,7 +2927,7 @@ export default function DungeonPage() {
                           <div className="space-y-3 w-full max-w-md mx-auto pt-1">
                             <div className="text-[10px] font-bold text-zinc-400 tracking-widest text-center flex items-center justify-center gap-2">
                               <span>Choose action</span>
-                              {telegraphWarning && <span className="text-amber-400 text-[10px] font-bold">⚠️ Incoming heavy attack! Guard or swap!</span>}
+                              {telegraphWarning && <span className="text-amber-400 text-[10px] font-bold">Incoming heavy attack! Guard or swap!</span>}
                             </div>
                             
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 w-full">
@@ -2941,10 +2938,10 @@ export default function DungeonPage() {
                                 className="h-16 px-3 flex flex-col items-center justify-center bg-gradient-to-b from-zinc-900 to-zinc-950 hover:from-zinc-800 hover:to-zinc-900 border border-amber-500/40 hover:border-amber-400 rounded-xl shadow-lg transition-all active:scale-95 text-center overflow-hidden group"
                               >
                                 <span className="text-sm font-serif font-bold normal-case flex items-center gap-1.5 truncate text-[#f5e6c8] group-hover:text-amber-300">
-                                  ⚔️ Strike
+                 Strike
                                 </span>
                                 <span className="text-[10px] text-zinc-400 font-mono truncate mt-0.5">
-                                  1.0x dmg (⚡ ready)
+                 1.0x dmg (ready)
                                 </span>
                               </Button>
 
@@ -2971,7 +2968,7 @@ export default function DungeonPage() {
                                       {spellEmoji} {spellName}
                                     </span>
                                     <span className="text-[10px] font-mono text-zinc-400 truncate mt-0.5">
-                                      {cdValue > 0 ? `⏳ Cooldown (${cdValue}t)` : `1.4x dmg (⚡ ready)`}
+                   {cdValue > 0 ? `⏳ Cooldown (${cdValue}t)` : `1.4x dmg (ready)`}
                                     </span>
                                   </Button>
                                 );
@@ -2994,7 +2991,7 @@ export default function DungeonPage() {
                                       {statusSpell.emoji} {statusSpell.name}
                                     </span>
                                     <span className="text-[10px] font-mono text-zinc-400 truncate mt-0.5">
-                                      {cooldowns.status > 0 ? `⏳ Cooldown (${cooldowns.status}t)` : `${statusSpell.desc} (⚡ ready)`}
+                   {cooldowns.status > 0 ? `⏳ Cooldown (${cooldowns.status}t)` : `${statusSpell.desc} (ready)`}
                                     </span>
                                   </Button>
                                 );
@@ -3013,10 +3010,10 @@ export default function DungeonPage() {
                                 }`}
                               >
                                 <span className="text-sm font-serif font-bold normal-case flex items-center gap-1.5 truncate text-[#f5e6c8] group-hover:text-amber-300">
-                                  🛡️ Guard
+                 Guard
                                 </span>
                                 <span className="text-[10px] font-mono text-zinc-400 truncate mt-0.5">
-                                  {cooldowns.guard > 0 ? `⏳ Cooldown (${cooldowns.guard}t)` : `-60% dmg (⚡ ready)`}
+                 {cooldowns.guard > 0 ? `⏳ Cooldown (${cooldowns.guard}t)` : `-60% dmg (ready)`}
                                 </span>
                               </Button>
                             </div>
@@ -3034,7 +3031,7 @@ export default function DungeonPage() {
                                 }`}
                               >
                                 <span className="flex items-center gap-2 font-bold text-xs">
-                                  <span>🧪</span>
+                 <span></span>
                                   <span>Drink health potion (+50 HP)</span>
                                 </span>
                                 <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-black/50 border border-emerald-500/30 text-emerald-300">
@@ -3050,14 +3047,14 @@ export default function DungeonPage() {
                                 onClick={() => {
                                   if (!run || !run.currentEncounter || petStrikerUsed) return;
                                   const petName = selectedCreature?.type === 'Fire' ? 'Ember Drake' : selectedCreature?.type === 'Water' ? 'Sage Owl' : 'Spirit Sprite';
-                                  const petSkill = selectedCreature?.type === 'Fire' ? '🔥 Flame Breath (45 AOE Fire DMG)' : selectedCreature?.type === 'Water' ? '🦉 Arcane Gust (+35 Team Heal)' : '✨ Floral Blessing (+40 Defense Shield)';
+                 const petSkill = selectedCreature?.type === 'Fire' ? 'Flame Breath (45 AOE Fire DMG)' : selectedCreature?.type === 'Water' ? 'Arcane Gust (+35 Team Heal)' : 'Floral Blessing (+40 Defense Shield)';
                                   
                                   const petDmg = 45;
                                   const newMonsterHp = Math.max(0, (run.currentEncounter.hp || 0) - petDmg);
                                   setPetStrikerUsed(true);
 
                                   setBattleLog(prev => [
-                                    `🐾 Guardian Pet ${petName} summoned! Used ${petSkill} dealing ${petDmg} DMG!`,
+                  `Guardian Pet ${petName} summoned! Used ${petSkill} dealing ${petDmg} DMG!`,
                                     ...prev
                                   ]);
 
@@ -3078,7 +3075,7 @@ export default function DungeonPage() {
                                     : 'bg-gradient-to-r from-zinc-900 via-amber-950/40 to-zinc-900 border-amber-500/40 hover:border-amber-400 text-amber-200 active:scale-95'
                                 }`}
                               >
-                                🐾 Pet attack
+                Pet attack
                               </Button>
                             </div>
 
@@ -3089,7 +3086,7 @@ export default function DungeonPage() {
                                 variant="ghost"
                                 className="text-[11px] text-zinc-400 hover:text-amber-300 hover:bg-zinc-900/60 h-7 px-3 rounded-lg"
                               >
-                                🏃 Safe retreat (preserves daily entry attempt)
+                Safe retreat (preserves daily entry attempt)
                               </Button>
                             </div>
                           </div>
@@ -3109,15 +3106,15 @@ export default function DungeonPage() {
           {/* Room & Loot Stats */}
           <div className="flex items-center gap-4 text-zinc-300">
             <div className="flex items-center gap-1.5 font-bold">
-              <span className="text-amber-400">🛡️ Room:</span>
+              <span className="text-amber-400">Room:</span>
               <span className="font-mono text-white text-sm">{run.currentRoom}/{run.maxRooms}</span>
             </div>
             <div className="flex items-center gap-1.5 font-bold text-yellow-400">
-              <span>💰 Loot:</span>
+       <span>Loot:</span>
               <span className="font-mono text-white">{run.lootCollected.length} items</span>
             </div>
             <div className="flex items-center gap-1.5 font-bold text-zinc-400">
-              <span>⚔️ Entry:</span>
+       <span>Entry:</span>
               <span className="font-mono text-amber-400">{dailyCount}/3</span>
             </div>
           </div>
@@ -3152,7 +3149,7 @@ export default function DungeonPage() {
           </div>
         </div>
 
-        {/* 🏆 Boss Keep Dual-Loot Victory Showcase Dialog */}
+    {/* Boss Keep Dual-Loot Victory Showcase Dialog */}
         {renderBossDualDropModal()}
 
       </div>

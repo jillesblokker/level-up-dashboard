@@ -27,7 +27,11 @@ import {
   RUNE_COLLECTED_EVENT,
   syncRunesFromCloud,
 } from '@/lib/runes-service'
-import { CodexOfRunesTab } from '@/components/runes/codex-of-runes-tab'
+import dynamic from 'next/dynamic'
+const CodexOfRunesTab = dynamic(
+  () => import('@/components/runes/codex-of-runes-tab').then((m) => m.CodexOfRunesTab),
+  { ssr: false }
+)
 
 interface AchievementDefinition {
   id: string;

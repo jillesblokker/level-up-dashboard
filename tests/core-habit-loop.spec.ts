@@ -22,12 +22,12 @@ test.describe('Core habit-to-world smoke & regression checks', () => {
     expect(pageErrors).toEqual([]);
   });
 
-  test('Kingdom, Quests, and Market have zero horizontal overflow on iPhone viewport (390x844)', async ({ page }) => {
+  test('Core pages have zero horizontal overflow on iPhone viewport (390x844)', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
 
-    for (const route of ['/kingdom', '/quests', '/market']) {
+    for (const route of ['/kingdom', '/quests', '/market', '/realm', '/achievements']) {
       await page.goto(`${BASE_URL}${route}`, { waitUntil: 'domcontentloaded' });
-      await page.waitForTimeout(1000);
+      await page.waitForTimeout(900);
 
       const hasHorizontalOverflow = await page.evaluate(() => {
         return document.documentElement.scrollWidth > document.documentElement.clientWidth + 4;
@@ -44,7 +44,7 @@ test.describe('Core habit-to-world smoke & regression checks', () => {
 
     for (const route of ['/character', '/social', '/dungeon']) {
       await page.goto(`${BASE_URL}${route}`, { waitUntil: 'domcontentloaded' });
-      await page.waitForTimeout(1000);
+      await page.waitForTimeout(900);
     }
 
     expect(pageErrors).toEqual([]);

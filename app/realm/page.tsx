@@ -341,7 +341,7 @@ function RealmPageContent() {
         setShowRealmSummaryModal(true);
 
         toast({
-            title: "🪙 Realm Settlement Taxes Collected!",
+      title: "Realm Settlement Taxes Collected!",
             description: `Harvested +${totalGold.toLocaleString()} Gold & +${totalExp.toLocaleString()} XP across your cities, towns, abbeys, and settlements!`,
         });
     };
@@ -406,19 +406,19 @@ function RealmPageContent() {
 
             // Generate narrative logs based on progress
             const logSteps = activeExpedition.destination === 'weekly-abyss' ? [
-                { limit: 0.1, msg: `🌌 ${activeExpedition.scoutName} crossed the void threshold into the Realm Core.` },
-                { limit: 0.3, msg: `💎 Found a floating field of raw ether gems. Handled with protective runes.` },
-                { limit: 0.5, msg: `🌀 Bypassed a raging chaotic rift vortex safely.` },
-                { limit: 0.7, msg: `🏛️ Explored a grand celestial treasury sanctuary.` },
-                { limit: 0.9, msg: `🏺 Loaded the containment pack with deep-core crystal clusters.` },
-                { limit: 1.0, msg: `🏁 Expedition complete! Scout returned with legendary loot.` },
+        { limit: 0.1, msg: `${activeExpedition.scoutName} crossed the void threshold into the Realm Core.` },
+        { limit: 0.3, msg: `Found a floating field of raw ether gems. Handled with protective runes.` },
+        { limit: 0.5, msg: `Bypassed a raging chaotic rift vortex safely.` },
+        { limit: 0.7, msg: `Explored a grand celestial treasury sanctuary.` },
+        { limit: 0.9, msg: `Loaded the containment pack with deep-core crystal clusters.` },
+        { limit: 1.0, msg: `Expedition complete! Scout returned with legendary loot.` },
             ] : [
-                { limit: 0.1, msg: `⛺ ${activeExpedition.scoutName} packed gear and entered the wilderness.` },
-                { limit: 0.3, msg: `🪵 Encountered a fallen tree blocking the trail, cleared a path.` },
-                { limit: 0.5, msg: `🦊 Spotted a group of wild creatures. Scout stayed hidden and bypassed them.` },
-                { limit: 0.7, msg: `🏺 Found ruins from the ancient kingdom. Searched the rubble.` },
-                { limit: 0.9, msg: `📦 Located a buried chest! Scout is heading back with the goods.` },
-                { limit: 1.0, msg: `🏁 Expedition complete! Scout returned safely to the grand citadel.` },
+        { limit: 0.1, msg: `${activeExpedition.scoutName} packed gear and entered the wilderness.` },
+        { limit: 0.3, msg: `Encountered a fallen tree blocking the trail, cleared a path.` },
+        { limit: 0.5, msg: `Spotted a group of wild creatures. Scout stayed hidden and bypassed them.` },
+        { limit: 0.7, msg: `Found ruins from the ancient kingdom. Searched the rubble.` },
+        { limit: 0.9, msg: `Located a buried chest! Scout is heading back with the goods.` },
+        { limit: 1.0, msg: `Expedition complete! Scout returned safely to the grand citadel.` },
             ];
 
             const currentLogs = [logSteps[0]!.msg];
@@ -529,8 +529,8 @@ function RealmPageContent() {
                 endTime,
                 logs: [
                     destination === 'weekly-abyss'
-                        ? `🌌 ${scout.name} crossed the void threshold into the Realm Core.`
-                        : `⛺ ${scout.name} packed gear and entered the wilderness.`
+            ? `${scout.name} crossed the void threshold into the Realm Core.`
+            : `${scout.name} packed gear and entered the wilderness.`
                 ],
                 goldCost,
                 gemCost,
@@ -543,12 +543,12 @@ function RealmPageContent() {
             localStorage.setItem(`scout_expedition_${userId}`, JSON.stringify(newExpedition));
 
             toast({
-                title: "🗺️ Expedition Launched!",
+        title: "Expedition Launched!",
                 description: `${scout.name} has set off for the ${
                     destination === 'woods' ? 'Whispering Woods' : 
                     destination === 'caves' ? 'Shimmering Caves' : 
                     destination === 'ruins' ? 'Forgotten Ruins' : 'Realm Core Abyss'
-                }.${doubleRewards ? " 🍀 Good fortune follows them (Double Rewards active)!" : ""}`,
+        }.${doubleRewards ? " Good fortune follows them (Double Rewards active)!" : ""}`,
             });
         } catch (err) {
             console.error('Failed to launch expedition:', err);
@@ -591,7 +591,7 @@ function RealmPageContent() {
             });
 
             toast({
-                title: activeExpedition.doubleRewards ? "🎉 Scout Returned! 🍀 DOUBLE REWARDS!" : "🎉 Scout Returned!",
+        title: activeExpedition.doubleRewards ? "Scout Returned! DOUBLE REWARDS!" : "Scout Returned!",
                 description: `Expedition complete! Received +${finalGold} Gold, +${finalXp} XP, and resources: ${claimedItems.map(i => `${i.quantity}x ${i.name} ${i.emoji}`).join(', ')}.${activeExpedition.doubleRewards ? " (Double rewards applied!)" : ""}`,
                 className: "bg-zinc-900 border-amber-500/50 border text-white shadow-2xl"
             });
@@ -664,7 +664,7 @@ function RealmPageContent() {
             if (res.ok) {
                 const data = await res.json();
                 toast({
-                    title: "🍎 Animal Fed!",
+          title: "Animal Fed!",
                     description: data.message,
                 });
                 if (animalType === 'penguin') {
@@ -807,7 +807,7 @@ function RealmPageContent() {
             const shown = localStorage.getItem(key);
             if (!shown) {
                 toast({
-                    title: "🏴‍☠️ High Seas Unlocked!",
+          title: "‍High Seas Unlocked!",
                     description: "Level 25 Reached! You can now traverse Water tiles with your Pirate Ship!",
                     duration: 5000,
                     className: "bg-blue-900 border-2 border-amber-500 text-yellow-100 font-bold"
@@ -1214,7 +1214,7 @@ function RealmPageContent() {
             // Check for empty tile
             if (!targetTile || targetTile.type === 'empty') {
                 toast({
-                    title: "🌌 Uncharted Territory",
+          title: "Uncharted Territory",
                     description: "The void stretches before you! Place a tile to claim this mysterious land.",
                     variant: "destructive",
                 });
@@ -1299,7 +1299,7 @@ function RealmPageContent() {
 
         // Placement Achievements
         if (action === 'place') {
-            // 🏺 Random hidden tile discovery (25% chance on unexplored tile placement)
+      // Random hidden tile discovery (25% chance on unexplored tile placement)
             if (Math.random() < 0.25) {
                 const discoveries = [
                     { name: 'Ancient Dragon Skull', gold: 500, emoji: '🐉' },
@@ -1458,7 +1458,7 @@ function RealmPageContent() {
             }
 
             toast({
-                title: `📦 ${siegeEngine.name || siegeEngine.id} Stashed!`,
+        title: `${siegeEngine.name || siegeEngine.id} Stashed!`,
                 description: "Returned to your Siege Engine inventory."
             });
             return;
@@ -1484,7 +1484,7 @@ function RealmPageContent() {
 
             if (!res.ok) throw new Error('Failed to delete tile');
 
-            toast({ title: "💥 Devastated!", description: "The tile has been removed." });
+      toast({ title: "Devastated!", description: "The tile has been removed." });
 
             // Check destruction achievements
             checkAchievementProgress('destroy', originalTile.type);
@@ -1664,7 +1664,7 @@ function RealmPageContent() {
             // Check for empty tile
             if (!targetTile || targetTile.type === 'empty') {
                 toast({
-                    title: "🌌 Uncharted Territory",
+          title: "Uncharted Territory",
                     description: "The void stretches before you! Place a tile to claim this mysterious land.",
                     variant: "destructive",
                 });
@@ -2093,7 +2093,7 @@ function RealmPageContent() {
             }
 
             toast({
-                title: `📦 ${engineName} Stashed!`,
+        title: `${engineName} Stashed!`,
                 description: `Returned to your Siege Engine inventory.`,
             });
             return;
@@ -2129,7 +2129,7 @@ function RealmPageContent() {
             if (!res.ok) {
                 throw new Error('Failed to delete tile');
             }
-            toast({ title: "💥 Devastated!", description: "The tile has been removed." });
+      toast({ title: "Devastated!", description: "The tile has been removed." });
         } catch (err) {
             // Revert
             setGrid(prev => {
@@ -2262,7 +2262,7 @@ function RealmPageContent() {
                             onClick={handleCollectRealmTaxes}
                             className="btn-rpg-emerald shadow-lg shadow-emerald-950/50 animate-in fade-in zoom-in duration-300 font-serif font-bold text-sm px-5 py-2.5 flex items-center gap-1.5"
                         >
-                            <span>💰 Collect realm taxes ({realmSettlementTiles.length || 2})</span>
+              <span>Collect realm taxes ({realmSettlementTiles.length || 2})</span>
                             <CollectibleRune
                                 id="laguz_realm"
                                 runeId="laguz"
@@ -2578,7 +2578,7 @@ function RealmPageContent() {
                     <SheetContent side="right" className="w-full sm:w-[500px] bg-zinc-900/95 border-zinc-700 p-0 overflow-hidden flex flex-col z-[50]">
                         <SheetHeader className="px-6 py-4 border-b border-zinc-800 bg-zinc-900 text-left shrink-0">
                             <SheetTitle className="text-2xl font-medieval text-amber-500 flex items-center gap-2">
-                                <span className="text-3xl">🏰</span>
+                                <span className="text-3xl"></span>
                                 {TEXT_CONTENT.realm.inventory.title}
                             </SheetTitle>
                             <SheetDescription className="text-zinc-400">
@@ -2718,7 +2718,7 @@ function RealmPageContent() {
                                         <div className="flex-1 text-left">
                                             <h3 className="font-bold text-amber-400 text-sm font-serif">{activeExpedition.scoutName}</h3>
                                             <p className="text-zinc-500 text-[10px]  font-bold tracking-wider mt-0.5">
-                                                Exploring: {activeExpedition.destination === 'woods' ? '🌲 Whispering Woods' : activeExpedition.destination === 'caves' ? '🪨 Shimmering Caves' : '🏰 Forgotten Ruins'}
+                        Exploring: {activeExpedition.destination === 'woods' ? 'Whispering Woods' : activeExpedition.destination === 'caves' ? 'Shimmering Caves' : 'Forgotten Ruins'}
                                             </p>
                                         </div>
                                     </div>
@@ -2726,7 +2726,7 @@ function RealmPageContent() {
                                     {/* Timer and Progress */}
                                     <div className="space-y-2 bg-zinc-950 p-4 rounded-xl border border-zinc-800 text-center">
                                         {currentTime >= activeExpedition.endTime ? (
-                                            <div className="text-emerald-400 font-bold text-sm">✓ Expedition Complete! Scout has returned.</div>
+                                            <div className="text-emerald-400 font-bold text-sm">Expedition Complete! Scout has returned.</div>
                                         ) : (
                                             <div className="space-y-1.5">
                                                 <span className="text-[10px] text-zinc-500  font-bold tracking-wider">Time Remaining</span>
@@ -2771,12 +2771,10 @@ function RealmPageContent() {
                                             onClick={claimExpeditionRewards}
                                             className="w-full h-11 font-serif font-bold text-sm rounded-xl shadow-lg"
                                         >
-                                            Claim scout rewards 🎁
-                                        </Button>
+                      Claim scout rewards                                         </Button>
                                     ) : (
                                         <Button disabled className="w-full h-11 bg-zinc-800 text-zinc-500 font-serif font-bold text-sm rounded-xl border border-zinc-700">
-                                            Exploring... ⛺
-                                        </Button>
+                      Exploring...                                         </Button>
                                     )}
                                 </div>
                             ) : (
@@ -2951,7 +2949,7 @@ function RealmPageContent() {
 
                             <div className="flex flex-col items-center justify-center my-6 space-y-4">
                                 <div className="text-6xl filter drop-shadow-[0_0_15px_rgba(245,158,11,0.5)]">
-                                    {pyramidEvent.success ? "🔱" : "🔒"}
+                  {pyramidEvent.success ? "" : ""}
                                 </div>
                                 <div className="text-center">
                                     {pyramidEvent.success ? (
@@ -2989,7 +2987,7 @@ function RealmPageContent() {
                                                         ]);
                                                         localStorage.setItem('pyramid-last-claimed', today);
                                                         toast({
-                                                            title: "Devotion Awakened! ☀️",
+                              title: "Devotion Awakened! ",
                                                             description: "You received +50 Gold and +100 XP!",
                                                         });
                                                     } catch (err) {
@@ -3007,7 +3005,7 @@ function RealmPageContent() {
                                                     Claiming Blessing...
                                                 </span>
                                             ) : (
-                                                "Claim Solar Blessing ☀️"
+                        "Claim Solar Blessing "
                                             )}
                                         </Button>
                                     </>
@@ -3058,7 +3056,7 @@ function RealmPageContent() {
                                         <p className="text-lg font-bold text-amber-400 font-serif">&quot;{wellEvent.pact.habitName}&quot;</p>
                                         <p className="text-xs text-zinc-400 mt-2">
                                             {wellEvent.pact.completed ? (
-                                                <span className="text-green-400 font-bold">✨ Task completed! ✨</span>
+                                                <span className="text-green-400 font-bold">Task completed! </span>
                                             ) : (
                                                 <span>Status: Incomplete in quest log</span>
                                             )}
@@ -3093,7 +3091,7 @@ function RealmPageContent() {
                                                     
                                                     localStorage.removeItem('well-focus-pact');
                                                     toast({
-                                                        title: "Focus pact fulfilled! 📦",
+                            title: "Focus pact fulfilled! ",
                                                         description: `You obtained 30 Gold, ${rand1?.quantity}x ${rand1?.name}, and ${rand2?.quantity}x ${rand2?.name}!`,
                                                     });
                                                 } catch (err) {
@@ -3110,7 +3108,7 @@ function RealmPageContent() {
                                                     Opening chest...
                                                 </span>
                                             ) : (
-                                                "Open focus chest 🎁"
+                        "Open focus chest "
                                             )}
                                         </Button>
                                     ) : (
@@ -3211,7 +3209,7 @@ function RealmPageContent() {
                                                                                 completed: false
                                                                             }));
                                                                             toast({
-                                                                                title: "Pact sealed 📜",
+                                        title: "Pact sealed ",
                                                                                 description: `You have sworn a pact of focus on "${habit.name || habit.title}"!`,
                                                                             });
                                                                             setWellEvent(null);
@@ -3270,8 +3268,7 @@ function RealmPageContent() {
 
                             <div className="flex flex-col items-center justify-center my-6 space-y-4">
                                 <div className="text-6xl filter drop-shadow-[0_0_15px_rgba(239,68,68,0.4)]">
-                                    🦁🚪🦁
-                                </div>
+                                                  </div>
                                 <div className="text-center space-y-2">
                                     <p className="text-red-400 font-bold text-lg font-serif">Passage Blocked!</p>
                                     <p className="text-sm text-zinc-400 max-w-[280px] mx-auto leading-relaxed">
@@ -3317,7 +3314,7 @@ function RealmPageContent() {
                                         <p className="text-sm font-medium text-white">{canopyEvent.pact.title}</p>
                                         <p className="text-xs text-zinc-400 mt-2">
                                             {canopyEvent.pact.completed ? (
-                                                <span className="text-green-400 font-bold">✨ TASK COMPLETED! ✨</span>
+                                                <span className="text-green-400 font-bold">TASK COMPLETED! </span>
                                             ) : (
                                                 <span>Status: Incomplete in Quest Log</span>
                                             )}
@@ -3339,7 +3336,7 @@ function RealmPageContent() {
                                                     }
                                                     localStorage.removeItem('canopy-focus-pact');
                                                     toast({
-                                                        title: "Focus Pact Fulfilled! 🌿",
+                            title: "Focus Pact Fulfilled! ",
                                                         description: "You obtained +2x Fey Herbs and +40 XP!",
                                                     });
                                                 } catch (err) {
@@ -3356,7 +3353,7 @@ function RealmPageContent() {
                                                     Gathering Herbs...
                                                 </span>
                                             ) : (
-                                                "Gather Fey Herbs 🌿"
+                        "Gather Fey Herbs "
                                             )}
                                         </Button>
                                     ) : (
@@ -3407,7 +3404,7 @@ function RealmPageContent() {
                                                         };
                                                         localStorage.setItem('canopy-focus-pact', JSON.stringify(pact));
                                                         toast({
-                                                            title: "Pledge Sealed! 🌿",
+                              title: "Pledge Sealed! ",
                                                             description: `You have pledged to complete: "${q.title}"`,
                                                         });
                                                     } finally {
@@ -3481,7 +3478,7 @@ function RealmPageContent() {
                                                     }
                                                     localStorage.setItem('obelisk-last-claimed', today);
                                                     toast({
-                                                        title: "Glacial blessing obtained! ❄️",
+                            title: "Glacial blessing obtained! ",
                                                         description: "You received +1 Glacial Shard and +25 Gold!",
                                                     });
                                                 } catch (err) {
@@ -3499,7 +3496,7 @@ function RealmPageContent() {
                                                 Absorbing shard...
                                             </span>
                                         ) : (
-                                            "Claim glacial touch ❄️"
+                      "Claim glacial touch "
                                         )}
                                     </Button>
                                     <Button
@@ -3510,7 +3507,7 @@ function RealmPageContent() {
                                         }}
                                     >
                                         <span>Help Penguino escape</span>
-                                        <span className="text-base">🐧</span>
+                                        <span className="text-base"></span>
                                     </Button>
                                     <Button
                                         className="w-full bg-zinc-900 border border-zinc-800 text-zinc-300 py-2 rounded-xl text-xs"
@@ -3550,7 +3547,7 @@ function RealmPageContent() {
                                                     ]);
                                                 }
                                                 toast({
-                                                    title: "Streak freeze activated! ❄️",
+                          title: "Streak freeze activated! ",
                                                     description: "Deducted 50 Gold. A Streak Scroll has been added to your bag!",
                                                 });
                                             } catch (err) {
@@ -3567,7 +3564,7 @@ function RealmPageContent() {
                                                 Sealing pact...
                                             </span>
                                         ) : (
-                                            "Activate streak freeze (50g) ❄️"
+                      "Activate streak freeze (50g) "
                                         )}
                                     </Button>
                                     <Button
@@ -3578,7 +3575,7 @@ function RealmPageContent() {
                                         }}
                                     >
                                         <span>Help Penguino escape</span>
-                                        <span className="text-base">🐧</span>
+                                        <span className="text-base"></span>
                                     </Button>
                                     <Button
                                         className="w-full bg-zinc-900 border border-zinc-800 text-zinc-300 py-2.5 rounded-xl text-xs mt-1"
@@ -3609,7 +3606,7 @@ function RealmPageContent() {
 
                             {fairyRingEvent.rolled ? (
                                 <div className="space-y-4 mt-4 text-center">
-                                    <div className="text-5xl animate-bounce">🧚‍♂️🎲</div>
+                                    <div className="text-5xl animate-bounce">‍</div>
                                     <p className="text-lg font-serif font-bold text-amber-400">Roll Result: {fairyRingEvent.rollResult}</p>
                                     <p className="text-sm text-zinc-300 leading-relaxed pr-2 pl-2">
                                         {fairyRingEvent.rewardMessage}
@@ -3628,7 +3625,7 @@ function RealmPageContent() {
                                     </p>
                                     <div className="grid grid-cols-2 gap-3 mt-4">
                                         <div className="flex flex-col items-center bg-zinc-900 p-3 rounded-xl border border-zinc-800 space-y-2">
-                                            <span className="text-3xl">🎲</span>
+                                            <span className="text-3xl"></span>
                                             <span className="text-xs font-bold text-zinc-200">Pixie Dance</span>
                                             <p className="text-[10px] text-zinc-500 text-center">Roll the die: win Pixie Dust or risk gold loss.</p>
                                             <Button
@@ -3651,20 +3648,20 @@ function RealmPageContent() {
                                                         let msg = "";
                                                         if (roll <= 2) {
                                                             await gainGold(-15, 'fairy-ring-event');
-                                                            msg = "The pixies tickled you and stole 15 Gold! 🧚‍♂️";
+                              msg = "The pixies tickled you and stole 15 Gold! ‍";
                                                         } else if (roll <= 4) {
                                                             await Promise.all([
                                                                 gainGold(-10, 'fairy-ring-event'),
                                                                 addToInventory(userId, { id: 'material-wood', name: 'Elder Wood', quantity: 3, emoji: '🪵', type: 'material', category: 'material', rarity: 'common' })
                                                             ]);
-                                                            msg = "The pixies traded your 10 Gold for 3x Elder Wood! 🪵";
+                              msg = "The pixies traded your 10 Gold for 3x Elder Wood! ";
                                                         } else {
                                                             await Promise.all([
                                                                 addToInventory(userId, { id: 'material-crystal', name: 'Pixie Dust', quantity: 1, emoji: '✨', type: 'material', category: 'material', rarity: 'rare' }),
                                                                 gainGold(50, 'fairy-ring-event'),
                                                                 gainExperience(50, 'fairy-ring-event')
                                                             ]);
-                                                            msg = "The pixies blessed you! You received Pixie Dust, 50 Gold, and 50 XP! ✨";
+                              msg = "The pixies blessed you! You received Pixie Dust, 50 Gold, and 50 XP! ";
                                                         }
                                                         localStorage.setItem('fairy-last-played', today);
                                                         setFairyRingEvent({
@@ -3685,7 +3682,7 @@ function RealmPageContent() {
                                         </div>
 
                                         <div className="flex flex-col items-center bg-zinc-900 p-3 rounded-xl border border-zinc-800 space-y-2">
-                                            <span className="text-3xl">🪙</span>
+                                            <span className="text-3xl"></span>
                                             <span className="text-xs font-bold text-zinc-200">Gold Offering</span>
                                             <p className="text-[10px] text-zinc-500 text-center">Drop 10 Gold for a guaranteed random material.</p>
                                             <Button
@@ -3714,7 +3711,7 @@ function RealmPageContent() {
                                                             addToInventory(userId, selectedMat)
                                                         ]);
                                                         toast({
-                                                            title: "Offering Left 🪙",
+                              title: "Offering Left ",
                                                             description: `You left 10 Gold. The ring glowed and rewarded you with ${selectedMat.quantity}x ${selectedMat.name}!`,
                                                         });
                                                     } catch (err) {
@@ -3746,7 +3743,7 @@ function RealmPageContent() {
                     isOpen={showRealmSummaryModal}
                     onClose={() => setShowRealmSummaryModal(false)}
                     rewards={realmSummaryRewards}
-                    title="Realm Tax Receipt 📜"
+          title="Realm Tax Receipt "
                     description="Taxes and resources harvested from cities, towns, abbeys, and settlements across your sandbox realm."
                 />
 
@@ -3765,8 +3762,7 @@ function RealmPageContent() {
                                 className="text-zinc-400 hover:text-zinc-200 text-xs px-1"
                                 aria-label="Cancel selection"
                             >
-                                ✕
-                            </button>
+                                            </button>
                         </div>
 
                         {/* Directional Nudge D-Pad */}
@@ -3792,8 +3788,7 @@ function RealmPageContent() {
                                 ◀
                             </Button>
                             <div className="w-8 h-8 rounded-lg bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-[10px] text-amber-400 font-mono">
-                                📍
-                            </div>
+                                            </div>
                             <Button
                                 variant="outline"
                                 size="sm"
@@ -3852,10 +3847,10 @@ function ExpeditionLauncher({
     const selectedScout = citizens.find(c => c.id === selectedScoutId) || null;
 
     const destinations = [
-        { id: 'woods', name: '🌲 Whispering Woods', duration: '1 Minute', cost: 10, gemCost: 0, reward: 'Wood Logs 🪵', desc: 'A quick patrol through nearby woods to gather basic timber.' },
-        { id: 'caves', name: '🪨 Shimmering Caves', duration: '4 Hours', cost: 25, gemCost: 0, reward: 'Stone & Steel 🪨', desc: 'Delve into abandoned mines to excavate stone and steel ore.' },
-        { id: 'ruins', name: '🏰 Forgotten Ruins', duration: '8 Hours', cost: 50, gemCost: 0, reward: 'Crystals & Steel 🔮', desc: 'Search ancient royal ruins for crystals and advanced crafting materials.' },
-        { id: 'weekly-abyss', name: '🌌 Realm Core Abyss', duration: '7 Days', cost: 0, gemCost: 5, reward: 'Void Crystals 🔮', desc: 'Weekly deep-core search. Chance for massive loot. 15% Double Reward chance!' }
+    { id: 'woods', name: 'Whispering Woods', duration: '1 Minute', cost: 10, gemCost: 0, reward: 'Wood Logs ', desc: 'A quick patrol through nearby woods to gather basic timber.' },
+    { id: 'caves', name: 'Shimmering Caves', duration: '4 Hours', cost: 25, gemCost: 0, reward: 'Stone & Steel ', desc: 'Delve into abandoned mines to excavate stone and steel ore.' },
+    { id: 'ruins', name: 'Forgotten Ruins', duration: '8 Hours', cost: 50, gemCost: 0, reward: 'Crystals & Steel ', desc: 'Search ancient royal ruins for crystals and advanced crafting materials.' },
+    { id: 'weekly-abyss', name: 'Realm Core Abyss', duration: '7 Days', cost: 0, gemCost: 5, reward: 'Void Crystals ', desc: 'Weekly deep-core search. Chance for massive loot. 15% Double Reward chance!' }
     ] as const;
 
     const activeDest = destinations.find(d => d.id === selectedDestination)!;
@@ -3932,9 +3927,9 @@ function ExpeditionLauncher({
                                     <span className="text-[10px] text-zinc-400 block font-normal leading-normal">{dest.desc}</span>
                                 </div>
                                 <div className="text-right flex flex-col items-end gap-0.5 shrink-0">
-                                    <span className="text-[10px] font-mono text-zinc-400">🕒 {dest.duration}</span>
+                                    <span className="text-[10px] font-mono text-zinc-400">{dest.duration}</span>
                                     <span className="text-[10px] font-mono text-amber-500">
-                                        {dest.id === 'weekly-abyss' ? `💎 ${dest.gemCost} Gems` : `💰 ${dest.cost} Gold`}
+                    {dest.id === 'weekly-abyss' ? `${dest.gemCost} Gems` : `${dest.cost} Gold`}
                                     </span>
                                 </div>
                             </button>
@@ -3953,7 +3948,7 @@ function ExpeditionLauncher({
                     ? "Select a scout" 
                     : !hasEnoughCurrency
                     ? (activeDest.id === 'weekly-abyss' ? "Insufficient gems" : "Insufficient gold")
-                    : `Launch scout (${activeDest.id === 'weekly-abyss' ? `${activeDest.gemCost} gems` : `${activeDest.cost} gold`}) 🗺️`
+          : `Launch scout (${activeDest.id === 'weekly-abyss' ? `${activeDest.gemCost} gems` : `${activeDest.cost} gold`}) `
                 }
             </Button>
         </div>
