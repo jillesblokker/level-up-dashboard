@@ -1107,13 +1107,13 @@ export function DailyHubClient() {
                                     <CardContent className="p-5 space-y-4 flex flex-col flex-1">
                                         {/* Alchemical station banner */}
                                         <div className="relative overflow-hidden rounded-xl border border-amber-900/30 bg-gradient-to-r from-amber-950/30 via-zinc-900/60 to-zinc-950 p-3.5 flex items-center gap-3.5 shadow-sm">
-                                            <div className="relative w-11 h-11 rounded-xl bg-zinc-950 border border-amber-500/30 flex items-center justify-center shrink-0 overflow-hidden p-1">
+                                            <div className="relative w-12 h-12 rounded-xl bg-zinc-950 border border-amber-500/35 shrink-0 overflow-hidden shadow-md">
                                                 <NextImage
                                                     src="/images/items/artifact/potion/artifact-potion.webp"
                                                     alt="Apothecary station"
                                                     fill
-                                                    sizes="44px"
-                                                    className="object-contain p-1"
+                                                    sizes="48px"
+                                                    className="object-cover object-center"
                                                 />
                                             </div>
                                             <div className="min-w-0 flex-1">
@@ -1145,13 +1145,13 @@ export function DailyHubClient() {
                                                         <div key={perk.id || index} className="p-2.5 bg-zinc-900/90 rounded-xl border border-amber-500/30 flex flex-col gap-2 shadow-sm">
                                                             <div className="flex items-center justify-between gap-2">
                                                                 <div className="flex items-center gap-2.5 min-w-0">
-                                                                    <div className="relative w-8 h-8 rounded-lg bg-zinc-950 border border-amber-500/25 shrink-0 overflow-hidden">
+                                                                    <div className="relative w-9 h-9 rounded-lg bg-zinc-950 border border-amber-500/30 shrink-0 overflow-hidden">
                                                                         <NextImage
                                                                             src={getPotionImageForPerk(perk.perk_name)}
                                                                             alt={perk.perk_name || "Active elixir"}
                                                                             fill
-                                                                            sizes="32px"
-                                                                            className="object-contain p-1"
+                                                                            sizes="36px"
+                                                                            className="object-cover object-center"
                                                                         />
                                                                     </div>
                                                                     <div className="min-w-0">
@@ -1182,38 +1182,39 @@ export function DailyHubClient() {
                                                 <span className="text-[10px] text-zinc-500 font-mono">Tap to activate</span>
                                             </div>
 
-                                            <div className="grid grid-cols-1 min-[420px]:grid-cols-2 gap-3 flex-1 auto-rows-fr">
+                                            <div className="grid grid-cols-1 min-[420px]:grid-cols-2 gap-3.5 flex-1 auto-rows-fr">
                                                 {POSSIBLE_BUFFS.map(buff => (
                                                     <div
                                                         key={buff.id}
                                                         className={cn(
-                                                            "p-3.5 rounded-xl border flex flex-col justify-between gap-3 h-full transition-all shadow-sm group",
+                                                            "p-2.5 sm:p-3 rounded-xl border flex flex-col justify-between gap-3 h-full transition-all shadow-sm group",
                                                             buff.theme.bg,
                                                             buff.theme.border
                                                         )}
                                                     >
                                                         <div className="space-y-2.5">
                                                             <div className={cn(
-                                                                "relative h-20 w-full rounded-lg border flex items-center justify-center overflow-hidden",
+                                                                "relative w-full aspect-[4/3] rounded-lg border overflow-hidden",
                                                                 buff.theme.previewBg
                                                             )}>
                                                                 <NextImage
                                                                     src={buff.image}
                                                                     alt={buff.name}
                                                                     fill
-                                                                    sizes="(max-width: 640px) 160px, 140px"
-                                                                    className="object-contain p-2 transition-transform duration-300 group-hover:scale-105"
+                                                                    sizes="(max-width: 640px) 280px, 220px"
+                                                                    className="object-cover object-center transition-transform duration-300 group-hover:scale-105"
                                                                 />
+                                                                <div className="absolute inset-x-0 bottom-0 h-8 bg-gradient-to-t from-black/60 to-transparent pointer-events-none" />
                                                                 <span className={cn(
-                                                                    "absolute top-1.5 right-1.5 text-[10px] font-mono px-1.5 py-0.5 rounded-md border",
+                                                                    "absolute top-2 right-2 text-[10px] font-mono font-bold px-2 py-0.5 rounded-md border backdrop-blur-sm shadow-sm",
                                                                     buff.theme.badge
                                                                 )}>
                                                                     {buff.durationHours}h
                                                                 </span>
                                                             </div>
-                                                            <div>
-                                                                <h5 className="font-bold text-xs text-white font-serif normal-case leading-snug">{buff.name}</h5>
-                                                                <p className="text-[11px] text-zinc-300 font-sans leading-snug mt-0.5">
+                                                            <div className="px-0.5 text-center">
+                                                                <h5 className="font-bold text-sm text-white font-serif normal-case leading-snug">{buff.name}</h5>
+                                                                <p className="text-xs text-zinc-400 font-sans leading-snug mt-0.5">
                                                                     {buff.effect}
                                                                 </p>
                                                             </div>
@@ -1641,55 +1642,60 @@ function DailyChestStatusWidget() {
                     : "bg-gradient-to-br from-amber-950/20 via-zinc-950 to-zinc-950 border border-amber-900/35 shadow-xl"
             )}
         >
-            {/* Top row: Title + subtitle on left, painted chest artwork on right */}
-            <div className="flex items-start justify-between gap-4">
-                <div className="space-y-1.5 min-w-0">
-                    <div className="flex flex-wrap items-center gap-2">
-                        <h4 className="font-bold text-base text-amber-300 font-serif leading-tight">
-                            Daily chest
-                        </h4>
-                        <span
-                            className={cn(
-                                "inline-flex items-center gap-1 text-[10px] font-mono font-bold px-2 py-0.5 rounded-full border",
-                                isReady
-                                    ? "bg-amber-500/15 border-amber-500/40 text-amber-300"
-                                    : "bg-emerald-950/60 border-emerald-500/30 text-emerald-300"
-                            )}
-                        >
-                            {isReady ? (
-                                <>
-                                    <Sparkles className="w-3 h-3" />
-                                    <span>Ready to claim</span>
-                                </>
-                            ) : (
-                                <>
-                                    <CheckCircle2 className="w-3 h-3" />
-                                    <span>Opened today</span>
-                                </>
-                            )}
-                        </span>
-                    </div>
-                    <p className="text-xs text-zinc-400 font-sans leading-relaxed max-w-sm">
+            {/* Top-left header & subtitle */}
+            <div className="flex items-start justify-between gap-3">
+                <div className="space-y-1 min-w-0">
+                    <h4 className="font-bold text-base text-amber-300 font-serif leading-tight">
+                        Daily chest
+                    </h4>
+                    <p className="text-xs text-zinc-400 font-sans leading-relaxed">
                         {isReady
                             ? "Claim your free daily pack of creature cards and essences."
-                            : `Your next chest arrives at midnight (${timeUntilReset}).`}
+                            : `Opened today · Next chest arrives in ${timeUntilReset}.`}
                     </p>
                 </div>
+                <span
+                    className={cn(
+                        "inline-flex items-center gap-1 text-[10px] font-mono font-bold px-2.5 py-1 rounded-full border shrink-0",
+                        isReady
+                            ? "bg-amber-500/15 border-amber-500/40 text-amber-300"
+                            : "bg-emerald-950/60 border-emerald-500/30 text-emerald-300"
+                    )}
+                >
+                    {isReady ? (
+                        <>
+                            <Sparkles className="w-3 h-3" />
+                            <span>Ready</span>
+                        </>
+                    ) : (
+                        <>
+                            <CheckCircle2 className="w-3 h-3" />
+                            <span>Claimed</span>
+                        </>
+                    )}
+                </span>
+            </div>
 
+            {/* Centered hero chest showcase filling vertical space with clean margin */}
+            <div className="flex-1 flex items-center justify-center py-2 relative min-h-[150px] sm:min-h-[176px]">
                 <div
                     className={cn(
-                        "relative w-20 h-20 sm:w-24 sm:h-24 rounded-xl border flex items-center justify-center shrink-0 overflow-hidden",
-                        isReady
-                            ? "bg-amber-950/35 border-amber-500/35"
-                            : "bg-zinc-900/70 border-amber-900/30 opacity-80"
+                        "absolute w-40 h-40 rounded-full blur-3xl pointer-events-none",
+                        isReady ? "bg-amber-500/15" : "bg-amber-500/5"
+                    )}
+                />
+                <div
+                    className={cn(
+                        "relative w-36 h-36 sm:w-44 sm:h-44 transition-transform duration-300",
+                        isReady ? "hover:scale-105" : "opacity-80"
                     )}
                 >
                     <NextImage
                         src="/images/items/artifacts/royal-pot-chest.webp"
                         alt="Daily treasure chest"
                         fill
-                        sizes="96px"
-                        className="object-contain p-2"
+                        sizes="(max-width: 640px) 144px, 176px"
+                        className="object-contain drop-shadow-[0_14px_24px_rgba(0,0,0,0.7)]"
                     />
                 </div>
             </div>
