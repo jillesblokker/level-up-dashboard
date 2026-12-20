@@ -3,7 +3,7 @@
 import { useEffect, useState, useMemo } from 'react'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Progress } from '@/components/ui/progress'
-import { Target, CheckCircle2 } from 'lucide-react'
+import { Target, CheckCircle2, Clock } from 'lucide-react'
 import { WeeklyChallenge, getWeeklyChallenges, getCurrentWeekNumber, calculateChallengeProgress } from '@/lib/weekly-challenges'
 // No import needed for Quest
 import { useAuth, useUser } from '@clerk/nextjs'
@@ -25,15 +25,16 @@ export function WeeklyChallengesCard({ quests, weeklyGoldEarned }: WeeklyChallen
   if (!user?.id || challenges.length === 0) return null
 
   return (
-    <Card className="bg-zinc-950 border-orange-900/40 overflow-hidden h-full flex flex-col">
-      <CardHeader className="pb-3 border-b border-orange-900/20 bg-orange-950/10">
-        <div className="flex justify-between items-center">
-          <CardTitle className="text-lg font-bold text-orange-500 font-medieval flex items-center gap-2">
-            <Target className="w-5 h-5" />
-            Weekly mini-challenges
+    <Card className="rounded-2xl bg-zinc-950/95 border-amber-900/35 shadow-xl overflow-hidden h-full flex flex-col">
+      <CardHeader className="pb-3 pt-5 px-5 border-b border-amber-900/20">
+        <div className="flex justify-between items-center gap-2">
+          <CardTitle className="text-base font-bold text-amber-300 font-serif flex items-center gap-2">
+            <Target className="w-4 h-4 text-amber-400 shrink-0" />
+            <span>Weekly mini-challenges</span>
           </CardTitle>
-          <span className="text-xs text-orange-200/70 tracking-wider font-mono font-bold flex items-center gap-1">
-            ⏱️ {(() => {
+          <span className="text-xs text-amber-200/75 tracking-wide font-mono font-bold flex items-center gap-1.5 shrink-0">
+            <Clock className="w-3.5 h-3.5 text-amber-400" />
+            {(() => {
               const now = new Date();
               const day = now.getDay();
               const daysUntilMonday = ((8 - day) % 7) || 7;
@@ -46,7 +47,7 @@ export function WeeklyChallengesCard({ quests, weeklyGoldEarned }: WeeklyChallen
           </span>
         </div>
       </CardHeader>
-      <CardContent className="p-4 md:p-5 flex-1 flex flex-col gap-3.5 justify-between">
+      <CardContent className="p-5 flex-1 flex flex-col gap-3.5 justify-between">
         {challenges.map(challenge => {
           const progress = calculateChallengeProgress(challenge, quests, weeklyGoldEarned)
           const pct = Math.min((progress / challenge.targetCount) * 100, 100)
@@ -58,19 +59,19 @@ export function WeeklyChallengesCard({ quests, weeklyGoldEarned }: WeeklyChallen
               className={`flex-1 rounded-xl p-4 flex flex-col justify-between relative overflow-hidden transition-all duration-200 border ${
                 isDone
                   ? 'bg-emerald-950/20 border-emerald-500/30'
-                  : 'bg-zinc-900/60 border-orange-900/25 hover:border-orange-500/40 hover:bg-orange-950/15'
+                  : 'bg-zinc-900/60 border-amber-900/25 hover:border-amber-500/40 hover:bg-amber-950/15'
               }`}
             >
               <div className="relative z-10">
                 <div className="flex justify-between items-start gap-2 mb-1.5">
-                  <h4 className="font-bold text-orange-100 text-sm">{challenge.title}</h4>
+                  <h4 className="font-bold text-amber-100 text-sm">{challenge.title}</h4>
                   {isDone ? (
                     <span className="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-400 bg-emerald-950/60 border border-emerald-500/30 px-2 py-0.5 rounded-full">
                       <CheckCircle2 className="w-3 h-3 text-emerald-400" />
                       Completed
                     </span>
                   ) : (
-                    <span className="text-[10px] text-orange-400 font-mono font-bold bg-orange-500/10 px-2 py-0.5 rounded-full border border-orange-500/20 shrink-0">
+                    <span className="text-[10px] text-amber-300 font-mono font-bold bg-amber-500/10 px-2 py-0.5 rounded-full border border-amber-500/25 shrink-0">
                       {progress} / {challenge.targetCount}
                     </span>
                   )}

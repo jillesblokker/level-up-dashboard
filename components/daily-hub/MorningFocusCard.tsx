@@ -132,11 +132,11 @@ export function MorningFocusCard({
         : "Hearth lit · Sweet-spot momentum active";
 
   return (
-    <div className="lg:col-span-5 flex flex-col gap-3.5 rounded-2xl bg-gradient-to-b from-zinc-950 via-zinc-950/95 to-amber-950/20 border border-amber-900/40 p-5 shadow-2xl relative overflow-hidden">
+    <div className="lg:col-span-5 flex flex-col gap-3.5 rounded-2xl bg-gradient-to-b from-zinc-950 via-zinc-950/95 to-amber-950/20 border border-amber-900/35 p-5 shadow-xl relative overflow-hidden">
       <div className="absolute top-0 right-0 w-48 h-48 bg-amber-500/5 rounded-full blur-3xl pointer-events-none" />
 
       {/* Top banner: Streak badge */}
-      <div className="flex items-center justify-between gap-3 mb-1 relative z-10">
+      <div className="flex items-center justify-between gap-3 relative z-10">
         <div className="flex items-center gap-2.5">
           <div className="w-8 h-8 rounded-xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center shrink-0">
             <Flame className="w-4 h-4 text-orange-400" />
@@ -189,7 +189,7 @@ export function MorningFocusCard({
 
       {/* Streak warning if at risk */}
       {isAtRisk && (
-        <div className="mb-4 border border-red-500/30 bg-red-950/30 rounded-xl p-3 flex items-center justify-between gap-3 relative z-10">
+        <div className="border border-red-500/30 bg-red-950/30 rounded-xl p-3 flex items-center justify-between gap-3 relative z-10">
           <div className="flex items-center gap-2.5">
             <div className="w-8 h-8 rounded-lg bg-red-500/15 border border-red-500/30 flex items-center justify-center shrink-0">
               <AlertTriangle className="w-4 h-4 text-red-400" />
@@ -214,7 +214,7 @@ export function MorningFocusCard({
 
       {/* Active partner creature */}
       {!activePartner ? (
-        <div className="p-4 rounded-xl bg-zinc-900/60 border border-amber-900/30 flex items-center gap-3 relative z-10 my-2">
+        <div className="p-4 rounded-xl bg-zinc-900/60 border border-amber-900/30 flex items-center gap-3 relative z-10">
           <div className="w-12 h-12 rounded-full bg-zinc-950 border border-amber-500/30 flex items-center justify-center shrink-0">
             <Sparkles className="w-5 h-5 text-amber-300" />
           </div>
@@ -234,7 +234,7 @@ export function MorningFocusCard({
         const glowClass = ELEMENT_GLOW_CLASSES[activePartner.type] || "border-amber-700/50 shadow-md";
 
         return (
-          <div className={`p-3.5 rounded-xl bg-zinc-950/90 border flex flex-col gap-3 my-2 relative z-10 transition-all ${glowClass}`}>
+          <div className={`p-3.5 rounded-xl bg-zinc-950/90 border flex flex-col gap-3 relative z-10 transition-all ${glowClass}`}>
             <div className="flex items-center gap-3">
               <div className="relative w-12 h-12 rounded-full overflow-hidden border-2 border-amber-500/50 bg-black shrink-0">
                 <NextImage src={`/images/creatures/${activePartner.filename}`} alt={activePartner.name} fill className="object-contain p-1" />
@@ -280,7 +280,7 @@ export function MorningFocusCard({
       })()}
 
       {/* Morning focus target progress */}
-      <div className="mt-2 space-y-2 relative z-10">
+      <div className="mt-auto space-y-2.5 relative z-10">
         <div className="rounded-xl border border-amber-500/30 bg-zinc-900/80 p-3 flex flex-col gap-2.5">
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2">

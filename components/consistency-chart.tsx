@@ -56,12 +56,12 @@ export function ConsistencyChart() {
 
   if (!isMounted) {
     return (
-      <Card className="border-amber-900/30 bg-zinc-950 overflow-hidden shadow-[0_0_15px_rgba(245,158,11,0.05)]">
-        <CardHeader className="pb-2">
-          <CardTitle className="text-lg font-bold text-amber-500 font-medieval tracking-wide">7-Day Consistency</CardTitle>
+      <Card className="rounded-2xl border-amber-900/35 bg-zinc-950/95 overflow-hidden shadow-xl">
+        <CardHeader className="pb-2 pt-5 px-5 border-b border-amber-900/20">
+          <CardTitle className="text-base font-bold text-amber-300 font-serif">7-day consistency</CardTitle>
         </CardHeader>
-        <CardContent>
-          <div className="h-[200px] w-full mt-4 flex items-center justify-center text-zinc-600">
+        <CardContent className="p-5">
+          <div className="h-[200px] w-full flex items-center justify-center text-zinc-600 text-xs">
             Loading...
           </div>
         </CardContent>
@@ -70,12 +70,12 @@ export function ConsistencyChart() {
   }
 
   return (
-    <Card className="border-amber-900/30 bg-zinc-950 overflow-hidden shadow-[0_0_15px_rgba(245,158,11,0.05)]">
-      <CardHeader className="pb-2">
-        <CardTitle className="text-lg font-bold text-amber-500 font-medieval tracking-wide">7-Day Consistency</CardTitle>
+    <Card className="rounded-2xl border-amber-900/35 bg-zinc-950/95 overflow-hidden shadow-xl">
+      <CardHeader className="pb-2 pt-5 px-5 border-b border-amber-900/20">
+        <CardTitle className="text-base font-bold text-amber-300 font-serif">7-day consistency</CardTitle>
       </CardHeader>
-      <CardContent>
-        <div className="h-[200px] w-full mt-4" style={{ minHeight: '200px' }}>
+      <CardContent className="p-5">
+        <div className="h-[200px] w-full" style={{ minHeight: '200px' }}>
           <ResponsiveContainer width="99%" height="100%">
             <LineChart data={data} margin={{ top: 5, right: 10, left: -20, bottom: 0 }}>
               <CartesianGrid strokeDasharray="3 3" stroke="#3f3f46" vertical={false} />

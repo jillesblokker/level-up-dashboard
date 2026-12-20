@@ -5,7 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
-import { Clock, Castle, Compass, Flame, Sparkles, CheckCircle2, ChevronRight, Zap } from "lucide-react";
+import { Clock, Castle, Compass, Flame, Sparkles, CheckCircle2, ChevronRight, Zap, Swords, Coins, Anchor } from "lucide-react";
 import Link from 'next/link';
 import Image from 'next/image';
 
@@ -13,7 +13,7 @@ interface ActiveTimerItem {
   id: string;
   name: string;
   category: 'kingdom' | 'expedition' | 'buff' | 'pet' | 'activity' | 'tax-producer';
-  icon: string;
+  iconKey: 'dungeon' | 'labyrinth' | 'fortune' | 'zen' | 'tax' | 'expedition';
   endTime: number;
   location: string;
   linkHref: string;
@@ -40,11 +40,11 @@ export function ActiveTimersLedger() {
             if (t.endTime && t.endTime > Date.now()) {
               items.push({
                 id: `kingdom-${t.x}-${t.y}`,
-                name: (t.tileId || 'Property').replace(/-/g, ' ').replace(/\b\w/g, (c: string) => c.toUpperCase()),
+                name: (t.tileId || 'Property').replace(/-/g, ' ').replace(/^\w/, (c: string) => c.toUpperCase()),
                 category: isMinigame ? 'activity' : 'tax-producer',
-                icon: isMinigame ? (rawName.includes('dungeon') ? '⚔️' : rawName.includes('labyrinth') ? '🧩' : rawName.includes('fortune') ? '🔮' : '🧘') : '🪙',
+                iconKey: isMinigame ? (rawName.includes('dungeon') ? 'dungeon' : rawName.includes('labyrinth') ? 'labyrinth' : rawName.includes('fortune') ? 'fortune' : 'zen') : 'tax',
                 endTime: t.endTime,
-                location: isMinigame ? 'Daily Attempts Ready' : `Tax Producer (${t.x},${t.y})`,
+                location: isMinigame ? 'Daily attempts ready' : `Tax producer (${t.x},${t.y})`,
                 linkHref: '/kingdom'
               });
             }
@@ -59,11 +59,11 @@ export function ActiveTimersLedger() {
             if (exp.active && exp.endTime && exp.endTime > Date.now()) {
               items.push({
                 id: 'expedition-active',
-                name: `${exp.name || 'Airship Voyage'} (${exp.category || 'Might'})`,
+                name: `${exp.name || 'Airship voyage'} (${exp.category || 'Might'})`,
                 category: 'expedition',
-                icon: '⚓',
+                iconKey: 'expedition',
                 endTime: exp.endTime,
-                location: 'Airship Harbor',
+                location: 'Airship harbor',
                 linkHref: '/kingdom'
               });
             }
@@ -87,7 +87,7 @@ export function ActiveTimersLedger() {
 
   const formatRemaining = (endTime: number) => {
     const diffMs = endTime - Date.now();
-    if (diffMs <= 0) return 'Ready to Collect!';
+    if (diffMs <= 0) return 'Ready to collect';
     const mins = Math.floor(diffMs / (60 * 1000));
     const secs = Math.floor((diffMs % (60 * 1000)) / 1000);
     if (mins >= 60) {
@@ -97,9 +97,26 @@ export function ActiveTimersLedger() {
     return `${mins}m ${secs}s remaining`;
   };
 
+  const renderTimerIcon = (iconKey: ActiveTimerItem['iconKey']) => {
+    switch (iconKey) {
+      case 'dungeon':
+        return <Swords className="w-4 h-4 text-amber-400" />;
+      case 'labyrinth':
+        return <Compass className="w-4 h-4 text-amber-300" />;
+      case 'fortune':
+        return <Sparkles className="w-4 h-4 text-purple-300" />;
+      case 'zen':
+        return <Flame className="w-4 h-4 text-emerald-400" />;
+      case 'expedition':
+        return <Anchor className="w-4 h-4 text-sky-300" />;
+      default:
+        return <Coins className="w-4 h-4 text-amber-400" />;
+    }
+  };
+
   return (
-    <Card className="bg-zinc-950/95 border border-amber-900/40 rounded-2xl shadow-xl overflow-hidden relative">
-      <CardHeader className="p-4 sm:p-5 pb-3 flex flex-row items-center justify-between gap-3 border-b border-white/5">
+    <Card className="bg-zinc-950/95 border border-amber-900/35 rounded-2xl shadow-xl overflow-hidden relative">
+      <CardHeader className="p-5 pb-3 flex flex-row items-center justify-between gap-3 border-b border-amber-900/20">
         <div className="min-w-0">
           <CardTitle className="text-base font-serif font-bold text-amber-300 flex items-center gap-2">
             <Clock className="w-4 h-4 text-amber-400 shrink-0" />
@@ -147,7 +164,9 @@ export function ActiveTimersLedger() {
               return (
                 <div key={timer.id} className="flex items-center justify-between p-3 rounded-xl bg-[#1b140e]/90 border border-amber-800/40 hover:border-amber-500/50 transition-all shadow-md text-xs">
                   <div className="flex items-center gap-3">
-                    <span className="text-lg">{timer.icon}</span>
+                    <div className="w-8 h-8 rounded-lg bg-amber-950/60 border border-amber-800/40 flex items-center justify-center shrink-0">
+                      {renderTimerIcon(timer.iconKey)}
+                    </div>
                     <div>
                       <div className="font-serif font-bold text-amber-200 flex items-center gap-2">
                         {timer.name}
@@ -160,11 +179,11 @@ export function ActiveTimersLedger() {
                   </div>
 
                   <div className="text-right">
-                    <span className={isReady ? "text-emerald-400 font-serif font-bold animate-pulse" : "text-amber-300 font-mono font-bold"}>
-                      {isReady ? '✨ Ready!' : formatRemaining(timer.endTime)}
+                    <span className={isReady ? "text-emerald-400 font-serif font-bold" : "text-amber-300 font-mono font-bold"}>
+                      {isReady ? 'Ready' : formatRemaining(timer.endTime)}
                     </span>
                     <Link href={timer.linkHref} className="block text-[10px] text-amber-400/70 hover:text-amber-200 underline font-serif">
-                      Inspect ↗
+                      Inspect
                     </Link>
                   </div>
                 </div>

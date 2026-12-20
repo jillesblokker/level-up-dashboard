@@ -6,6 +6,7 @@ import { useLocalStorage } from "@/lib/hooks/use-local-storage"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
+import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs"
 import { ScrollArea } from "@/components/ui/scroll-area"
 import { cn } from "@/lib/utils"
 import { useUser } from "@clerk/nextjs"
@@ -14,7 +15,7 @@ import { unwrapApiResponse } from "@/lib/api-response-unwrapper"
 import QuestCard from "@/components/quest-card"
 import { toast } from "sonner"
 import { HeaderSection } from "@/components/HeaderSection"
-import { ArrowLeft, ArrowRight, ChevronDown, Loader2, TrendingUp, Sparkles, ScrollText, Flame, Map, Plus, Clock, Wind, Star, Swords, Crown, Compass, Sun } from "lucide-react"
+import { ArrowLeft, ArrowRight, ChevronDown, Loader2, TrendingUp, Sparkles, ScrollText, Flame, Map, Plus, Clock, Wind, Star, Swords, Crown, Compass, Sun, Zap } from "lucide-react"
 import { useGameStore } from "@/stores/game-store"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
@@ -123,12 +124,12 @@ const POSSIBLE_BUFFS = [
         name: 'Exp draught',
         effect: '+25% quest EXP',
         durationHours: 2,
-        icon: '🧪',
+        image: '/images/items/potion/potion-exp.webp',
         theme: {
-            border: 'border-emerald-500/30 hover:border-emerald-400/60',
-            bg: 'bg-gradient-to-r from-emerald-950/30 via-zinc-900 to-zinc-950',
-            iconBg: 'bg-emerald-950/70 border-emerald-500/40 shadow-[0_0_10px_rgba(16,185,129,0.25)] text-emerald-400',
-            badge: 'bg-emerald-950/60 text-emerald-300 border-emerald-500/30'
+            border: 'border-emerald-500/30 hover:border-emerald-400/55',
+            bg: 'bg-gradient-to-b from-emerald-950/25 via-zinc-950 to-zinc-950',
+            previewBg: 'bg-gradient-to-b from-emerald-950/50 to-zinc-950/90 border-emerald-500/25',
+            badge: 'bg-emerald-950/80 text-emerald-300 border-emerald-500/35'
         }
     },
     {
@@ -136,12 +137,12 @@ const POSSIBLE_BUFFS = [
         name: 'Gold surge',
         effect: '+20% habit gold',
         durationHours: 4,
-        icon: '🍯',
+        image: '/images/items/potion/potion-gold.webp',
         theme: {
-            border: 'border-amber-500/30 hover:border-amber-400/60',
-            bg: 'bg-gradient-to-r from-amber-950/30 via-zinc-900 to-zinc-950',
-            iconBg: 'bg-amber-950/70 border-amber-500/40 shadow-[0_0_10px_rgba(245,158,11,0.25)] text-amber-400',
-            badge: 'bg-amber-950/60 text-amber-300 border-amber-500/30'
+            border: 'border-amber-500/30 hover:border-amber-400/55',
+            bg: 'bg-gradient-to-b from-amber-950/25 via-zinc-950 to-zinc-950',
+            previewBg: 'bg-gradient-to-b from-amber-950/50 to-zinc-950/90 border-amber-500/25',
+            badge: 'bg-amber-950/80 text-amber-300 border-amber-500/35'
         }
     },
     {
@@ -149,12 +150,12 @@ const POSSIBLE_BUFFS = [
         name: 'Focus tonic',
         effect: '+15% dungeon attack',
         durationHours: 2,
-        icon: '⚡',
+        image: '/images/items/potion/potion-stormbreaker.webp',
         theme: {
-            border: 'border-purple-500/30 hover:border-purple-400/60',
-            bg: 'bg-gradient-to-r from-purple-950/30 via-zinc-900 to-zinc-950',
-            iconBg: 'bg-purple-950/70 border-purple-500/40 shadow-[0_0_10px_rgba(168,85,247,0.25)] text-purple-400',
-            badge: 'bg-purple-950/60 text-purple-300 border-purple-500/30'
+            border: 'border-purple-500/30 hover:border-purple-400/55',
+            bg: 'bg-gradient-to-b from-purple-950/25 via-zinc-950 to-zinc-950',
+            previewBg: 'bg-gradient-to-b from-purple-950/50 to-zinc-950/90 border-purple-500/25',
+            badge: 'bg-purple-950/80 text-purple-300 border-purple-500/35'
         }
     },
     {
@@ -162,15 +163,25 @@ const POSSIBLE_BUFFS = [
         name: 'Sage brew',
         effect: '+10% expedition essences',
         durationHours: 6,
-        icon: '🍵',
+        image: '/images/items/potion/potion-honor-elixir.webp',
         theme: {
-            border: 'border-teal-500/30 hover:border-teal-400/60',
-            bg: 'bg-gradient-to-r from-teal-950/30 via-zinc-900 to-zinc-950',
-            iconBg: 'bg-teal-950/70 border-teal-500/40 shadow-[0_0_10px_rgba(20,184,166,0.25)] text-teal-400',
-            badge: 'bg-teal-950/60 text-teal-300 border-teal-500/30'
+            border: 'border-teal-500/30 hover:border-teal-400/55',
+            bg: 'bg-gradient-to-b from-teal-950/25 via-zinc-950 to-zinc-950',
+            previewBg: 'bg-gradient-to-b from-teal-950/50 to-zinc-950/90 border-teal-500/25',
+            badge: 'bg-teal-950/80 text-teal-300 border-teal-500/35'
         }
     }
 ]
+
+function getPotionImageForPerk(perkName?: string): string {
+    const lower = (perkName || '').toLowerCase();
+    const match = POSSIBLE_BUFFS.find((b) => lower.includes(b.name.toLowerCase()));
+    if (match) return match.image;
+    if (lower.includes('gold')) return '/images/items/potion/potion-gold.webp';
+    if (lower.includes('focus') || lower.includes('attack')) return '/images/items/potion/potion-stormbreaker.webp';
+    if (lower.includes('sage') || lower.includes('essence')) return '/images/items/potion/potion-honor-elixir.webp';
+    return '/images/items/potion/potion-exp.webp';
+}
 
 export function DailyHubClient() {
     const { user } = useUser()
@@ -741,7 +752,7 @@ export function DailyHubClient() {
     };
 
     return (
-        <div className="min-h-screen bg-black pb-20 relative">
+        <div className="min-h-screen bg-black pb-28 md:pb-16 relative">
             {/* Mobile Back Button (Point 24) */}
             <div className="absolute top-4 left-4 z-50 md:hidden">
                 <Link href="/kingdom">
@@ -776,10 +787,7 @@ export function DailyHubClient() {
                 }
             />
 
-            {/* Spacing between header and content */}
-            <div className="h-16 md:h-8" />
-
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-20 md:-mt-20 relative z-10 space-y-6 md:space-y-8">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-8 md:-mt-12 relative z-10 space-y-5 md:space-y-6">
                 {/* 7-day progressive onboarding card for newcomers (hidden automatically for veterans) */}
                 {!onboardingState.isComplete && (
                     <KingdomAwakeningCard
@@ -822,7 +830,7 @@ export function DailyHubClient() {
                 })()}
 
                 {/* BENTO ROW 1 — Expedition command & core momentum */}
-                <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+                <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 md:gap-5 items-stretch">
                     {/* Bento Tile 1A: Hero companion & morning focus */}
                     <MorningFocusCard
                         streakDays={stats.streakDays}
@@ -843,11 +851,11 @@ export function DailyHubClient() {
                     />
 
                     {/* Bento Tile 1B: Core realm momentum & stats */}
-                    <div className="lg:col-span-7 flex flex-col gap-4">
+                    <div className="lg:col-span-7 flex flex-col gap-4 md:gap-5">
                         {/* 3 Balanced Metric Tiles */}
                         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                             {/* Habits today card */}
-                            <Card className="bg-gradient-to-br from-purple-950/35 via-zinc-950 to-zinc-950 border-amber-900/40 shadow-xl overflow-hidden relative group hover:border-purple-500/40 transition-all flex flex-col">
+                            <Card className="rounded-2xl bg-gradient-to-br from-purple-950/35 via-zinc-950 to-zinc-950 border-amber-900/35 shadow-xl overflow-hidden relative group hover:border-purple-500/40 transition-all flex flex-col">
                                 <div className="absolute inset-0 bg-gradient-to-br from-purple-900/15 to-transparent opacity-60 group-hover:opacity-100 transition-opacity pointer-events-none" />
                                 <CardContent className="p-5 relative z-10 flex flex-col flex-1">
                                     <div>
@@ -870,7 +878,7 @@ export function DailyHubClient() {
                             </Card>
 
                             {/* Level card */}
-                            <Card className="bg-gradient-to-br from-blue-950/35 via-zinc-950 to-zinc-950 border-amber-900/40 shadow-xl overflow-hidden relative group hover:border-blue-500/40 transition-all flex flex-col">
+                            <Card className="rounded-2xl bg-gradient-to-br from-blue-950/35 via-zinc-950 to-zinc-950 border-amber-900/35 shadow-xl overflow-hidden relative group hover:border-blue-500/40 transition-all flex flex-col">
                                 <div className="absolute inset-0 bg-gradient-to-br from-blue-900/15 to-transparent opacity-60 group-hover:opacity-100 transition-opacity pointer-events-none" />
                                 <CardContent className="p-5 relative z-10 flex flex-col flex-1">
                                     <div>
@@ -935,7 +943,7 @@ export function DailyHubClient() {
                             </Card>
 
                             {/* Treasury card */}
-                            <Card className="bg-gradient-to-br from-amber-950/35 via-zinc-950 to-zinc-950 border-amber-900/40 shadow-xl overflow-hidden relative group hover:border-yellow-500/40 transition-all flex flex-col">
+                            <Card className="rounded-2xl bg-gradient-to-br from-amber-950/35 via-zinc-950 to-zinc-950 border-amber-900/35 shadow-xl overflow-hidden relative group hover:border-yellow-500/40 transition-all flex flex-col">
                                 <div className="absolute inset-0 bg-gradient-to-br from-yellow-900/15 to-transparent opacity-60 group-hover:opacity-100 transition-opacity pointer-events-none" />
                                 <CardContent className="p-5 relative z-10 flex flex-col flex-1">
                                     <div>
@@ -973,62 +981,41 @@ export function DailyHubClient() {
                     </div>
                 </div>
 
-                {/* Clean 3-tab hub switcher so Daily Hub stays calm and habits-first */}
-                <div className="flex items-center gap-2 p-1.5 rounded-2xl bg-zinc-950/90 border border-amber-900/40 shadow-lg w-full sm:w-fit">
-                    <button
-                        type="button"
-                        onClick={() => setHubTab('today')}
-                        className={cn(
-                            "flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl text-xs font-serif font-bold transition-colors",
-                            hubTab === 'today'
-                                ? "bg-amber-700/90 text-amber-50 shadow-sm"
-                                : "text-zinc-400 hover:text-amber-200 hover:bg-zinc-900/70"
-                        )}
-                    >
-                        <Sun className="w-3.5 h-3.5" />
-                        Today
-                    </button>
-                    <button
-                        type="button"
-                        onClick={() => setHubTab('sanctuary')}
-                        className={cn(
-                            "flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl text-xs font-serif font-bold transition-colors",
-                            hubTab === 'sanctuary'
-                                ? "bg-amber-700/90 text-amber-50 shadow-sm"
-                                : "text-zinc-400 hover:text-amber-200 hover:bg-zinc-900/70"
-                        )}
-                    >
-                        <Flame className="w-3.5 h-3.5" />
-                        Sanctuary
-                    </button>
-                    <button
-                        type="button"
-                        onClick={() => setHubTab('progress')}
-                        className={cn(
-                            "flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl text-xs font-serif font-bold transition-colors",
-                            hubTab === 'progress'
-                                ? "bg-amber-700/90 text-amber-50 shadow-sm"
-                                : "text-zinc-400 hover:text-amber-200 hover:bg-zinc-900/70"
-                        )}
-                    >
-                        <Compass className="w-3.5 h-3.5" />
-                        Progress
-                    </button>
-                </div>
+                {/* Unified 3-tab hub switcher matching app-wide Tabs design */}
+                <Tabs
+                    value={hubTab}
+                    onValueChange={(val) => setHubTab(val as 'today' | 'sanctuary' | 'progress')}
+                    className="w-full space-y-5 md:space-y-6"
+                >
+                    <TabsList className="grid grid-cols-3 w-full bg-zinc-950/95 border border-amber-900/35 rounded-2xl p-1.5 shadow-lg">
+                        <TabsTrigger value="today" className="w-full font-serif text-xs sm:text-sm">
+                            <Sun className="w-4 h-4 shrink-0" />
+                            <span>Today</span>
+                        </TabsTrigger>
+                        <TabsTrigger value="sanctuary" className="w-full font-serif text-xs sm:text-sm">
+                            <Flame className="w-4 h-4 shrink-0" />
+                            <span>Sanctuary</span>
+                        </TabsTrigger>
+                        <TabsTrigger value="progress" className="w-full font-serif text-xs sm:text-sm">
+                            <Compass className="w-4 h-4 shrink-0" />
+                            <span>Progress</span>
+                        </TabsTrigger>
+                    </TabsList>
 
-                {/* TAB 1: TODAY — Habits-first calm morning view */}
-                {hubTab === 'today' && (
-                    <div className="space-y-6">
+                    {/* TAB 1: TODAY — Habits-first calm morning view */}
+                    <TabsContent value="today" className="mt-0 space-y-5 md:space-y-6">
                         {/* BENTO ROW 2 — Habit execution & active perks */}
-                        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+                        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 md:gap-5 items-stretch">
                             {/* Bento Tile 2A: Favorite quests */}
-                            <div id="favorites-section" className="lg:col-span-7 flex flex-col gap-4 rounded-2xl bg-zinc-950/95 border border-amber-900/40 p-5 shadow-2xl">
+                            <div id="favorites-section" className="lg:col-span-7 flex flex-col gap-4 rounded-2xl bg-zinc-950/95 border border-amber-900/35 p-5 shadow-xl">
                                 <div>
                                     <div className="flex items-center justify-between mb-4">
                                         <div className="flex items-center gap-2.5">
-                                            <span className="text-2xl">⚡</span>
+                                            <div className="w-8 h-8 rounded-xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center shrink-0">
+                                                <Zap className="w-4 h-4 text-amber-400" />
+                                            </div>
                                             <div>
-                                                <h3 className="text-lg font-bold text-amber-400 font-medieval tracking-wide">Favorite quests</h3>
+                                                <h3 className="text-base font-bold text-amber-300 font-serif">Favorite quests</h3>
                                                 <p className="text-xs text-zinc-400">Your core daily priority quests</p>
                                             </div>
                                         </div>
@@ -1040,9 +1027,9 @@ export function DailyHubClient() {
                                     </div>
 
                                     {rival && (
-                                        <div className="mb-4 bg-zinc-900/60 border border-purple-900/40 rounded-xl p-3 flex items-center justify-between text-xs">
-                                            <div className="flex items-center gap-2">
-                                                <span className="text-base">👑</span>
+                                        <div className="mb-4 bg-zinc-900/60 border border-purple-900/40 rounded-xl p-3 flex items-center justify-between gap-2 text-xs">
+                                            <div className="flex items-center gap-2 min-w-0">
+                                                <Crown className="w-4 h-4 text-amber-400 shrink-0" />
                                                 <span className="text-zinc-300">
                                                     Your rival <strong className="text-purple-400">{rival.displayName}</strong> is only <strong className="text-yellow-400">{rival.xpDifference} XP</strong> ahead.
                                                 </span>
@@ -1100,16 +1087,16 @@ export function DailyHubClient() {
                             </div>
 
                             {/* Bento Tile 2B: Active buffs & Alliance daily oath */}
-                            <div className="lg:col-span-5 flex flex-col gap-4">
+                            <div className="lg:col-span-5 flex flex-col gap-4 md:gap-5">
                                 {/* Active Buffs Card */}
-                                <Card className="bg-[#0e1217]/95 border border-amber-900/40 shadow-xl rounded-2xl flex flex-col flex-1">
-                                    <CardHeader className="pb-3 pt-4 px-5 border-b border-white/5">
-                                        <div className="flex items-center justify-between">
+                                <Card className="bg-zinc-950/95 border border-amber-900/35 shadow-xl rounded-2xl flex flex-col flex-1">
+                                    <CardHeader className="pb-3 pt-5 px-5 border-b border-amber-900/20">
+                                        <div className="flex items-center justify-between gap-2">
                                             <CardTitle className="text-base font-serif font-bold text-amber-300 flex items-center gap-2">
-                                                <Sparkles className="w-4 h-4 text-amber-400" />
-                                                <span>Active buffs & draughts</span>
+                                                <Sparkles className="w-4 h-4 text-amber-400 shrink-0" />
+                                                <span>Active buffs &amp; draughts</span>
                                             </CardTitle>
-                                            <Badge variant="outline" className={cn("text-[10px] font-mono px-2 py-0.5", activePerks.length > 0 ? "border-emerald-500/40 text-emerald-400 bg-emerald-950/40" : "border-amber-500/30 text-amber-400/80 bg-amber-950/20")}>
+                                            <Badge variant="outline" className={cn("text-[10px] font-mono px-2 py-0.5 shrink-0", activePerks.length > 0 ? "border-emerald-500/40 text-emerald-400 bg-emerald-950/40" : "border-amber-500/30 text-amber-400/80 bg-amber-950/20")}>
                                                 {activePerks.length} active
                                             </Badge>
                                         </div>
@@ -1119,9 +1106,15 @@ export function DailyHubClient() {
                                     </CardHeader>
                                     <CardContent className="p-5 space-y-4 flex flex-col flex-1">
                                         {/* Alchemical station banner */}
-                                        <div className="relative overflow-hidden rounded-xl border border-amber-500/20 bg-gradient-to-r from-amber-950/30 via-zinc-900/60 to-zinc-950 p-3.5 flex items-center gap-3.5 shadow-sm">
-                                            <div className="w-10 h-10 rounded-xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-xl shrink-0 shadow-inner">
-                                                <span>⚗️</span>
+                                        <div className="relative overflow-hidden rounded-xl border border-amber-900/30 bg-gradient-to-r from-amber-950/30 via-zinc-900/60 to-zinc-950 p-3.5 flex items-center gap-3.5 shadow-sm">
+                                            <div className="relative w-11 h-11 rounded-xl bg-zinc-950 border border-amber-500/30 flex items-center justify-center shrink-0 overflow-hidden p-1">
+                                                <NextImage
+                                                    src="/images/items/artifact/potion/artifact-potion.webp"
+                                                    alt="Apothecary station"
+                                                    fill
+                                                    sizes="44px"
+                                                    className="object-contain p-1"
+                                                />
                                             </div>
                                             <div className="min-w-0 flex-1">
                                                 <div className="flex items-center gap-2">
@@ -1152,7 +1145,15 @@ export function DailyHubClient() {
                                                         <div key={perk.id || index} className="p-2.5 bg-zinc-900/90 rounded-xl border border-amber-500/30 flex flex-col gap-2 shadow-sm">
                                                             <div className="flex items-center justify-between gap-2">
                                                                 <div className="flex items-center gap-2.5 min-w-0">
-                                                                    <span className="text-lg">🧪</span>
+                                                                    <div className="relative w-8 h-8 rounded-lg bg-zinc-950 border border-amber-500/25 shrink-0 overflow-hidden">
+                                                                        <NextImage
+                                                                            src={getPotionImageForPerk(perk.perk_name)}
+                                                                            alt={perk.perk_name || "Active elixir"}
+                                                                            fill
+                                                                            sizes="32px"
+                                                                            className="object-contain p-1"
+                                                                        />
+                                                                    </div>
                                                                     <div className="min-w-0">
                                                                         <h5 className="font-bold text-xs text-white font-sans normal-case truncate">{perk.perk_name}</h5>
                                                                         <p className="text-[10px] text-zinc-400 font-sans truncate">{perk.effect}</p>
@@ -1186,29 +1187,33 @@ export function DailyHubClient() {
                                                     <div
                                                         key={buff.id}
                                                         className={cn(
-                                                            "p-3.5 rounded-xl border flex flex-col justify-between gap-3 h-full transition-all shadow-sm",
-                                                            buff.theme?.bg || "bg-zinc-900/80",
-                                                            buff.theme?.border || "border-zinc-800/80 hover:border-amber-500/40"
+                                                            "p-3.5 rounded-xl border flex flex-col justify-between gap-3 h-full transition-all shadow-sm group",
+                                                            buff.theme.bg,
+                                                            buff.theme.border
                                                         )}
                                                     >
                                                         <div className="space-y-2.5">
-                                                            <div className="flex items-start justify-between gap-2">
-                                                                <div className={cn(
-                                                                    "w-10 h-10 rounded-xl flex items-center justify-center text-lg shrink-0 border",
-                                                                    buff.theme?.iconBg || "bg-amber-950/40 border-amber-900/30"
-                                                                )}>
-                                                                    {buff.icon}
-                                                                </div>
+                                                            <div className={cn(
+                                                                "relative h-20 w-full rounded-lg border flex items-center justify-center overflow-hidden",
+                                                                buff.theme.previewBg
+                                                            )}>
+                                                                <NextImage
+                                                                    src={buff.image}
+                                                                    alt={buff.name}
+                                                                    fill
+                                                                    sizes="(max-width: 640px) 160px, 140px"
+                                                                    className="object-contain p-2 transition-transform duration-300 group-hover:scale-105"
+                                                                />
                                                                 <span className={cn(
-                                                                    "text-[10px] font-mono px-2 py-0.5 rounded-md border shrink-0",
-                                                                    buff.theme?.badge || "bg-zinc-900 text-zinc-400 border-zinc-700"
+                                                                    "absolute top-1.5 right-1.5 text-[10px] font-mono px-1.5 py-0.5 rounded-md border",
+                                                                    buff.theme.badge
                                                                 )}>
                                                                     {buff.durationHours}h
                                                                 </span>
                                                             </div>
                                                             <div>
                                                                 <h5 className="font-bold text-xs text-white font-serif normal-case leading-snug">{buff.name}</h5>
-                                                                <p className="text-[11px] text-zinc-300 font-sans leading-snug mt-1">
+                                                                <p className="text-[11px] text-zinc-300 font-sans leading-snug mt-0.5">
                                                                     {buff.effect}
                                                                 </p>
                                                             </div>
@@ -1226,7 +1231,7 @@ export function DailyHubClient() {
                                             </div>
                                         </div>
 
-                                        <div className="mt-auto pt-3 border-t border-white/5 flex items-center justify-between text-[11px] font-sans">
+                                        <div className="mt-auto pt-3 border-t border-amber-900/20 flex items-center justify-between text-[11px] font-sans">
                                             <span className="text-zinc-500">Need rare reagents?</span>
                                             <Link href="/market" className="text-amber-400 hover:text-amber-300 font-medium flex items-center gap-1 transition-colors">
                                                 Grand Apotheca <ArrowRight className="w-3 h-3" />
@@ -1278,12 +1283,10 @@ export function DailyHubClient() {
                                 </Button>
                             </Link>
                         </motion.div>
-                    </div>
-                )}
+                    </TabsContent>
 
-                {/* TAB 2: SANCTUARY — Dragon hatchery, Realm campers & Royal pot */}
-                {hubTab === 'sanctuary' && (
-                    <div className="space-y-6">
+                    {/* TAB 2: SANCTUARY — Dragon hatchery, Realm campers & Royal pot */}
+                    <TabsContent value="sanctuary" className="mt-0 space-y-5 md:space-y-6">
                         {onboardingState.unlockedIds.includes('hatchery') && (
                             <DragonHatcheryCard habitsCompletedTodayHint={completedQuestIds.size} />
                         )}
@@ -1299,13 +1302,11 @@ export function DailyHubClient() {
                                 <p className="text-xs text-zinc-400">Complete 5 daily habits to welcome the Royal Pot, Realm Campers, and Dragon Hatchery.</p>
                             </div>
                         )}
-                    </div>
-                )}
+                    </TabsContent>
 
-                {/* TAB 3: PROGRESS — Charts, Timers, Chronicles & Habit loop guide */}
-                {hubTab === 'progress' && (
-                    <div className="space-y-6">
-                        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+                    {/* TAB 3: PROGRESS — Charts, Timers, Chronicles & Habit loop guide */}
+                    <TabsContent value="progress" className="mt-0 space-y-5 md:space-y-6">
+                        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 md:gap-5 items-stretch">
                             <div className="lg:col-span-6 flex flex-col [&>*]:flex-1">
                                 <ConsistencyChart />
                             </div>
@@ -1384,8 +1385,8 @@ export function DailyHubClient() {
 
                         <HabitGuardian favoritedQuests={favoritedQuests} />
                         <NewPlayerProgress />
-                    </div>
-                )}
+                    </TabsContent>
+                </Tabs>
             </div>
 
             {/* Daily Opening Routine Sequence & Overnight Chronicle Modal (Unified) */}
@@ -1435,18 +1436,18 @@ function AllianceDailyOathWidget() {
 
     if (!myAlliance) {
         return (
-            <Card className="bg-gradient-to-r from-zinc-950 via-amber-950/20 to-zinc-950 border border-amber-900/30 shadow-xl p-4 rounded-2xl flex flex-col sm:flex-row items-center justify-between gap-4">
+            <Card className="bg-gradient-to-r from-zinc-950 via-amber-950/20 to-zinc-950 border border-amber-900/35 shadow-xl p-5 rounded-2xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
                 <div className="flex items-center gap-3">
-                    <div className="w-12 h-12 rounded-xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-2xl shrink-0">
-                        🛡️
+                    <div className="w-11 h-11 rounded-xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-amber-300 shrink-0">
+                        <Shield className="w-5 h-5" />
                     </div>
                     <div>
                         <h4 className="font-bold text-amber-300 text-sm font-serif">Alliance daily oath</h4>
-                        <p className="text-xs text-zinc-400">Join an alliance to swear daily oaths and earn House Cup virtue rewards!</p>
+                        <p className="text-xs text-zinc-400">Join an alliance to swear daily oaths and earn House Cup virtue rewards.</p>
                     </div>
                 </div>
-                <Link href="/social">
-                    <Button size="sm" className="bg-amber-600 hover:bg-amber-500 text-zinc-950 font-bold rounded-xl text-xs whitespace-nowrap normal-case">
+                <Link href="/social" className="w-full sm:w-auto">
+                    <Button size="sm" className="w-full sm:w-auto bg-amber-600 hover:bg-amber-500 text-zinc-950 font-bold rounded-xl text-xs whitespace-nowrap normal-case">
                         Find alliance
                     </Button>
                 </Link>
@@ -1467,8 +1468,8 @@ function AllianceDailyOathWidget() {
             playSound(SOUNDS.ALLIANCE_OATH);
             import('canvas-confetti').then(m => m.default({ particleCount: 60, spread: 70, origin: { y: 0.6 } })).catch(() => { });
             toast({
-                title: "Alliance oath sworn! 🛡️",
-                description: `You have fulfilled your daily oath for ${myAlliance.name}! Streak: ${result.streak || streak + 1} days.`,
+                title: "Alliance oath sworn",
+                description: `You have fulfilled your daily oath for ${myAlliance.name}. Streak: ${result.streak || streak + 1} days.`,
             });
             setAlliances(prev => prev.map(a => a.id === myAlliance.id ? {
                 ...a,
@@ -1485,23 +1486,23 @@ function AllianceDailyOathWidget() {
 
     return (
         <Card className={cn(
-            "relative overflow-hidden border shadow-2xl p-4 rounded-2xl transition-all duration-300",
+            "relative overflow-hidden border shadow-xl p-5 rounded-2xl transition-all duration-300",
             checkedInToday
-                ? "bg-gradient-to-r from-emerald-950/40 via-zinc-950 to-zinc-950 border-emerald-500/30"
-                : "bg-gradient-to-r from-amber-950/40 via-purple-950/20 to-zinc-950 border-amber-500/40 shadow-[0_0_20px_rgba(245,158,11,0.15)]"
+                ? "bg-gradient-to-r from-emerald-950/35 via-zinc-950 to-zinc-950 border-emerald-500/30"
+                : "bg-gradient-to-r from-amber-950/35 via-zinc-950 to-zinc-950 border-amber-500/40"
         )}>
-            <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
                 <div className="flex items-center gap-3.5">
                     <div className={cn(
-                        "w-12 h-12 rounded-xl flex items-center justify-center text-2xl shrink-0 border transition-all",
+                        "w-11 h-11 rounded-xl flex items-center justify-center shrink-0 border transition-all",
                         checkedInToday
                             ? "bg-emerald-500/10 border-emerald-500/40 text-emerald-400"
-                            : "bg-amber-500/10 border-amber-500/40 text-amber-400 animate-pulse"
+                            : "bg-amber-500/10 border-amber-500/40 text-amber-400"
                     )}>
-                        {checkedInToday ? "✅" : "🛡️"}
+                        {checkedInToday ? <CheckCircle2 className="w-5 h-5" /> : <Shield className="w-5 h-5" />}
                     </div>
                     <div>
-                        <div className="flex items-center gap-2">
+                        <div className="flex flex-wrap items-center gap-2">
                             <span className="font-bold text-amber-300 text-sm font-serif">{myAlliance.name}</span>
                             <span className="inline-flex items-center gap-1 text-[10px] font-mono px-2 py-0.5 rounded-full bg-black/60 border border-amber-500/30 text-amber-400 font-bold">
                                 <Flame className="w-3 h-3 text-orange-400 fill-orange-400" /> {streak} day oath streak
@@ -1509,8 +1510,8 @@ function AllianceDailyOathWidget() {
                         </div>
                         <p className="text-xs text-zinc-300 mt-0.5">
                             {checkedInToday
-                                ? "Daily alliance oath sworn! Your loyalty empowers the House Cup."
-                                : "Fulfill your daily alliance oath to earn +10 House Cup virtue points & streak bonus!"}
+                                ? "Daily alliance oath sworn. Your loyalty empowers the House Cup."
+                                : "Fulfill your daily alliance oath to earn +10 House Cup virtue points and a streak bonus."}
                         </p>
                     </div>
                 </div>
@@ -1530,7 +1531,7 @@ function AllianceDailyOathWidget() {
                     ) : checkedInToday ? (
                         <span className="flex items-center gap-1.5"><CheckCircle2 className="w-4 h-4 text-emerald-400" /> Oath sworn today</span>
                     ) : (
-                        <span className="flex items-center gap-1.5">🛡️ Fulfill daily oath</span>
+                        <span className="flex items-center gap-1.5"><Shield className="w-4 h-4" /> Fulfill daily oath</span>
                     )}
                 </Button>
             </div>
@@ -1634,53 +1635,88 @@ function DailyChestStatusWidget() {
     return (
         <div
             className={cn(
-                "w-full flex-1 rounded-2xl p-5 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4 transition-all duration-300",
+                "w-full flex-1 rounded-2xl p-5 flex flex-col justify-between gap-4 relative overflow-hidden transition-all duration-300",
                 isReady
-                    ? "bg-gradient-to-r from-amber-950/40 via-zinc-950 to-amber-950/20 border border-amber-500/50 shadow-[0_0_25px_rgba(245,158,11,0.18)]"
-                    : "bg-gradient-to-br from-amber-950/20 via-zinc-950 to-zinc-950 border border-amber-900/35 shadow-md"
+                    ? "bg-gradient-to-br from-amber-950/40 via-zinc-950 to-zinc-950 border border-amber-500/50 shadow-[0_0_24px_rgba(245,158,11,0.14)]"
+                    : "bg-gradient-to-br from-amber-950/20 via-zinc-950 to-zinc-950 border border-amber-900/35 shadow-xl"
             )}
         >
-            <div className="flex items-center gap-4 w-full sm:w-auto">
-                <MedievalOrbIcon
-                    color={isReady ? "gold" : "green"}
-                    size="md"
-                    className={isReady ? "scale-105" : ""}
-                >
-                    {isReady ? "🎁" : "✓"}
-                </MedievalOrbIcon>
-                <div className="space-y-1">
-                    <h4 className="font-bold text-sm text-white font-serif">
-                        Daily chest
-                    </h4>
-                    <p className="text-xs text-zinc-400 font-sans">
+            {/* Top row: Title + subtitle on left, painted chest artwork on right */}
+            <div className="flex items-start justify-between gap-4">
+                <div className="space-y-1.5 min-w-0">
+                    <div className="flex flex-wrap items-center gap-2">
+                        <h4 className="font-bold text-base text-amber-300 font-serif leading-tight">
+                            Daily chest
+                        </h4>
+                        <span
+                            className={cn(
+                                "inline-flex items-center gap-1 text-[10px] font-mono font-bold px-2 py-0.5 rounded-full border",
+                                isReady
+                                    ? "bg-amber-500/15 border-amber-500/40 text-amber-300"
+                                    : "bg-emerald-950/60 border-emerald-500/30 text-emerald-300"
+                            )}
+                        >
+                            {isReady ? (
+                                <>
+                                    <Sparkles className="w-3 h-3" />
+                                    <span>Ready to claim</span>
+                                </>
+                            ) : (
+                                <>
+                                    <CheckCircle2 className="w-3 h-3" />
+                                    <span>Opened today</span>
+                                </>
+                            )}
+                        </span>
+                    </div>
+                    <p className="text-xs text-zinc-400 font-sans leading-relaxed max-w-sm">
                         {isReady
-                            ? "Unlock creature cards and essences."
-                            : `Opened today. Resets in ${timeUntilReset}.`}
+                            ? "Claim your free daily pack of creature cards and essences."
+                            : `Your next chest arrives at midnight (${timeUntilReset}).`}
                     </p>
+                </div>
+
+                <div
+                    className={cn(
+                        "relative w-20 h-20 sm:w-24 sm:h-24 rounded-xl border flex items-center justify-center shrink-0 overflow-hidden",
+                        isReady
+                            ? "bg-amber-950/35 border-amber-500/35"
+                            : "bg-zinc-900/70 border-amber-900/30 opacity-80"
+                    )}
+                >
+                    <NextImage
+                        src="/images/items/artifacts/royal-pot-chest.webp"
+                        alt="Daily treasure chest"
+                        fill
+                        sizes="96px"
+                        className="object-contain p-2"
+                    />
                 </div>
             </div>
 
-            <div className="w-full sm:w-44 flex flex-col items-stretch gap-2 shrink-0">
+            {/* Bottom row: Side-by-side actions (stacked on narrow mobile) */}
+            <div className="flex flex-col sm:flex-row items-stretch gap-2.5 w-full pt-3 border-t border-amber-900/25">
                 <Button
                     size="sm"
                     onClick={handleClaim}
                     disabled={!isReady || isClaiming}
                     className={cn(
-                        "w-full h-9 text-xs font-bold tracking-wide rounded-xl px-4 flex items-center justify-center gap-1.5 transition-all",
+                        "flex-1 h-10 text-xs font-bold tracking-wide rounded-xl px-4 flex items-center justify-center gap-1.5 transition-all",
                         isReady
-                            ? "btn-primary-cta shadow-[0_0_15px_rgba(245,158,11,0.4)] cursor-pointer"
-                            : "bg-zinc-900 border border-zinc-800 text-zinc-500 cursor-not-allowed opacity-60 hover:bg-zinc-900"
+                            ? "btn-primary-cta shadow-[0_0_15px_rgba(245,158,11,0.3)] cursor-pointer"
+                            : "bg-zinc-900 border border-zinc-800 text-zinc-500 cursor-not-allowed opacity-70 hover:bg-zinc-900"
                     )}
                 >
-                    {isClaiming ? "Claiming..." : "Claim chest"}
+                    {isClaiming ? "Claiming..." : isReady ? "Claim chest" : `Resets in ${timeUntilReset}`}
                 </Button>
 
-                <Link href="/market?tab=mystic-shop" className="w-full">
+                <Link href="/market?tab=mystic-shop" className="flex-1">
                     <Button
                         size="sm"
-                        className="w-full h-9 text-xs font-medium rounded-xl px-4 bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-zinc-300 flex items-center justify-center gap-1"
+                        className="w-full h-10 text-xs font-medium rounded-xl px-4 bg-zinc-900 hover:bg-zinc-800 border border-amber-900/40 text-amber-200 flex items-center justify-center gap-1.5"
                     >
-                        Mystic bazaar
+                        <span>Mystic bazaar</span>
+                        <ArrowRight className="w-3.5 h-3.5" />
                     </Button>
                 </Link>
             </div>
