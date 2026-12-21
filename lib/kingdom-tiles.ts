@@ -94,7 +94,7 @@ export const KINGDOM_TILES: KingdomTile[] = [
     itemType: 'food',
     rarity: 'rare',
     image: '/images/kingdom-tiles/TravelerCamp.webp',
-    materialCost: [{ itemId: 'material-wood', quantity: 5 }],
+    materialCost: [{ itemId: 'material-logs', quantity: 5 }],
     cost: 150
   },
   {
@@ -147,6 +147,7 @@ export const KINGDOM_TILES: KingdomTile[] = [
       '/images/items/sword/sword-irony.webp',
       '/images/items/sword/sword-morningstar.webp',
       '/images/items/sword/sword-solaraxe.webp',
+      '/images/items/shield/shield-reflecto.webp',
       '/images/items/shield/shield-shellow.webp',
       '/images/items/materials/material-steel.webp',
       '/images/items/materials/material-crystal.webp',

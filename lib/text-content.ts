@@ -1756,7 +1756,7 @@ export const TEXT_CONTENT = {
         },
         header: {
             title: "Realm",
-            subtitle: "Beyond the castle walls lie the untamed meadows of Valoreth—yours to chart, bridge, and shape into a living frontier.",
+            subtitle: "Beyond the castle walls lie the untamed meadows of Valoreth, yours to chart, bridge, and shape into a living frontier.",
             envoyTitle: "Friend's realm",
             envoySubtitle: "Observing a fellow pioneer's journey",
             envoyMode: "ENVOY MODE",

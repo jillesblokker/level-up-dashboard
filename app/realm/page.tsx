@@ -29,7 +29,7 @@ import { CollectibleRune } from '@/components/runes/collectible-rune'
 import { generateMysteryEvent, handleEventOutcome } from '@/lib/mystery-events'
 import { cn } from "@/lib/utils"
 import Image from 'next/image'
-import { setUserPreference } from "@/lib/user-preferences-manager"
+import { getUserPreference, setUserPreference } from "@/lib/user-preferences-manager"
 
 import dynamic from 'next/dynamic';
 const TileInventory = dynamic(() => import('@/components/tile-inventory').then(m => m.TileInventory), { ssr: false });
@@ -270,9 +270,48 @@ function RealmPageContent() {
         };
     }, []);
 
-    // Realm Tax Collection State
+    // Realm Tax Collection State (1-hour cooldown, persisted locally + cross-device)
+    const REALM_TAX_COOLDOWN_MS = 60 * 60 * 1000;
     const [showRealmSummaryModal, setShowRealmSummaryModal] = useState(false);
     const [realmSummaryRewards, setRealmSummaryRewards] = useState<any[]>([]);
+    const [realmLastTaxCollectedAt, setRealmLastTaxCollectedAt] = useState<number | null>(null);
+    const [realmTaxNow, setRealmTaxNow] = useState<number>(() => Date.now());
+
+    useEffect(() => {
+        if (!userId || typeof window === 'undefined') return;
+        let cancelled = false;
+        const storageKey = `realm_tax_last_collected_${userId}`;
+        try {
+            const localRaw = localStorage.getItem(storageKey);
+            const localTs = localRaw ? Number(localRaw) : 0;
+            if (Number.isFinite(localTs) && localTs > 0) {
+                setRealmLastTaxCollectedAt(localTs);
+            }
+        } catch {}
+
+        getUserPreference('realm_tax_last_collected')
+            .then((prefVal) => {
+                if (cancelled) return;
+                const remoteTs = Number(prefVal);
+                if (Number.isFinite(remoteTs) && remoteTs > 0) {
+                    setRealmLastTaxCollectedAt((prev) => Math.max(prev || 0, remoteTs));
+                }
+            })
+            .catch(() => {});
+
+        return () => { cancelled = true; };
+    }, [userId]);
+
+    useEffect(() => {
+        const timer = setInterval(() => setRealmTaxNow(Date.now()), 30_000);
+        return () => clearInterval(timer);
+    }, []);
+
+    const realmTaxRemainingMs = realmLastTaxCollectedAt
+        ? Math.max(0, REALM_TAX_COOLDOWN_MS - (realmTaxNow - realmLastTaxCollectedAt))
+        : 0;
+    const isRealmTaxReady = realmTaxRemainingMs === 0;
+    const realmTaxRemainingMinutes = Math.ceil(realmTaxRemainingMs / 60_000);
 
     const realmSettlementTiles = React.useMemo(() => {
         if (!grid || !grid.length) return [];
@@ -298,37 +337,74 @@ function RealmPageContent() {
         return settlements;
     }, [grid]);
 
-    const handleCollectRealmTaxes = () => {
-        let rewards: any[] = [];
-        if (realmSettlementTiles.length === 0) {
-            rewards = [
-                {
-                    tileName: 'Grand Citadel Realm District',
-                    goldEarned: 150,
-                    experienceEarned: 30,
-                    isLucky: true,
-                    itemFound: { image: '/images/items/materials/material-logs.webp', name: 'Oak Timber', type: 'material' }
-                },
-                {
-                    tileName: 'Frontier Abbey & Settlement',
-                    goldEarned: 120,
-                    experienceEarned: 25,
-                    isLucky: false
-                }
-            ];
-        } else {
-            rewards = realmSettlementTiles.map(tile => {
-                const isLucky = Math.random() < 0.25;
-                const goldEarned = isLucky ? 220 : 140;
-                const experienceEarned = isLucky ? 40 : 25;
-                return {
-                    tileName: tile.name || 'Realm Settlement',
-                    goldEarned,
-                    experienceEarned,
-                    isLucky,
-                    itemFound: isLucky ? { image: '/images/items/materials/material-logs.webp', name: 'Tax Timber', type: 'material' } : undefined
-                };
+    const handleCollectRealmTaxes = async () => {
+        if (!isRealmTaxReady) {
+            toast({
+                title: "Realm taxes already collected",
+                description: `Next collection will be ready in ${realmTaxRemainingMinutes}m.`,
             });
+            return;
+        }
+
+        const CITY_POOL = [
+            { id: 'material-silver', name: 'Silver Bars', image: '/images/items/materials/material-silver.webp', rarity: 'rare' },
+            { id: 'material-gold', name: 'Gold Nuggets', image: '/images/items/materials/material-gold.webp', rarity: 'rare' },
+            { id: 'material-steel', name: 'Steel Ingots', image: '/images/items/materials/material-steel.webp', rarity: 'uncommon' },
+            { id: 'material-crystal', name: 'Essence Crystal', image: '/images/items/materials/material-crystal.webp', rarity: 'rare' },
+        ];
+        const ABBEY_POOL = [
+            { id: 'material-water', name: 'Water', image: '/images/items/materials/material-water.webp', rarity: 'common' },
+            { id: 'material-crystal', name: 'Essence Crystal', image: '/images/items/materials/material-crystal.webp', rarity: 'rare' },
+            { id: 'material-stone', name: 'Cobblestone', image: '/images/items/materials/material-stone.webp', rarity: 'common' },
+        ];
+        const TOWN_POOL = [
+            { id: 'material-logs', name: 'Wooden Logs', image: '/images/items/materials/material-logs.webp', rarity: 'common' },
+            { id: 'material-planks', name: 'Wooden Planks', image: '/images/items/materials/material-planks.webp', rarity: 'common' },
+            { id: 'material-stone', name: 'Cobblestone', image: '/images/items/materials/material-stone.webp', rarity: 'common' },
+            { id: 'material-steel', name: 'Steel Ingots', image: '/images/items/materials/material-steel.webp', rarity: 'uncommon' },
+        ];
+
+        const pickMaterialForTile = (tile?: Tile) => {
+            const label = `${tile?.type || ''} ${tile?.name || ''}`.toLowerCase();
+            const pool =
+                label.includes('city') || label.includes('mega') || label.includes('castle')
+                    ? CITY_POOL
+                    : label.includes('abbey') || label.includes('monastery') || label.includes('church')
+                        ? ABBEY_POOL
+                        : TOWN_POOL;
+            return pool[Math.floor(Math.random() * pool.length)]!;
+        };
+
+        const targets = realmSettlementTiles.length > 0
+            ? realmSettlementTiles
+            : ([
+                { name: 'Grand Citadel Realm District', type: 'city' },
+                { name: 'Frontier Abbey & Settlement', type: 'abbey' },
+            ] as unknown as Tile[]);
+
+        const rewards = targets.map((tile, idx) => {
+            const isLucky = Math.random() < 0.25;
+            const goldEarned = isLucky ? 220 : 140;
+            const experienceEarned = isLucky ? 40 : 25;
+            // Every settlement has a 60% chance to yield a real crafting material (first settlement guaranteed)
+            const dropped = idx === 0 || isLucky || Math.random() < 0.6 ? pickMaterialForTile(tile) : undefined;
+            return {
+                tileName: tile.name || 'Realm settlement',
+                goldEarned,
+                experienceEarned,
+                isLucky,
+                itemFound: dropped ? { id: dropped.id, image: dropped.image, name: dropped.name, type: 'material', rarity: dropped.rarity } : undefined
+            };
+        });
+
+        const now = Date.now();
+        setRealmLastTaxCollectedAt(now);
+        setRealmTaxNow(now);
+        if (userId && typeof window !== 'undefined') {
+            try {
+                localStorage.setItem(`realm_tax_last_collected_${userId}`, String(now));
+            } catch {}
+            setUserPreference('realm_tax_last_collected', now).catch(() => {});
         }
 
         const totalGold = rewards.reduce((sum, r) => sum + r.goldEarned, 0);
@@ -337,12 +413,46 @@ function RealmPageContent() {
         gainGold(totalGold, 'realm-taxes');
         gainExperience(totalExp, 'realm-taxes');
 
+        // Actually deposit every discovered crafting material into the player's inventory
+        if (userId) {
+            const groupedItems: Record<string, { id: string; name: string; image: string; rarity: string; quantity: number }> = {};
+            rewards.forEach((r) => {
+                if (!r.itemFound) return;
+                const existing = groupedItems[r.itemFound.id];
+                if (existing) {
+                    existing.quantity += 1;
+                } else {
+                    groupedItems[r.itemFound.id] = {
+                        id: r.itemFound.id,
+                        name: r.itemFound.name,
+                        image: r.itemFound.image,
+                        rarity: r.itemFound.rarity || 'common',
+                        quantity: 1,
+                    };
+                }
+            });
+
+            await Promise.all(
+                Object.values(groupedItems).map((item) =>
+                    addToInventory(userId, {
+                        id: item.id,
+                        name: item.name,
+                        image: item.image,
+                        type: 'material',
+                        category: 'material',
+                        rarity: item.rarity,
+                        quantity: item.quantity,
+                    } as any).catch(() => {})
+                )
+            );
+        }
+
         setRealmSummaryRewards(rewards);
         setShowRealmSummaryModal(true);
 
         toast({
-      title: "Realm Settlement Taxes Collected!",
-            description: `Harvested +${totalGold.toLocaleString()} Gold & +${totalExp.toLocaleString()} XP across your cities, towns, abbeys, and settlements!`,
+            title: "Realm taxes collected",
+            description: `Harvested +${totalGold.toLocaleString()} gold and +${totalExp.toLocaleString()} XP from ${rewards.length} settlements.`,
         });
     };
 
@@ -2260,9 +2370,19 @@ function RealmPageContent() {
                     !isVisiting && (
                         <Button
                             onClick={handleCollectRealmTaxes}
-                            className="btn-rpg-emerald shadow-lg shadow-emerald-950/50 animate-in fade-in zoom-in duration-300 font-serif font-bold text-sm px-5 py-2.5 flex items-center gap-1.5"
+                            disabled={!isRealmTaxReady}
+                            className={cn(
+                                "font-serif font-bold text-sm px-5 py-2.5 flex items-center gap-1.5 animate-in fade-in zoom-in duration-300",
+                                isRealmTaxReady
+                                    ? "btn-rpg-emerald shadow-lg shadow-emerald-950/50"
+                                    : "bg-zinc-900/85 border border-amber-700/35 text-amber-200/70 cursor-not-allowed hover:bg-zinc-900/85"
+                            )}
                         >
-              <span>Collect realm taxes ({realmSettlementTiles.length || 2})</span>
+                            <span>
+                                {isRealmTaxReady
+                                    ? `Collect realm taxes (${realmSettlementTiles.length || 2})`
+                                    : `Realm taxes ready in ${realmTaxRemainingMinutes}m`}
+                            </span>
                             <CollectibleRune
                                 id="laguz_realm"
                                 runeId="laguz"

@@ -8,6 +8,7 @@ import { FlaskConical, Sparkles, RefreshCw, Loader2, Trophy } from "lucide-react
 import { toast } from "@/components/ui/use-toast"
 import { fetchFreshCharacterStats, getCharacterStats } from "@/lib/character-stats-service"
 import { CollectibleRune } from "@/components/runes/collectible-rune"
+import { unwrapApiResponse } from "@/lib/api-response-unwrapper"
 
 interface ApothecaModalProps {
   open: boolean
@@ -42,7 +43,12 @@ export function ApothecaModal({ open, onOpenChange, onComplete }: ApothecaModalP
       const res = await fetch('/api/inventory');
       if (res && res.ok) {
         const raw = await res.json();
-        const items: any[] = raw?.items || (Array.isArray(raw) ? raw : []);
+        const unwrapped = unwrapApiResponse<any>(raw);
+        const items: any[] = Array.isArray(unwrapped)
+          ? unwrapped
+          : Array.isArray(unwrapped?.items)
+            ? unwrapped.items
+            : [];
         setReagentCounts({
           deeproot: items.find((i: any) => i.id === 'material-deeproot')?.quantity || 0,
           astral: items.find((i: any) => i.id === 'material-astral-shard')?.quantity || 0,
