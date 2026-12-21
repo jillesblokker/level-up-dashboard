@@ -2,7 +2,7 @@
 
 import React from "react";
 import Image from "next/image";
-import { RotateCw, Maximize2, Zap, Coins, Lock, HelpCircle } from "lucide-react";
+import { RotateCw, Maximize2, Zap, Coins, Lock } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 export type CollectorCardAccent = "amber" | "blue" | "red" | "emerald";
@@ -113,21 +113,31 @@ export function CollectorCard({
       )}
     >
       <div
+        style={{
+          transformStyle: "preserve-3d",
+          WebkitTransformStyle: "preserve-3d",
+        }}
         className={cn(
-          "relative w-full h-full transition-transform duration-600 [transform-style:preserve-3d]",
+          "relative w-full h-full transition-transform duration-500",
           isFlipped && "[transform:rotateY(180deg)]"
         )}
       >
         {/* FRONT FACE — Pure, unobstructed playing card artwork (or clean empty binder slot) */}
         <div
+          style={{
+            backfaceVisibility: "hidden",
+            WebkitBackfaceVisibility: "hidden",
+            transform: "rotateY(0deg) translateZ(1px)",
+          }}
           className={cn(
-            "absolute inset-0 w-full h-full [backface-visibility:hidden] rounded-xl overflow-hidden transition-all duration-300",
+            "absolute inset-0 w-full h-full rounded-xl overflow-hidden transition-all duration-300",
+            isFlipped && "opacity-0 pointer-events-none",
             unlocked
               ? cn(
                   "bg-zinc-950 shadow-[0_10px_28px_rgba(0,0,0,0.7)] ring-1 ring-amber-500/25 group-hover:-translate-y-1 group-hover:shadow-[0_16px_34px_rgba(0,0,0,0.85)]",
                   palette.frontHoverRing
                 )
-              : "bg-zinc-950/90 border border-dashed border-amber-900/35 shadow-inner"
+              : "bg-zinc-950/90 border border-dashed border-amber-900/35 shadow-inner hover:border-amber-700/55"
           )}
         >
           {unlocked ? (
@@ -177,22 +187,22 @@ export function CollectorCard({
                 ) : (
                   <p className="text-[10px] font-mono text-zinc-500">Locked discovery</p>
                 )}
-                {canFlip && (
-                  <span className="mt-1 inline-flex items-center gap-1 text-[10px] font-medium text-amber-300/80 bg-amber-950/40 border border-amber-600/30 px-2 py-0.5 rounded-full group-hover:border-amber-400/60 group-hover:text-amber-200 transition-colors">
-                    <HelpCircle className="w-3 h-3" />
-                    Tap for hint
-                  </span>
-                )}
               </div>
             </div>
           )}
         </div>
 
-        {/* BACK FACE — Clean Valoreth Playing-Card Back (or Discovery Hint for locked cards) */}
+        {/* BACK FACE — Clean Valoreth Playing-Card Back (or minimal hint for locked cards) */}
         {canFlip && (
           <div
+            style={{
+              backfaceVisibility: "hidden",
+              WebkitBackfaceVisibility: "hidden",
+              transform: "rotateY(180deg)",
+            }}
             className={cn(
-              "absolute inset-0 w-full h-full [transform:rotateY(180deg)] [backface-visibility:hidden] rounded-xl bg-zinc-950 border-2 shadow-2xl overflow-hidden flex flex-col",
+              "absolute inset-0 w-full h-full rounded-xl bg-zinc-950 border-2 shadow-2xl overflow-hidden flex flex-col",
+              !isFlipped && "pointer-events-none",
               unlocked ? palette.backBorder : "border-amber-700/45"
             )}
           >
@@ -205,34 +215,13 @@ export function CollectorCard({
             />
 
             {!unlocked ? (
-              <div className="relative z-10 flex flex-col justify-between h-full p-3.5 sm:p-4 gap-2.5 overflow-y-auto custom-scrollbar text-center">
-                <div className="flex flex-col items-center gap-1.5 border-b border-white/10 pb-2.5 shrink-0">
-                  <div className="w-8 h-8 rounded-full bg-amber-950/60 border border-amber-500/35 flex items-center justify-center text-amber-300">
-                    <HelpCircle className="w-4 h-4" />
-                  </div>
-                  <span className="text-[10px] font-mono text-amber-300/85">Discovery hint</span>
-                  <h3 className="text-xs sm:text-sm font-serif font-bold text-amber-100 leading-tight">
-                    {title}
-                  </h3>
-                </div>
-
-                <div className="flex-1 flex flex-col justify-center gap-2 min-h-0">
-                  <div className="rounded-lg bg-amber-950/30 border border-amber-700/30 p-2.5">
-                    <p className="text-[10px] font-mono text-amber-300/80 mb-1">How to unlock</p>
-                    <p className="text-xs text-amber-50 leading-relaxed font-medium">
-                      {discoveryHint || conditionText}
-                    </p>
-                  </div>
-                  {description && description !== (discoveryHint || conditionText) && (
-                    <p className="text-[11px] text-zinc-400 italic font-serif leading-relaxed px-1 line-clamp-3">
-                      &ldquo;{description}&rdquo;
-                    </p>
-                  )}
-                </div>
-
-                <div className="pt-2 border-t border-white/10 shrink-0">
-                  <span className="text-[9px] font-mono text-zinc-500">Tap to flip back</span>
-                </div>
+              <div className="relative z-10 flex flex-col items-center justify-center h-full p-4 sm:p-5 gap-3 text-center">
+                <h3 className="text-sm sm:text-base font-serif font-bold text-amber-200 leading-snug">
+                  {title}
+                </h3>
+                <p className="text-xs sm:text-sm text-zinc-200 leading-relaxed">
+                  {discoveryHint || conditionText || description}
+                </p>
               </div>
             ) : (
             <div className="relative z-10 flex flex-col justify-between h-full p-3 sm:p-4 gap-2 overflow-y-auto custom-scrollbar">
@@ -305,24 +294,21 @@ export function CollectorCard({
                 )}
               </div>
 
-              {/* Footer: Rewards & flip hint */}
-              <div className="pt-2 border-t border-white/10 flex flex-col items-center gap-1.5 shrink-0">
-                {(xpReward || goldReward) ? (
-                  <div className="flex flex-wrap items-center justify-center gap-1.5">
-                    {xpReward ? (
-                      <span className="inline-flex items-center gap-1 text-[10px] font-mono font-bold text-amber-300 bg-amber-950/50 border border-amber-500/30 px-2 py-0.5 rounded-full">
-                        <Zap className="w-2.5 h-2.5" />+{xpReward} XP
-                      </span>
-                    ) : null}
-                    {goldReward ? (
-                      <span className="inline-flex items-center gap-1 text-[10px] font-mono font-bold text-yellow-300 bg-amber-950/50 border border-yellow-500/30 px-2 py-0.5 rounded-full">
-                        <Coins className="w-2.5 h-2.5" />+{goldReward}g
-                      </span>
-                    ) : null}
-                  </div>
-                ) : null}
-                <span className="text-[9px] font-mono text-zinc-500">Tap to flip back</span>
-              </div>
+              {/* Footer: Rewards */}
+              {(xpReward || goldReward) ? (
+                <div className="pt-2 border-t border-white/10 flex flex-wrap items-center justify-center gap-1.5 shrink-0">
+                  {xpReward ? (
+                    <span className="inline-flex items-center gap-1 text-[10px] font-mono font-bold text-amber-300 bg-amber-950/50 border border-amber-500/30 px-2 py-0.5 rounded-full">
+                      <Zap className="w-2.5 h-2.5" />+{xpReward} XP
+                    </span>
+                  ) : null}
+                  {goldReward ? (
+                    <span className="inline-flex items-center gap-1 text-[10px] font-mono font-bold text-yellow-300 bg-amber-950/50 border border-yellow-500/30 px-2 py-0.5 rounded-full">
+                      <Coins className="w-2.5 h-2.5" />+{goldReward}g
+                    </span>
+                  ) : null}
+                </div>
+              ) : null}
             </div>
             )}
           </div>
