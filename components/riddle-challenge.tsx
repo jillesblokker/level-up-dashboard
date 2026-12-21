@@ -312,16 +312,16 @@ export function RiddleChallenge({ onEarnXp, onSpendGold, gold = 1000 }: RiddleCh
               <p className="text-sm font-medium leading-relaxed">
                 {isCorrect
                   ? [
-                      "Annoyingly accurate. Take your XP before I change my mind.",
-                      "Sharp wit, sovereign. Even Turtoisy would nod over his spectacles.",
-                      "Correct. Do try not to look quite so pleased with yourself.",
-                      "Spot on. The library scribes shall be mildly impressed.",
-                    ][currentRiddle % 4]
+                    "Annoyingly accurate. Take your XP before I change my mind.",
+                    "Sharp wit, sovereign. Even Turtoisy would nod over his spectacles.",
+                    "Correct. Do try not to look quite so pleased with yourself.",
+                    "Spot on. The library scribes shall be mildly impressed.",
+                  ][currentRiddle % 4]
                   : [
-                      "Bold guess. Completely wrong, mind you—the answer was {answer}.",
-                      "Not quite, sovereign. It was {answer}, though I admire the confidence.",
-                      "Afraid not. The answer was {answer}. Shall we pretend that never happened?",
-                    ][currentRiddle % 3]!.replace('{answer}', currentRiddleData ? currentRiddleData.answer : "")}
+                    "Bold guess. Completely wrong, mind you—the answer was {answer}.",
+                    "Not quite, sovereign. It was {answer}, though I admire the confidence.",
+                    "Afraid not. The answer was {answer}. Shall we pretend that never happened?",
+                  ][currentRiddle % 3]!.replace('{answer}', currentRiddleData ? currentRiddleData.answer : "")}
               </p>
             </div>
           )}

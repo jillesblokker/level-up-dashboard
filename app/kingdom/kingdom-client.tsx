@@ -68,7 +68,7 @@ import { supabase, withToken } from '@/lib/supabase/client'
 
 const KingdomStatsBlock = dynamic(() => import("@/components/kingdom-stats-graph").then(m => m.KingdomStatsBlock), { ssr: false });
 const KingStatsBlock = dynamic(() => import("@/components/kingdom-stats-graph").then(m => m.KingStatsBlock), { ssr: false });
-const KingdomGridWithTimers = dynamic(() => import("@/components/kingdom-grid-with-timers").then(m => m.KingdomGridWithTimers), { 
+const KingdomGridWithTimers = dynamic(() => import("@/components/kingdom-grid-with-timers").then(m => m.KingdomGridWithTimers), {
   ssr: false,
   loading: () => <div className="w-full flex flex-col items-center justify-center py-8 gap-4 animate-pulse">
     <div className="grid gap-1" style={{ gridTemplateColumns: 'repeat(6, 64px)' }}>
@@ -538,7 +538,7 @@ export function KingdomClient() {
         return;
       }
       localStorage.setItem(storageKey, JSON.stringify([...sentList, friendKey]));
-    } catch {}
+    } catch { }
     setVisitorGiftSent(true);
     try {
       await fetch('/api/house-cup', {
@@ -550,9 +550,9 @@ export function KingdomClient() {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ action: 'add_gold', amount: 25, source: 'traveler-visit-gift' }),
-      }).catch(() => {});
+      }).catch(() => { });
       window.dispatchEvent(new Event('character-stats-update'));
-    } catch {}
+    } catch { }
     toast({
       title: "Traveler's gift left!",
       description: `You left a warm gift for ${allyProfile?.display_name || 'your ally'} and earned +25 gold & +5 Honor virtue.`,
@@ -565,7 +565,7 @@ export function KingdomClient() {
       setCollectableTaxesCount(cnt);
       try {
         localStorage.setItem('kingdom_collectable_taxes_count', String(cnt));
-      } catch {}
+      } catch { }
     };
     window.addEventListener('kingdom-taxes-count-update', handleCountUpdate);
     return () => window.removeEventListener('kingdom-taxes-count-update', handleCountUpdate);
@@ -614,7 +614,7 @@ export function KingdomClient() {
             }));
           }
         }
-      } catch (err) {}
+      } catch (err) { }
       try {
         const res = await fetch('/api/active-perks');
         if (res.ok) {
@@ -623,7 +623,7 @@ export function KingdomClient() {
           const now = new Date();
           astral = list.some((p: any) => p.perk_name === 'Astral Fortune' && new Date(p.expires_at) > now);
         }
-      } catch (err) {}
+      } catch (err) { }
 
       const { generatePack } = await import('@/lib/pack-generator');
       const pack = generatePack(packType, Math.random, owned, astral);
@@ -909,7 +909,7 @@ export function KingdomClient() {
     if (isConsumable(item)) {
       setModalText(await getConsumableEffect(item));
       setModalOpen(true);
-      
+
       // Remove consumable from inventory after use
       if (user?.id) {
         try {
@@ -1040,16 +1040,16 @@ export function KingdomClient() {
           allItems = json.data;
         }
       }
-      
+
       const equipped = allItems.filter((i: any) => i.equipped);
       const stored = allItems.filter((i: any) => !i.equipped);
-      
+
       const normalize = (items: any[]) => (Array.isArray(items) ? items : []).map(item => ({
         ...item,
         stats: item.stats || {},
         description: item.description || '',
       }) as KingdomInventoryItem);
-      
+
       const normEquipped = normalize(equipped);
       if (normEquipped.length === 0) {
         const defaults = defaultInventoryItems.map(item => ({
@@ -1064,7 +1064,7 @@ export function KingdomClient() {
       } else {
         setEquippedItems(normEquipped);
       }
-      
+
       setStoredItems(normalize(stored));
       // Clear local optimistic offsets since server data is now the source of truth
       setLocalItems([]);
@@ -1114,7 +1114,7 @@ export function KingdomClient() {
 
   async function handlePlaceKingdomTile(x: number, y: number, tile: Tile) {
     if (!user?.id) return;
-    
+
     const tileId = tile.type || tile.id?.split('-')[0] || tile.id;
     logger.debug('[Kingdom] placing tile, decrementing inventory for:', tileId);
 
@@ -1182,7 +1182,7 @@ export function KingdomClient() {
 
   async function handleMoveKingdomTile(updatedGrid: Tile[][], x: number, y: number, newTile: Tile) {
     if (!user?.id) return;
-    
+
     // Optimistic
     isOptimisticSaveRef.current = true;
     setKingdomGrid(updatedGrid);
@@ -1550,7 +1550,7 @@ export function KingdomClient() {
           })) as KingdomInventoryItem[];
           setEquippedItems(defaults);
         }
-      } catch (e) {}
+      } catch (e) { }
     } finally {
       setInventoryLoading(false);
       isInventoryLoadingRef.current = false;
@@ -1670,7 +1670,7 @@ export function KingdomClient() {
           existingItems.push(inventoryItem);
         }
         localStorage.setItem('kingdom-tile-items', JSON.stringify(existingItems));
-      } catch {}
+      } catch { }
     }
 
     // Trigger inventory update events
@@ -1757,7 +1757,7 @@ export function KingdomClient() {
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ tileId: tile.id, cost: 0, currency: 'materials' })
         });
-        
+
         if (response.ok) {
           toast({ title: "Construction started", description: `You constructed ${tile.name}!` });
           window.dispatchEvent(new Event('character-inventory-update'));
@@ -1859,7 +1859,7 @@ export function KingdomClient() {
                 if (typeof window !== 'undefined') {
                   try {
                     localStorage.setItem('kingdom_collectable_taxes_count', '0');
-                  } catch {}
+                  } catch { }
                   window.dispatchEvent(new CustomEvent('kingdom-taxes-count-update', { detail: { count: 0 } }));
                   window.dispatchEvent(new Event('collect-all-kingdom-taxes'));
                 }
@@ -1906,7 +1906,7 @@ export function KingdomClient() {
 
       {/* Main Content with Tabs */}
       <div className="container mx-auto p-4 sm:p-6 space-y-6 pb-28 sm:pb-16 pb-safe" aria-label="kingdom-main-content">
-        
+
         {/* Narrative Rebuilding Banner Carousel (Hidden on Mobile) */}
         <div className="hidden sm:flex bg-gradient-to-r from-amber-950/40 via-zinc-950/80 to-amber-950/40 border border-amber-500/20 p-3.5 rounded-2xl items-center gap-3 text-xs text-amber-200 shadow-lg">
           <span className="text-xl shrink-0">🏰</span>
@@ -1998,7 +1998,7 @@ export function KingdomClient() {
                 })()}
               </TabsTrigger>
             </TabsList>
-            
+
             <Link href="/kingdom/archive" className="snap-start shrink-0">
               <Button variant="outline" className="border-amber-900/40 text-amber-400 hover:bg-amber-950/40 hover:text-amber-300 min-h-[44px]">
                 <Trophy className="w-4 h-4" />
@@ -2096,7 +2096,7 @@ export function KingdomClient() {
                         // Calculate highest rarity for visual effects
                         let highestRarity = 'common';
                         const rarities = ['common', 'uncommon', 'rare', 'epic', 'legendary'];
-                        
+
                         if (run.loot_obtained && Array.isArray(run.loot_obtained)) {
                           run.loot_obtained.forEach((l: any) => {
                             if (l.type === 'item' && l.itemId) {
@@ -2118,15 +2118,15 @@ export function KingdomClient() {
 
                         return (
                           <div key={run.id} className={cn("flex items-center justify-between p-3 rounded-lg border transition-all duration-300", rarityGlows[highestRarity])}>
-                          <div className="flex items-center gap-3">
-                            <div className="w-10 h-10 bg-amber-900/20 rounded-full flex items-center justify-center border border-amber-900/30">
-                              <Sword className="w-5 h-5 text-amber-600" />
-                            </div>
-                            <div>
-                              <div className="font-bold text-amber-200 capitalize">
-                                {run.dungeon_id && run.dungeon_id !== 'unknown' 
-                                  ? run.dungeon_id.replace(/-/g, ' ') 
-                                  : [
+                            <div className="flex items-center gap-3">
+                              <div className="w-10 h-10 bg-amber-900/20 rounded-full flex items-center justify-center border border-amber-900/30">
+                                <Sword className="w-5 h-5 text-amber-600" />
+                              </div>
+                              <div>
+                                <div className="font-bold text-amber-200 capitalize">
+                                  {run.dungeon_id && run.dungeon_id !== 'unknown'
+                                    ? run.dungeon_id.replace(/-/g, ' ')
+                                    : [
                                       "The Forgotten Deep",
                                       "Obsidian Crypt",
                                       "Whispering Catacombs",
@@ -2135,37 +2135,37 @@ export function KingdomClient() {
                                       "Ancestral Vault",
                                       "Starlight Grotto"
                                     ][(run.id.split('-')[0].split('').reduce((acc: number, char: string) => acc + char.charCodeAt(0), 0)) % 7]}
+                                </div>
+                                <div className="text-xs text-zinc-500">{new Date(run.completed_at).toLocaleDateString()} at {new Date(run.completed_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</div>
                               </div>
-                              <div className="text-xs text-zinc-500">{new Date(run.completed_at).toLocaleDateString()} at {new Date(run.completed_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</div>
+                            </div>
+                            <div className="flex flex-col items-end gap-1">
+                              <Badge variant="outline" className="text-green-400 border-green-900/30 bg-green-900/10">Victory</Badge>
+                              <div className="flex gap-2 text-xs">
+                                <span className="text-yellow-500">+{run.gold_earned}g</span>
+                                <span className="text-blue-400">+{run.xp_earned}xp</span>
+                              </div>
+                              {/* Loot Visualization */}
+                              {run.loot_obtained && Array.isArray(run.loot_obtained) && run.loot_obtained.filter((l: any) => l.type === 'item').length > 0 && (
+                                <div className="flex -space-x-1 overflow-hidden mt-1">
+                                  {run.loot_obtained.filter((l: any) => l.type === 'item').map((lootItem: any, idx: number) => (
+                                    <div
+                                      key={idx}
+                                      className="w-6 h-6 rounded-full border border-amber-900/50 bg-zinc-950 flex items-center justify-center p-0.5"
+                                      title={lootItem.name}
+                                    >
+                                      <span className="text-[10px] leading-none" role="img" aria-label={lootItem.name}>
+                                        {lootItem.emoji || (lootItem.name?.toLowerCase().includes('sword') ? '⚔️' : lootItem.name?.toLowerCase().includes('potion') ? '🧪' : '📦')}
+                                      </span>
+                                    </div>
+                                  ))}
+                                </div>
+                              )}
                             </div>
                           </div>
-                          <div className="flex flex-col items-end gap-1">
-                            <Badge variant="outline" className="text-green-400 border-green-900/30 bg-green-900/10">Victory</Badge>
-                            <div className="flex gap-2 text-xs">
-                              <span className="text-yellow-500">+{run.gold_earned}g</span>
-                              <span className="text-blue-400">+{run.xp_earned}xp</span>
-                            </div>
-                            {/* Loot Visualization */}
-                            {run.loot_obtained && Array.isArray(run.loot_obtained) && run.loot_obtained.filter((l: any) => l.type === 'item').length > 0 && (
-                              <div className="flex -space-x-1 overflow-hidden mt-1">
-                                {run.loot_obtained.filter((l: any) => l.type === 'item').map((lootItem: any, idx: number) => (
-                                  <div 
-                                    key={idx} 
-                                    className="w-6 h-6 rounded-full border border-amber-900/50 bg-zinc-950 flex items-center justify-center p-0.5"
-                                    title={lootItem.name}
-                                  >
-                                    <span className="text-[10px] leading-none" role="img" aria-label={lootItem.name}>
-                                      {lootItem.emoji || (lootItem.name?.toLowerCase().includes('sword') ? '⚔️' : lootItem.name?.toLowerCase().includes('potion') ? '🧪' : '📦')}
-                                    </span>
-                                  </div>
-                                ))}
-                              </div>
-                            )}
-                          </div>
-                        </div>
-                      );
-                    })}
-                  </div>
+                        );
+                      })}
+                    </div>
                   ) : (
                     <div className="text-center py-8 text-zinc-500">
                       <p>No dungeon conquests recorded yet.</p>
@@ -2177,7 +2177,7 @@ export function KingdomClient() {
               <div className="mb-6">
                 <KingdomBonusesBlock grid={kingdomGrid} />
               </div>
-              
+
               {/* Kingdom Stats and Gains - Most Important for Kingdom Page */}
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
                 <div className="w-full" aria-label="kingdom-stats-block-container">
@@ -2263,15 +2263,15 @@ export function KingdomClient() {
       {/* Kingdom Properties Inventory Overlay was moved to kingdom-grid-with-timers */}
 
       {openingPack && (
-        <PackOpeningModal 
-          packData={openingPack} 
-          onClose={() => setOpeningPack(null)} 
+        <PackOpeningModal
+          packData={openingPack}
+          onClose={() => setOpeningPack(null)}
           onClaimed={(isNew) => {
             toast({
               title: isNew ? "NEW Mythic Discovered! 🎉" : "Card Claimed!",
               description: isNew ? "A new creature has been unlocked in your collection." : "It has been added to your Mythics collection."
             });
-          }} 
+          }}
         />
       )}
     </div>
