@@ -11,7 +11,8 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { HeaderSection } from '@/components/HeaderSection'
 import { PageGuide } from '@/components/page-guide'
-import { Trophy, Users, Sword, Crosshair, Coins, Star, Shield, Zap, Sparkles, CheckCircle2, ArrowRight, RotateCw } from 'lucide-react'
+import { Trophy, Users, Sword, Crosshair, Coins, Star, Shield, Zap, Sparkles, CheckCircle2, ArrowRight, X } from 'lucide-react'
+import { CollectorCard } from '@/components/achievements/CollectorCard'
 import { useUser, SignedIn, SignedOut, SignIn, useAuth } from '@clerk/nextjs'
 import { TEXT_CONTENT } from '@/lib/text-content'
 import { CARD_TYPES, getMythicName } from '@/lib/pack-generator'
@@ -69,6 +70,8 @@ export default function Page() {
   const userId = user?.id;
   const [showAllUnlocked, setShowAllUnlocked] = useState(false);
   const [flippedCardId, setFlippedCardId] = useState<string | null>(null);
+  const [inspectedCard, setInspectedCard] = useState<{ title: string; imageSrc: string; subtitle?: string | undefined } | null>(null);
+  const [inspectTilt, setInspectTilt] = useState({ rx: 0, ry: 0, sheenX: 50 });
   const { getToken, isLoaded: isClerkLoaded } = useAuth();
   const [mythics, setMythics] = useState<any[]>([]);
   const [activeTab, setActiveTab] = useState<'creatures' | 'mythic' | 'alliance' | 'monsters' | 'progress' | 'runes'>('creatures');
@@ -1028,106 +1031,37 @@ export default function Page() {
               <Progress value={creatureProgress} className="h-2.5 bg-secondary/30" indicatorClassName="bg-gradient-to-r from-amber-600 to-amber-400" />
             </div>
 
-            <div className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3" role="list" aria-label="creature-cards-grid">
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3.5 sm:gap-5 lg:gap-6" role="list" aria-label="creature-cards-grid">
               {creatures
                 .filter(creature => parseInt(creature.id) < 107 || creature.id === '019') // Exclude alliance achievements, include Crypto
                 .map((creature, idx) => {
                   if (!creature) return null;
                   const unlocked = isCreatureUnlocked(creature.id);
                   const isFlipped = flippedCardId === creature.id;
+                  const cardImg = creature.id === '019' ? '/images/creatures/107.webp' : `/images/creatures/${creature.id}.webp`;
 
                   return (
-                    <div
+                    <CollectorCard
                       key={creature.id}
-                      role="listitem"
-                      aria-label={`${creature.name} - ${unlocked ? 'Unlocked' : 'Locked'}`}
-                      className="relative h-[380px] sm:h-[420px] w-full [perspective:1000px] group cursor-pointer"
-                      onClick={() => unlocked && handleToggleFlip(creature.id)}
-                    >
-                      <div className={`relative w-full h-full transition-all duration-700 [transform-style:preserve-3d] ${isFlipped ? '[transform:rotateY(180deg)]' : ''}`}>
-                        {/* FRONT FACE */}
-                        <Card className={`absolute inset-0 w-full h-full [backface-visibility:hidden] overflow-hidden border-2 flex flex-col transition-all duration-300 ${unlocked ? 'bg-zinc-950 border-amber-500/50 shadow-2xl shadow-black/40 group-hover:border-amber-400 group-hover:scale-[1.02]' : 'border-dashed border-zinc-800 bg-zinc-950 grayscale opacity-80'}`}>
-                          <div className="relative w-full h-full">
-                            <Image
-                              src={unlocked ? (creature.id === '019' ? '/images/creatures/107.webp' : `/images/creatures/${creature.id}.webp`) : '/images/placeholders/undiscovered.webp'}
-                              alt={creature.name}
-                              fill
-                              className={`object-contain p-2 relative z-10 transition-transform duration-500 group-hover:scale-105 ${!unlocked && 'opacity-20 blur-sm scale-90'}`}
-                              key={unlocked ? 'unlocked' : 'locked'}
-                              priority={idx < 3}
-                              sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-                            />
-                            {/* Overlay for Name/Rewards */}
-                            <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black via-black/90 to-transparent p-4 pt-20 text-center flex flex-col items-center transition-all duration-300">
-                              {unlocked ? (
-                                <>
-                                  <Badge className="mb-2 bg-amber-500 text-black hover:bg-amber-400 font-bold border-none shadow-lg px-2.5 py-0.5 inline-flex items-center gap-1.5 text-[11px]">
-                                    <span>Unlocked</span>
-                                    <RotateCw className="w-3 h-3 opacity-80" />
-                                  </Badge>
-                                  <h3 className="text-3xl font-black text-white  tracking-wider mb-2 drop-shadow-md">{creature.name}</h3>
-                                  <div className="flex items-center justify-center gap-4 text-xs font-mono text-amber-200/90 mt-1">
-                                    <span className="flex items-center gap-1.5"><Star className="w-3.5 h-3.5" /> {creature.stats.type}</span>
-                                    <span className="w-1 h-1 rounded-full bg-amber-500/50" />
-                                    <span className="flex items-center gap-1.5"><Shield className="w-3.5 h-3.5" /> DEF: {creature.stats.defense}</span>
-                                  </div>
-                                </>
-                              ) : (
-                                <>
-                                  <div className="mb-4 p-4 rounded-full bg-white/5 border border-white/10"><Crosshair className="w-8 h-8 text-zinc-500" /></div>
-                                  <h3 className="text-xl font-bold text-zinc-500  tracking-widest mb-1">{creature.name}</h3>
-                                  <p className="text-[10px] text-zinc-600 font-mono tracking-wider">Locked discovery</p>
-                                </>
-                              )}
-                            </div>
-                          </div>
-                        </Card>
-
-                        {/* BACK FACE */}
-                        {unlocked && (
-                          <Card className="absolute inset-0 w-full h-full [transform:rotateY(180deg)] [backface-visibility:hidden] bg-zinc-950 border-2 border-amber-500/50 overflow-hidden flex flex-col shadow-2xl">
-                            <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,_var(--tw-gradient-stops))] from-amber-900/10 via-zinc-950 to-zinc-950" />
-
-                            <div className="relative z-10 flex flex-col h-full p-8">
-                              <div className="flex items-center justify-between mb-8 border-b border-amber-500/10 pb-6">
-                                <h3 className="text-2xl font-black text-amber-500 ">{creature.name}</h3>
-                                <Badge variant="outline" className="text-amber-200 border-amber-500/30 px-3 py-1">{creature.stats.type}</Badge>
-                              </div>
-
-                              <div className="grid grid-cols-2 gap-y-8 gap-x-6 mb-8">
-                                <div className="bg-white/5 p-4 rounded-xl border border-white/5 ">
-                                  <div className="text-[10px] text-muted-foreground  tracking-widest mb-1.5">Health</div>
-                                  <div className="text-2xl font-mono text-white flex items-center gap-3"><div className="w-2 h-2 rounded-full bg-red-500 shadow-[0_0_8px_rgba(239,68,68,0.6)]" />{creature.stats.hp}</div>
-                                </div>
-                                <div className="bg-white/5 p-4 rounded-xl border border-white/5 ">
-                                  <div className="text-[10px] text-muted-foreground  tracking-widest mb-1.5">Attack</div>
-                                  <div className="text-2xl font-mono text-white flex items-center gap-3"><div className="w-2 h-2 rounded-full bg-orange-500 shadow-[0_0_8px_rgba(249,115,22,0.6)]" />{creature.stats.attack}</div>
-                                </div>
-                                <div className="bg-white/5 p-4 rounded-xl border border-white/5 ">
-                                  <div className="text-[10px] text-muted-foreground  tracking-widest mb-1.5">Defense</div>
-                                  <div className="text-2xl font-mono text-white flex items-center gap-3"><div className="w-2 h-2 rounded-full bg-blue-500 shadow-[0_0_8px_rgba(59,130,246,0.6)]" />{creature.stats.defense}</div>
-                                </div>
-                                <div className="bg-white/5 p-4 rounded-xl border border-white/5 ">
-                                  <div className="text-[10px] text-muted-foreground  tracking-widest mb-1.5">Speed</div>
-                                  <div className="text-2xl font-mono text-white flex items-center gap-3"><div className="w-2 h-2 rounded-full bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.6)]" />{creature.stats.speed}</div>
-                                </div>
-                              </div>
-
-                              <div className="bg-zinc-950 p-6 rounded-xl border border-white/5 mb-auto relative overflow-hidden">
-                                <div className="absolute top-0 left-0 text-6xl text-white/5 font-serif transform -translate-x-2 -translate-y-4">“</div>
-                                <p className="text-base text-zinc-300 italic leading-relaxed relative z-10 font-serif text-center">
-                                  {creature.description}
-                                </p>
-                              </div>
-
-                              <div className="mt-8 pt-4 border-t border-white/5 text-center flex flex-col items-center gap-2">
-                                <p className="text-[10px]  tracking-[0.2em] text-zinc-500">Tap to flip back</p>
-                              </div>
-                            </div>
-                          </Card>
-                        )}
-                      </div>
-                    </div>
+                      id={creature.id}
+                      title={creature.name}
+                      imageSrc={cardImg}
+                      unlocked={unlocked}
+                      isFlipped={isFlipped}
+                      accent="amber"
+                      priority={idx < 4}
+                      description={creature.description}
+                      stats={creature.stats}
+                      categoryIcon={<Crosshair className="w-5 h-5 text-zinc-500" />}
+                      onFlip={() => handleToggleFlip(creature.id)}
+                      onInspect={() =>
+                        setInspectedCard({
+                          title: creature.name,
+                          imageSrc: cardImg,
+                          subtitle: creature.stats.type,
+                        })
+                      }
+                    />
                   );
                 })}
             </div>
@@ -1291,7 +1225,7 @@ export default function Page() {
                 <Progress value={allianceProgress} className="h-2.5 bg-secondary/30" indicatorClassName="bg-gradient-to-r from-blue-600 to-blue-400" />
               </div>
 
-              <div className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3" role="list" aria-label="alliance-achievement-cards-grid">
+              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3.5 sm:gap-5 lg:gap-6" role="list" aria-label="alliance-achievement-cards-grid">
                 {achievementDefinitions
                   .filter(achievement => {
                     const achievementId = parseInt(achievement.id);
@@ -1301,88 +1235,33 @@ export default function Page() {
                     if (!achievement) return null;
                     const unlocked = isUnlocked(achievement.id);
                     const isFlipped = flippedCardId === achievement.id;
+                    const cardImg = achievement.image_url ? achievement.image_url.replace(/\.png$/i, '.webp') : '/images/placeholders/undiscovered.webp';
 
                     return (
-                      <div
+                      <CollectorCard
                         key={achievement.id}
-                        role="listitem"
-                        aria-label={`${achievement.name} - ${unlocked ? 'Unlocked' : 'Locked'}`}
-                        className="relative h-[380px] sm:h-[420px] w-full [perspective:1000px] group cursor-pointer"
-                        onClick={() => unlocked && handleToggleFlip(achievement.id)}
-                      >
-                        <div className={`relative w-full h-full transition-all duration-700 [transform-style:preserve-3d] ${isFlipped ? '[transform:rotateY(180deg)]' : ''}`}>
-                          {/* FRONT FACE */}
-                          <Card className={`absolute inset-0 w-full h-full [backface-visibility:hidden] overflow-hidden border-2 flex flex-col transition-all duration-300 ${unlocked ? 'bg-zinc-950 border-blue-500/30 shadow-2xl shadow-black/40 group-hover:border-blue-500/60 group-hover:scale-[1.02]' : 'border-dashed border-zinc-800 bg-zinc-950 grayscale opacity-80'}`}>
-                            <div className="relative w-full h-full">
-                              <Image
-                                src={unlocked && achievement.image_url ? achievement.image_url.replace(/\.png$/i, '.webp') : '/images/placeholders/undiscovered.webp'}
-                                alt={achievement.name}
-                                fill
-                                className={`object-cover transition-transform duration-500 group-hover:scale-105 ${unlocked ? 'opacity-100' : 'opacity-30 blur-xs scale-95'}`}
-                                priority={idx < 3}
-                                sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-                                unoptimized
-                              />
-                              <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black via-black/90 to-transparent p-4 pt-20 text-center flex flex-col items-center transition-all duration-300">
-                                {unlocked ? (
-                                  <>
-                                    <Badge className="mb-2 bg-blue-500 text-white font-bold border-none shadow-lg px-2.5 py-0.5 inline-flex items-center gap-1.5 text-[11px]">
-                                      <span>Unlocked</span>
-                                      <RotateCw className="w-3 h-3 opacity-80" />
-                                    </Badge>
-                                    <h3 className="text-2xl font-black text-white  tracking-wider mb-3 drop-shadow-md">{achievement.name}</h3>
-                                    <div className="flex items-center gap-3 mt-1">
-                                      <Badge variant="secondary" className="bg-zinc-950 border border-amber-500/30 text-amber-400 flex items-center gap-1.5 px-2">
-                                        <Zap className="w-3 h-3" /> +{achievement.xp_reward} XP
-                                      </Badge>
-                                      <Badge variant="secondary" className="bg-zinc-950 border border-yellow-500/30 text-yellow-400 flex items-center gap-1.5 px-2">
-                                        <Coins className="w-3 h-3" /> +{achievement.gold_reward} G
-                                      </Badge>
-                                    </div>
-                                  </>
-                                ) : (
-                                  <>
-                                    <div className="mb-4 p-4 rounded-full bg-white/5 border border-white/10"><Users className="w-8 h-8 text-zinc-500" /></div>
-                                    <h3 className="text-xl font-bold text-zinc-500  tracking-widest mb-1">{achievement.name}</h3>
-                                    <p className="text-[10px] text-zinc-600 font-mono tracking-wider">{achievement.unlock_condition}</p>
-                                    <p className="text-[10px] text-zinc-600 font-mono tracking-wider mt-1">Locked</p>
-                                  </>
-                                )}
-                              </div>
-                            </div>
-                          </Card>
-
-                          {/* BACK FACE */}
-                          {unlocked && (
-                            <Card className="absolute inset-0 w-full h-full [transform:rotateY(180deg)] [backface-visibility:hidden] bg-zinc-950 border-2 border-blue-500/50 overflow-hidden flex flex-col shadow-2xl">
-                              <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,_var(--tw-gradient-stops))] from-blue-900/10 via-zinc-950 to-zinc-950" />
-
-                              <div className="relative z-10 flex flex-col h-full p-8">
-                                <div className="flex items-center justify-between mb-8 border-b border-blue-500/10 pb-6">
-                                  <h3 className="text-xl font-black text-blue-500 ">{achievement.name}</h3>
-                                  <Users className="w-5 h-5 text-blue-500/50" />
-                                </div>
-
-                                <div className="bg-white/5 p-6 rounded-xl border border-white/5  mb-6">
-                                  <p className="text-sm font-semibold text-blue-200  tracking-widest mb-2">Condition Met</p>
-                                  <p className="text-lg text-white font-medium">{achievement.unlock_condition}</p>
-                                </div>
-
-                                <div className="bg-zinc-950 p-6 rounded-xl border border-white/5 mb-auto relative overflow-hidden">
-                                  <div className="absolute top-0 left-0 text-6xl text-white/5 font-serif transform -translate-x-2 -translate-y-4">“</div>
-                                  <p className="text-base text-zinc-300 italic leading-relaxed relative z-10 font-serif text-center">
-                                    {achievement.description}
-                                  </p>
-                                </div>
-
-                                <div className="mt-8 pt-4 border-t border-white/5 text-center flex flex-col items-center gap-2">
-                                  <p className="text-[10px]  tracking-[0.2em] text-zinc-500">Tap to flip back</p>
-                                </div>
-                              </div>
-                            </Card>
-                          )}
-                        </div>
-                      </div>
+                        id={achievement.id}
+                        title={achievement.name}
+                        imageSrc={cardImg}
+                        unlocked={unlocked}
+                        isFlipped={isFlipped}
+                        accent="blue"
+                        priority={idx < 4}
+                        conditionLabel="Condition met"
+                        conditionText={achievement.unlock_condition}
+                        description={achievement.description}
+                        xpReward={achievement.xp_reward}
+                        goldReward={achievement.gold_reward}
+                        categoryIcon={<Users className="w-5 h-5 text-zinc-500" />}
+                        onFlip={() => handleToggleFlip(achievement.id)}
+                        onInspect={() =>
+                          setInspectedCard({
+                            title: achievement.name,
+                            imageSrc: cardImg,
+                            subtitle: achievement.unlock_condition,
+                          })
+                        }
+                      />
                     );
                   })}
               </div>
@@ -1411,7 +1290,7 @@ export default function Page() {
                 <Progress value={combatProgress} className="h-2.5 bg-secondary/30" indicatorClassName="bg-gradient-to-r from-red-600 to-red-400" />
               </div>
 
-              <div className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3" role="list" aria-label="achievement-cards-grid">
+              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3.5 sm:gap-5 lg:gap-6" role="list" aria-label="achievement-cards-grid">
                 {achievementDefinitions
                   .filter(achievement => {
                     const achievementId = parseInt(achievement.id);
@@ -1422,7 +1301,6 @@ export default function Page() {
                     const unlocked = isUnlocked(achievement.id);
                     const isFlipped = flippedCardId === achievement.id;
 
-                    // Map achievement IDs to monster names
                     const monsterNames: Record<string, string> = {
                       '201': 'Dragoni',
                       '202': 'Orci',
@@ -1433,88 +1311,33 @@ export default function Page() {
                     };
 
                     const monsterName = monsterNames[achievement.id] || achievement.name;
+                    const cardImg = achievement.image_url ? achievement.image_url.replace(/\.png$/i, '.webp') : '/images/placeholders/undiscovered.webp';
 
                     return (
-                      <div
+                      <CollectorCard
                         key={achievement.id}
-                        role="listitem"
-                        aria-label={`${monsterName} - ${unlocked ? 'Unlocked' : 'Locked'}`}
-                        className="relative h-[380px] sm:h-[420px] w-full [perspective:1000px] group cursor-pointer"
-                        onClick={() => unlocked && handleToggleFlip(achievement.id)}
-                      >
-                        <div className={`relative w-full h-full transition-all duration-700 [transform-style:preserve-3d] ${isFlipped ? '[transform:rotateY(180deg)]' : ''}`}>
-                          {/* FRONT FACE */}
-                          <Card className={`absolute inset-0 w-full h-full [backface-visibility:hidden] overflow-hidden border-2 flex flex-col transition-all duration-300 ${unlocked ? 'bg-zinc-950 border-red-500/30 shadow-2xl shadow-black/40 group-hover:border-red-500/60 group-hover:scale-[1.02]' : 'border-dashed border-zinc-800 bg-zinc-950 grayscale opacity-80'}`}>
-                            <div className="relative w-full h-full">
-                              <Image
-                                src={unlocked && achievement.image_url ? achievement.image_url.replace(/\.png$/i, '.webp') : '/images/placeholders/undiscovered.webp'}
-                                alt={monsterName}
-                                fill
-                                className={`object-cover transition-transform duration-500 group-hover:scale-105 ${unlocked ? 'opacity-100' : 'opacity-30 blur-xs scale-95'}`}
-                                priority={idx < 3}
-                                sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-                                unoptimized
-                              />
-                              <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black via-black/90 to-transparent p-4 pt-20 text-center flex flex-col items-center transition-all duration-300">
-                                {unlocked ? (
-                                  <>
-                                    <Badge className="mb-2 bg-red-500 text-white font-bold border-none shadow-lg px-2.5 py-0.5 inline-flex items-center gap-1.5 text-[11px]">
-                                      <span>Unlocked</span>
-                                      <RotateCw className="w-3 h-3 opacity-80" />
-                                    </Badge>
-                                    <h3 className="text-2xl font-black text-white  tracking-wider mb-3 drop-shadow-md">{monsterName}</h3>
-                                    <div className="flex items-center gap-3 mt-1">
-                                      <Badge variant="secondary" className="bg-zinc-950 border border-amber-500/30 text-amber-400 flex items-center gap-1.5 px-2">
-                                        <Zap className="w-3 h-3" /> +{achievement.xp_reward} XP
-                                      </Badge>
-                                      <Badge variant="secondary" className="bg-zinc-950 border border-yellow-500/30 text-yellow-400 flex items-center gap-1.5 px-2">
-                                        <Coins className="w-3 h-3" /> +{achievement.gold_reward} G
-                                      </Badge>
-                                    </div>
-                                  </>
-                                ) : (
-                                  <>
-                                    <div className="mb-4 p-4 rounded-full bg-white/5 border border-white/10"><Sword className="w-8 h-8 text-zinc-500" /></div>
-                                    <h3 className="text-xl font-bold text-zinc-500  tracking-widest mb-1">{monsterName}</h3>
-                                    <p className="text-[10px] text-zinc-600 font-mono tracking-wider">{achievement.unlock_condition}</p>
-                                    <p className="text-[10px] text-zinc-600 font-mono tracking-wider mt-1">Locked</p>
-                                  </>
-                                )}
-                              </div>
-                            </div>
-                          </Card>
-
-                          {/* BACK FACE */}
-                          {unlocked && (
-                            <Card className="absolute inset-0 w-full h-full [transform:rotateY(180deg)] [backface-visibility:hidden] bg-zinc-950 border-2 border-red-500/50 overflow-hidden flex flex-col shadow-2xl">
-                              <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,_var(--tw-gradient-stops))] from-red-900/10 via-zinc-950 to-zinc-950" />
-
-                              <div className="relative z-10 flex flex-col h-full p-8">
-                                <div className="flex items-center justify-between mb-8 border-b border-red-500/10 pb-6">
-                                  <h3 className="text-xl font-black text-red-500 ">{monsterName}</h3>
-                                  <Sword className="w-5 h-5 text-red-500/50" />
-                                </div>
-
-                                <div className="bg-white/5 p-6 rounded-xl border border-white/5  mb-6">
-                                  <p className="text-sm font-semibold text-red-200  tracking-widest mb-2">Victory Condition</p>
-                                  <p className="text-lg text-white font-medium">{achievement.unlock_condition}</p>
-                                </div>
-
-                                <div className="bg-zinc-950 p-6 rounded-xl border border-white/5 mb-auto relative overflow-hidden">
-                                  <div className="absolute top-0 left-0 text-6xl text-white/5 font-serif transform -translate-x-2 -translate-y-4">“</div>
-                                  <p className="text-base text-zinc-300 italic leading-relaxed relative z-10 font-serif text-center">
-                                    {achievement.description}
-                                  </p>
-                                </div>
-
-                                <div className="mt-8 pt-4 border-t border-white/5 text-center flex flex-col items-center gap-2">
-                                  <p className="text-[10px]  tracking-[0.2em] text-zinc-500">Tap to flip back</p>
-                                </div>
-                              </div>
-                            </Card>
-                          )}
-                        </div>
-                      </div>
+                        id={achievement.id}
+                        title={monsterName}
+                        imageSrc={cardImg}
+                        unlocked={unlocked}
+                        isFlipped={isFlipped}
+                        accent="red"
+                        priority={idx < 4}
+                        conditionLabel="Victory condition"
+                        conditionText={achievement.unlock_condition}
+                        description={achievement.description}
+                        xpReward={achievement.xp_reward}
+                        goldReward={achievement.gold_reward}
+                        categoryIcon={<Sword className="w-5 h-5 text-zinc-500" />}
+                        onFlip={() => handleToggleFlip(achievement.id)}
+                        onInspect={() =>
+                          setInspectedCard({
+                            title: monsterName,
+                            imageSrc: cardImg,
+                            subtitle: achievement.unlock_condition,
+                          })
+                        }
+                      />
                     );
                   })}
               </div>
@@ -1543,93 +1366,38 @@ export default function Page() {
                 <Progress value={progressProgress} className="h-2.5 bg-secondary/30" indicatorClassName="bg-gradient-to-r from-emerald-600 to-emerald-400" />
               </div>
 
-              <div className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3" role="list" aria-label="progress-achievement-cards-grid">
+              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3.5 sm:gap-5 lg:gap-6" role="list" aria-label="progress-achievement-cards-grid">
                 {progressAchievementsList.map((achievement, idx) => {
                   if (!achievement) return null;
                   const unlocked = isUnlocked(achievement.id);
                   const isFlipped = flippedCardId === achievement.id;
+                  const cardImg = achievement.image_url ? achievement.image_url.replace(/\.png$/i, '.webp') : '/images/placeholders/undiscovered.webp';
 
                   return (
-                    <div
+                    <CollectorCard
                       key={achievement.id}
-                      role="listitem"
-                      aria-label={`${achievement.name} - ${unlocked ? 'Unlocked' : 'Locked'}`}
-                      className="relative h-[380px] sm:h-[420px] w-full [perspective:1000px] group cursor-pointer"
-                      onClick={() => unlocked && handleToggleFlip(achievement.id)}
-                    >
-                      <div className={`relative w-full h-full transition-all duration-700 [transform-style:preserve-3d] ${isFlipped ? '[transform:rotateY(180deg)]' : ''}`}>
-                        {/* FRONT FACE */}
-                        <Card className={`absolute inset-0 w-full h-full [backface-visibility:hidden] overflow-hidden border-2 flex flex-col transition-all duration-300 ${unlocked ? 'bg-zinc-950 border-emerald-500/30 shadow-2xl shadow-black/40 group-hover:border-emerald-500/60 group-hover:scale-[1.02]' : 'border-dashed border-zinc-800 bg-zinc-950 grayscale opacity-80'}`}>
-                            <div className="relative w-full h-full">
-                              <Image
-                                src={unlocked && achievement.image_url ? achievement.image_url.replace(/\.png$/i, '.webp') : '/images/placeholders/undiscovered.webp'}
-                                alt={achievement.name}
-                                fill
-                                className={`object-cover transition-transform duration-500 group-hover:scale-105 ${unlocked ? 'opacity-100' : 'opacity-30 blur-xs scale-95'}`}
-                                priority={idx < 3}
-                                sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-                                unoptimized
-                              />
-                            <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black via-black/90 to-transparent p-4 pt-20 text-center flex flex-col items-center transition-all duration-300">
-                              {unlocked ? (
-                                <>
-                                  <Badge className="mb-2 bg-emerald-500 text-white font-bold border-none shadow-lg px-2.5 py-0.5 inline-flex items-center gap-1.5 text-[11px]">
-                                    <span>Unlocked</span>
-                                    <RotateCw className="w-3 h-3 opacity-80" />
-                                  </Badge>
-                                  <h3 className="text-2xl font-black text-white  tracking-wider mb-3 drop-shadow-md">{achievement.name}</h3>
-                                  <div className="flex items-center gap-3 mt-1">
-                                    <Badge variant="secondary" className="bg-zinc-950 border border-amber-500/30 text-amber-400 flex items-center gap-1.5 px-2">
-                                      <Zap className="w-3 h-3" /> +{achievement.xp_reward} XP
-                                    </Badge>
-                                    <Badge variant="secondary" className="bg-zinc-950 border border-yellow-500/30 text-yellow-400 flex items-center gap-1.5 px-2">
-                                      <Coins className="w-3 h-3" /> +{achievement.gold_reward} G
-                                    </Badge>
-                                  </div>
-                                </>
-                              ) : (
-                                <>
-                                  <div className="mb-4 p-4 rounded-full bg-white/5 border border-white/10"><Trophy className="w-8 h-8 text-zinc-500" /></div>
-                                  <h3 className="text-xl font-bold text-zinc-500  tracking-widest mb-1">{achievement.name}</h3>
-                                  <p className="text-[10px] text-zinc-600 font-mono tracking-wider">{achievement.unlock_condition}</p>
-                                  <p className="text-[10px] text-zinc-600 font-mono tracking-wider mt-1">Locked</p>
-                                </>
-                              )}
-                            </div>
-                          </div>
-                        </Card>
-
-                        {/* BACK FACE */}
-                        {unlocked && (
-                          <Card className="absolute inset-0 w-full h-full [transform:rotateY(180deg)] [backface-visibility:hidden] bg-zinc-950 border-2 border-emerald-500/50 overflow-hidden flex flex-col shadow-2xl">
-                            <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,_var(--tw-gradient-stops))] from-emerald-900/10 via-zinc-950 to-zinc-950" />
-
-                            <div className="relative z-10 flex flex-col h-full p-8">
-                              <div className="flex items-center justify-between mb-8 border-b border-emerald-500/10 pb-6">
-                                <h3 className="text-xl font-black text-emerald-500 ">{achievement.name}</h3>
-                                <Trophy className="w-5 h-5 text-emerald-500/50" />
-                              </div>
-
-                              <div className="bg-white/5 p-6 rounded-xl border border-white/5  mb-6">
-                                <p className="text-sm font-semibold text-emerald-200  tracking-widest mb-2">Milestone Reached</p>
-                                <p className="text-lg text-white font-medium">{achievement.unlock_condition}</p>
-                              </div>
-
-                              <div className="bg-zinc-950 p-6 rounded-xl border border-white/5 mb-auto relative overflow-hidden">
-                                <div className="absolute top-0 left-0 text-6xl text-white/5 font-serif transform -translate-x-2 -translate-y-4">&ldquo;</div>
-                                <p className="text-base text-zinc-300 italic leading-relaxed relative z-10 font-serif text-center">
-                                  {achievement.description}
-                                </p>
-                              </div>
-
-                              <div className="mt-8 pt-4 border-t border-white/5 text-center flex flex-col items-center gap-2">
-                                <p className="text-[10px]  tracking-[0.2em] text-zinc-500">Tap to flip back</p>
-                              </div>
-                            </div>
-                          </Card>
-                        )}
-                      </div>
-                    </div>
+                      id={achievement.id}
+                      title={achievement.name}
+                      imageSrc={cardImg}
+                      unlocked={unlocked}
+                      isFlipped={isFlipped}
+                      accent="emerald"
+                      priority={idx < 4}
+                      conditionLabel="Milestone reached"
+                      conditionText={achievement.unlock_condition}
+                      description={achievement.description}
+                      xpReward={achievement.xp_reward}
+                      goldReward={achievement.gold_reward}
+                      categoryIcon={<Trophy className="w-5 h-5 text-zinc-500" />}
+                      onFlip={() => handleToggleFlip(achievement.id)}
+                      onInspect={() =>
+                        setInspectedCard({
+                          title: achievement.name,
+                          imageSrc: cardImg,
+                          subtitle: achievement.unlock_condition,
+                        })
+                      }
+                    />
                   );
                 })}
               </div>
@@ -1643,8 +1411,72 @@ export default function Page() {
             )}
           </Tabs>
         </main>
+        {/* Full-size 3D Collector Card Inspector */}
+        {inspectedCard && (
+          <div
+            onClick={() => {
+              setInspectedCard(null);
+              setInspectTilt({ rx: 0, ry: 0, sheenX: 50 });
+            }}
+            className="fixed inset-0 z-[100] bg-black/80 backdrop-blur-sm flex flex-col items-center justify-center p-4 sm:p-6 animate-in fade-in duration-200"
+          >
+            <button
+              type="button"
+              onClick={() => {
+                setInspectedCard(null);
+                setInspectTilt({ rx: 0, ry: 0, sheenX: 50 });
+              }}
+              aria-label="Close card inspector"
+              className="absolute top-5 right-5 w-10 h-10 rounded-full bg-zinc-900/90 border border-amber-500/40 text-amber-200 hover:text-white flex items-center justify-center shadow-lg"
+            >
+              <X className="w-5 h-5" />
+            </button>
+
+            <div
+              onClick={(e) => e.stopPropagation()}
+              onPointerMove={(e) => {
+                const rect = e.currentTarget.getBoundingClientRect();
+                const nx = (e.clientX - rect.left) / rect.width;
+                const ny = (e.clientY - rect.top) / rect.height;
+                setInspectTilt({
+                  rx: (0.5 - ny) * 16,
+                  ry: (nx - 0.5) * 18,
+                  sheenX: Math.round(nx * 100),
+                });
+              }}
+              onPointerLeave={() => setInspectTilt({ rx: 0, ry: 0, sheenX: 50 })}
+              style={{
+                transform: `perspective(1000px) rotateX(${inspectTilt.rx}deg) rotateY(${inspectTilt.ry}deg)`,
+                transition: inspectTilt.rx === 0 && inspectTilt.ry === 0 ? 'transform 320ms ease-out' : 'transform 60ms linear',
+              }}
+              className="relative w-full max-w-[300px] sm:max-w-[360px] aspect-[768/1106] rounded-2xl overflow-hidden shadow-[0_24px_60px_rgba(0,0,0,0.9)] ring-2 ring-amber-400/70 bg-zinc-950 cursor-grab"
+            >
+              <Image
+                src={inspectedCard.imageSrc}
+                alt={inspectedCard.title}
+                fill
+                sizes="360px"
+                className="object-cover object-center"
+                unoptimized
+              />
+              <div
+                style={{
+                  background: `linear-gradient(125deg, transparent ${Math.max(0, inspectTilt.sheenX - 28)}%, rgba(254,243,199,0.22) ${inspectTilt.sheenX}%, transparent ${Math.min(100, inspectTilt.sheenX + 28)}%)`,
+                }}
+                className="absolute inset-0 pointer-events-none"
+              />
+            </div>
+
+            {inspectedCard.subtitle && (
+              <p className="mt-4 text-xs font-serif text-amber-200/80 text-center max-w-sm">
+                {inspectedCard.subtitle}
+              </p>
+            )}
+          </div>
+        )}
+
         {/* Bottom spacing */}
-        <div className="h-8 md:h-12"></div>
+        <div className="h-24 md:h-12"></div>
       </SignedIn>
       <SignedOut>
         <SignIn />
