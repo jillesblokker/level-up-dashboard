@@ -24,11 +24,11 @@ export const TEXT_CONTENT = {
             retrace: "Retrace Your Steps"
         },
         generic: {
-            title: "Ether Interruption",
-            description: "The Void Drift has temporarily disrupted the spell matrix.",
-            investigate: "Turtoisy gently touches the glowing crystal: 'A void drift rippled through our ether line. Restoring the link now.'",
-            tryAgain: "Channel Ether Again",
-            return: "Return to Castle Valoreth"
+            title: "Something went wrong",
+            description: "We couldn't load this page right now, but your progress is saved safely.",
+            investigate: "Try again in a moment, or reload the page. If it keeps happening, return to the daily hub and check your connection.",
+            tryAgain: "Try again",
+            return: "Go to daily hub"
         }
     },
     social: {

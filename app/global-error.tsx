@@ -37,8 +37,8 @@ export default function GlobalError({
       <html>
         <body style={{ background: "#111", display: "flex", alignItems: "center", justifyContent: "center", minHeight: "100vh", margin: 0, fontFamily: "sans-serif" }}>
           <div style={{ textAlign: "center", color: "#f59e0b" }}>
-            <h1 style={{ fontSize: "1.5rem", marginBottom: "1rem" }}>🔄 Updating…</h1>
-            <p style={{ color: "#fcd34d" }}>A new version is available. Reloading the app…</p>
+            <h1 style={{ fontSize: "1.5rem", marginBottom: "1rem" }}>Updating Thrivehaven...</h1>
+            <p style={{ color: "#fcd34d" }}>A new version is available. Reloading the app...</p>
           </div>
         </body>
       </html>
@@ -49,8 +49,10 @@ export default function GlobalError({
     <html>
       <body style={{ background: "#111", display: "flex", alignItems: "center", justifyContent: "center", minHeight: "100vh", margin: 0, fontFamily: "sans-serif" }}>
         <div style={{ textAlign: "center", color: "#f59e0b", maxWidth: 400, padding: "2rem" }}>
-          <h1 style={{ fontSize: "2rem", marginBottom: "1rem" }}>⚠️ Something went wrong</h1>
-          <p style={{ color: "#fcd34d", marginBottom: "1.5rem" }}>{error.message}</p>
+          <h1 style={{ fontSize: "1.75rem", marginBottom: "0.75rem" }}>Something went wrong</h1>
+          <p style={{ color: "#fde68a", marginBottom: "1.25rem", lineHeight: 1.5 }}>
+            Your progress is saved safely. Try reloading the page, or check your internet connection if this keeps happening.
+          </p>
           <button
             onClick={reset}
             style={{ background: "#b45309", color: "white", border: "none", padding: "0.75rem 2rem", borderRadius: "0.5rem", cursor: "pointer", fontSize: "1rem" }}

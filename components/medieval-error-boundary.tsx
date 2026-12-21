@@ -4,9 +4,28 @@ import { logger } from "@/lib/logger";
 ;
 
 import React, { Component, ErrorInfo, ReactNode } from 'react';
-import { AlertTriangle, RefreshCw, Home, Shield, Sword } from 'lucide-react';
+import { AlertTriangle, RefreshCw, Home, RotateCcw } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+
+function formatSectionLabel(componentName?: string): string {
+  if (!componentName) return 'this section';
+  const map: Record<string, string> = {
+    QuestsSubView: 'your quests',
+    ChallengesSubView: 'your challenges',
+    MilestonesSubView: 'your milestones',
+    KingdomClient: 'your kingdom',
+    DailyHubClient: 'your daily hub',
+  };
+  if (map[componentName]) return map[componentName];
+  // Convert technical PascalCase names into readable lowercase words
+  const readable = componentName
+    .replace(/SubView|View|Page|Client|Component|Modal/g, '')
+    .replace(/([a-z])([A-Z])/g, '$1 $2')
+    .trim()
+    .toLowerCase();
+  return readable ? `the ${readable} section` : 'this section';
+}
 
 interface Props {
   children: ReactNode;
@@ -128,9 +147,9 @@ export class MedievalErrorBoundary extends Component<Props, State> {
               <div className="mx-auto w-12 h-12 rounded-full bg-amber-500/20 border border-amber-500/40 flex items-center justify-center text-amber-300 animate-spin">
                 <RefreshCw className="w-6 h-6" />
               </div>
-              <h2 className="text-xl font-serif font-bold text-amber-200">Updating kingdom realm...</h2>
+              <h2 className="text-xl font-serif font-bold text-amber-200">Updating Thrivehaven...</h2>
               <p className="text-xs text-amber-300/80 font-sans leading-relaxed">
-                A new version of Thrivehaven has arrived. Refreshing your chronicles…
+                A newer version is ready. Reloading the page to load the latest files.
               </p>
               <Button
                 onClick={() => window.location.reload()}
@@ -149,68 +168,78 @@ export class MedievalErrorBoundary extends Component<Props, State> {
       }
 
       const isMedieval = this.props.medieval !== false;
+      const sectionLabel = formatSectionLabel(this.props.componentName);
+      const retriesRemaining = this.maxRetries - this.state.retryCount;
+      const errorId = Date.now().toString(36).toUpperCase();
 
       if (isMedieval) {
         return (
-          <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-amber-900 via-zinc-900 to-amber-800 p-4">
-            <Card className="w-full max-w-md border-amber-800/30 bg-amber-900/10 ">
-              <CardHeader className="text-center">
-                <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-red-500/20 border-2 border-red-500/30">
-                  <Shield className="h-8 w-8 text-red-400" />
+          <div className="min-h-[60vh] flex items-center justify-center p-4">
+            <Card className="w-full max-w-md border-amber-700/35 bg-[#1b140e]/95 shadow-2xl">
+              <CardHeader className="text-center pb-3">
+                <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-amber-500/15 border border-amber-500/35">
+                  <AlertTriangle className="h-6 w-6 text-amber-400" />
                 </div>
-                <CardTitle className="text-2xl text-amber-100 font-serif">
-                  {this.props.fallbackTitle || '⚔️ Kingdom Under Siege! ⚔️'}
+                <CardTitle className="text-xl text-amber-100 font-serif">
+                  {this.props.fallbackTitle || `Could not load ${sectionLabel}`}
                 </CardTitle>
-                <CardDescription className="text-amber-200 font-medium">
-                  {this.props.fallbackDescription || (this.props.componentName ? `A dark force has disrupted ${this.props.componentName}.` : "A dark force has disrupted our realm. Fear not, brave adventurer - your progress remains safe in our vaults.")}
+                <CardDescription className="text-amber-200/80 text-sm leading-relaxed">
+                  {this.props.fallbackDescription || "Something went wrong while displaying this view. Your progress and habits are saved safely."}
                 </CardDescription>
               </CardHeader>
 
               <CardContent className="space-y-4">
-                <div className="bg-amber-800/20 border border-amber-700/30 rounded-lg p-3">
-                  <p className="text-amber-100 text-sm text-center">
-                    &ldquo;Even the mightiest castles face storms. What matters is how we rebuild.&rdquo;
+                <div className="bg-amber-950/40 border border-amber-800/35 rounded-lg p-3.5 text-left">
+                  <p className="text-xs font-semibold text-amber-200 mb-1.5">
+                    What you can try
                   </p>
+                  <ul className="text-xs text-amber-100/80 space-y-1 list-disc pl-4 leading-relaxed">
+                    <li>Tap <span className="text-amber-100 font-medium">Try again</span> to retry loading {sectionLabel}.</li>
+                    <li>If it happens again, reload the page to refresh your connection.</li>
+                    <li>You can also return to the daily hub while the issue clears.</li>
+                  </ul>
                 </div>
 
                 <div className="flex flex-col gap-2">
                   <Button
                     onClick={this.handleRetry}
-                    disabled={this.state.retryCount >= this.maxRetries}
-                    className="w-full bg-amber-600 hover:bg-amber-700 text-amber-50 border border-amber-500/30"
+                    disabled={retriesRemaining <= 0}
+                    className="w-full bg-amber-600 hover:bg-amber-700 text-amber-50 border border-amber-500/30 gap-2"
                   >
-                    <Sword className="h-4 w-4" />
-                    {this.state.retryCount >= this.maxRetries
-                      ? '⚔️ All attempts exhausted'
-                      : `⚔️ Rally the troops (${this.maxRetries - this.state.retryCount} left)`
+                    <RotateCcw className="h-4 w-4" />
+                    {retriesRemaining <= 0
+                      ? 'Retries used up. Please reload'
+                      : this.state.retryCount > 0
+                        ? `Try again (${retriesRemaining} left)`
+                        : 'Try again'
                     }
                   </Button>
 
                   <Button
                     onClick={this.handleReload}
                     variant="outline"
-                    className="w-full border-amber-600/50 text-amber-200 hover:bg-amber-800/30"
+                    className="w-full border-amber-600/40 text-amber-200 hover:bg-amber-900/30 gap-2"
                   >
                     <RefreshCw className="h-4 w-4" />
-                    🔄 Summon reinforcements
+                    Reload page
                   </Button>
 
                   <Button
                     onClick={this.handleGoHome}
                     variant="outline"
-                    className="w-full border-amber-600/50 text-amber-200 hover:bg-amber-800/30"
+                    className="w-full border-amber-600/40 text-amber-200 hover:bg-amber-900/30 gap-2"
                   >
                     <Home className="h-4 w-4" />
-                    🏰 Return to castle
+                    Go to daily hub
                   </Button>
                 </div>
 
                 {this.props.showDetails && this.state.error && (
                   <details className="mt-4">
-                    <summary className="cursor-pointer text-sm text-amber-300 hover:text-amber-200 font-medium">
-                      📜 Scroll of Technical Details
+                    <summary className="cursor-pointer text-xs text-amber-300/90 hover:text-amber-200 font-medium">
+                      Technical details
                     </summary>
-                    <div className="mt-2 p-3 bg-zinc-800/50 border border-zinc-700/50 rounded text-xs text-zinc-300 font-mono overflow-auto max-h-32">
+                    <div className="mt-2 p-3 bg-zinc-900/80 border border-zinc-700/50 rounded text-xs text-zinc-300 font-mono overflow-auto max-h-32">
                       <div className="mb-2">
                         <strong className="text-red-400">Error:</strong> {this.state.error.message}
                       </div>
@@ -224,7 +253,7 @@ export class MedievalErrorBoundary extends Component<Props, State> {
                       )}
                       {this.state.errorInfo?.componentStack && (
                         <div className="mt-2">
-                          <strong className="text-red-400">Component Stack:</strong>
+                          <strong className="text-red-400">Component stack:</strong>
                           <pre className="whitespace-pre-wrap mt-1">
                             {this.state.errorInfo.componentStack}
                           </pre>
@@ -234,8 +263,8 @@ export class MedievalErrorBoundary extends Component<Props, State> {
                   </details>
                 )}
 
-                <div className="text-xs text-amber-400 text-center font-medium">
-                  🏰 Scroll ID: {Date.now().toString(36).toUpperCase()}
+                <div className="text-[11px] text-amber-400/70 text-center">
+                  Reference: {errorId}
                 </div>
               </CardContent>
             </Card>
@@ -268,8 +297,8 @@ export class MedievalErrorBoundary extends Component<Props, State> {
                 >
                   <RefreshCw className="h-4 w-4" />
                   {this.state.retryCount >= this.maxRetries
-                    ? 'Max retries reached'
-                    : `Try Again (${this.maxRetries - this.state.retryCount} left)`
+                    ? 'Retries used up. Please reload'
+                    : `Try again (${this.maxRetries - this.state.retryCount} left)`
                   }
                 </Button>
 
@@ -279,7 +308,7 @@ export class MedievalErrorBoundary extends Component<Props, State> {
                   className="w-full border-zinc-600 text-zinc-300 hover:bg-zinc-800"
                 >
                   <RefreshCw className="h-4 w-4" />
-                  Reload Page
+                  Reload page
                 </Button>
 
                 <Button
@@ -288,7 +317,7 @@ export class MedievalErrorBoundary extends Component<Props, State> {
                   className="w-full border-zinc-600 text-zinc-300 hover:bg-zinc-800"
                 >
                   <Home className="h-4 w-4" />
-                  Go Home
+                  Go to daily hub
                 </Button>
               </div>
 

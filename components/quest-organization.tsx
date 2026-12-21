@@ -362,14 +362,19 @@ export function QuestOrganization({
   }, [context]);
 
   // Filter and sort quests
-  const filteredQuests = quests.filter(quest => {
+  const normalizedQuery = (searchQuery || '').toLowerCase()
+  const filteredQuests = (Array.isArray(quests) ? quests : []).filter(quest => {
+    if (!quest) return false
+    const questName = String(quest.name || quest.title || '').toLowerCase()
+    const questDescription = String(quest.description || '').toLowerCase()
     const matchesCategory = selectedCategory === 'all' || quest.category === selectedCategory
     const matchesDifficulty = selectedDifficulty === 'all' || quest.difficulty === selectedDifficulty
     const matchesStatus = selectedStatus === 'all' ||
       (selectedStatus === 'completed' && quest.completed) ||
       (selectedStatus === 'active' && !quest.completed)
-    const matchesSearch = quest.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      quest.description.toLowerCase().includes(searchQuery.toLowerCase())
+    const matchesSearch = !normalizedQuery ||
+      questName.includes(normalizedQuery) ||
+      questDescription.includes(normalizedQuery)
 
     return matchesCategory && matchesDifficulty && matchesStatus && matchesSearch
   })
@@ -389,7 +394,7 @@ export function QuestOrganization({
         return (difficultyOrder[a.difficulty?.toLowerCase()] || 0) -
           (difficultyOrder[b.difficulty?.toLowerCase()] || 0)
       default:
-        return a.name.localeCompare(b.name)
+        return String(a.name || a.title || '').localeCompare(String(b.name || b.title || ''))
     }
   })
 

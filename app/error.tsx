@@ -43,8 +43,8 @@ export default function Error({
     return (
       <div className="min-h-screen bg-zinc-900 flex items-center justify-center p-4">
         <div className="max-w-md w-full bg-black border-2 border-amber-800/50 rounded-lg p-8 text-center">
-          <h1 className="text-2xl font-bold text-amber-500 mb-4">🔄 Updating…</h1>
-          <p className="text-amber-300">A new version is available. Reloading the app…</p>
+          <h1 className="text-2xl font-bold text-amber-500 mb-4">Updating Thrivehaven...</h1>
+          <p className="text-amber-300">A new version is available. Reloading the app...</p>
         </div>
       </div>
     )
