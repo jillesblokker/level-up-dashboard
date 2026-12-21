@@ -18,6 +18,8 @@ import { useUser, SignedIn, SignedOut, SignIn, useAuth } from '@clerk/nextjs'
 import { TEXT_CONTENT } from '@/lib/text-content'
 import { CARD_TYPES, getMythicName } from '@/lib/pack-generator'
 import { getUserPreference, setUserPreference } from '@/lib/user-preferences-manager'
+import { spendGold } from '@/lib/gold-manager'
+import { getCharacterStats } from '@/lib/character-stats-service'
 import { addToCharacterStat } from '@/lib/character-stats-service'
 import { toast } from '@/components/ui/use-toast'
 import { playSFX } from '@/lib/sound-manager'
@@ -78,7 +80,8 @@ export default function Page() {
   const [activeTab, setActiveTab] = useState<'creatures' | 'mythic' | 'alliance' | 'monsters' | 'progress' | 'runes'>('creatures');
   const [hasRunes, setHasRunes] = useState<boolean>(false);
   const [unlockedRunesCount, setUnlockedRunesCount] = useState<number>(0);
-  const [claimedMythicSets, setClaimedMythicSets] = useState<string[]>([]);
+  const [claimedMythicSets, setClaimedMythicSets] = useState<string[]>([])
+  const [revealedHintIds, setRevealedHintIds] = useState<string[]>([]);
 
   const getMythicSetRewardGold = (cardNumber: number) => {
     if (cardNumber >= 9) return 1500;
@@ -108,6 +111,36 @@ export default function Page() {
     playSFX('woodSlide');
     hapticLight();
     setFlippedCardId((prev) => (prev === id ? null : id));
+  };
+
+  const handleRevealCreatureHint = async (creatureId: string, cost: number): Promise<boolean> => {
+    const stats = getCharacterStats();
+    if ((stats?.gold || 0) < cost) {
+      toast({
+        title: "Not enough gold",
+        description: `You need ${cost} gold to reveal this secret.`,
+        variant: "destructive",
+      });
+      return false;
+    }
+
+    const ok = await spendGold(cost, 'secret-hint');
+    if (!ok) {
+      toast({
+        title: "Could not reveal secret",
+        description: "Please try again in a moment.",
+        variant: "destructive",
+      });
+      return false;
+    }
+
+    const next = Array.from(new Set([...revealedHintIds, creatureId]));
+    setRevealedHintIds(next);
+    try {
+      localStorage.setItem('revealed_creature_hints', JSON.stringify(next));
+    } catch {}
+    setUserPreference('revealed_creature_hints', next).catch(() => {});
+    return true;
   };
 
   const getAchievementActionLink = (ach: AchievementDefinition): { href: string; label: string } => {
@@ -143,6 +176,20 @@ export default function Page() {
     getUserPreference('claimed_mythic_sets').then((saved: any) => {
       if (Array.isArray(saved)) {
         setClaimedMythicSets(saved.map(String));
+      }
+    }).catch(() => {});
+
+    try {
+      const localRevealed = localStorage.getItem('revealed_creature_hints');
+      if (localRevealed) {
+        const parsed = JSON.parse(localRevealed);
+        if (Array.isArray(parsed)) setRevealedHintIds(parsed.map(String));
+      }
+    } catch {}
+
+    getUserPreference('revealed_creature_hints').then((saved: any) => {
+      if (Array.isArray(saved)) {
+        setRevealedHintIds((prev) => Array.from(new Set([...prev, ...saved.map(String)])));
       }
     }).catch(() => {});
 
@@ -1054,6 +1101,14 @@ export default function Page() {
                       priority={idx < 4}
                       description={creature.description || discovery?.lore}
                       discoveryHint={discovery?.hint}
+                      solutionText={discovery?.solution}
+                      revealCost={discovery?.revealCost}
+                      solutionRevealed={revealedHintIds.includes(creature.id)}
+                      onRevealSolution={
+                        discovery
+                          ? () => handleRevealCreatureHint(creature.id, discovery.revealCost)
+                          : undefined
+                      }
                       stats={creature.stats}
                       categoryIcon={<Crosshair className="w-5 h-5 text-zinc-500" />}
                       onFlip={() => handleToggleFlip(creature.id)}
