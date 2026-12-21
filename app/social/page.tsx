@@ -133,8 +133,8 @@ export default function AlliesPage() {
     useEffect(() => {
         if (typeof window !== 'undefined') {
             const tabParam = new URLSearchParams(window.location.search).get('tab');
-            if (tabParam && ['house-cup', 'alliances', 'friends', 'legends', 'tavern-dice'].includes(tabParam)) {
-                setActiveTab(tabParam);
+            if (tabParam && ['house-cup', 'alliances', 'allies', 'friends', 'legends', 'tavern-dice'].includes(tabParam)) {
+                setActiveTab(tabParam === 'friends' ? 'allies' : tabParam);
             }
         }
     }, []);

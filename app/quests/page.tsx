@@ -3055,7 +3055,7 @@ export default function QuestsPage() {
                   value="recovery"
                   className="flex-shrink-0 whitespace-nowrap rounded-xl text-xs sm:text-sm font-bold font-serif py-2.5 px-4 sm:px-6 flex items-center justify-center gap-1.5 data-[state=active]:bg-gradient-to-r data-[state=active]:from-cyan-900/40 data-[state=active]:to-blue-900/50 data-[state=active]:text-cyan-300 data-[state=active]:border data-[state=active]:border-cyan-500/40 data-[state=active]:shadow-md transition-all tracking-wide"
                 >
-                  <Flame className="w-4 h-4 text-orange-400 shrink-0 animate-pulse" />
+                  <Flame className="w-4 h-4 text-orange-400 shrink-0" />
                   <span>Streaks ({streakData?.streak_days || 0}d)</span>
                   <CollectibleRune
                     id="isa_freeze"

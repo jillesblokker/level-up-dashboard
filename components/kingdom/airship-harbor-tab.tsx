@@ -564,9 +564,17 @@ export function AirshipHarborTab() {
   }, [user?.id, loadCitizens]);
 
   useEffect(() => {
-    if (user?.id) {
+    if (!user?.id) return;
+    loadVoyageData();
+    const handleHabitSync = () => {
       loadVoyageData();
-    }
+    };
+    window.addEventListener('habit-completed', handleHabitSync);
+    window.addEventListener('questCompleted', handleHabitSync);
+    return () => {
+      window.removeEventListener('habit-completed', handleHabitSync);
+      window.removeEventListener('questCompleted', handleHabitSync);
+    };
   }, [user?.id, loadVoyageData]);
 
 

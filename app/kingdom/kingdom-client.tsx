@@ -51,7 +51,7 @@ import { updateCharacterStats, getCharacterStats, fetchFreshCharacterStats } fro
 import { MedievalErrorBoundary } from '@/components/medieval-error-boundary';
 import { KINGDOM_TILES } from '@/lib/kingdom-tiles';
 import { calculateEscalatingTileCost } from '@/lib/economy-scaling';
-import { formatFoodDisplayName } from '@/stores/citizensStore';
+import { formatFoodDisplayName, useCitizensStore, isHarvestReady, isCitizenHungry } from '@/stores/citizensStore';
 import {
   saveKingdomGrid,
   saveKingdomTimers,
@@ -1945,6 +1945,9 @@ export function KingdomClient() {
               <TabsTrigger value="citizens" className="snap-start shrink-0 font-serif font-bold text-xs">
                 <Users className="w-4 h-4" />
                 <span>Citizens</span>
+                {useCitizensStore.getState().citizens.some((c) => isHarvestReady(c) || isCitizenHungry(c)) && (
+                  <span className="w-1.5 h-1.5 rounded-full bg-amber-400 shrink-0" aria-label="Citizens need attention" />
+                )}
                 <CollectibleRune
                   id="mannaz_citizens"
                   runeId="mannaz"
@@ -1981,6 +1984,18 @@ export function KingdomClient() {
               <TabsTrigger value="airship" className="snap-start shrink-0 font-serif font-bold text-xs">
                 <Wind className="w-4 h-4" />
                 <span>Airship harbor</span>
+                {(() => {
+                  if (typeof window === 'undefined') return null;
+                  try {
+                    const raw = localStorage.getItem('active_expeditions');
+                    if (!raw) return null;
+                    const exp = JSON.parse(raw);
+                    if (exp?.active && exp?.endTime && exp.endTime <= Date.now()) {
+                      return <span className="w-1.5 h-1.5 rounded-full bg-amber-400 shrink-0" aria-label="Airship voyage ready" />;
+                    }
+                  } catch {}
+                  return null;
+                })()}
               </TabsTrigger>
             </TabsList>
             

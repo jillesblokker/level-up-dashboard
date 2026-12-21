@@ -227,6 +227,7 @@ export function DailyHubClient() {
 
     // Active Perks State & Timer
     const [activePerks, setActivePerks] = useState<any[]>([])
+    const [potionInventoryCounts, setPotionInventoryCounts] = useState<Record<string, number>>({})
     const [timeState, setTimeState] = useState(Date.now())
     const [rival, setRival] = useState<{ displayName: string; xpDifference: number } | null>(null)
 
@@ -313,6 +314,7 @@ export function DailyHubClient() {
         loadFavoritedQuests()
         loadWeeklyGoldStats()
         loadActivePerks()
+        loadPotionInventory()
         loadCitizens(user.id)
         loadQuestKindlingMap().then(setKindlingMap)
         getUserPreference('last_honest_rest_day').then((val) => {
@@ -498,23 +500,66 @@ export function DailyHubClient() {
         }
     }
 
+    const loadPotionInventory = async () => {
+        try {
+            const invRes = await fetch('/api/inventory')
+            if (!invRes.ok) return
+            const invJson = await invRes.json()
+            const invData: any = unwrapApiResponse(invJson) || []
+            const items: any[] = Array.isArray(invData) ? invData : (invData.items || [])
+            const counts: Record<string, number> = {}
+            const matchers: Record<string, string[]> = {
+                'potion-exp': ['potion-exp', 'exp draught', 'exp potion'],
+                'potion-gold': ['potion-gold', 'gold surge', 'gold potion'],
+                'potion-focus': ['potion-focus', 'focus tonic', 'mana potion', 'stormbreaker'],
+                'potion-sage': ['potion-sage', 'sage brew', 'health potion', 'honor elixir'],
+            }
+            for (const buff of POSSIBLE_BUFFS) {
+                const keys = matchers[buff.id] || [buff.id, buff.name.toLowerCase()]
+                const total = items.reduce((sum, item) => {
+                    const idLower = String(item.id || '').toLowerCase()
+                    const nameLower = String(item.name || '').toLowerCase()
+                    const matched = keys.some((k) => idLower === k || idLower.includes(k) || nameLower.includes(k))
+                    return matched ? sum + Number(item.quantity || 0) : sum
+                }, 0)
+                counts[buff.id] = total
+            }
+            setPotionInventoryCounts(counts)
+        } catch (error) {
+            logger.warn('Failed to load potion inventory on daily hub:', error)
+        }
+    }
+
     const [activatingBuffId, setActivatingBuffId] = useState<string | null>(null)
 
     const handleActivateBuff = async (buff: typeof POSSIBLE_BUFFS[0]) => {
+        const ownedQty = potionInventoryCounts[buff.id] || 0
+        if (ownedQty <= 0) {
+            router.push('/kingdom?tab=alchemy')
+            return
+        }
         setActivatingBuffId(buff.id)
         try {
-            // Check and consume item from inventory if available
+            // Check and consume matching potion from inventory
+            const matchers: Record<string, string[]> = {
+                'potion-exp': ['potion-exp', 'exp draught', 'exp potion'],
+                'potion-gold': ['potion-gold', 'gold surge', 'gold potion'],
+                'potion-focus': ['potion-focus', 'focus tonic', 'mana potion', 'stormbreaker'],
+                'potion-sage': ['potion-sage', 'sage brew', 'health potion', 'honor elixir'],
+            }
+            const keys = matchers[buff.id] || [buff.id, buff.name.toLowerCase()]
             try {
                 const invRes = await fetch('/api/inventory')
                 if (invRes.ok) {
                     const invJson = await invRes.json()
                     const invData: any = unwrapApiResponse(invJson) || []
                     const items = Array.isArray(invData) ? invData : (invData.items || [])
-                    const match = items.find((i: any) =>
-                        i.id === buff.id ||
-                        i.name?.toLowerCase().includes(buff.name.toLowerCase())
-                    )
-                    if (match && (match.quantity || 1) > 0) {
+                    const match = items.find((i: any) => {
+                        const idLower = String(i.id || '').toLowerCase()
+                        const nameLower = String(i.name || '').toLowerCase()
+                        return Number(i.quantity || 0) > 0 && keys.some((k) => idLower === k || idLower.includes(k) || nameLower.includes(k))
+                    })
+                    if (match) {
                         await fetch('/api/inventory', {
                             method: 'DELETE',
                             headers: { 'Content-Type': 'application/json' },
@@ -528,7 +573,7 @@ export function DailyHubClient() {
 
             // Post to active perks
             const expiresAt = new Date(Date.now() + buff.durationHours * 60 * 60 * 1000).toISOString()
-            const res = await fetch('/api/active-perks', {
+            await fetch('/api/active-perks', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
@@ -548,8 +593,9 @@ export function DailyHubClient() {
                 logger.warn('Error saving active perk to localStorage:', err)
             }
 
+            setPotionInventoryCounts(prev => ({ ...prev, [buff.id]: Math.max(0, (prev[buff.id] || 1) - 1) }))
             toast.success("Buff active", { description: `${buff.name} enabled for ${buff.durationHours}h` })
-            await loadActivePerks()
+            await Promise.all([loadActivePerks(), loadPotionInventory()])
         } catch (error) {
             logger.error('Failed to activate buff:', error)
             toast.error("Buff failed")
@@ -693,6 +739,9 @@ export function DailyHubClient() {
                     window.dispatchEvent(new CustomEvent('habit-completed', {
                         detail: { questId: quest.id, category: quest.category, mode }
                     }));
+                    window.dispatchEvent(new CustomEvent('questCompleted', {
+                        detail: { questId: quest.id }
+                    }));
                     loadCharacterStats()
                     loadWeeklyGoldStats()
                 })
@@ -701,6 +750,36 @@ export function DailyHubClient() {
                 });
         } catch (error) {
             logger.error('Failed to complete quest server sync:', error)
+        }
+    }
+
+    const handleUndoQuest = async (quest: Quest) => {
+        if (!completedQuestIds.has(quest.id)) return
+
+        setCompletedQuestIds(prev => {
+            const next = new Set(prev)
+            next.delete(quest.id)
+            return next
+        })
+        setFavoritedQuests(prev => prev.map(q =>
+            q.id === quest.id ? { ...q, completed: false } : q
+        ))
+
+        try {
+            fetchWithAuth('/api/quests/smart-completion', {
+                method: 'POST',
+                body: JSON.stringify({ questId: quest.id, completed: false })
+            })
+                .then(() => {
+                    window.dispatchEvent(new Event('character-stats-update'))
+                    loadCharacterStats()
+                    loadWeeklyGoldStats()
+                })
+                .catch(err => {
+                    logger.warn('[Daily Hub] Undo quest network error:', err)
+                })
+        } catch (error) {
+            logger.error('Failed to undo quest:', error)
         }
     }
 
@@ -1086,6 +1165,7 @@ export function DailyHubClient() {
                                                         kindlingText={getQuestKindling(kindlingMap, quest.id, quest.name)}
                                                         onComplete={() => handleCompleteQuest(quest, 'full')}
                                                         onKindlingComplete={() => handleCompleteQuest(quest, 'kindling')}
+                                                        onUndo={() => handleUndoQuest(quest)}
                                                         onClick={() => router.push('/quests')}
                                                     />
                                                 </motion.div>
@@ -1114,30 +1194,6 @@ export function DailyHubClient() {
                                         </CardDescription>
                                     </CardHeader>
                                     <CardContent className="p-5 space-y-4 flex flex-col flex-1">
-                                        {/* Alchemical station banner */}
-                                        <div className="relative overflow-hidden rounded-xl border border-amber-900/30 bg-gradient-to-r from-amber-950/30 via-zinc-900/60 to-zinc-950 p-3.5 flex items-center gap-3.5 shadow-sm">
-                                            <div className="relative w-12 h-12 rounded-xl bg-zinc-950 border border-amber-500/35 shrink-0 overflow-hidden shadow-md">
-                                                <NextImage
-                                                    src="/images/items/artifact/potion/artifact-potion.webp"
-                                                    alt="Apothecary station"
-                                                    fill
-                                                    sizes="48px"
-                                                    className="object-cover object-center"
-                                                />
-                                            </div>
-                                            <div className="min-w-0 flex-1">
-                                                <div className="flex items-center gap-2">
-                                                    <span className="font-bold text-xs text-amber-200 font-serif">Apothecary station</span>
-                                                    <span className="text-[10px] text-zinc-400 font-mono">• Daily elixirs</span>
-                                                </div>
-                                                <p className="text-[11px] text-zinc-400 leading-snug font-sans mt-0.5">
-                                                    {activePerks.length === 0
-                                                        ? "Quaff an elixir below to infuse your daily quests and dungeon battles with temporary passive boosts."
-                                                        : "Active alchemical infusions are empowering your quests and combat performance."}
-                                                </p>
-                                            </div>
-                                        </div>
-
                                         {/* Active Perks List (if any active) */}
                                         {activePerks.length > 0 && (
                                             <div className="space-y-2 pt-1">
@@ -1192,55 +1248,73 @@ export function DailyHubClient() {
                                             </div>
 
                                             <div className="grid grid-cols-1 min-[420px]:grid-cols-2 gap-3.5 flex-1 auto-rows-fr">
-                                                {POSSIBLE_BUFFS.map(buff => (
-                                                    <div
-                                                        key={buff.id}
-                                                        className={cn(
-                                                            "p-2.5 sm:p-3 rounded-xl border flex flex-col gap-3 h-full transition-all shadow-sm group",
-                                                            buff.theme.bg,
-                                                            buff.theme.border
-                                                        )}
-                                                    >
-                                                        {/* Fill: artwork grows to use available vertical space so nothing is cropped or wasted */}
-                                                        <div className={cn(
-                                                            "relative w-full flex-1 aspect-square sm:aspect-auto min-h-[190px] rounded-lg border overflow-hidden",
-                                                            buff.theme.previewBg
-                                                        )}>
-                                                            <NextImage
-                                                                src={buff.image}
-                                                                alt={buff.name}
-                                                                fill
-                                                                sizes="(max-width: 640px) 280px, 240px"
-                                                                className="object-cover object-center transition-transform duration-300 group-hover:scale-105"
-                                                            />
-                                                            <div className="absolute inset-x-0 bottom-0 h-10 bg-gradient-to-t from-black/60 to-transparent pointer-events-none" />
-                                                            <span className={cn(
-                                                                "absolute top-2 right-2 text-[10px] font-mono font-bold px-2 py-0.5 rounded-md border backdrop-blur-sm shadow-sm",
-                                                                buff.theme.badge
+                                                {POSSIBLE_BUFFS.map(buff => {
+                                                    const ownedCount = potionInventoryCounts[buff.id] || 0;
+                                                    return (
+                                                        <div
+                                                            key={buff.id}
+                                                            className={cn(
+                                                                "p-2.5 sm:p-3 rounded-xl border flex flex-col gap-3 h-full transition-all shadow-sm group",
+                                                                buff.theme.bg,
+                                                                buff.theme.border
+                                                            )}
+                                                        >
+                                                            {/* Fill: artwork grows to use available vertical space so nothing is cropped or wasted */}
+                                                            <div className={cn(
+                                                                "relative w-full flex-1 aspect-square sm:aspect-auto min-h-[190px] rounded-lg border overflow-hidden",
+                                                                buff.theme.previewBg
                                                             )}>
-                                                                {buff.durationHours}h
-                                                            </span>
-                                                        </div>
-
-                                                        {/* Hug: title, effect, and CTA stay compact at the bottom with zero dead space */}
-                                                        <div className="shrink-0 flex flex-col gap-2.5">
-                                                            <div className="px-0.5 text-center">
-                                                                <h5 className="font-bold text-sm text-white font-serif normal-case leading-snug">{buff.name}</h5>
-                                                                <p className="text-xs text-zinc-400 font-sans leading-snug mt-0.5">
-                                                                    {buff.effect}
-                                                                </p>
+                                                                <NextImage
+                                                                    src={buff.image}
+                                                                    alt={buff.name}
+                                                                    fill
+                                                                    sizes="(max-width: 640px) 280px, 240px"
+                                                                    className="object-cover object-center transition-transform duration-300 group-hover:scale-105"
+                                                                />
+                                                                <div className="absolute inset-x-0 bottom-0 h-10 bg-gradient-to-t from-black/60 to-transparent pointer-events-none" />
+                                                                <span className="absolute top-2 left-2 text-[10px] font-mono font-bold px-2 py-0.5 rounded-md border border-white/15 bg-zinc-950/85 text-zinc-200 backdrop-blur-sm">
+                                                                    {ownedCount} in bag
+                                                                </span>
+                                                                <span className={cn(
+                                                                    "absolute top-2 right-2 text-[10px] font-mono font-bold px-2 py-0.5 rounded-md border backdrop-blur-sm shadow-sm",
+                                                                    buff.theme.badge
+                                                                )}>
+                                                                    {buff.durationHours}h
+                                                                </span>
                                                             </div>
-                                                            <Button
-                                                                size="sm"
-                                                                onClick={() => handleActivateBuff(buff)}
-                                                                disabled={activatingBuffId === buff.id}
-                                                                className="w-full h-9 text-xs font-sans font-bold normal-case rounded-lg bg-amber-500/20 text-amber-200 border border-amber-500/40 hover:bg-amber-500/30 hover:text-amber-100 active:scale-95 transition-all shadow-sm"
-                                                            >
-                                                                {activatingBuffId === buff.id ? "Activating..." : "Activate"}
-                                                            </Button>
+
+                                                            {/* Hug: title, effect, and CTA stay compact at the bottom with zero dead space */}
+                                                            <div className="shrink-0 flex flex-col gap-2.5">
+                                                                <div className="px-0.5 text-center">
+                                                                    <h5 className="font-bold text-sm text-white font-serif normal-case leading-snug">{buff.name}</h5>
+                                                                    <p className="text-xs text-zinc-400 font-sans leading-snug mt-0.5">
+                                                                        {buff.effect}
+                                                                    </p>
+                                                                </div>
+                                                                {ownedCount > 0 ? (
+                                                                    <Button
+                                                                        size="sm"
+                                                                        onClick={() => handleActivateBuff(buff)}
+                                                                        disabled={activatingBuffId === buff.id}
+                                                                        className="w-full h-9 text-xs font-sans font-bold normal-case rounded-lg bg-amber-500/20 text-amber-200 border border-amber-500/40 hover:bg-amber-500/30 hover:text-amber-100 active:scale-95 transition-all shadow-sm"
+                                                                    >
+                                                                        {activatingBuffId === buff.id ? "Activating..." : "Activate"}
+                                                                    </Button>
+                                                                ) : (
+                                                                    <Link href="/kingdom?tab=alchemy" className="w-full">
+                                                                        <Button
+                                                                            size="sm"
+                                                                            variant="outline"
+                                                                            className="w-full h-9 text-xs font-sans font-medium normal-case rounded-lg bg-zinc-900/90 text-amber-300 border-amber-900/45 hover:bg-amber-950/50 hover:text-amber-200"
+                                                                        >
+                                                                            Brew in Apotheca
+                                                                        </Button>
+                                                                    </Link>
+                                                                )}
+                                                            </div>
                                                         </div>
-                                                    </div>
-                                                ))}
+                                                    );
+                                                })}
                                             </div>
                                         </div>
 

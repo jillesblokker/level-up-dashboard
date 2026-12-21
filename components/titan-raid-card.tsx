@@ -54,6 +54,15 @@ export function TitanRaidCard() {
       }
     };
     fetchRaidStatus();
+    const handleHabitSync = () => {
+      fetchRaidStatus();
+    };
+    window.addEventListener('habit-completed', handleHabitSync);
+    window.addEventListener('questCompleted', handleHabitSync);
+    return () => {
+      window.removeEventListener('habit-completed', handleHabitSync);
+      window.removeEventListener('questCompleted', handleHabitSync);
+    };
   }, []);
 
   const handleClaimTier = async (tier: 'bronze' | 'silver' | 'gold' | 'mythic') => {
