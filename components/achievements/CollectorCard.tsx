@@ -1,9 +1,10 @@
 "use client";
 
-import React from "react";
+import React, { useRef, useState, useEffect } from "react";
 import Image from "next/image";
 import { RotateCw, Maximize2, Zap, Coins, Lock } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { hapticLight } from "@/lib/haptics";
 
 export type CollectorCardAccent = "amber" | "blue" | "red" | "emerald";
 
@@ -27,6 +28,10 @@ export interface CollectorCardProps {
   conditionLabel?: string | undefined;
   conditionText?: string | undefined;
   discoveryHint?: string | undefined;
+  solutionText?: string | undefined;
+  solutionRevealed?: boolean | undefined;
+  revealCost?: number | undefined;
+  onRevealSolution?: (() => Promise<boolean> | void) | undefined;
   xpReward?: number | undefined;
   goldReward?: number | undefined;
   stats?: CollectorCardStats | undefined;
@@ -91,6 +96,10 @@ export function CollectorCard({
   conditionLabel = "Condition met",
   conditionText,
   discoveryHint,
+  solutionText,
+  solutionRevealed = false,
+  revealCost,
+  onRevealSolution,
   xpReward,
   goldReward,
   stats,
@@ -101,12 +110,85 @@ export function CollectorCard({
   const palette = ACCENT_STYLES[accent];
   const resolvedHint = discoveryHint || conditionText || description;
   const canFlip = unlocked || Boolean(resolvedHint);
+  const canSecretReveal = !unlocked && Boolean(solutionText) && !solutionRevealed && Boolean(onRevealSolution) && typeof revealCost === "number";
+
+  const [isHolding, setIsHolding] = useState(false);
+  const [showRevealPrompt, setShowRevealPrompt] = useState(false);
+  const [isRevealing, setIsRevealing] = useState(false);
+  const holdTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const startPosRef = useRef<{ x: number; y: number } | null>(null);
+  const suppressNextClickRef = useRef(false);
+
+  // Reset secret prompt whenever the card flips back to front
+  useEffect(() => {
+    if (!isFlipped) {
+      setShowRevealPrompt(false);
+      setIsHolding(false);
+      if (holdTimerRef.current) {
+        clearTimeout(holdTimerRef.current);
+        holdTimerRef.current = null;
+      }
+    }
+  }, [isFlipped]);
+
+  const cancelHold = () => {
+    setIsHolding(false);
+    startPosRef.current = null;
+    if (holdTimerRef.current) {
+      clearTimeout(holdTimerRef.current);
+      holdTimerRef.current = null;
+    }
+  };
+
+  const handleBackPointerDown = (e: React.PointerEvent) => {
+    if (!canSecretReveal || !isFlipped || showRevealPrompt) return;
+    startPosRef.current = { x: e.clientX, y: e.clientY };
+    setIsHolding(true);
+    holdTimerRef.current = setTimeout(() => {
+      suppressNextClickRef.current = true;
+      setIsHolding(false);
+      setShowRevealPrompt(true);
+      try { hapticLight(); } catch {}
+    }, 650);
+  };
+
+  const handleBackPointerMove = (e: React.PointerEvent) => {
+    if (!startPosRef.current) return;
+    const dx = Math.abs(e.clientX - startPosRef.current.x);
+    const dy = Math.abs(e.clientY - startPosRef.current.y);
+    if (dx > 12 || dy > 12) {
+      cancelHold();
+    }
+  };
+
+  const handleCardClick = () => {
+    if (suppressNextClickRef.current) {
+      suppressNextClickRef.current = false;
+      return;
+    }
+    if (showRevealPrompt) return;
+    if (canFlip) onFlip();
+  };
+
+  const handleConfirmReveal = async (e: React.MouseEvent) => {
+    e.stopPropagation();
+    if (!onRevealSolution || isRevealing) return;
+    setIsRevealing(true);
+    try {
+      const ok = await onRevealSolution();
+      if (ok !== false) {
+        setShowRevealPrompt(false);
+      }
+    } finally {
+      setIsRevealing(false);
+    }
+  };
 
   return (
     <div
       role="listitem"
-      aria-label={`${title} - ${unlocked ? "Unlocked" : canFlip ? "Locked discovery, tap for hint" : "Locked"}`}
-      onClick={() => canFlip && onFlip()}
+      aria-label={`${title} - ${unlocked ? "Unlocked" : "Locked"}`}
+      onClick={handleCardClick}
       className={cn(
         "relative w-full aspect-[768/1106] [perspective:1000px] group select-none",
         canFlip ? "cursor-pointer" : "cursor-default"
@@ -215,13 +297,63 @@ export function CollectorCard({
             />
 
             {!unlocked ? (
-              <div className="relative z-10 flex flex-col items-center justify-center h-full p-4 sm:p-5 gap-3 text-center">
-                <h3 className="text-sm sm:text-base font-serif font-bold text-amber-200 leading-snug">
-                  {title}
-                </h3>
-                <p className="text-xs sm:text-sm text-zinc-200 leading-relaxed">
-                  {discoveryHint || conditionText || description}
-                </p>
+              <div
+                onPointerDown={handleBackPointerDown}
+                onPointerMove={handleBackPointerMove}
+                onPointerUp={cancelHold}
+                onPointerLeave={cancelHold}
+                onPointerCancel={cancelHold}
+                onContextMenu={(e) => {
+                  if (canSecretReveal) e.preventDefault();
+                }}
+                className={cn(
+                  "relative z-10 flex flex-col items-center justify-center h-full p-4 sm:p-5 gap-3 text-center transition-all duration-500",
+                  isHolding && "bg-amber-500/10"
+                )}
+              >
+                {showRevealPrompt ? (
+                  <div
+                    onClick={(e) => e.stopPropagation()}
+                    className="flex flex-col items-center gap-3 w-full"
+                  >
+                    <h3 className="text-sm font-serif font-bold text-amber-200 leading-snug">
+                      {title}
+                    </h3>
+                    <button
+                      type="button"
+                      disabled={isRevealing}
+                      onClick={handleConfirmReveal}
+                      className="w-full py-2 px-3 rounded-lg bg-amber-600 hover:bg-amber-500 text-zinc-950 font-serif font-bold text-xs inline-flex items-center justify-center gap-1.5 transition-colors disabled:opacity-60"
+                    >
+                      <Coins className="w-3.5 h-3.5" />
+                      {isRevealing ? "Revealing..." : `Reveal (${revealCost}g)`}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setShowRevealPrompt(false);
+                      }}
+                      className="text-[11px] text-zinc-400 hover:text-zinc-200 transition-colors"
+                    >
+                      Cancel
+                    </button>
+                  </div>
+                ) : (
+                  <>
+                    <h3 className="text-sm sm:text-base font-serif font-bold text-amber-200 leading-snug">
+                      {title}
+                    </h3>
+                    <p className={cn(
+                      "text-xs sm:text-sm leading-relaxed",
+                      solutionRevealed ? "text-amber-100 font-medium" : "text-zinc-200"
+                    )}>
+                      {solutionRevealed && solutionText
+                        ? solutionText
+                        : (discoveryHint || conditionText || description)}
+                    </p>
+                  </>
+                )}
               </div>
             ) : (
             <div className="relative z-10 flex flex-col justify-between h-full p-3 sm:p-4 gap-2 overflow-y-auto custom-scrollbar">
