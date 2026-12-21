@@ -260,7 +260,8 @@ export function PackOpeningModal({ packData, ownedPackId, onClose, onClaimed }: 
       {/* Main Content Area */}
       <div
         className={cn(
-          "relative w-full max-w-4xl mx-auto flex-1 flex flex-col items-center z-10 min-h-0 py-1",
+          "relative w-full mx-auto flex-1 flex flex-col items-center z-10 min-h-0 py-1",
+          viewMode === 'grid' && (!isWon || showBoardOnEndScreen) ? "max-w-6xl" : "max-w-4xl",
           isWon && !showBoardOnEndScreen ? "justify-start sm:justify-center overflow-y-auto pb-6" : "justify-center overflow-hidden"
         )}
       >
@@ -374,52 +375,77 @@ export function PackOpeningModal({ packData, ownedPackId, onClose, onClaimed }: 
            ========================================================================= */}
         {(!isWon || showBoardOnEndScreen) && (
           <>
-            {/* DESKTOP / GRID VIEW: 3x3 GRID FITTED TO ONE VIEWPORT (Zero scrolling) */}
-            {viewMode === 'grid' && (
-              <div className="flex flex-col items-center justify-center w-full h-full min-h-0 gap-2">
-                <div className="grid grid-cols-3 grid-rows-3 gap-2 sm:gap-3.5 place-items-center h-full max-h-[820px] w-auto max-w-full aspect-[2/3] sm:aspect-[2/3] mx-auto py-1">
-                  {cards.map((card: any) => {
-                    const isWinnerMatching = isWon && card.isWinnerCard;
-                    const isCardRevealed = revealedIds.has(card.id);
-                    const matchKey = `${card.number}-${card.variantIndex}`;
-                    const isPairMatch = !isWon && isCardRevealed && (revealedCountsByKey[matchKey] || 0) === 2;
-                    return (
-                      <div
-                        key={card.id}
-                        className={cn(
-                          "relative rounded-2xl transition-all duration-300 h-full w-full flex items-center justify-center min-h-0",
-                          isWinnerMatching && "scale-[1.03]"
-                        )}
-                      >
-                        <ScratchCard 
-                          cardData={card} 
-                          isRevealed={isCardRevealed}
-                          onReveal={handleReveal} 
-                          isWinner={isWinnerMatching}
-                          isPairMatch={isPairMatch}
-                        />
-                        {isWinnerMatching && (
-                          <div className="absolute -top-1.5 -right-1.5 z-50 bg-amber-400 text-black p-1 rounded-full shadow-lg">
-                            <CheckCircle className="w-3.5 h-3.5" />
-                          </div>
+            {/* DESKTOP / GRID VIEW: 2 centered rows (5 on top, 4 on bottom) on md+ so cards are ~50% bigger; 3x3 on narrow screens */}
+            {viewMode === 'grid' && (() => {
+              const renderGridCard = (card: any, slotClass: string) => {
+                const isWinnerMatching = isWon && card.isWinnerCard;
+                const isCardRevealed = revealedIds.has(card.id);
+                const matchKey = `${card.number}-${card.variantIndex}`;
+                const isPairMatch = !isWon && isCardRevealed && (revealedCountsByKey[matchKey] || 0) === 2;
+                return (
+                  <div
+                    key={card.id}
+                    className={cn(
+                      "relative rounded-2xl transition-all duration-300 flex items-center justify-center min-h-0",
+                      slotClass,
+                      isWinnerMatching && "scale-[1.03]"
+                    )}
+                  >
+                    <ScratchCard
+                      cardData={card}
+                      isRevealed={isCardRevealed}
+                      onReveal={handleReveal}
+                      isWinner={isWinnerMatching}
+                      isPairMatch={isPairMatch}
+                    />
+                    {isWinnerMatching && (
+                      <div className="absolute -top-1.5 -right-1.5 z-50 bg-amber-400 text-black p-1 rounded-full shadow-lg">
+                        <CheckCircle className="w-3.5 h-3.5" />
+                      </div>
+                    )}
+                  </div>
+                );
+              };
+
+              const topRowCards = cards.slice(0, 5);
+              const bottomRowCards = cards.slice(5);
+
+              return (
+                <div className="flex flex-col items-center justify-center w-full h-full min-h-0 gap-3">
+                  {/* Desktop 2-row layout: 5 cards top row, 4 cards bottom row centered */}
+                  <div className="hidden md:flex flex-col items-center justify-center gap-4 lg:gap-5 w-full flex-1 min-h-0 py-2">
+                    <div className="flex items-center justify-center gap-4 lg:gap-5 w-full flex-1 min-h-0">
+                      {topRowCards.map((card: any) =>
+                        renderGridCard(card, "h-full max-h-[390px] aspect-[2/3]")
+                      )}
+                    </div>
+                    {bottomRowCards.length > 0 && (
+                      <div className="flex items-center justify-center gap-4 lg:gap-5 w-full flex-1 min-h-0">
+                        {bottomRowCards.map((card: any) =>
+                          renderGridCard(card, "h-full max-h-[390px] aspect-[2/3]")
                         )}
                       </div>
-                    );
-                  })}
-                </div>
+                    )}
+                  </div>
 
-                {isWon && showBoardOnEndScreen && (
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    onClick={() => setShowBoardOnEndScreen(false)}
-                    className="bg-amber-950/60 border-amber-500/40 text-amber-300 hover:bg-amber-900 text-xs font-medium px-4 h-8 shrink-0"
-                  >
-                    Back to claimed creature
-                  </Button>
-                )}
-              </div>
-            )}
+                  {/* Mobile / narrow grid fallback: 3x3 */}
+                  <div className="grid md:hidden grid-cols-3 grid-rows-3 gap-2 place-items-center h-full max-h-[720px] w-auto max-w-full aspect-[2/3] mx-auto py-1">
+                    {cards.map((card: any) => renderGridCard(card, "h-full w-full"))}
+                  </div>
+
+                  {isWon && showBoardOnEndScreen && (
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={() => setShowBoardOnEndScreen(false)}
+                      className="bg-amber-950/60 border-amber-500/40 text-amber-300 hover:bg-amber-900 text-xs font-medium px-4 h-8 shrink-0"
+                    >
+                      Back to claimed creature
+                    </Button>
+                  )}
+                </div>
+              );
+            })()}
 
             {/* MOBILE / SINGLE CARD CAROUSEL VIEW (Default on Mobile) */}
             {viewMode === 'single' && (
