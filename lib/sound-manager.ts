@@ -126,6 +126,31 @@ class SoundManager {
     setIfNotExists('battleLoss', () => this.generateErrorSound());
     setIfNotExists('allianceOath', () => this.generateMagicSound());
     setIfNotExists('dungeonChallenge', () => this.generateWhooshSound());
+    setIfNotExists('packRip', () => this.generatePackRipSound());
+  }
+
+  private generatePackRipSound(): AudioBuffer {
+    if (!this.audioContext) return null as any;
+
+    const sampleRate = this.audioContext.sampleRate;
+    const duration = 0.28;
+    const buffer = this.audioContext.createBuffer(1, sampleRate * duration, sampleRate);
+    const data = buffer.getChannelData(0);
+
+    let lastOut = 0;
+    for (let i = 0; i < data.length; i++) {
+      const t = i / sampleRate;
+      // High-passed crisp foil/paper tear burst with a gentle snap at the end
+      const white = Math.random() * 2 - 1;
+      const highPass = white - lastOut * 0.72;
+      lastOut = white;
+      const flutter = 0.75 + 0.25 * Math.sin(2 * Math.PI * 38 * t);
+      const env = Math.min(1, t / 0.025) * Math.exp(-t * 8.5);
+      const snap = t > 0.18 && t < 0.22 ? Math.sin(2 * Math.PI * 1100 * (t - 0.18)) * 0.18 : 0;
+      data[i] = (highPass * 0.28 * flutter * env) + snap;
+    }
+
+    return buffer;
   }
 
   private generateCoinSound(): AudioBuffer {

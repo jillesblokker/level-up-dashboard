@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useCallback } from 'react';
 import { ScratchCard } from './scratch-card';
+import { PackRipStage } from './pack-rip-stage';
 import { X, ChevronLeft, ChevronRight, Grid, Sparkles, Trophy, CheckCircle, Eye, RefreshCw } from 'lucide-react';
 import { Button } from './ui/button';
 import { useAuth } from '@clerk/nextjs';
@@ -19,9 +20,21 @@ interface PackOpeningModalProps {
   onClaimed: (isNew: boolean) => void;
 }
 
+function resolvePackArtwork(packData: any): { title: string; image: string } {
+  const key = `${packData?.packTypeId || ''} ${packData?.id || ''} ${packData?.packTitle || ''}`.toLowerCase();
+  if (key.includes('daily')) return { title: 'Daily mystery pack', image: '/images/packs/daily-pack.jpg' };
+  if (key.includes('weekly')) return { title: 'Weekly mystery pack', image: '/images/packs/weekly-pack.jpg' };
+  if (key.includes('monthly')) return { title: 'Monthly mystery pack', image: '/images/packs/monthly-pack.jpg' };
+  if (key.includes('crown')) return { title: 'Crown mystery pack', image: '/images/packs/crown-pack.jpg' };
+  if (key.includes('vault')) return { title: 'Vault mystery pack', image: '/images/packs/vault-pack.jpg' };
+  if (key.includes('drift')) return { title: 'Drift mystery pack', image: '/images/packs/drift-pack.jpg' };
+  return { title: packData?.packTitle || 'Mystery card pack', image: '/images/packs/mystery-pack.jpg' };
+}
+
 export function PackOpeningModal({ packData, ownedPackId, onClose, onClaimed }: PackOpeningModalProps) {
   const { getToken } = useAuth();
   const router = useRouter();
+  const [isPackRipped, setIsPackRipped] = useState(false);
   const [revealedIds, setRevealedIds] = useState<Set<string>>(new Set());
   const [claimed, setClaimed] = useState(false);
   const [isNewCard, setIsNewCard] = useState<boolean | null>(null);
@@ -162,11 +175,24 @@ export function PackOpeningModal({ packData, ownedPackId, onClose, onClaimed }: 
   const winnerColorName = colors[winnerCard?.variantIndex ?? 0] || 'red';
   const winnerImagePath = winnerCard ? `/images/Mythics/Mythic${winnerCard.number}${winnerColorName}.webp?v=2` : null;
   const winnerCreatureName = winnerCard ? getMythicName(winnerCard.number, winnerCard.variantIndex) : 'Mythic card';
+  const packArtwork = resolvePackArtwork(packData);
+
+  if (!isPackRipped) {
+    return (
+      <PackRipStage
+        packTitle={packArtwork.title}
+        packImage={packArtwork.image}
+        cardCount={totalCards || 9}
+        onRipComplete={() => setIsPackRipped(true)}
+        onClose={onClose}
+      />
+    );
+  }
 
   return (
     <div
       className={cn(
-        "fixed inset-0 z-[999999] flex flex-col justify-between bg-zinc-950 px-3 sm:px-5 select-none min-h-dvh h-dvh max-h-dvh pt-[calc(env(safe-area-inset-top,0px)+1rem)] pb-[calc(env(safe-area-inset-bottom,0px)+1rem)]",
+        "fixed inset-0 z-[999999] flex flex-col justify-between bg-zinc-950 px-3 sm:px-5 select-none min-h-dvh h-dvh max-h-dvh pt-[calc(env(safe-area-inset-top,0px)+1rem)] pb-[calc(env(safe-area-inset-bottom,0px)+1rem)] animate-in fade-in duration-300",
         isWon && !showBoardOnEndScreen ? "overflow-y-auto" : "overflow-hidden"
       )}
     >
@@ -232,10 +258,11 @@ export function PackOpeningModal({ packData, ownedPackId, onClose, onClaimed }: 
             {/* Victory Header Banner */}
             <div className="text-center space-y-1.5 shrink-0">
               <div className="inline-flex items-center gap-1.5 bg-gradient-to-r from-amber-500 via-yellow-400 to-amber-600 text-zinc-950 px-4 py-1 rounded-full text-[10px] sm:text-xs font-bold tracking-wide shadow-lg border border-amber-200">
-                🎉 3 matching cards found!
+                <Trophy className="w-3.5 h-3.5" />
+                <span>3 matching cards found</span>
               </div>
               <h2 className="text-2xl sm:text-4xl font-serif font-bold text-amber-300 drop-shadow-md">
-                {isNewCard ? "✨ New creature unlocked! ✨" : "✨ Mystery card claimed! ✨"}
+                {isNewCard ? "New creature unlocked" : "Mystery card claimed"}
               </h2>
               <p className="text-xs sm:text-sm text-amber-200/90 font-medium">
                 {isNewCard
