@@ -1254,8 +1254,6 @@ export const useCitizensStore = create<CitizensStore>((set, get) => ({
       const goldAmount = Math.floor(baseGold * affectionScale * harvestMultiplier);
       totalGoldCollected += goldAmount;
 
-      await gainGold(goldAmount, `autopilot-collect:${citizen.name}`);
-
       const drop = generateGatherDrop(citizen);
       if (drop) {
         const finalQuantity = drop.quantity * harvestMultiplier;
@@ -1267,6 +1265,11 @@ export const useCitizensStore = create<CitizensStore>((set, get) => ({
           itemsCollected[drop.id] = { quantity: finalQuantity, name: drop.name, emoji: drop.emoji };
         }
       }
+    }
+
+    // Award all autopilot citizen gold in a single silent transaction (no per-citizen toast spam)
+    if (totalGoldCollected > 0) {
+      await gainGold(totalGoldCollected, 'autopilot-harvest', { silent: true });
     }
 
     const now = new Date().toISOString();

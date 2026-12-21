@@ -6,40 +6,40 @@ export interface CreatureDiscoveryHint {
 }
 
 export const CREATURE_DISCOVERY_HINTS: Record<string, CreatureDiscoveryHint> = {
-  // Fire creatures
-  '001': { id: '001', name: 'Flamio', hint: 'Clear 1 forest tile in your realm.', lore: 'A fiery creature awakened when woodlands are cleared.' },
-  '002': { id: '002', name: 'Embera', hint: 'Clear 5 forest tiles in your realm.', lore: 'A stronger fire spirit drawn to the sparks of cleared forests.' },
-  '003': { id: '003', name: 'Vulcana', hint: 'Clear 10 forest tiles in your realm.', lore: 'The elder flame spirit, master of cleared timberlands.' },
-  // Water creatures
-  '004': { id: '004', name: 'Dolphio', hint: 'Place 1 water tile in your realm.', lore: 'A playful water creature that appears when expanding waterways.' },
-  '005': { id: '005', name: 'Divero', hint: 'Place 5 water tiles in your realm.', lore: 'A seasoned tide dweller, guardian of growing lakes.' },
-  '006': { id: '006', name: 'Flippur', hint: 'Place 10 water tiles in your realm.', lore: 'The sovereign of vast waterways across the frontier.' },
-  // Grass creatures
-  '007': { id: '007', name: 'Leaf', hint: 'Place 1 forest tile in your realm.', lore: 'A small woodland spirit that appears when planting new trees.' },
-  '008': { id: '008', name: 'Oaky', hint: 'Place 5 forest tiles in your realm.', lore: 'A sturdy forest guardian watching over growing groves.' },
-  '009': { id: '009', name: 'Seqoio', hint: 'Place 10 forest tiles in your realm.', lore: 'The towering forest spirit, overseer of deep woodlands.' },
-  // Rock creatures
-  '010': { id: '010', name: 'Rockie', hint: 'Clear 1 mountain tile in your realm.', lore: 'A stone creature unearthed when quarrying mountain rock.' },
-  '011': { id: '011', name: 'Buldour', hint: 'Clear 5 mountain tiles in your realm.', lore: 'A heavy granite spirit shaped by persistent quarrying.' },
-  '012': { id: '012', name: 'Montano', hint: 'Clear 10 mountain tiles in your realm.', lore: 'The ancient mountain titan, master of carved peaks.' },
-  // Ice creatures
-  '013': { id: '013', name: 'Icey', hint: 'Place 1 ice tile in your realm.', lore: 'A frost spirit drawn to newly frozen tundra.' },
-  '014': { id: '014', name: 'Blizzey', hint: 'Place 5 ice tiles in your realm.', lore: 'A playful snow spirit thriving in winter reaches.' },
-  '015': { id: '015', name: 'Hailey', hint: 'Place 10 ice tiles in your realm.', lore: 'The frost sovereign ruling over vast frozen expanses.' },
-  // Electric creatures
-  '016': { id: '016', name: 'Sparky', hint: 'Clear 1 water tile in your realm.', lore: 'A crackling spark spirit awakened near redirected waterways.' },
-  '017': { id: '017', name: 'Boulty', hint: 'Clear 5 water tiles in your realm.', lore: 'A swift storm creature drawn to reshaped canals.' },
-  '018': { id: '018', name: 'Voulty', hint: 'Clear 10 water tiles in your realm.', lore: 'The high-voltage guardian of thriving city networks.' },
+  // Fire creatures (clearing forests)
+  '001': { id: '001', name: 'Flamio', hint: 'Where the first axe fells a tree, a tiny ember wakes.', lore: 'A fiery creature awakened when woodlands are cleared.' },
+  '002': { id: '002', name: 'Embera', hint: 'Five fallen groves feed a bolder flame.', lore: 'A stronger fire spirit drawn to the sparks of cleared forests.' },
+  '003': { id: '003', name: 'Vulcana', hint: 'When ten woodlands give way, the elder fire answers.', lore: 'The elder flame spirit, master of cleared timberlands.' },
+  // Water creatures (placing water)
+  '004': { id: '004', name: 'Dolphio', hint: 'Pour the first pool onto the frontier and listen for a splash.', lore: 'A playful water creature that appears when expanding waterways.' },
+  '005': { id: '005', name: 'Divero', hint: 'Five new waters call a deeper swimmer.', lore: 'A seasoned tide dweller, guardian of growing lakes.' },
+  '006': { id: '006', name: 'Flippur', hint: 'Shape ten waters across your realm to summon the tide sovereign.', lore: 'The sovereign of vast waterways across the frontier.' },
+  // Grass creatures (placing forests)
+  '007': { id: '007', name: 'Leaf', hint: 'Plant a single woodland and something small peeks through the branches.', lore: 'A small woodland spirit that appears when planting new trees.' },
+  '008': { id: '008', name: 'Oaky', hint: 'Five planted groves give an ancient sapling room to stand.', lore: 'A sturdy forest guardian watching over growing groves.' },
+  '009': { id: '009', name: 'Seqoio', hint: 'Raise ten forests and the canopy itself begins to walk.', lore: 'The towering forest spirit, overseer of deep woodlands.' },
+  // Rock creatures (clearing mountains)
+  '010': { id: '010', name: 'Rockie', hint: 'Break your first mountain peak and watch what tumbles out.', lore: 'A stone creature unearthed when quarrying mountain rock.' },
+  '011': { id: '011', name: 'Buldour', hint: 'Five shattered crags wake a heavier pair of shoulders.', lore: 'A heavy granite spirit shaped by persistent quarrying.' },
+  '012': { id: '012', name: 'Montano', hint: 'Carve away ten mountains and the summit walks on its own.', lore: 'The ancient mountain titan, master of carved peaks.' },
+  // Ice creatures (placing ice)
+  '013': { id: '013', name: 'Icey', hint: 'Lay down your first frost and a cold little shadow will follow.', lore: 'A frost spirit drawn to newly frozen tundra.' },
+  '014': { id: '014', name: 'Blizzey', hint: 'Five frozen stretches bring a snowball with a grin.', lore: 'A playful snow spirit thriving in winter reaches.' },
+  '015': { id: '015', name: 'Hailey', hint: 'Cover ten stretches in winter to wake the frost sovereign.', lore: 'The frost sovereign ruling over vast frozen expanses.' },
+  // Electric creatures (clearing water)
+  '016': { id: '016', name: 'Sparky', hint: 'Drain a single waterway and a stray spark leaps from the mud.', lore: 'A crackling spark spirit awakened near redirected waterways.' },
+  '017': { id: '017', name: 'Boulty', hint: 'Dry five waters and the air begins to crackle.', lore: 'A swift storm creature drawn to reshaped canals.' },
+  '018': { id: '018', name: 'Voulty', hint: 'When ten waterways are cleared away, thunder finds a voice.', lore: 'The high-voltage guardian of thriving city networks.' },
   // Special
-  '019': { id: '019', name: 'Crypto', hint: 'Uncover hidden mysteries while exploring your realm.', lore: 'A rare, elusive companion sighted only by curious explorers.' },
-  // Dragon creatures
-  '101': { id: '101', name: 'Drakon', hint: 'Complete 100 daily quests.', lore: 'A young dragon awakened by steady daily persistence.' },
-  '102': { id: '102', name: 'Fireon', hint: 'Complete 500 daily quests.', lore: 'A mighty dragon drawn to months of unbroken dedication.' },
-  '103': { id: '103', name: 'Valerion', hint: 'Complete 1,000 daily quests.', lore: 'The legendary dragon lord of Valoreth.' },
+  '019': { id: '019', name: 'Crypto', hint: 'Wander off the beaten path of your realm where secrets hide.', lore: 'A rare, elusive companion sighted only by curious explorers.' },
+  // Dragon creatures (quest milestones)
+  '101': { id: '101', name: 'Drakon', hint: 'A hundred small promises kept will stir a sleeping hatchling.', lore: 'A young dragon awakened by steady daily persistence.' },
+  '102': { id: '102', name: 'Fireon', hint: 'Five hundred daily steps wake a louder pair of wings.', lore: 'A mighty dragon drawn to months of unbroken dedication.' },
+  '103': { id: '103', name: 'Valerion', hint: 'A thousand steady deeds call down the elder dragon.', lore: 'The legendary dragon lord of Valoreth.' },
   // Milestone turtles
-  '104': { id: '104', name: 'Shello', hint: 'Reach your first major lifetime milestone.', lore: 'A calm turtle who honors those who dare to dream big.' },
-  '105': { id: '105', name: 'Turtoisy', hint: 'Complete a grand milestone on your journey.', lore: 'A wise companion who celebrates steady, lasting achievements.' },
-  '106': { id: '106', name: 'Turtlo', hint: 'Complete a world-tier lifetime milestone.', lore: 'The ancient world turtle, emblem of true mastery.' },
+  '104': { id: '104', name: 'Shello', hint: 'Set your sights on a long road and finish your first great dream.', lore: 'A calm turtle who honors those who dare to dream big.' },
+  '105': { id: '105', name: 'Turtoisy', hint: 'Keep walking until a grand lifetime mark stands behind you.', lore: 'A wise companion who celebrates steady, lasting achievements.' },
+  '106': { id: '106', name: 'Turtlo', hint: 'Only those who finish a world-sized goal meet the oldest shell.', lore: 'The ancient world turtle, emblem of true mastery.' },
 };
 
 export function getCreatureDiscoveryHint(id?: string, name?: string): CreatureDiscoveryHint | undefined {

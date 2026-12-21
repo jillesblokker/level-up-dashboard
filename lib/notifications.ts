@@ -144,7 +144,7 @@ export function createGoldGainedNotification(amount: number, source: string) {
     );
   } else {
     // Create improved messages for common sources
-    let title = "Gold gained 💰";
+    let title = "Gold collected";
     let message = `You earned ${amount} gold from ${formatCleanName(source).toLowerCase()}!`;
     
     if (source === 'kingdom-tile-reward') {

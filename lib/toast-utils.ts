@@ -14,6 +14,8 @@ interface DedupedToastOptions {
   description?: string;
   /** How long in ms to batch repeated calls under the same key. Default: 1500ms */
   windowMs?: number;
+  /** Optional toast auto-dismiss duration in ms */
+  duration?: number;
 }
 
 interface ToastEntry {
@@ -30,7 +32,7 @@ interface ToastEntry {
 const activeToasts = new Map<string, ToastEntry>();
 
 export function dedupedToast(key: string, opts: DedupedToastOptions): void {
-  const { title, description = '', windowMs = 1500 } = opts;
+  const { title, description = '', windowMs = 1500, duration } = opts;
 
   const existing = activeToasts.get(key);
 
@@ -55,7 +57,11 @@ export function dedupedToast(key: string, opts: DedupedToastOptions): void {
   }
 
   // First occurrence — show a new toast
-  const { id, update, dismiss } = toast({ title, description });
+  const { id, update, dismiss } = toast({
+    title,
+    description,
+    ...(typeof duration === 'number' ? { duration } : {}),
+  });
 
   const entry: ToastEntry = {
     id,

@@ -10,6 +10,49 @@ import { getActivePerks } from '@/lib/active-perks-manager';
 
 import { formatCleanName } from "@/lib/utils";
 
+// Aggregate rapid-fire gold gains (e.g. harvesting multiple tiles/citizens) into ONE brief toast
+let pendingGoldToastAmount = 0;
+let pendingGoldToastTimer: ReturnType<typeof setTimeout> | null = null;
+let pendingGoldToastSource = '';
+
+function queueAggregatedGoldToast(amount: number, source: string) {
+  pendingGoldToastAmount += amount;
+  pendingGoldToastSource = source;
+  if (pendingGoldToastTimer) {
+    clearTimeout(pendingGoldToastTimer);
+  }
+  pendingGoldToastTimer = setTimeout(() => {
+    const total = pendingGoldToastAmount;
+    const src = pendingGoldToastSource;
+    pendingGoldToastAmount = 0;
+    pendingGoldToastTimer = null;
+
+    if (total <= 0) return;
+
+    let title = "Gold collected";
+    let description = `+${total.toLocaleString()} gold added to your treasury.`;
+
+    if (src.startsWith('autopilot-')) {
+      title = "Citizens harvested";
+      description = `Your citizens gathered +${total.toLocaleString()} gold while working.`;
+    } else if (src.startsWith('tile-collect:') || src === 'kingdom-tile-reward') {
+      title = "Kingdom taxes";
+      description = `Collected +${total.toLocaleString()} gold from your buildings.`;
+    } else if (src.startsWith('citizen-collect:')) {
+      title = "Citizen harvest";
+      description = `Your citizens brought in +${total.toLocaleString()} gold.`;
+    } else if (src === 'sheep-shave') {
+      title = "Wool gathered";
+      description = `Earned +${total.toLocaleString()} gold from shearing.`;
+    } else if (src === 'penguin-play') {
+      title = "Frosty find";
+      description = `Found +${total.toLocaleString()} gold playing with Penguino.`;
+    }
+
+    dedupedToast('gold-batch', { title, description, duration: 2400, windowMs: 2500 });
+  }, 450);
+}
+
 // Enhanced gold manager with database transaction logging
 export async function gainGold(amount: number, source: string, metadata?: any) {
   try {
@@ -106,57 +149,40 @@ export async function gainGold(amount: number, source: string, metadata?: any) {
     const achievementId = getAchievementIdFromSource(source);
     const achievementMessage = achievementId ? getAchievementMessage(achievementId) : null;
 
+    // Suppress duplicate toasts when caller handles its own feedback or marks silent
+    const isSilent =
+      metadata?.silent === true ||
+      source === 'realm-taxes' ||
+      source === 'autopilot-harvest' ||
+      source.startsWith('quest-');
+
     if (achievementMessage) {
       toast({
         title: achievementMessage.title,
         description: achievementMessage.description,
+        duration: 3000,
       });
-    } else {
-      const cleanName = formatCleanName(source);
-      let title = "Gold gained 💰";
-      let description = `+${amount} gold from ${cleanName.toLowerCase()}`;
-
-      if (source === 'kingdom-tile-reward') {
-        title = "Kingdom prosperity 🏰";
-        description = `Your kingdom flourishes! +${amount} gold collected.`;
-      } else if (source.startsWith('quest-')) {
-        title = "Quest reward ⚔️";
-        description = `Quest completed! Earned +${amount} gold.`;
-      } else if (source.startsWith('achievement-')) {
-        title = "Achievement unlocked 🏆";
-        description = `Legendary deed! Earned +${amount} gold.`;
-      } else if (source.startsWith('tile-collect:')) {
-        title = "Resources collected 🏗️";
-        description = `${cleanName} produced +${amount} gold.`;
-      } else if (source.startsWith('citizen-collect:')) {
-        title = "Citizen contribution 🤝";
-        description = `${cleanName} gathered +${amount} gold for the realm.`;
-      } else if (source === 'sheep-shave') {
-        title = "Sheep shaved 🐑";
-        description = `You shivered Shaun! +${amount} gold earned.`;
-      } else if (source === 'penguin-play') {
-        title = "Noot noot 🐧";
-        description = `Petting penguin! +${amount} gold found.`;
-      }
-
-      // Check if gold alerts are muted for minor collections
+    } else if (!isSilent) {
       const isMuted = typeof window !== 'undefined' && localStorage.getItem("mute-gold-toasts") === "true";
-      const isMinor = source === 'kingdom-tile-reward' || 
-                      source.startsWith('tile-collect:') || 
-                      source.startsWith('citizen-collect:') || 
-                      source === 'sheep-shave' || 
-                      source === 'penguin-play';
+      const isBatchable =
+        source === 'kingdom-tile-reward' ||
+        source.startsWith('tile-collect:') ||
+        source.startsWith('citizen-collect:') ||
+        source.startsWith('autopilot-collect:') ||
+        source === 'sheep-shave' ||
+        source === 'penguin-play';
 
-      if (!isMuted || !isMinor) {
-        if (isMinor) {
-          // Batch rapid-fire minor collections into a single updating toast
-          const dedupeKey = source.startsWith('tile-collect:') ? 'tile-collect'
-            : source.startsWith('citizen-collect:') ? 'citizen-collect'
-            : source;
-          dedupedToast(dedupeKey, { title, description, windowMs: 2000 });
-        } else {
-          toast({ title, description });
+      if (isBatchable) {
+        if (!isMuted) {
+          queueAggregatedGoldToast(totalAmount, source);
         }
+      } else {
+        const cleanName = formatCleanName(source.replace(/^[^:]+:/, '')).toLowerCase();
+        const title = source.startsWith('achievement-') ? "Achievement reward" : "Gold received";
+        const description = cleanName && !cleanName.includes('autopilot')
+          ? `+${totalAmount.toLocaleString()} gold from ${cleanName}.`
+          : `+${totalAmount.toLocaleString()} gold added to your treasury.`;
+        dedupedToast(`gold-${source}`, { title, description, duration: 2400, windowMs: 2000 });
       }
     }
 
