@@ -3948,7 +3948,7 @@ function RealmPageContent() {
                                 Push the southern frontier 3 rows deeper right away for 500,000 gold.
                             </DialogDescription>
                         </DialogHeader>
-                        <DialogFooter className="flex flex-col sm:flex-row gap-2 pt-2">
+                        <div className="flex flex-col sm:flex-row justify-end gap-2 pt-2">
                             <Button
                                 variant="outline"
                                 onClick={() => setShowSecretExpandModal(false)}
@@ -3963,7 +3963,7 @@ function RealmPageContent() {
                             >
                                 {isPurchasingSecretExpand ? "Expanding..." : "Pay 500,000 gold"}
                             </Button>
-                        </DialogFooter>
+                        </div>
                     </DialogContent>
                 </Dialog>
 
