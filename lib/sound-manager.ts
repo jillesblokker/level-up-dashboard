@@ -128,6 +128,77 @@ class SoundManager {
     setIfNotExists('dungeonChallenge', () => this.generateWhooshSound());
     setIfNotExists('packRip', () => this.generatePackRipSound());
     setIfNotExists('packTearTick', () => this.generatePackTearTickSound());
+    setIfNotExists('coinScratch', () => this.generateCoinScratchSound());
+    setIfNotExists('matchChime', () => this.generateMatchChimeSound());
+    setIfNotExists('woodSlide', () => this.generateWoodSlideSound());
+    setIfNotExists('waxSeal', () => this.generateWaxSealSound());
+  }
+
+  private generateCoinScratchSound(): AudioBuffer {
+    if (!this.audioContext) return null as any;
+    const sampleRate = this.audioContext.sampleRate;
+    const duration = 0.08;
+    const buffer = this.audioContext.createBuffer(1, sampleRate * duration, sampleRate);
+    const data = buffer.getChannelData(0);
+    let prev = 0;
+    for (let i = 0; i < data.length; i++) {
+      const t = i / sampleRate;
+      const white = Math.random() * 2 - 1;
+      const metallic = white - prev * 0.82;
+      prev = white;
+      const grain = 0.7 + 0.3 * Math.sin(2 * Math.PI * 1900 * t);
+      const env = Math.sin((Math.PI * t) / duration);
+      data[i] = metallic * grain * env * 0.16;
+    }
+    return buffer;
+  }
+
+  private generateMatchChimeSound(): AudioBuffer {
+    if (!this.audioContext) return null as any;
+    const sampleRate = this.audioContext.sampleRate;
+    const duration = 0.45;
+    const buffer = this.audioContext.createBuffer(1, sampleRate * duration, sampleRate);
+    const data = buffer.getChannelData(0);
+    for (let i = 0; i < data.length; i++) {
+      const t = i / sampleRate;
+      // Gentle two-note rising fifth (A4 -> E5) for calm 2/3 match anticipation
+      const note1 = t < 0.2 ? Math.sin(2 * Math.PI * 440 * t) * Math.exp(-t * 9) : 0;
+      const note2 = t >= 0.1 ? Math.sin(2 * Math.PI * 659.25 * (t - 0.1)) * Math.exp(-(t - 0.1) * 7.5) : 0;
+      data[i] = (note1 * 0.18 + note2 * 0.22);
+    }
+    return buffer;
+  }
+
+  private generateWoodSlideSound(): AudioBuffer {
+    if (!this.audioContext) return null as any;
+    const sampleRate = this.audioContext.sampleRate;
+    const duration = 0.12;
+    const buffer = this.audioContext.createBuffer(1, sampleRate * duration, sampleRate);
+    const data = buffer.getChannelData(0);
+    for (let i = 0; i < data.length; i++) {
+      const t = i / sampleRate;
+      // Soft wooden block clack/thud
+      const body = Math.sin(2 * Math.PI * (240 - t * 650) * t) * Math.exp(-t * 32);
+      const knock = Math.sin(2 * Math.PI * 520 * t) * Math.exp(-t * 55) * 0.4;
+      data[i] = (body * 0.32 + knock * 0.18);
+    }
+    return buffer;
+  }
+
+  private generateWaxSealSound(): AudioBuffer {
+    if (!this.audioContext) return null as any;
+    const sampleRate = this.audioContext.sampleRate;
+    const duration = 0.24;
+    const buffer = this.audioContext.createBuffer(1, sampleRate * duration, sampleRate);
+    const data = buffer.getChannelData(0);
+    for (let i = 0; i < data.length; i++) {
+      const t = i / sampleRate;
+      // Soft tactile stamp thud followed by a crisp warm coin chime
+      const stamp = t < 0.06 ? Math.sin(2 * Math.PI * 165 * t) * Math.exp(-t * 45) * 0.35 : 0;
+      const chime = t >= 0.03 ? (Math.sin(2 * Math.PI * 784 * (t - 0.03)) + 0.5 * Math.sin(2 * Math.PI * 1174.66 * (t - 0.03))) * Math.exp(-(t - 0.03) * 14) * 0.16 : 0;
+      data[i] = stamp + chime;
+    }
+    return buffer;
   }
 
   private generatePackTearTickSound(): AudioBuffer {

@@ -1,8 +1,9 @@
 "use client";
 
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { ScratchCard } from './scratch-card';
 import { PackRipStage } from './pack-rip-stage';
+import { playSFX } from '@/lib/sound-manager';
 import { X, ChevronLeft, ChevronRight, Grid, Sparkles, Trophy, CheckCircle, Eye, RefreshCw } from 'lucide-react';
 import { Button } from './ui/button';
 import { useAuth } from '@clerk/nextjs';
@@ -43,6 +44,8 @@ export function PackOpeningModal({ packData, ownedPackId, onClose, onClaimed }: 
   const [isMobile, setIsMobile] = useState(false);
   const [viewMode, setViewMode] = useState<'single' | 'grid'>('grid');
   const [showBoardOnEndScreen, setShowBoardOnEndScreen] = useState(false);
+  const [victoryTilt, setVictoryTilt] = useState({ rx: 0, ry: 0, sheenX: 50 });
+  const chimedPairsRef = useRef<Set<string>>(new Set());
 
   const cards = packData.cards || [];
   const totalCards = cards.length;
@@ -62,6 +65,16 @@ export function PackOpeningModal({ packData, ownedPackId, onClose, onClaimed }: 
   }
   const hasThreeMatching = Object.values(revealedCountsByKey).some(count => count >= 3);
   const isWon = winnerCount >= 3 || hasThreeMatching || allScratched;
+
+  // Play a gentle rising chime once when a 2-of-3 match first forms
+  useEffect(() => {
+    for (const [key, count] of Object.entries(revealedCountsByKey)) {
+      if (count === 2 && !chimedPairsRef.current.has(key)) {
+        chimedPairsRef.current.add(key);
+        playSFX('matchChime');
+      }
+    }
+  }, [revealedIds.size]);
 
   // Responsively default to 3x3 grid on desktop and single card carousel on mobile
   useEffect(() => {
@@ -274,8 +287,32 @@ export function PackOpeningModal({ packData, ownedPackId, onClose, onClaimed }: 
               </p>
             </div>
 
-            {/* Prominent Claimed Creature Card Showcase */}
-            <div className="relative w-full max-w-[210px] sm:max-w-[260px] aspect-[2/3] rounded-2xl overflow-hidden border-2 border-amber-400 shadow-[0_0_40px_rgba(245,158,11,0.45)] bg-zinc-950 flex flex-col justify-end p-3 ring-2 ring-amber-500/35 shrink-0">
+            {/* Prominent Claimed Creature Card Showcase (interactive 3D inspection tilt + foil sheen) */}
+            <div
+              onPointerMove={(e) => {
+                const rect = e.currentTarget.getBoundingClientRect();
+                const nx = (e.clientX - rect.left) / rect.width;
+                const ny = (e.clientY - rect.top) / rect.height;
+                setVictoryTilt({
+                  rx: (0.5 - ny) * 14,
+                  ry: (nx - 0.5) * 16,
+                  sheenX: Math.round(nx * 100),
+                });
+              }}
+              onPointerLeave={() => setVictoryTilt({ rx: 0, ry: 0, sheenX: 50 })}
+              style={{
+                transform: `perspective(900px) rotateX(${victoryTilt.rx}deg) rotateY(${victoryTilt.ry}deg)`,
+                transition: victoryTilt.rx === 0 && victoryTilt.ry === 0 ? 'transform 320ms ease-out' : 'transform 60ms linear',
+              }}
+              className="relative w-full max-w-[210px] sm:max-w-[260px] aspect-[2/3] rounded-2xl overflow-hidden border-2 border-amber-400 shadow-[0_0_32px_rgba(245,158,11,0.35)] bg-zinc-950 flex flex-col justify-end p-3 ring-2 ring-amber-500/35 shrink-0 cursor-grab"
+            >
+              {/* Subtle metallic sheen following pointer */}
+              <div
+                style={{
+                  background: `linear-gradient(125deg, transparent ${Math.max(0, victoryTilt.sheenX - 28)}%, rgba(254,243,199,0.22) ${victoryTilt.sheenX}%, transparent ${Math.min(100, victoryTilt.sheenX + 28)}%)`,
+                }}
+                className="absolute inset-0 z-30 pointer-events-none"
+              />
               {/* Background Ornate Texture */}
               <div className="absolute inset-0 z-0 opacity-40 mix-blend-luminosity pointer-events-none">
                 <Image

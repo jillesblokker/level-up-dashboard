@@ -8,6 +8,8 @@ import { CheckCircle, Clock, Star, Target, Trophy, Zap, Heart, Shield, BookOpen,
 import { cn, renderSafeNode } from "@/lib/utils"
 import { useState } from "react"
 import { useQuestAudio } from "@/components/audio-provider"
+import { playSFX } from "@/lib/sound-manager"
+import { hapticLight } from "@/lib/haptics"
 import { MarkdownRenderer } from "@/components/ui/markdown-renderer"
 
 interface QuestCardProps {
@@ -100,8 +102,12 @@ export default function QuestCard({
     }
 
     onQuestComplete()
+    playSFX('waxSeal')
+    hapticLight()
     setIsBursting(true)
-    setTimeout(() => setIsBursting(false), 450)
+    setShowRewardAnim(true)
+    setTimeout(() => setIsBursting(false), 380)
+    setTimeout(() => setShowRewardAnim(false), 750)
     onComplete?.()
   }
 
@@ -153,10 +159,17 @@ export default function QuestCard({
           <div className={cn(
             "w-7 h-7 rounded-full border-2 flex items-center justify-center transition-all duration-200 relative shadow-md shrink-0",
             "hover:scale-110",
+            isBursting && "scale-125",
             status === 'completed'
-              ? "bg-radial from-red-600 via-rose-700 to-red-950 border-amber-300 text-amber-100 font-bold shadow-[0_0_15px_rgba(239,68,68,0.7),inset_0_2px_4px_rgba(255,255,255,0.4)]"
+              ? "bg-radial from-red-600 via-rose-700 to-red-950 border-amber-300 text-amber-100 font-bold shadow-[0_0_12px_rgba(239,68,68,0.55),inset_0_2px_4px_rgba(255,255,255,0.4)]"
               : "bg-zinc-950/90 border-amber-500/60 text-transparent hover:border-amber-300"
           )}>
+            {/* Floating +gold / +XP ledger drift (fast, non-blocking) */}
+            {showRewardAnim && (reward.gold > 0 || reward.experience > 0) && (
+              <span className="pointer-events-none absolute -top-7 right-0 whitespace-nowrap rounded-full bg-zinc-950/95 border border-amber-500/50 px-2 py-0.5 text-[10px] font-mono font-bold text-amber-300 shadow-lg animate-in fade-in slide-in-from-bottom-2 duration-300">
+                {reward.gold > 0 ? `+${reward.gold}g` : ''}{reward.gold > 0 && reward.experience > 0 ? ' · ' : ''}{reward.experience > 0 ? `+${reward.experience} XP` : ''}
+              </span>
+            )}
             {status === 'completed' ? (
               <CheckCircle className="h-4.5 w-4.5 stroke-[3] text-amber-200 drop-shadow-[0_1px_2px_rgba(0,0,0,0.9)]" />
             ) : (

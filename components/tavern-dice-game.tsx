@@ -9,6 +9,7 @@ import { Badge } from "@/components/ui/badge";
 import { toast } from "@/components/ui/use-toast";
 import { getCharacterStats, addToCharacterStat } from "@/lib/character-stats-service";
 import { formatGold, cn } from "@/lib/utils";
+import { motion } from "framer-motion";
 import { playSFX, isAudioGloballyEnabled } from "@/lib/sound-manager";
 
 // --- TYPES ---
@@ -334,14 +335,25 @@ function Die3D({
 
   if (isHidden) {
     return (
-      <div className={cn(
-        sizeClasses,
-        "bg-gradient-to-br from-amber-950 via-zinc-900 to-amber-950 border-amber-800/60 shadow-lg flex items-center justify-center relative overflow-hidden group transition-transform shrink-0",
-        isSpinning && "animate-spin"
-      )}>
+      <motion.div
+        animate={
+          isSpinning
+            ? { y: [0, -10, 2, -5, 0], rotate: [0, -14, 12, -6, 0], scale: [1, 1.06, 0.96, 1.02, 1] }
+            : { y: 0, rotate: 0, scale: 1 }
+        }
+        transition={
+          isSpinning
+            ? { duration: 0.45, repeat: Infinity, ease: "easeInOut" }
+            : { type: "spring", stiffness: 320, damping: 22 }
+        }
+        className={cn(
+          sizeClasses,
+          "bg-gradient-to-br from-amber-950 via-zinc-900 to-amber-950 border-amber-800/60 shadow-lg flex items-center justify-center relative overflow-hidden group shrink-0"
+        )}
+      >
         <div className="absolute inset-0 bg-[radial-gradient(#d97706_1px,transparent_1px)] [background-size:8px_8px] opacity-20" />
         <Shield className="w-4 h-4 text-amber-500/60" />
-      </div>
+      </motion.div>
     );
   }
 
@@ -358,12 +370,23 @@ function Die3D({
   const pips = pipsMap[value] ?? defaultPips;
 
   return (
-    <div className={cn(
-      sizeClasses,
-      "bg-gradient-to-b from-amber-50 via-[#fffbeb] to-[#fef3c7] text-zinc-950 shadow-2xl relative grid grid-cols-3 grid-rows-3 p-1.5 items-center justify-items-center transition-all duration-300 transform hover:scale-105 shrink-0",
-      isHighlighted ? "border-amber-400 ring-4 ring-amber-400/60 shadow-[0_0_25px_#f59e0b] scale-110" : "border-amber-900/40",
-      isSpinning && "animate-spin"
-    )}>
+    <motion.div
+      animate={
+        isSpinning
+          ? { y: [0, -11, 2, -5, 0], rotate: [0, 15, -13, 6, 0], scale: [1, 1.07, 0.96, 1.02, 1] }
+          : { y: 0, rotate: 0, scale: isHighlighted ? 1.08 : 1 }
+      }
+      transition={
+        isSpinning
+          ? { duration: 0.42, repeat: Infinity, ease: "easeInOut" }
+          : { type: "spring", stiffness: 300, damping: 20 }
+      }
+      className={cn(
+        sizeClasses,
+        "bg-gradient-to-b from-amber-50 via-[#fffbeb] to-[#fef3c7] text-zinc-950 shadow-2xl relative grid grid-cols-3 grid-rows-3 p-1.5 items-center justify-items-center transition-colors duration-300 shrink-0",
+        isHighlighted ? "border-amber-400 ring-2 ring-amber-400/70 shadow-[0_0_20px_rgba(245,158,11,0.45)]" : "border-amber-900/40"
+      )}
+    >
       {pips.map((posClass, i) => (
         <span
           key={i}
@@ -374,7 +397,7 @@ function Die3D({
           )}
         />
       ))}
-    </div>
+    </motion.div>
   );
 }
 
@@ -892,14 +915,14 @@ export function TavernDiceGame() {
 
                 {/* Status Message / Thinking Banner */}
                 {phase === 'computerTurn' && (
-                  <div className="text-xs text-amber-400 font-serif italic animate-pulse flex items-center justify-center gap-2">
-                    <Swords className="w-4 h-4 animate-spin" /> {selectedTier.opponentName} is contemplating the dice...
+                  <div className="text-xs text-amber-400 font-serif italic flex items-center justify-center gap-2">
+                    <Swords className="w-4 h-4" /> {selectedTier.opponentName} is contemplating the dice...
                   </div>
                 )}
 
                 {phase === 'rolling' && (
-                  <div className="text-xs text-amber-300 font-serif italic animate-pulse flex items-center justify-center gap-2">
-                    <Dices className="w-4 h-4 animate-spin" /> Shaking dice cups onto the wooden table...
+                  <div className="text-xs text-amber-300 font-serif italic flex items-center justify-center gap-2">
+                    <Dices className="w-4 h-4" /> Shaking dice cups onto the wooden table...
                   </div>
                 )}
               </div>
@@ -1094,7 +1117,7 @@ export function TavernDiceGame() {
               <div className="bg-zinc-950 border-2 border-amber-500/60 rounded-2xl p-8 text-center space-y-6 shadow-2xl animate-in zoom-in-95 duration-500">
                 {playerDiceCount > 0 ? (
                   <div className="space-y-3">
-                    <Trophy className="w-16 h-16 text-amber-400 mx-auto filter drop-shadow-[0_0_20px_#f59e0b] animate-bounce" />
+                    <Trophy className="w-16 h-16 text-amber-400 mx-auto filter drop-shadow-[0_0_16px_rgba(245,158,11,0.5)]" />
                     <h2 className="font-serif text-3xl font-black text-amber-300 tracking-wider ">VICTORY!</h2>
                     <p className="text-sm text-zinc-300 max-w-md mx-auto">
                       You have outwitted {selectedTier.opponentName} and claimed your tavern prize!

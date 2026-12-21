@@ -7,6 +7,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } f
 import { toast } from "./ui/use-toast"
 import { ToastAction } from "./ui/toast"
 import { getCharacterStats, addToCharacterStat } from "@/lib/character-stats-service"
+import { playSFX } from "@/lib/sound-manager"
 import { cn } from "@/lib/utils"
 
 interface Plank {
@@ -492,6 +493,7 @@ export function PlankPuzzleModal({ isOpen, onClose, onComplete }: PlankPuzzleMod
               if (currentPlank.isTarget && step === 1 && nextCol + currentPlank.length > 6) {
                 setHasWon(true)
                 setMoves(m => m + 1)
+                playSFX('success')
                 
                 const today = new Date().toISOString().split('T')[0];
                 localStorage.setItem('labyrinth_daily_limit', JSON.stringify({ date: today, count: 1 }));
@@ -534,6 +536,7 @@ export function PlankPuzzleModal({ isOpen, onClose, onComplete }: PlankPuzzleMod
             
             if (currentMoves > 0) {
               setMoves(m => m + currentMoves)
+              playSFX('woodSlide')
               dragStartRef.current = {
                 ...dragStartRef.current!,
                 startX: clientX,
@@ -576,6 +579,7 @@ export function PlankPuzzleModal({ isOpen, onClose, onComplete }: PlankPuzzleMod
             
             if (currentMoves > 0) {
               setMoves(m => m + currentMoves)
+              playSFX('woodSlide')
               dragStartRef.current = {
                 ...dragStartRef.current!,
                 startY: clientY,
@@ -707,7 +711,7 @@ export function PlankPuzzleModal({ isOpen, onClose, onComplete }: PlankPuzzleMod
             <div className="flex items-center gap-2.5">
               <span>Moves: <strong className="text-white text-sm font-bold">{moves}</strong></span>
               {hasWon ? (
-                <span className="text-green-400 font-bold flex items-center gap-1 animate-pulse"><Trophy className="w-3.5 h-3.5 animate-bounce" /> Solved</span>
+                <span className="text-emerald-400 font-bold flex items-center gap-1"><Trophy className="w-3.5 h-3.5" /> Solved</span>
               ) : (
                 <span className="text-zinc-500 text-[11px]">Active</span>
               )}
@@ -733,8 +737,8 @@ export function PlankPuzzleModal({ isOpen, onClose, onComplete }: PlankPuzzleMod
               </div>
             ))}
 
-            {/* Exit Gate Arch Indicator (glowing harbor beacon) */}
-            <div className="absolute right-0 top-[33.33%] w-2.5 h-[16.666%] bg-gradient-to-r from-amber-500 via-orange-500 to-amber-400 rounded-l-md animate-pulse shadow-[0_0_15px_rgba(245,158,11,0.9)] z-10 border border-amber-300/60" />
+            {/* Exit Gate Arch Indicator (steady harbor beacon) */}
+            <div className="absolute right-0 top-[33.33%] w-2.5 h-[16.666%] bg-gradient-to-r from-amber-500 via-orange-500 to-amber-400 rounded-l-md shadow-[0_0_12px_rgba(245,158,11,0.75)] z-10 border border-amber-300/60" />
 
             {/* Render Planks */}
             {planks.map((plank) => {

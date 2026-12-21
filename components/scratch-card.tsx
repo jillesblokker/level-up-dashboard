@@ -2,6 +2,7 @@
 
 import React, { useEffect, useRef, useState } from 'react';
 import { cn } from '@/lib/utils';
+import { playSFX } from '@/lib/sound-manager';
 
 import Image from 'next/image';
 
@@ -215,6 +216,7 @@ export function ScratchCard({ cardData, isRevealed, onReveal, isWinner, isPairMa
 
     let moveCounter = 0;
     let hasScratched = false;
+    let lastScratchSfxTime = 0;
 
     const checkRevealProgress = () => {
       const ratio = calculateScratchedPercentage(ctx, canvas.width, canvas.height);
@@ -246,7 +248,12 @@ export function ScratchCard({ cardData, isRevealed, onReveal, isWinner, isPairMa
 
       lastPoint.current = currentPoint;
 
-      // Haptic feedback during active scratching
+      // Subtle coin-on-foil sound + haptic feedback during active scratching
+      const nowMs = Date.now();
+      if (nowMs - lastScratchSfxTime > 150) {
+        lastScratchSfxTime = nowMs;
+        playSFX('coinScratch');
+      }
       if (Math.random() > 0.75) hapticScratch();
       
       moveCounter++;
@@ -325,16 +332,6 @@ export function ScratchCard({ cardData, isRevealed, onReveal, isWinner, isPairMa
   useEffect(() => {
     if (revealed) {
       hapticReveal();
-      
-      if (isWinnerRef.current) {
-        import('canvas-confetti').then(m => m.default({
-          particleCount: 100,
-          spread: 70,
-          origin: { y: 0.6 },
-          colors: ['#f59e0b', '#fbbf24', '#fcd34d']
-        })).catch(() => {});
-      }
-
       if (onRevealRef.current) {
         onRevealRef.current(cardDataRef.current.id);
       }
@@ -353,7 +350,7 @@ export function ScratchCard({ cardData, isRevealed, onReveal, isWinner, isPairMa
       return "ring-2 sm:ring-4 ring-yellow-400 ring-offset-1 sm:ring-offset-2 ring-offset-black shadow-[0_0_24px_rgba(251,191,36,0.9)]";
     }
     if (isPairMatch) {
-      return "ring-2 ring-amber-400/90 shadow-[0_0_18px_rgba(245,158,11,0.55)]";
+      return "ring-2 ring-amber-400/85 shadow-[0_0_16px_rgba(245,158,11,0.3)]";
     }
     
     const rarity = cardData.rarity.toLowerCase();
