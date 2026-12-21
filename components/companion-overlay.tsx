@@ -478,10 +478,11 @@ export function CompanionOverlay() {
                       setShowSpeech(false)
                       if (currentHint.href) router.push(currentHint.href)
                     }}
-                    className="inline-flex items-center gap-1 text-[10px] font-sans font-bold text-amber-800 hover:text-amber-950 bg-amber-100 hover:bg-amber-200 border border-amber-300 px-2 py-0.5 rounded-full transition-colors [text-shadow:none] !drop-shadow-none"
+                    style={{ backgroundColor: '#1c1917', color: '#fef3c7', borderColor: '#b45309' }}
+                    className="inline-flex items-center gap-1.5 text-[10px] font-sans font-bold px-2.5 py-1 rounded-full border shadow-sm hover:opacity-90 transition-opacity [text-shadow:none] !drop-shadow-none"
                   >
-                    <span>{currentHint.ctaLabel}</span>
-                    <ArrowRight className="w-3 h-3" />
+                    <span style={{ color: '#fef3c7' }}>{currentHint.ctaLabel}</span>
+                    <ArrowRight className="w-3 h-3" style={{ color: '#fbbf24' }} />
                   </button>
                 )}
               </div>
@@ -490,7 +491,7 @@ export function CompanionOverlay() {
                   e.stopPropagation()
                   setShowSpeech(false)
                 }}
-                className="text-zinc-400 hover:text-zinc-700 p-0.5 rounded shrink-0"
+                className="text-zinc-500 hover:text-zinc-800 p-0.5 rounded shrink-0"
                 aria-label="Dismiss speech bulb"
               >
                 <X className="w-3.5 h-3.5" />
@@ -499,18 +500,28 @@ export function CompanionOverlay() {
 
             {/* Treat Feeding & Affection Quick Action */}
             <div className="mt-2 pt-1.5 border-t border-zinc-200 flex items-center justify-between gap-2">
-              <span className="text-[10px] text-amber-900 font-bold flex items-center gap-1 font-serif [text-shadow:none] !drop-shadow-none [filter:none]">
+              <div
+                style={{ color: '#78350f' }}
+                className="text-[10px] font-bold flex items-center gap-1 font-serif [text-shadow:none] !drop-shadow-none [filter:none]"
+              >
                 <Heart className="w-3 h-3 text-rose-600 fill-rose-600 shrink-0" />
-                <span>{partnerAffection >= 100 ? "100% Max affection" : `Affection (${partnerAffection}%)`}</span>
-              </span>
+                <span style={{ color: '#78350f' }}>
+                  {partnerAffection >= 100 ? "100% Max affection" : `Affection (${partnerAffection}%)`}
+                </span>
+              </div>
               <button
                 type="button"
                 onClick={handleOverlayFeedTreat}
                 disabled={partnerAffection >= 100}
+                style={
+                  partnerAffection >= 100
+                    ? { backgroundColor: '#e4e4e7', color: '#3f3f46' }
+                    : undefined
+                }
                 className={cn(
                   "text-[9px] font-bold font-mono px-2.5 py-0.5 rounded-full shadow-sm [text-shadow:none] !drop-shadow-none transition-colors",
                   partnerAffection >= 100
-                    ? "bg-zinc-400 text-zinc-700 cursor-not-allowed"
+                    ? "cursor-not-allowed"
                     : "btn-rpg-emerald text-[#fef9c3] hover:text-white border-0"
                 )}
               >
