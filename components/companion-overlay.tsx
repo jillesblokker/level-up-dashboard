@@ -2,123 +2,123 @@
 
 import React, { useState, useEffect, useMemo, useCallback } from 'react'
 import Image from 'next/image'
-import { usePathname } from 'next/navigation'
+import { usePathname, useRouter } from 'next/navigation'
 import { useGameStore } from '@/stores/game-store'
 import { useCitizensStore } from '@/stores/citizensStore'
 import { getUserPreference, setUserPreference } from '@/lib/user-preferences-manager'
 import { toast } from '@/components/ui/use-toast'
 import { playSFX } from '@/lib/sound-manager'
-import { Heart, Sparkles, MessageSquare, X } from 'lucide-react'
+import { Heart, Sparkles, MessageSquare, X, ArrowRight } from 'lucide-react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { cn } from '@/lib/utils'
+import { getRelevantPetNudges } from '@/lib/pet-daily-nudges'
 
-// Cryptic riddle-style hints keyed by achievement ID.
-// Only shown for achievements the player has NOT unlocked yet.
-const CRYPTIC_ACHIEVEMENT_HINTS: Record<string, string> = {
-  // Creature collection — quest milestones
-  '001': "🔮 They say a tiny flame stirs in the embers when a hero proves their first resolve.",
-  '002': "🔮 Some creatures only reveal themselves after a trail of ten conquered dawns.",
-  '003': "🔮 A fire spirit of great power awaits those who walk the path of fifty sunrises.",
-  '004': "🔮 The waters whisper of a creature born when your garden first drinks the rain.",
-  '005': "🔮 Five gardens nourished... and something stirs beneath the surface.",
-  '006': "🔮 A great aquatic guardian sleeps. It demands ten rivers fed by your hand.",
-  '007': "🔮 The ancient woods hold secrets. Plant a single seed and something may watch.",
-  '008': "🔮 Five saplings planted by steady hands... the forest spirits begin to notice.",
-  '009': "🔮 A timeless protector of the grove awakens only for the most devoted foresters.",
-  '010': "🔮 When the mountains crumble, something small emerges from the rubble.",
-  '011': "🔮 Persistent demolishers attract stonier companions.",
-  '012': "🔮 They say the mountain king only rises when ten peaks have fallen.",
-  '013': "🔮 A single frost shard placed on barren ground... and a chill spirit stirs.",
-  '014': "🔮 Five frozen tiles form a pattern only the cold-hearted can see.",
-  '015': "🔮 The blizzard queen crowns those who master ten tiles of frozen domain.",
-  '016': "🔮 The hum of a city draws a tiny spark from the ether.",
-  '017': "🔮 Five cities built... the lightning grows restless.",
-  '018': "🔮 Master of the grid, lord of ten cities — the storm answers your call.",
-  '019': "🔮 Carve all eight word lengths into Necrion's codex, and the ancient crocodile guardian Crypto awakens.",
-
-  // Dragon legends — quest volume
-  '101': "🔮 A hundred conquered habits echo through the caves. Something ancient stirs.",
-  '102': "🔮 Five hundred marks of discipline... a dragon of legend circles overhead.",
-  '103': "🔮 Only those who etch a thousand victories may summon the supreme dragon lord.",
-
-  // Milestone creatures
-  '104': "🔮 A cheerful shell appears when you cross your very first finish line.",
-  '105': "🔮 Five long journeys completed... a wiser turtle emerges from the deep.",
-  '106': "🔮 Ten great milestones reached. The legendary shell-bearer has heard your name.",
-
-  // Social — friends & quests
-  '107': "🔮 A lone wolf survives, but extending your hand unlocks something more.",
-  '108': "🔮 Gather a handful of trusted companions and a loyal creature will find you.",
-  '109': "🔮 Ten banners united under one cause — a noble spirit takes notice.",
-  '110': "🔮 Giving is its own reward. Send a challenge to another and see what awakens.",
-  '111': "🔮 Five scrolls dispatched to friends... the strategist within you grows.",
-  '112': "🔮 Ten quests sent forth — your command is legendary, and something knows it.",
-
-  // Monster battle victories
-  '201': "🔮 A winged beast of old awaits in the dungeon. Watch closely and strike true.",
-  '202': "🔮 Shadows hide a cunning little thief. Match its moves to earn a trophy.",
-  '203': "🔮 A mountain of muscle blocks your descent. Only mimicry defeats brute force.",
-  '204': "🔮 Arcane patterns swirl in darkness. Memorize the sequence to break the spell.",
-  '205': "🔮 A creature of the clouds soars above. Follow its grace to earn its trust.",
-  '206': "🔮 Small and swift, the fae dances just out of reach. Can you keep rhythm?"
+export interface CompanionHintItem {
+  text: string
+  href?: string
+  ctaLabel?: string
 }
 
-const HINTS_BY_ROUTE: Record<string, string[]> = {
+// Cryptic riddle-style hints keyed by achievement ID (with smart deep links).
+// Only shown for achievements the player has NOT unlocked yet.
+const CRYPTIC_ACHIEVEMENT_HINTS: Record<string, CompanionHintItem> = {
+  // Creature collection - quest milestones
+  '001': { text: "A tiny flame stirs in the embers when a hero proves their first resolve.", href: "/quests?tab=quests", ctaLabel: "Open quests" },
+  '002': { text: "Some creatures only reveal themselves after a trail of ten conquered dawns.", href: "/quests?tab=quests", ctaLabel: "Open quests" },
+  '003': { text: "A fire spirit of great power awaits those who walk the path of fifty sunrises.", href: "/quests?tab=quests", ctaLabel: "Open quests" },
+  '004': { text: "The waters whisper of a creature born when your garden first drinks the rain.", href: "/realm", ctaLabel: "Open realm" },
+  '005': { text: "Five gardens nourished, and something stirs beneath the surface.", href: "/realm", ctaLabel: "Open realm" },
+  '006': { text: "A great aquatic guardian sleeps. It demands ten rivers fed by your hand.", href: "/realm", ctaLabel: "Open realm" },
+  '007': { text: "The ancient woods hold secrets. Plant a single seed and something may watch.", href: "/realm", ctaLabel: "Open realm" },
+  '008': { text: "Five saplings planted by steady hands, and the forest spirits begin to notice.", href: "/realm", ctaLabel: "Open realm" },
+  '009': { text: "A timeless protector of the grove awakens only for the most devoted foresters.", href: "/realm", ctaLabel: "Open realm" },
+  '010': { text: "When the mountains crumble, something small emerges from the rubble.", href: "/realm", ctaLabel: "Open realm" },
+  '011': { text: "Persistent builders attract stonier companions on the frontier.", href: "/realm", ctaLabel: "Open realm" },
+  '012': { text: "They say the mountain king only rises when ten peaks have fallen.", href: "/realm", ctaLabel: "Open realm" },
+  '013': { text: "A single frost shard placed on barren ground, and a chill spirit stirs.", href: "/realm", ctaLabel: "Open realm" },
+  '014': { text: "Five frozen tiles form a pattern only the cold-hearted can see.", href: "/realm", ctaLabel: "Open realm" },
+  '015': { text: "The blizzard queen crowns those who master ten tiles of frozen domain.", href: "/realm", ctaLabel: "Open realm" },
+  '016': { text: "The hum of a city draws a tiny spark from the ether.", href: "/realm", ctaLabel: "Open realm" },
+  '017': { text: "Five cities built, and the lightning grows restless.", href: "/realm", ctaLabel: "Open realm" },
+  '018': { text: "Master of the grid, lord of ten cities. The storm answers your call.", href: "/realm", ctaLabel: "Open realm" },
+  '019': { text: "Carve all eight word lengths into Necrion's codex, and Crypto awakens.", href: "/riddles", ctaLabel: "Open riddles" },
+
+  // Dragon legends - quest volume
+  '101': { text: "A hundred conquered habits echo through the caves. Something ancient stirs.", href: "/quests?tab=quests", ctaLabel: "Open quests" },
+  '102': { text: "Five hundred marks of discipline, and a dragon of legend circles overhead.", href: "/quests?tab=quests", ctaLabel: "Open quests" },
+  '103': { text: "Only those who etch a thousand victories may summon the supreme dragon lord.", href: "/quests?tab=quests", ctaLabel: "Open quests" },
+
+  // Milestone creatures
+  '104': { text: "A cheerful shell appears when you cross your very first milestone.", href: "/quests?tab=milestones", ctaLabel: "View milestones" },
+  '105': { text: "Five long journeys completed, and a wiser turtle emerges from the deep.", href: "/quests?tab=milestones", ctaLabel: "View milestones" },
+  '106': { text: "Ten great milestones reached. The legendary shell-bearer has heard your name.", href: "/quests?tab=milestones", ctaLabel: "View milestones" },
+
+  // Social - friends & quests
+  '107': { text: "A lone wolf survives, but extending your hand unlocks something more.", href: "/social", ctaLabel: "Open allies" },
+  '108': { text: "Gather a handful of trusted companions and a loyal creature will find you.", href: "/social", ctaLabel: "Open allies" },
+  '109': { text: "Ten banners united under one cause, and a noble spirit takes notice.", href: "/social", ctaLabel: "Open allies" },
+  '110': { text: "Giving is its own reward. Send a dare to an ally and see what awakens.", href: "/social", ctaLabel: "Open allies" },
+  '111': { text: "Five scrolls dispatched to friends, and the strategist within you grows.", href: "/social", ctaLabel: "Open allies" },
+  '112': { text: "Ten dares sent forth. Your command is legendary, and something knows it.", href: "/social", ctaLabel: "Open allies" },
+
+  // Monster battle victories
+  '201': { text: "A winged beast of old awaits in the dungeon. Watch closely and strike true.", href: "/dungeon", ctaLabel: "Enter dungeon" },
+  '202': { text: "Shadows hide a cunning little thief in the dungeon. Match its moves for a trophy.", href: "/dungeon", ctaLabel: "Enter dungeon" },
+  '203': { text: "A mountain of muscle blocks your descent in the dungeon. Outsmart brute force.", href: "/dungeon", ctaLabel: "Enter dungeon" },
+  '204': { text: "Arcane patterns swirl in the dungeon depths. Break the spell to advance.", href: "/dungeon", ctaLabel: "Enter dungeon" },
+  '205': { text: "A creature of the clouds waits below. Follow its rhythm to earn its trust.", href: "/dungeon", ctaLabel: "Enter dungeon" },
+  '206': { text: "Small and swift, the fae dances out of reach in the dungeon. Keep your timing.", href: "/dungeon", ctaLabel: "Enter dungeon" }
+}
+
+const HINTS_BY_ROUTE: Record<string, CompanionHintItem[]> = {
   '/quests': [
-    "Looking for a quest to add to your list? Here is some inspiration: visit a local market or take a new route home!",
-    "Need quest inspiration? Try: drink 2 full glasses of fresh water before noon or step outside for 5 minutes of quiet sunlight.",
-    "Searching for habit inspiration? How about: do 15 push-ups or stretch for 3 minutes after waking up!",
-    "Here is some daily quest inspiration: clean and organize your main desk area or write down 3 things you are grateful for today.",
-    "Focus on your daily habits! Completing them damages the monthly Titan Wyrm.",
-    "Favorite your key habits to keep them right at the top of your list!"
+    { text: "Need a fresh quest idea? Try a 5-minute walk or two glasses of water before noon.", href: "/quests?new=true", ctaLabel: "Add quest" },
+    { text: "Daily habits deal direct damage to the monthly Titan Wyrm.", href: "/social", ctaLabel: "View Titan raid" },
+    { text: "Favorite your key habits to keep them at the top of your Daily Hub.", href: "/daily-hub", ctaLabel: "Open Daily hub" }
   ],
   '/kingdom': [
-    "Looking for a quest to add to your list? Here is some inspiration: visit a local market or take a new route home!",
-    "Feed your wandering citizens to keep them producing daily gold taxes!",
-    "Expand your kingdom grid to build libraries, barracks, and zen gardens.",
-    "Visit the Apotheca or Abbey to brew potions and claim spiritual blessings!"
+    { text: "Feed your wandering citizens to keep them producing daily gold taxes.", href: "/kingdom?tab=citizens", ctaLabel: "Visit citizens" },
+    { text: "Expand your kingdom grid with libraries, barracks, and zen gardens.", href: "/realm", ctaLabel: "Open realm" },
+    { text: "Visit the Apotheca to brew potions for today's habits and battles.", href: "/kingdom?tab=alchemy", ctaLabel: "Open Apotheca" }
   ],
   '/chronicle': [
-    "Your logbook records your daily progress and sovereign reflections.",
-    "Consistency in habit tracking writes the heroic history of Valoreth!",
-    "Quest inspiration for your logbook: call or text an old friend to catch up, or go for a 15-minute evening walk."
+    { text: "Your Chronicle records your daily milestones and sovereign reflections." },
+    { text: "Consistency in habit tracking writes the history of Castle Valoreth.", href: "/quests?tab=quests", ctaLabel: "Open quests" }
   ],
   '/tales': [
-    "Your logbook records your daily progress and sovereign reflections.",
-    "Consistency in habit tracking writes the heroic history of Valoreth!",
-    "Quest inspiration for your logbook: call or text an old friend to catch up, or go for a 15-minute evening walk."
+    { text: "Your Chronicle records your daily milestones and sovereign reflections.", href: "/chronicle", ctaLabel: "Open Chronicle" },
+    { text: "Consistency in habit tracking writes the history of Castle Valoreth.", href: "/quests?tab=quests", ctaLabel: "Open quests" }
   ],
   '/character': [
-    "Refine your character attributes and unlock legendary titles!",
-    "Equip your favorite crest sigil to show your alliance pride."
+    { text: "Refine your hero equipment and unlock legendary titles as you level.", href: "/character?tab=titles", ctaLabel: "View titles" },
+    { text: "Don't forget to check on your guardian pets and feed them a treat.", href: "/character?tab=pets", ctaLabel: "Visit pets" }
   ],
   '/social': [
-    "Send cheers to fellow friends to boost their daily habit momentum!",
-    "Check the realm leaderboards to see where your kingdom ranks."
+    { text: "Send cheers and dares to allies to boost daily habit momentum." },
+    { text: "Check the realm leaderboards to see where Valoreth ranks.", href: "/social?tab=legends", ctaLabel: "View legends" }
   ],
   '/profile': [
-    "Review your achievement trophies, unlock mythic cards, and tune preferences."
+    { text: "Review your achievement trophies and unlocked mystery cards.", href: "/achievements", ctaLabel: "View achievements" }
   ],
   '/daily-hub': [
-    "Looking for a quest to add to your list? Here is some inspiration: visit a local market or take a new route home!",
-    "Complete your daily routine to maintain your streak and claim rewards!"
+    { text: "Hit 5 habits today to light the hearth and hold your streak.", href: "/quests?tab=quests", ctaLabel: "Open quests" },
+    { text: "Check the Sanctuary tab for your dragon egg, campers, and Royal pot.", href: "/daily-hub?tab=sanctuary", ctaLabel: "Open sanctuary" }
   ],
   '/market': [
-    "Browse local merchants for rare tiles, materials, and mythic card packs!",
-    "Daily quest inspiration: visit a local market or take a new route home!"
+    { text: "Browse the Mystic bazaar for free daily packs and rare cards.", href: "/market?tab=mystic-shop", ctaLabel: "Mystic bazaar" },
+    { text: "Trade surplus kingdom materials for gold at the Trading post.", href: "/market", ctaLabel: "Trading post" }
   ]
 }
 
-const DEFAULT_HINTS = [
-  "Looking for a quest to add to your list? Here is some inspiration: visit a local market or take a new route home!",
-  "Consistency builds your kingdom, one day at a time!",
-  "Need quest inspiration? Try: drink 2 full glasses of fresh water before noon or step outside for 5 minutes of quiet sunlight.",
-  "Necrion watches over your realm. Keep your daily streak strong!",
-  "Tap your companion or pet anytime for wisdom and tips!"
+const DEFAULT_HINTS: CompanionHintItem[] = [
+  { text: "Consistency builds Castle Valoreth, one small habit at a time.", href: "/quests?tab=quests", ctaLabel: "Open quests" },
+  { text: "Need quest inspiration? Try drinking water before noon or a 5-minute stretch.", href: "/quests?new=true", ctaLabel: "Add quest" },
+  { text: "Tap your companion anytime for a fresh tip or daily reminder." }
 ]
 
 export function CompanionOverlay() {
   const pathname = usePathname()
+  const router = useRouter()
   const activePartnerId = useGameStore(s => s.activePartnerId)
   const citizens = useCitizensStore(s => s.citizens)
   const activePartner = useMemo(() => citizens.find(c => c.id === activePartnerId), [citizens, activePartnerId])
@@ -326,39 +326,52 @@ export function CompanionOverlay() {
       .map(([, hint]) => hint)
   }, [unlockedAchievementIds])
 
-  const hints = useMemo(() => {
+  // Build unified pool: daily creature-gossip nudges + route hints + locked achievement hints
+  const hints = useMemo<CompanionHintItem[]>(() => {
     const routeKey = Object.keys(HINTS_BY_ROUTE).find(key => pathname?.startsWith(key))
     const routeHints = routeKey ? HINTS_BY_ROUTE[routeKey] : DEFAULT_HINTS
     const baseHints = routeHints ?? DEFAULT_HINTS
 
-    // Mix in ~30% achievement hints by inserting one every 2-3 regular hints
-    if (lockedAchievementHints.length === 0) return baseHints
+    const collectableTaxesCount =
+      typeof window !== 'undefined'
+        ? parseInt(localStorage.getItem('kingdom_collectable_taxes_count') || '0', 10) || 0
+        : 0
 
-    const mixed: string[] = []
-    let achIdx = 0
-    for (let i = 0; i < baseHints.length; i++) {
-      mixed.push(baseHints[i]!)
-      // After every 2nd regular hint, insert an achievement hint
-      if ((i + 1) % 2 === 0 && achIdx < lockedAchievementHints.length) {
-        mixed.push(lockedAchievementHints[achIdx]!)
-        achIdx++
-      }
-    }
-    // Append remaining achievement hints at the end
-    while (achIdx < lockedAchievementHints.length) {
-      mixed.push(lockedAchievementHints[achIdx]!)
-      achIdx++
-    }
-    return mixed
-  }, [pathname, lockedAchievementHints])
+    const dailyNudges: CompanionHintItem[] = getRelevantPetNudges({
+      speakerName: activeGuardian.name,
+      collectableTaxesCount,
+    }).map((n) => ({
+      text: n.text,
+      href: n.href,
+      ctaLabel: n.ctaLabel,
+    }))
 
-  const activeHints = hints || DEFAULT_HINTS
-  const currentHint = activeHints[hintIndex % activeHints.length] || DEFAULT_HINTS[0]
+    // Weight daily nudges strongly (50%+) alongside route hints and a few locked achievement hints
+    const sampledAchievements = lockedAchievementHints.slice(0, 6)
+    return [...dailyNudges, ...baseHints, ...sampledAchievements]
+  }, [pathname, lockedAchievementHints, activeGuardian.name])
+
+  const pickRandomIndex = useCallback((len: number, exclude?: number) => {
+    if (len <= 1) return 0
+    let next = Math.floor(Math.random() * len)
+    if (exclude !== undefined && next === exclude) {
+      next = (next + 1 + Math.floor(Math.random() * (len - 1))) % len
+    }
+    return next
+  }, [])
+
+  // Start on a random hint every page visit / route change
+  useEffect(() => {
+    setHintIndex(pickRandomIndex(hints.length))
+  }, [pathname, hints.length, pickRandomIndex])
+
+  const activeHints = hints.length > 0 ? hints : DEFAULT_HINTS
+  const currentHint = activeHints[hintIndex % activeHints.length] || DEFAULT_HINTS[0]!
 
   const handleTapCharacter = (speaker: 'necrion' | 'guardian') => {
     setIsAnimating(true)
     setSpeakerName(speaker)
-    setHintIndex(prev => prev + 1)
+    setHintIndex(prev => pickRandomIndex(activeHints.length, prev % activeHints.length))
     
     // Immediately hide speech bulb during transition so it never floats
     setShowSpeech(false)
@@ -453,9 +466,25 @@ export function CompanionOverlay() {
             className="mb-2 bg-white text-zinc-950 border-2 border-zinc-200 p-3 rounded-2xl pointer-events-auto cursor-pointer max-w-[200px] sm:max-w-[240px] relative group"
           >
             <div className="flex items-start justify-between gap-1.5">
-              <p className="text-[11px] font-medium text-zinc-900 leading-snug">
-                {currentHint}
-              </p>
+              <div className="min-w-0 space-y-1.5">
+                <p className="text-[11px] font-medium text-zinc-900 leading-snug">
+                  {currentHint.text}
+                </p>
+                {currentHint.href && currentHint.ctaLabel && (
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation()
+                      setShowSpeech(false)
+                      if (currentHint.href) router.push(currentHint.href)
+                    }}
+                    className="inline-flex items-center gap-1 text-[10px] font-sans font-bold text-amber-800 hover:text-amber-950 bg-amber-100 hover:bg-amber-200 border border-amber-300 px-2 py-0.5 rounded-full transition-colors [text-shadow:none] !drop-shadow-none"
+                  >
+                    <span>{currentHint.ctaLabel}</span>
+                    <ArrowRight className="w-3 h-3" />
+                  </button>
+                )}
+              </div>
               <button
                 onClick={(e) => {
                   e.stopPropagation()
@@ -469,9 +498,10 @@ export function CompanionOverlay() {
             </div>
 
             {/* Treat Feeding & Affection Quick Action */}
-            <div className="pt-1.5 border-t border-zinc-200 flex items-center justify-between gap-2">
+            <div className="mt-2 pt-1.5 border-t border-zinc-200 flex items-center justify-between gap-2">
               <span className="text-[10px] text-amber-900 font-bold flex items-center gap-1 font-serif [text-shadow:none] !drop-shadow-none [filter:none]">
-                ❤️ {partnerAffection >= 100 ? "100% Max Affection" : `Affection (${partnerAffection}%)`}
+                <Heart className="w-3 h-3 text-rose-600 fill-rose-600 shrink-0" />
+                <span>{partnerAffection >= 100 ? "100% Max affection" : `Affection (${partnerAffection}%)`}</span>
               </span>
               <button
                 type="button"
@@ -484,7 +514,7 @@ export function CompanionOverlay() {
                     : "btn-rpg-emerald text-[#fef9c3] hover:text-white border-0"
                 )}
               >
-                {partnerAffection >= 100 ? "Fully fed" : "🍎 Feed treat (+5%)"}
+                {partnerAffection >= 100 ? "Fully fed" : "Feed treat (+5%)"}
               </button>
             </div>
 
