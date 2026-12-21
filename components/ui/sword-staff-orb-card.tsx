@@ -2,7 +2,7 @@
 
 import React from 'react';
 import { cn } from '@/lib/utils';
-import { LucideIcon } from 'lucide-react';
+import { LucideIcon, ChevronRight } from 'lucide-react';
 
 export type OrbCategory = 'purple' | 'green' | 'red' | 'gold' | 'cyan' | 'orange' | 'blue' | 'slate';
 
@@ -13,6 +13,10 @@ interface SwordStaffOrbCardProps extends React.HTMLAttributes<HTMLDivElement> {
   category?: OrbCategory;
   isActive?: boolean;
   badge?: string;
+  progressPercent?: number;
+  progressLabel?: string;
+  bonusText?: string;
+  actionHint?: string;
   onClick?: () => void;
 }
 
@@ -23,6 +27,10 @@ export function SwordStaffOrbCard({
   category = 'gold',
   isActive = false,
   badge,
+  progressPercent,
+  progressLabel,
+  bonusText,
+  actionHint,
   className,
   onClick,
   ...props
@@ -38,15 +46,27 @@ export function SwordStaffOrbCard({
     cyan: 'border-2 border-cyan-400 bg-radial from-cyan-500 via-cyan-900 to-[#041a24] text-cyan-100 shadow-[0_0_20px_rgba(6,182,212,0.65),inset_0_2px_4px_rgba(255,255,255,0.4)]',
   };
 
+  const isClickable = Boolean(onClick);
+
   return (
     <div
       onClick={onClick}
+      role={isClickable ? 'button' : undefined}
+      tabIndex={isClickable ? 0 : undefined}
+      onKeyDown={isClickable ? (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          onClick?.();
+        }
+      } : undefined}
       className={cn(
-        "group relative p-4 rounded-xl transition-all duration-300 flex items-center gap-4 cursor-pointer select-none",
+        "group relative p-4 rounded-xl transition-all duration-300 flex items-center gap-4 select-none",
+        isClickable ? "cursor-pointer" : "cursor-default",
         "bg-[#111728] border-1.5 overflow-hidden",
         isActive
-          ? "border-amber-400 bg-gradient-to-r from-amber-950/40 via-[#161e36] to-[#111728] shadow-[0_0_25px_rgba(245,158,11,0.35)] ring-1 ring-amber-400/60"
-          : "border-amber-900/40 hover:border-amber-500/60 hover:bg-[#161e36]",
+          ? "border-amber-400/70 bg-gradient-to-r from-amber-950/35 via-[#161e36] to-[#111728] shadow-[0_0_20px_rgba(245,158,11,0.2)]"
+          : "border-amber-900/40",
+        isClickable && "hover:border-amber-500/70 hover:bg-[#161e36]",
         className
       )}
       {...props}
@@ -87,12 +107,35 @@ export function SwordStaffOrbCard({
         <p className="text-xs text-slate-300/80 leading-relaxed font-sans line-clamp-2">
           {description}
         </p>
+        {bonusText && (
+          <p className="text-[11px] text-amber-300/90 mt-1 font-sans">
+            {bonusText}
+          </p>
+        )}
+        {typeof progressPercent === 'number' && (
+          <div className="mt-2 space-y-1">
+            <div className="h-1.5 w-full rounded-full bg-zinc-900/90 border border-amber-900/30 overflow-hidden">
+              <div
+                className="h-full rounded-full bg-gradient-to-r from-amber-600 to-amber-400 transition-all duration-500"
+                style={{ width: `${Math.max(0, Math.min(100, progressPercent))}%` }}
+              />
+            </div>
+            <div className="flex items-center justify-between text-[10px] text-slate-400 font-mono">
+              <span>{progressLabel || `${Math.round(progressPercent)}%`}</span>
+              {actionHint && isClickable && (
+                <span className="text-amber-300/80 group-hover:text-amber-200 font-sans">
+                  {actionHint}
+                </span>
+              )}
+            </div>
+          </div>
+        )}
       </div>
 
-      {/* Gold Active Arrow Pointer */}
-      {isActive && (
-        <div className="text-amber-400 font-serif font-bold text-lg pr-1 animate-pulse">
-          ▶
+      {/* Interactive chevron only when card actually navigates or triggers an action */}
+      {isClickable && (
+        <div className="text-amber-400/70 group-hover:text-amber-300 group-hover:translate-x-0.5 transition-all shrink-0">
+          <ChevronRight className="w-5 h-5" />
         </div>
       )}
     </div>
@@ -100,7 +143,7 @@ export function SwordStaffOrbCard({
 }
 
 /**
- * Centered Gold Filigree Divider Line with Central Diamond Ornament (Matching Screenshot 2 Header Dividers)
+ * Centered Gold Filigree Divider Line with Central Diamond Ornament
  */
 export function SwordStaffSectionHeader({ title }: { title: string }) {
   return (
@@ -108,7 +151,7 @@ export function SwordStaffSectionHeader({ title }: { title: string }) {
       <div className="flex-1 h-[1.5px] bg-gradient-to-r from-transparent via-amber-600/50 to-amber-500/80" />
       <div className="flex items-center gap-2 px-3 py-1 rounded bg-amber-950/40 border border-amber-500/40 shadow-sm">
         <span className="text-amber-400 text-xs font-serif select-none">◆</span>
-        <h2 className="font-serif font-bold text-sm text-amber-300 uppercase tracking-widest text-shadow-sm">
+        <h2 className="font-serif font-bold text-sm text-amber-300 tracking-wide text-shadow-sm">
           {title}
         </h2>
         <span className="text-amber-400 text-xs font-serif select-none">◆</span>

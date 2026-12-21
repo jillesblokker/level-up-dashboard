@@ -9,6 +9,7 @@ import { Badge } from "@/components/ui/badge"
 import { HeaderSection } from "@/components/HeaderSection"
 import { getCharacterStats } from "@/lib/character-stats-service"
 import { useCitizensStore } from "@/stores/citizensStore"
+import { useGameStore } from "@/stores/game-store"
 import { cn } from "@/lib/utils"
 import { fetchWithAuth } from "@/lib/fetchWithAuth"
 
@@ -57,22 +58,14 @@ export default function ArchiveOfTriumphsPage() {
 
   useEffect(() => {
     setStats(getCharacterStats())
-    
-    // Safely grab partner from game store
-    try {
-      const { useGameStore } = require('@/stores/game-store');
-      setActivePartnerId(useGameStore.getState().activePartnerId);
-      
-      const unsub = useGameStore.subscribe(
-        (state: any) => state.activePartnerId,
-        (id: string | undefined) => setActivePartnerId(id)
-      );
-      return () => {
-        if (typeof unsub === 'function') unsub();
-      };
-    } catch {
-      return () => {};
-    }
+    setActivePartnerId(useGameStore.getState().activePartnerId);
+    const unsub = useGameStore.subscribe(
+      (state) => state.activePartnerId,
+      (id) => setActivePartnerId(id)
+    );
+    return () => {
+      if (typeof unsub === 'function') unsub();
+    };
   }, [])
 
   useEffect(() => {
@@ -104,7 +97,20 @@ export default function ArchiveOfTriumphsPage() {
     })
     .slice(0, 3)
 
-  if (!stats) return null
+  if (!stats) {
+    return (
+      <div className="min-h-screen bg-zinc-950 flex items-center justify-center p-8">
+        <div className="w-full max-w-4xl space-y-4 animate-pulse">
+          <div className="h-40 rounded-2xl bg-zinc-900 border border-amber-900/30" />
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div className="h-48 rounded-xl bg-zinc-900 border border-amber-900/20" />
+            <div className="h-48 rounded-xl bg-zinc-900 border border-amber-900/20" />
+            <div className="h-48 rounded-xl bg-zinc-900 border border-amber-900/20" />
+          </div>
+        </div>
+      </div>
+    )
+  }
 
   return (
     <div className="min-h-screen bg-zinc-950 text-amber-50 pb-20">
@@ -190,7 +196,7 @@ export default function ArchiveOfTriumphsPage() {
                         season.paragonBorder === 'violet' && "border-purple-500 shadow-[0_0_20px_rgba(168,85,247,0.5)]"
                       )}>
                         <img 
-                          src={season.winnerAvatarUrl || '/images/character/hero-placeholder.png'} 
+                          src={season.winnerAvatarUrl || '/images/creatures/105.webp'} 
                           alt={season.winnerUsername}
                           className="w-full h-full rounded-full object-cover"
                         />

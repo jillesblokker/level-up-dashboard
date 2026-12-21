@@ -13,6 +13,7 @@ import { HeaderSection } from '@/components/HeaderSection'
 import { PageGuide } from '@/components/page-guide'
 import { Trophy, Users, Sword, Crosshair, Coins, Star, Shield, Zap, Sparkles, CheckCircle2, ArrowRight, X } from 'lucide-react'
 import { CollectorCard } from '@/components/achievements/CollectorCard'
+import { getCreatureDiscoveryHint } from '@/lib/creature-discovery-hints'
 import { useUser, SignedIn, SignedOut, SignIn, useAuth } from '@clerk/nextjs'
 import { TEXT_CONTENT } from '@/lib/text-content'
 import { CARD_TYPES, getMythicName } from '@/lib/pack-generator'
@@ -1039,6 +1040,7 @@ export default function Page() {
                   const unlocked = isCreatureUnlocked(creature.id);
                   const isFlipped = flippedCardId === creature.id;
                   const cardImg = creature.id === '019' ? '/images/creatures/107.webp' : `/images/creatures/${creature.id}.webp`;
+                  const discovery = getCreatureDiscoveryHint(creature.id, creature.name);
 
                   return (
                     <CollectorCard
@@ -1050,7 +1052,8 @@ export default function Page() {
                       isFlipped={isFlipped}
                       accent="amber"
                       priority={idx < 4}
-                      description={creature.description}
+                      description={creature.description || discovery?.lore}
+                      discoveryHint={discovery?.hint}
                       stats={creature.stats}
                       categoryIcon={<Crosshair className="w-5 h-5 text-zinc-500" />}
                       onFlip={() => handleToggleFlip(creature.id)}

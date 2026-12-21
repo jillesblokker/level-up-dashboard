@@ -7,6 +7,7 @@ import { useState, useEffect, useRef, useCallback } from "react"
 import { Edit, X, Upload, Sword, Lock, Brain, Crown, Castle as CastleIcon, Hammer, Heart, AlertCircle, Loader2, Sparkles, AlertTriangle, Star, Coins, Clock, Check, ChevronDown, Utensils, Compass, Shield, FlaskConical, Zap } from "lucide-react"
 import Image from "next/image"
 import Link from "next/link"
+import { useRouter } from "next/navigation"
 
 import { Button } from "@/components/ui/button"
 import { useUser } from "@clerk/nextjs"
@@ -101,6 +102,7 @@ const categoryMeta = {
 };
 
 export default function CharacterPage() {
+  const router = useRouter()
   const { user } = useUser()
 
   const [error, setError] = useState<string | null>(null);
@@ -1518,7 +1520,7 @@ export default function CharacterPage() {
                     ✨ {TEXT_CONTENT.character.ui.tabs.perks}
                   </TabsTrigger>
                   <TabsTrigger value="strengths" className="rounded-xl px-1.5 sm:px-4 py-2 text-[11px] sm:text-xs font-bold tracking-wide truncate">
-                    ⚡ {TEXT_CONTENT.character.ui.tabs.strengths}
+                    {TEXT_CONTENT.character.ui.tabs.strengths}
                   </TabsTrigger>
                   <TabsTrigger value="pets" className="rounded-xl px-1.5 sm:px-4 py-2 text-[11px] sm:text-xs font-bold text-amber-400 tracking-wide truncate">
                     🐾 Pets
@@ -1748,31 +1750,39 @@ export default function CharacterPage() {
               </TabsContent>
               <TabsContent value="strengths" className="mt-6">
                 <div className="max-w-7xl mx-auto w-full space-y-4">
-                  <SwordStaffSectionHeader title="Hero Virtues & Combat Masteries" />
+                  <SwordStaffSectionHeader title="Hero virtues and masteries" />
                   <div className="grid gap-4 grid-cols-1 md:grid-cols-2">
                     {strengths.map((strength) => {
-                      const categoryMap: Record<string, { icon: any; category: any }> = {
-                        might: { icon: Sword, category: 'orange' },
-                        knowledge: { icon: Brain, category: 'blue' },
-                        honor: { icon: Crown, category: 'gold' },
-                        castle: { icon: CastleIcon, category: 'slate' },
-                        craft: { icon: Hammer, category: 'slate' },
-                        vitality: { icon: Heart, category: 'red' },
-                        wellness: { icon: Sparkles, category: 'green' },
-                        exploration: { icon: Compass, category: 'purple' },
-                        conquest: { icon: Shield, category: 'cyan' },
+                      const categoryMap: Record<string, { icon: any; category: any; perk: string }> = {
+                        might: { icon: Sword, category: 'orange', perk: 'Boosts Dungeon ATK and Airship cargo size' },
+                        knowledge: { icon: Brain, category: 'blue', perk: 'Boosts Dungeon Spell Power and Airship speed' },
+                        honor: { icon: Crown, category: 'gold', perk: 'Strengthens House Cup standing and ally rewards' },
+                        castle: { icon: CastleIcon, category: 'slate', perk: 'Strengthens Kingdom buildings and tax momentum' },
+                        craft: { icon: Hammer, category: 'slate', perk: 'Supports Forge crafting and Apotheca brewing' },
+                        vitality: { icon: Heart, category: 'red', perk: 'Improves Dungeon endurance and recovery' },
+                        wellness: { icon: Sparkles, category: 'green', perk: 'Builds steady daily focus and streak resilience' },
+                        exploration: { icon: Compass, category: 'purple', perk: 'Fuels Realm discovery and frontier expeditions' },
+                        conquest: { icon: Shield, category: 'cyan', perk: 'Tracks battle readiness across Dungeon floors' },
                       };
-                      const config = categoryMap[strength.category?.toLowerCase()] || { icon: Sparkles, category: 'gold' };
+                      const catKey = strength.category?.toLowerCase() || 'might';
+                      const config = categoryMap[catKey] || { icon: Sparkles, category: 'gold', perk: 'Grows with every matching habit you log' };
+                      const xpNeeded = Math.max(1, strength.experienceToNextLevel || 100);
+                      const progressPct = Math.min(100, Math.round(((strength.experience || 0) / xpNeeded) * 100));
 
                       return (
                         <SwordStaffOrbCard
                           key={strength.id}
                           title={`${strength.name} (Lvl ${strength.level})`}
-                          description={`${strength.description} — ${strength.experience}/${strength.experienceToNextLevel} XP to Lvl ${strength.level + 1}`}
+                          description={strength.description}
+                          bonusText={config.perk}
+                          progressPercent={progressPct}
+                          progressLabel={`${strength.experience || 0} / ${xpNeeded} XP to level ${strength.level + 1}`}
+                          actionHint="Train quests"
                           icon={config.icon}
                           category={config.category}
                           badge={`Lvl ${strength.level}`}
                           isActive={strength.level >= 5}
+                          onClick={() => router.push(`/quests?category=${encodeURIComponent(catKey)}`)}
                         />
                       );
                     })}

@@ -80,7 +80,6 @@ export function BottomNav() {
         { action: () => window.dispatchEvent(new CustomEvent('open-inventory-bag')), label: "Bag", icon: Backpack, color: "text-amber-400 border-amber-500/30 bg-amber-950/40" },
         { action: () => window.dispatchEvent(new CustomEvent('open-notification-center')), label: "Notifications", icon: Bell, color: "text-amber-400 border-amber-500/30 bg-amber-950/40", badge: unreadCount > 0 ? unreadCount : undefined },
         { href: "/quests?tab=recovery", label: "Streak recovery", icon: Shield, color: "text-cyan-400 border-cyan-500/30 bg-cyan-950/40" },
-        { href: "/requirements", label: "Guide", icon: Scroll, color: "text-emerald-300 border-emerald-500/30 bg-emerald-950/40" },
         { href: "/riddles", label: "Riddles", icon: Puzzle, color: "text-pink-400 border-pink-500/30 bg-pink-950/40" },
         { href: "/settings", label: "Settings", icon: Settings, color: "text-zinc-400 border-zinc-500/30 bg-zinc-900/60" },
     ]

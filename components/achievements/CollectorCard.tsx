@@ -2,7 +2,7 @@
 
 import React from "react";
 import Image from "next/image";
-import { RotateCw, Maximize2, Zap, Coins, Lock } from "lucide-react";
+import { RotateCw, Maximize2, Zap, Coins, Lock, HelpCircle } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 export type CollectorCardAccent = "amber" | "blue" | "red" | "emerald";
@@ -26,6 +26,7 @@ export interface CollectorCardProps {
   description?: string | undefined;
   conditionLabel?: string | undefined;
   conditionText?: string | undefined;
+  discoveryHint?: string | undefined;
   xpReward?: number | undefined;
   goldReward?: number | undefined;
   stats?: CollectorCardStats | undefined;
@@ -89,6 +90,7 @@ export function CollectorCard({
   description,
   conditionLabel = "Condition met",
   conditionText,
+  discoveryHint,
   xpReward,
   goldReward,
   stats,
@@ -97,15 +99,17 @@ export function CollectorCard({
   onInspect,
 }: CollectorCardProps) {
   const palette = ACCENT_STYLES[accent];
+  const resolvedHint = discoveryHint || conditionText || description;
+  const canFlip = unlocked || Boolean(resolvedHint);
 
   return (
     <div
       role="listitem"
-      aria-label={`${title} - ${unlocked ? "Unlocked" : "Locked"}`}
-      onClick={() => unlocked && onFlip()}
+      aria-label={`${title} - ${unlocked ? "Unlocked" : canFlip ? "Locked discovery, tap for hint" : "Locked"}`}
+      onClick={() => canFlip && onFlip()}
       className={cn(
         "relative w-full aspect-[768/1106] [perspective:1000px] group select-none",
-        unlocked ? "cursor-pointer" : "cursor-default"
+        canFlip ? "cursor-pointer" : "cursor-default"
       )}
     >
       <div
@@ -171,29 +175,66 @@ export function CollectorCard({
                     {conditionText}
                   </p>
                 ) : (
-                  <p className="text-[10px] font-mono text-zinc-600">Locked discovery</p>
+                  <p className="text-[10px] font-mono text-zinc-500">Locked discovery</p>
+                )}
+                {canFlip && (
+                  <span className="mt-1 inline-flex items-center gap-1 text-[10px] font-medium text-amber-300/80 bg-amber-950/40 border border-amber-600/30 px-2 py-0.5 rounded-full group-hover:border-amber-400/60 group-hover:text-amber-200 transition-colors">
+                    <HelpCircle className="w-3 h-3" />
+                    Tap for hint
+                  </span>
                 )}
               </div>
             </div>
           )}
         </div>
 
-        {/* BACK FACE — Clean Valoreth Playing-Card Back (never overflows) */}
-        {unlocked && (
+        {/* BACK FACE — Clean Valoreth Playing-Card Back (or Discovery Hint for locked cards) */}
+        {canFlip && (
           <div
             className={cn(
               "absolute inset-0 w-full h-full [transform:rotateY(180deg)] [backface-visibility:hidden] rounded-xl bg-zinc-950 border-2 shadow-2xl overflow-hidden flex flex-col",
-              palette.backBorder
+              unlocked ? palette.backBorder : "border-amber-700/45"
             )}
           >
             {/* Inner filigree border */}
             <div
               className={cn(
                 "absolute inset-1.5 rounded-lg border pointer-events-none",
-                palette.backInnerBorder
+                unlocked ? palette.backInnerBorder : "border-amber-500/15"
               )}
             />
 
+            {!unlocked ? (
+              <div className="relative z-10 flex flex-col justify-between h-full p-3.5 sm:p-4 gap-2.5 overflow-y-auto custom-scrollbar text-center">
+                <div className="flex flex-col items-center gap-1.5 border-b border-white/10 pb-2.5 shrink-0">
+                  <div className="w-8 h-8 rounded-full bg-amber-950/60 border border-amber-500/35 flex items-center justify-center text-amber-300">
+                    <HelpCircle className="w-4 h-4" />
+                  </div>
+                  <span className="text-[10px] font-mono text-amber-300/85">Discovery hint</span>
+                  <h3 className="text-xs sm:text-sm font-serif font-bold text-amber-100 leading-tight">
+                    {title}
+                  </h3>
+                </div>
+
+                <div className="flex-1 flex flex-col justify-center gap-2 min-h-0">
+                  <div className="rounded-lg bg-amber-950/30 border border-amber-700/30 p-2.5">
+                    <p className="text-[10px] font-mono text-amber-300/80 mb-1">How to unlock</p>
+                    <p className="text-xs text-amber-50 leading-relaxed font-medium">
+                      {discoveryHint || conditionText}
+                    </p>
+                  </div>
+                  {description && description !== (discoveryHint || conditionText) && (
+                    <p className="text-[11px] text-zinc-400 italic font-serif leading-relaxed px-1 line-clamp-3">
+                      &ldquo;{description}&rdquo;
+                    </p>
+                  )}
+                </div>
+
+                <div className="pt-2 border-t border-white/10 shrink-0">
+                  <span className="text-[9px] font-mono text-zinc-500">Tap to flip back</span>
+                </div>
+              </div>
+            ) : (
             <div className="relative z-10 flex flex-col justify-between h-full p-3 sm:p-4 gap-2 overflow-y-auto custom-scrollbar">
               {/* Header */}
               <div className="flex items-start justify-between gap-1.5 border-b border-white/10 pb-2 shrink-0">
@@ -283,6 +324,7 @@ export function CollectorCard({
                 <span className="text-[9px] font-mono text-zinc-500">Tap to flip back</span>
               </div>
             </div>
+            )}
           </div>
         )}
       </div>

@@ -191,21 +191,6 @@ export function AccountMenu() {
             </Link>
 
             <Link
-              href="/requirements"
-              role="menuitem"
-              tabIndex={0}
-              className="block min-h-[52px] md:min-h-[44px] flex items-center gap-3 p-3 touch-manipulation rounded-lg hover:bg-amber-500/10 focus:bg-amber-500/10 transition-all duration-200"
-              aria-label="Requirements page"
-              onClick={() => setIsOpen(false)}
-            >
-              <FileText className="h-5 w-5 text-amber-400" />
-              <div className="flex-1 text-left">
-                <span className="text-base font-medium text-white">Requirements</span>
-                <p className="text-xs text-zinc-400">System specs</p>
-              </div>
-            </Link>
-
-            <Link
               href="/design-system"
               role="menuitem"
               tabIndex={0}

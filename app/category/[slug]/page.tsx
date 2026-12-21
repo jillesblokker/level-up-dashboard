@@ -1,122 +1,86 @@
-"use client"
+"use client";
 
-import { useEffect, useState } from "react"
-import { useParams } from "next/navigation"
-import Link from "next/link"
-import { ChevronLeft } from "lucide-react"
+import { useParams } from "next/navigation";
+import Link from "next/link";
+import { ChevronLeft } from "lucide-react";
 
-import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { getCategoryData } from "@/lib/category-data"
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { getCategoryData } from "@/lib/category-data";
 
 export default function CategoryPage() {
-  const params = useParams()
-  const slug = params ? (params['slug'] as string) : ''
-  const categoryData = getCategoryData(slug)
-  const [isLoading, setIsLoading] = useState(true)
+  const params = useParams();
+  const slug = params ? (params["slug"] as string) : "";
+  const categoryData = getCategoryData(slug);
 
-  useEffect(() => {
-    // Simulate data loading
-    const timer = setTimeout(() => {
-      setIsLoading(false)
-    }, 500)
-    return () => clearTimeout(timer)
-  }, [])
-
-  if (!params) {
+  if (!params || !categoryData) {
     return (
-      <div className="container py-10" role="main" aria-label="category-error-section">
-        <Card aria-label="category-error-card">
-          <CardHeader>
-            <CardTitle>Error</CardTitle>
-            <CardDescription>
-              Unable to load category information.
-            </CardDescription>
-          </CardHeader>
-        </Card>
-      </div>
-    )
-  }
-
-  if (!categoryData) {
-    return (
-      <div className="container py-10" role="main" aria-label="category-not-found-section">
-        <div className="mb-6">
-          <Link href="/quests">
-            <Button variant="outline" size="sm" aria-label="Back to Quests">
-              <ChevronLeft className="h-4 w-4" aria-hidden="true" />
-              Back to Quests
-            </Button>
-          </Link>
+      <div className="min-h-screen bg-zinc-950 text-amber-50 pb-24">
+        <div className="container mx-auto px-4 py-10 max-w-3xl" role="main" aria-label="category-not-found-section">
+          <div className="mb-6">
+            <Link href="/quests">
+              <Button variant="outline" size="sm" className="border-amber-700/40 text-amber-200 hover:bg-amber-950/40 gap-1.5">
+                <ChevronLeft className="h-4 w-4" aria-hidden="true" />
+                Back to quests
+              </Button>
+            </Link>
+          </div>
+          <Card className="medieval-card" aria-label="category-not-found-card">
+            <CardHeader>
+              <CardTitle className="font-serif text-amber-200">Category not found</CardTitle>
+              <CardDescription>
+                We couldn&apos;t find the category &quot;{slug}&quot;.
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <p className="text-sm text-zinc-400">
+                Return to your quests board to view all active habit categories.
+              </p>
+            </CardContent>
+          </Card>
         </div>
-        <Card aria-label="category-not-found-card">
-          <CardHeader>
-            <CardTitle>Category Not Found</CardTitle>
-            <CardDescription>
-              We couldn&apos;t find the category you&apos;re looking for.
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <p>The category &quot;{slug}&quot; does not exist or has been removed.</p>
-          </CardContent>
-        </Card>
       </div>
-    )
+    );
   }
 
   return (
-    <div className="container py-10" role="main" aria-label="category-content-section">
-      <div className="mb-6">
-        <Link href="/quests">
-          <Button variant="outline" size="sm" aria-label="Back to Quests">
-            <ChevronLeft className="h-4 w-4" aria-hidden="true" />
-            Back to Quests
-          </Button>
-        </Link>
-      </div>
-      
-      <div className="mb-8">
-        <h1 className="text-4xl font-bold tracking-tight">{categoryData.name}</h1>
-        <p className="text-muted-foreground mt-2">{categoryData.description}</p>
-      </div>
-      
-      {isLoading ? (
-        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3" aria-label="category-items-loading-grid">
-          {[1, 2, 3, 4, 5, 6].map((i) => (
-            <Card key={i} className="overflow-hidden" aria-label={`loading-card-${i}`}>
-              <div className="h-48 bg-muted animate-pulse" aria-hidden="true" />
-              <CardHeader>
-                <div className="h-6 w-2/3 bg-muted animate-pulse rounded" aria-hidden="true" />
-                <div className="h-4 w-full bg-muted animate-pulse rounded mt-2" aria-hidden="true" />
-              </CardHeader>
-              <CardContent>
-                <div className="h-4 w-full bg-muted animate-pulse rounded" aria-hidden="true" />
-                <div className="h-4 w-2/3 bg-muted animate-pulse rounded mt-2" aria-hidden="true" />
-              </CardContent>
-            </Card>
-          ))}
+    <div className="min-h-screen bg-zinc-950 text-amber-50 pb-24">
+      <div className="container mx-auto px-4 py-8 max-w-6xl" role="main" aria-label="category-content-section">
+        <div className="mb-6">
+          <Link href="/quests">
+            <Button variant="outline" size="sm" className="border-amber-700/40 text-amber-200 hover:bg-amber-950/40 gap-1.5">
+              <ChevronLeft className="h-4 w-4" aria-hidden="true" />
+              Back to quests
+            </Button>
+          </Link>
         </div>
-      ) : (
-        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5" aria-label="category-cards-grid">
+
+        <div className="mb-8">
+          <h1 className="text-3xl sm:text-4xl font-serif font-bold text-amber-200 tracking-tight">
+            {categoryData.name}
+          </h1>
+          <p className="text-zinc-400 mt-2 text-sm sm:text-base">{categoryData.description}</p>
+        </div>
+
+        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4" aria-label="category-cards-grid">
           {categoryData.items.map((item) => (
-            <Card key={item.id} className="overflow-hidden" aria-label={`${item.name}-card`}>
-              <div 
-                className="h-48 bg-cover bg-center" 
+            <Card key={item.id} className="medieval-card overflow-hidden flex flex-col" aria-label={`${item.name}-card`}>
+              <div
+                className="h-44 bg-cover bg-center border-b border-amber-900/30"
                 style={{ backgroundImage: `url(${item.image})` }}
                 aria-label={`${item.name}-image`}
               />
-              <CardHeader>
-                <CardTitle>{item.name}</CardTitle>
-                <CardDescription>{item.subtitle}</CardDescription>
+              <CardHeader className="pb-2">
+                <CardTitle className="font-serif text-base text-amber-100">{item.name}</CardTitle>
+                <CardDescription className="text-xs text-amber-300/75">{item.subtitle}</CardDescription>
               </CardHeader>
-              <CardContent>
-                <p className="text-sm">{item.description}</p>
+              <CardContent className="flex-1">
+                <p className="text-xs text-zinc-400 leading-relaxed">{item.description}</p>
               </CardContent>
             </Card>
           ))}
         </div>
-      )}
+      </div>
     </div>
-  )
+  );
 }
-

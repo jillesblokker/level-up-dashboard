@@ -146,15 +146,6 @@ export function UserNav() {
                 </div>
               </DropdownMenuItem>
             </Link>
-            <Link href="/requirements">
-              <DropdownMenuItem className="cursor-pointer rounded-lg hover:bg-amber-500/10 focus:bg-amber-500/10 min-h-[52px] md:min-h-[44px] flex items-center gap-3 p-3 touch-manipulation">
-                <ClipboardCheck className="h-5 w-5 text-amber-400" />
-                <div className="flex-1 text-left">
-                  <span className="text-base font-medium text-white">Adventurer&apos;s Guide</span>
-                  <p className="text-xs text-zinc-400">View system requirements</p>
-                </div>
-              </DropdownMenuItem>
-            </Link>
             <Link href="/daily-hub">
               <DropdownMenuItem className="cursor-pointer rounded-lg hover:bg-amber-500/10 focus:bg-amber-500/10 min-h-[52px] md:min-h-[44px] flex items-center gap-3 p-3 touch-manipulation">
                 <Sun className="h-5 w-5 text-amber-400" />
