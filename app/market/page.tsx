@@ -956,7 +956,12 @@ export default function MarketPage() {
                             onClick={() => {
                               if (!currentPackToOpen) return;
                               hapticSuccess();
-                              setOpeningPack({ ...currentPackToOpen.packData, ownedPackId: currentPackToOpen.id });
+                              setOpeningPack({
+                                ...currentPackToOpen.packData,
+                                ownedPackId: currentPackToOpen.id,
+                                packTypeId: currentPackToOpen.packTypeId,
+                                packTitle: currentPackToOpen.packTitle,
+                              });
                             }}
                             className={cn(
                               "bg-gradient-to-b transition-all duration-300 group flex flex-col justify-between relative overflow-hidden animate-in fade-in slide-in-from-bottom-3 cursor-pointer hover:scale-[1.02] shadow-xl min-h-[400px] w-full",
@@ -1703,9 +1708,14 @@ export default function MarketPage() {
 
       {openingPack && (
         <PackOpeningModal 
-          packData={openingPack} 
-          onClose={() => setOpeningPack(null)} 
+          packData={openingPack}
+          ownedPackId={openingPack.ownedPackId}
+          onClose={() => {
+            setOpeningPack(null)
+            setOwnedPacksList(getOwnedPacks())
+          }} 
           onClaimed={(isNew) => {
+            setOwnedPacksList(getOwnedPacks())
             toast({
               title: isNew ? "New mythic" : "Card claimed",
               description: isNew ? "A new creature has been unlocked in your collection." : "It has been added to your Mythics collection."

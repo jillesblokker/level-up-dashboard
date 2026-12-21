@@ -88,8 +88,9 @@ export function PackOpeningModal({ packData, ownedPackId, onClose, onClaimed }: 
   useEffect(() => {
     if (isWon && !claimed) {
       setClaimed(true);
-      if (ownedPackId) {
-        removeOwnedPack(ownedPackId);
+      const idToRemove = ownedPackId || packData?.ownedPackId;
+      if (idToRemove) {
+        removeOwnedPack(idToRemove);
       }
       
       const claim = async () => {

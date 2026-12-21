@@ -127,27 +127,66 @@ class SoundManager {
     setIfNotExists('allianceOath', () => this.generateMagicSound());
     setIfNotExists('dungeonChallenge', () => this.generateWhooshSound());
     setIfNotExists('packRip', () => this.generatePackRipSound());
+    setIfNotExists('packTearTick', () => this.generatePackTearTickSound());
   }
 
-  private generatePackRipSound(): AudioBuffer {
+  private generatePackTearTickSound(): AudioBuffer {
     if (!this.audioContext) return null as any;
 
     const sampleRate = this.audioContext.sampleRate;
-    const duration = 0.28;
+    const duration = 0.09;
     const buffer = this.audioContext.createBuffer(1, sampleRate * duration, sampleRate);
     const data = buffer.getChannelData(0);
 
     let lastOut = 0;
     for (let i = 0; i < data.length; i++) {
       const t = i / sampleRate;
-      // High-passed crisp foil/paper tear burst with a gentle snap at the end
       const white = Math.random() * 2 - 1;
-      const highPass = white - lastOut * 0.72;
+      const crisp = white - lastOut * 0.78;
       lastOut = white;
-      const flutter = 0.75 + 0.25 * Math.sin(2 * Math.PI * 38 * t);
-      const env = Math.min(1, t / 0.025) * Math.exp(-t * 8.5);
-      const snap = t > 0.18 && t < 0.22 ? Math.sin(2 * Math.PI * 1100 * (t - 0.18)) * 0.18 : 0;
-      data[i] = (highPass * 0.28 * flutter * env) + snap;
+      const crinkle = 0.65 + 0.35 * Math.sin(2 * Math.PI * 52 * t);
+      const env = Math.min(1, t / 0.008) * Math.exp(-t * 28);
+      data[i] = crisp * 0.42 * crinkle * env;
+    }
+
+    return buffer;
+  }
+
+  private generatePackRipSound(): AudioBuffer {
+    if (!this.audioContext) return null as any;
+
+    const sampleRate = this.audioContext.sampleRate;
+    const duration = 0.42;
+    const buffer = this.audioContext.createBuffer(1, sampleRate * duration, sampleRate);
+    const data = buffer.getChannelData(0);
+
+    let last1 = 0;
+    let last2 = 0;
+    for (let i = 0; i < data.length; i++) {
+      const t = i / sampleRate;
+      // Rich layered foil zip-rip + bright metallic crinkle + soft release pop
+      const white = Math.random() * 2 - 1;
+      const hp = white - last1 * 0.72 + last2 * 0.18;
+      last2 = last1;
+      last1 = white;
+
+      // Rapid rhythmic tooth-tear modulation (simulates perforated foil ripping)
+      const toothRip = 0.6 + 0.4 * Math.sin(2 * Math.PI * (34 + t * 55) * t);
+      const bodyEnv = Math.min(1, t / 0.02) * (t < 0.28 ? 1 : Math.exp(-(t - 0.28) * 18));
+      const pop =
+        t > 0.26 && t < 0.33
+          ? Math.sin(2 * Math.PI * (780 + (t - 0.26) * 2600) * (t - 0.26)) *
+            Math.exp(-(t - 0.26) * 42) *
+            0.24
+          : 0;
+      const shimmer =
+        t > 0.28
+          ? Math.sin(2 * Math.PI * 1046.5 * (t - 0.28)) *
+            Math.exp(-(t - 0.28) * 14) *
+            0.12
+          : 0;
+
+      data[i] = Math.max(-1, Math.min(1, hp * 0.55 * toothRip * bodyEnv + pop + shimmer));
     }
 
     return buffer;

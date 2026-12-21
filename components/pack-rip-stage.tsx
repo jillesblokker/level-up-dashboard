@@ -2,7 +2,7 @@
 
 import React, { useState, useRef, useCallback, useEffect } from "react";
 import Image from "next/image";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion } from "framer-motion";
 import { ChevronRight, X } from "lucide-react";
 import { hapticLight, hapticMedium } from "@/lib/haptics";
 import { playSFX } from "@/lib/sound-manager";
@@ -87,12 +87,12 @@ export function PackRipStage({
     hapticMedium();
   }, []);
 
-  // Automatically hand off to the scratch screen once the card stack emerges
+  // Automatically hand off straight to the real scratch screen once the strip lifts off
   useEffect(() => {
     if (stage !== "emerging") return;
     const timer = setTimeout(() => {
       onRipComplete();
-    }, 760);
+    }, 420);
     return () => clearTimeout(timer);
   }, [stage, onRipComplete]);
 
@@ -105,11 +105,12 @@ export function PackRipStage({
       const clamped = Math.max(0, Math.min(1, raw));
       setTearProgress(clamped);
 
-      // Subtle tactile ticks at 25%, 50%, 75%
+      // Tactile foil crinkle + haptic ticks at 20%, 45%, 70%
       const step = Math.floor(clamped * 4);
       if (step > hapticStepRef.current && step <= 3) {
         hapticStepRef.current = step;
         hapticLight();
+        playSFX("packTearTick");
       }
       return clamped;
     },
@@ -123,6 +124,9 @@ export function PackRipStage({
     draggingRef.current = true;
     hapticStepRef.current = 0;
     setStage("ripping");
+    // Unlock audio context immediately on user gesture with a soft initial foil crinkle
+    playSFX("packTearTick");
+    hapticLight();
     updateProgressFromClientX(e.clientX);
   };
 
@@ -182,8 +186,9 @@ export function PackRipStage({
   };
 
   const tearPath = buildPartialTearPath(tearProgress);
-  const topFlapLift = tearProgress * 18;
-  const topFlapRotate = -tearProgress * 11;
+  // Lift the top strip cleanly UPWARD as the player pulls left-to-right
+  const topFlapLift = tearProgress * 30;
+  const topFlapRotate = tearProgress * 5;
 
   return (
     <div className="fixed inset-0 z-[999999] flex flex-col justify-between bg-zinc-950 px-4 select-none min-h-dvh h-dvh max-h-dvh overflow-hidden pt-[calc(env(safe-area-inset-top,0px)+1rem)] pb-[calc(env(safe-area-inset-bottom,0px)+1.25rem)]">
@@ -224,41 +229,9 @@ export function PackRipStage({
                 ? { opacity: 0, scale: 0.7 }
                 : { opacity: 0.8, scale: 1 }
             }
-            transition={{ duration: 0.45 }}
+            transition={{ duration: 0.35 }}
             className="absolute -bottom-6 left-1/2 -translate-x-1/2 w-[78%] h-7 rounded-full bg-black/80 blur-xl pointer-events-none"
           />
-
-          {/* Emerging Scratch Card Stack (slides up out of the ripped pack) */}
-          <AnimatePresence>
-            {stage === "emerging" && (
-              <motion.div
-                initial={{ y: 58, scale: 0.84, opacity: 0 }}
-                animate={{ y: -8, scale: 1.02, opacity: 1 }}
-                transition={{
-                  type: "spring",
-                  stiffness: 210,
-                  damping: 22,
-                }}
-                className="absolute inset-x-4 top-6 bottom-6 z-20 pointer-events-none"
-              >
-                {/* Back stacked cards for tactile depth */}
-                <div className="absolute inset-0 translate-y-2.5 translate-x-1.5 rotate-2 rounded-2xl bg-zinc-800 border border-amber-700/35 shadow-xl" />
-                <div className="absolute inset-0 translate-y-1.5 -translate-x-1 -rotate-1 rounded-2xl bg-zinc-900 border border-amber-600/45 shadow-xl" />
-                {/* Front metallic scratch card preview */}
-                <div className="relative w-full h-full rounded-2xl bg-gradient-to-br from-zinc-200 via-zinc-400 to-zinc-300 border-2 border-amber-400/70 shadow-2xl flex flex-col items-center justify-center p-5 overflow-hidden">
-                  <div className="absolute inset-0 bg-[repeating-linear-gradient(135deg,rgba(255,255,255,0.22)_0_2px,transparent_2px_10px)] opacity-50" />
-                  <div className="relative z-10 text-center space-y-1.5">
-                    <div className="text-xs font-serif font-bold text-zinc-800 tracking-wide">
-                      {packTitle}
-                    </div>
-                    <div className="text-[11px] font-mono font-bold text-zinc-600">
-                      {cardCount} scratch cards
-                    </div>
-                  </div>
-                </div>
-              </motion.div>
-            )}
-          </AnimatePresence>
 
           {/* Booster Pack Wrapper (tilts gently on hover) */}
           <motion.div
@@ -275,27 +248,27 @@ export function PackRipStage({
               className="absolute top-[16%] inset-x-3 h-6 bg-amber-400/40 blur-md rounded-full pointer-events-none z-10 transition-opacity duration-75"
             />
 
-            {/* TOP CRIMPED FOIL FLAP (top 18% of pack) */}
+            {/* TOP CRIMPED FOIL FLAP (top 18% of pack) — peels cleanly UPWARD */}
             <motion.div
               animate={
                 stage === "emerging"
-                  ? { y: -150, x: 70, rotate: -26, opacity: 0 }
+                  ? { y: -210, x: 18, rotate: 12, opacity: 0 }
                   : {
                       y: -topFlapLift,
-                      x: tearProgress * 6,
+                      x: 0,
                       rotate: topFlapRotate,
                       opacity: 1,
                     }
               }
               transition={
                 stage === "emerging"
-                  ? { duration: 0.55, ease: [0.22, 1, 0.36, 1] }
+                  ? { duration: 0.38, ease: [0.22, 1, 0.36, 1] }
                   : draggingRef.current
                     ? { duration: 0 }
                     : { type: "spring", stiffness: 320, damping: 26 }
               }
               style={{
-                transformOrigin: "100% 100%",
+                transformOrigin: "100% 60%",
                 clipPath: TOP_CRIMP_CLIP,
               }}
               className="absolute top-0 inset-x-0 h-[18%] overflow-hidden z-20 shadow-md"
@@ -326,10 +299,10 @@ export function PackRipStage({
             <motion.div
               animate={
                 stage === "emerging"
-                  ? { y: 120, opacity: 0, scale: 0.96 }
+                  ? { y: 140, opacity: 0, scale: 0.95 }
                   : { y: 0, opacity: 1, scale: 1 }
               }
-              transition={{ duration: 0.52, ease: [0.22, 1, 0.36, 1] }}
+              transition={{ duration: 0.38, ease: [0.22, 1, 0.36, 1] }}
               style={{
                 clipPath: BOTTOM_CRIMP_CLIP,
               }}
