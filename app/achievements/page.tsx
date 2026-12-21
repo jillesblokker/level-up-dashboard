@@ -8,15 +8,18 @@ import { Progress } from "@/components/ui/progress"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { useCreatureStore } from '@/stores/creatureStore'
 import Image from 'next/image'
+import Link from 'next/link'
 import { HeaderSection } from '@/components/HeaderSection'
 import { PageGuide } from '@/components/page-guide'
-import { Trophy, Users, Sword, Crosshair, Coins, Star, Shield, Zap, Sparkles, CheckCircle2 } from 'lucide-react'
+import { Trophy, Users, Sword, Crosshair, Coins, Star, Shield, Zap, Sparkles, CheckCircle2, ArrowRight, RotateCw } from 'lucide-react'
 import { useUser, SignedIn, SignedOut, SignIn, useAuth } from '@clerk/nextjs'
 import { TEXT_CONTENT } from '@/lib/text-content'
 import { CARD_TYPES, getMythicName } from '@/lib/pack-generator'
 import { getUserPreference, setUserPreference } from '@/lib/user-preferences-manager'
 import { addToCharacterStat } from '@/lib/character-stats-service'
 import { toast } from '@/components/ui/use-toast'
+import { playSFX } from '@/lib/sound-manager'
+import { hapticLight, hapticMedium } from '@/lib/haptics'
 
 import LoadingAchievements from './loading'
 import { logger } from '@/lib/logger'
@@ -89,10 +92,38 @@ export default function Page() {
     await setUserPreference('claimed_mythic_sets', updated);
     addToCharacterStat('gold', rewardGold, `mythic-set-reward-${cardNumber}`);
     window.dispatchEvent(new CustomEvent('character-stats-update'));
+    playSFX('success');
+    hapticMedium();
     toast({
       title: "Mythic set completed",
       description: `Claimed +${rewardGold} gold for completing all 5 colors of ${setTitle}.`,
     });
+  };
+
+  const handleToggleFlip = (id: string) => {
+    playSFX('woodSlide');
+    hapticLight();
+    setFlippedCardId((prev) => (prev === id ? null : id));
+  };
+
+  const getAchievementActionLink = (ach: AchievementDefinition): { href: string; label: string } => {
+    const text = `${ach.category || ''} ${ach.name || ''} ${ach.description || ''}`.toLowerCase();
+    if (text.includes('dungeon') || text.includes('monster') || text.includes('boss') || text.includes('battle')) {
+      return { href: '/dungeon', label: 'Enter dungeon' };
+    }
+    if (text.includes('riddle') || text.includes('codex') || text.includes('word')) {
+      return { href: '/riddles', label: 'Open riddles' };
+    }
+    if (text.includes('friend') || text.includes('alliance') || text.includes('social') || text.includes('dare')) {
+      return { href: '/social', label: 'Open allies' };
+    }
+    if (text.includes('tile') || text.includes('city') || text.includes('forest') || text.includes('mountain') || text.includes('garden') || text.includes('frost') || text.includes('realm')) {
+      return { href: '/realm', label: 'Open realm' };
+    }
+    if (text.includes('milestone')) {
+      return { href: '/quests?tab=milestones', label: 'View milestones' };
+    }
+    return { href: '/quests?tab=quests', label: 'Open quests' };
   };
 
   // Sync and listen for Elder Futhark runes discovery
@@ -880,12 +911,14 @@ export default function Page() {
           )}
 
           {/* Tier Progress Header Bar */}
-          <div className="mb-6 p-4 rounded-2xl bg-zinc-950/80 border border-amber-900/40 flex flex-col sm:flex-row items-center justify-between gap-4 shadow-lg">
+          <div className="mb-5 p-4 rounded-2xl bg-zinc-950/90 border border-amber-900/35 flex flex-col sm:flex-row items-center justify-between gap-4 shadow-lg">
             <div className="flex items-center gap-3">
-              <Trophy className="w-6 h-6 text-amber-400 animate-pulse" />
+              <div className="w-9 h-9 rounded-xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center shrink-0">
+                <Trophy className="w-5 h-5 text-amber-400" />
+              </div>
               <div>
-                <h3 className="font-serif font-bold text-amber-200 text-sm">Realm Milestone Tier Progress</h3>
-                <p className="text-xs text-zinc-400 italic">Unlock achievements to earn legacy titles & royal treasury gold</p>
+                <h3 className="font-serif font-bold text-amber-200 text-sm">Realm milestone tier progress</h3>
+                <p className="text-xs text-zinc-400 italic">Unlock achievements to earn legacy titles and royal treasury gold</p>
               </div>
             </div>
             <div className="flex items-center gap-3 w-full sm:w-auto">
@@ -893,6 +926,50 @@ export default function Page() {
               <span className="font-mono text-xs text-amber-300 font-bold">{unlockedAchievements.size}/{achievementDefinitions.length}</span>
             </div>
           </div>
+
+          {/* Next to unlock spotlight strip */}
+          {(() => {
+            const nextLocked = achievementDefinitions
+              .filter((a) => !a.is_hidden && !unlockedAchievements.has(a.id))
+              .slice(0, 3);
+            if (nextLocked.length === 0) return null;
+            return (
+              <div className="mb-6 rounded-2xl bg-zinc-950/85 border border-amber-900/30 p-4 space-y-3">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-xs font-serif font-bold text-amber-300">Next to unlock</span>
+                  <span className="text-[11px] font-mono text-zinc-400">{nextLocked.length} suggested</span>
+                </div>
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                  {nextLocked.map((ach) => {
+                    const action = getAchievementActionLink(ach);
+                    return (
+                      <div
+                        key={ach.id}
+                        className="rounded-xl bg-zinc-900/75 border border-amber-900/25 p-3 flex flex-col justify-between gap-2.5"
+                      >
+                        <div className="space-y-1 min-w-0">
+                          <h4 className="text-xs font-serif font-bold text-amber-100 truncate">{ach.name}</h4>
+                          <p className="text-[11px] text-zinc-400 leading-snug line-clamp-2">{ach.description}</p>
+                        </div>
+                        <div className="flex items-center justify-between gap-2 pt-1 border-t border-amber-900/20">
+                          <span className="text-[10px] font-mono text-amber-300/80">
+                            {ach.gold_reward > 0 ? `+${ach.gold_reward}g` : `+${ach.xp_reward} XP`}
+                          </span>
+                          <Link
+                            href={action.href}
+                            className="inline-flex items-center gap-1 text-[11px] font-sans font-semibold text-amber-300 hover:text-amber-200 transition-colors"
+                          >
+                            <span>{action.label}</span>
+                            <ArrowRight className="w-3 h-3" />
+                          </Link>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            );
+          })()}
 
           <Tabs value={activeTab} onValueChange={(v) => setActiveTab(v as typeof activeTab)} className="w-full">
             <TabsList className="w-full mb-8">
@@ -964,8 +1041,8 @@ export default function Page() {
                       key={creature.id}
                       role="listitem"
                       aria-label={`${creature.name} - ${unlocked ? 'Unlocked' : 'Locked'}`}
-                      className="relative h-[600px] w-full [perspective:1000px] group cursor-pointer"
-                      onClick={() => unlocked && setFlippedCardId(isFlipped ? null : creature.id)}
+                      className="relative h-[380px] sm:h-[420px] w-full [perspective:1000px] group cursor-pointer"
+                      onClick={() => unlocked && handleToggleFlip(creature.id)}
                     >
                       <div className={`relative w-full h-full transition-all duration-700 [transform-style:preserve-3d] ${isFlipped ? '[transform:rotateY(180deg)]' : ''}`}>
                         {/* FRONT FACE */}
@@ -981,10 +1058,13 @@ export default function Page() {
                               sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
                             />
                             {/* Overlay for Name/Rewards */}
-                            <div className={`absolute inset-x-0 bottom-0 bg-gradient-to-t from-black via-black/90 to-transparent p-6 pt-32 text-center flex flex-col items-center transition-all duration-500 ${unlocked ? 'opacity-0 group-hover:opacity-100' : ''}`}>
+                            <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black via-black/90 to-transparent p-4 pt-20 text-center flex flex-col items-center transition-all duration-300">
                               {unlocked ? (
                                 <>
-                                  <Badge className="mb-3 bg-amber-500 text-black hover:bg-amber-400 font-bold border-none shadow-lg px-3 py-1">Unlocked</Badge>
+                                  <Badge className="mb-2 bg-amber-500 text-black hover:bg-amber-400 font-bold border-none shadow-lg px-2.5 py-0.5 inline-flex items-center gap-1.5 text-[11px]">
+                                    <span>Unlocked</span>
+                                    <RotateCw className="w-3 h-3 opacity-80" />
+                                  </Badge>
                                   <h3 className="text-3xl font-black text-white  tracking-wider mb-2 drop-shadow-md">{creature.name}</h3>
                                   <div className="flex items-center justify-center gap-4 text-xs font-mono text-amber-200/90 mt-1">
                                     <span className="flex items-center gap-1.5"><Star className="w-3.5 h-3.5" /> {creature.stats.type}</span>
@@ -1227,8 +1307,8 @@ export default function Page() {
                         key={achievement.id}
                         role="listitem"
                         aria-label={`${achievement.name} - ${unlocked ? 'Unlocked' : 'Locked'}`}
-                        className="relative h-[600px] w-full [perspective:1000px] group cursor-pointer"
-                        onClick={() => unlocked && setFlippedCardId(isFlipped ? null : achievement.id)}
+                        className="relative h-[380px] sm:h-[420px] w-full [perspective:1000px] group cursor-pointer"
+                        onClick={() => unlocked && handleToggleFlip(achievement.id)}
                       >
                         <div className={`relative w-full h-full transition-all duration-700 [transform-style:preserve-3d] ${isFlipped ? '[transform:rotateY(180deg)]' : ''}`}>
                           {/* FRONT FACE */}
@@ -1243,10 +1323,13 @@ export default function Page() {
                                 sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
                                 unoptimized
                               />
-                              <div className={`absolute inset-x-0 bottom-0 bg-gradient-to-t from-black via-black/90 to-transparent p-6 pt-32 text-center flex flex-col items-center transition-all duration-500 ${unlocked ? 'opacity-0 group-hover:opacity-100' : ''}`}>
+                              <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black via-black/90 to-transparent p-4 pt-20 text-center flex flex-col items-center transition-all duration-300">
                                 {unlocked ? (
                                   <>
-                                    <Badge className="mb-3 bg-blue-500 text-white font-bold border-none shadow-lg px-3 py-1">Unlocked</Badge>
+                                    <Badge className="mb-2 bg-blue-500 text-white font-bold border-none shadow-lg px-2.5 py-0.5 inline-flex items-center gap-1.5 text-[11px]">
+                                      <span>Unlocked</span>
+                                      <RotateCw className="w-3 h-3 opacity-80" />
+                                    </Badge>
                                     <h3 className="text-2xl font-black text-white  tracking-wider mb-3 drop-shadow-md">{achievement.name}</h3>
                                     <div className="flex items-center gap-3 mt-1">
                                       <Badge variant="secondary" className="bg-zinc-950 border border-amber-500/30 text-amber-400 flex items-center gap-1.5 px-2">
@@ -1356,8 +1439,8 @@ export default function Page() {
                         key={achievement.id}
                         role="listitem"
                         aria-label={`${monsterName} - ${unlocked ? 'Unlocked' : 'Locked'}`}
-                        className="relative h-[600px] w-full [perspective:1000px] group cursor-pointer"
-                        onClick={() => unlocked && setFlippedCardId(isFlipped ? null : achievement.id)}
+                        className="relative h-[380px] sm:h-[420px] w-full [perspective:1000px] group cursor-pointer"
+                        onClick={() => unlocked && handleToggleFlip(achievement.id)}
                       >
                         <div className={`relative w-full h-full transition-all duration-700 [transform-style:preserve-3d] ${isFlipped ? '[transform:rotateY(180deg)]' : ''}`}>
                           {/* FRONT FACE */}
@@ -1372,10 +1455,13 @@ export default function Page() {
                                 sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
                                 unoptimized
                               />
-                              <div className={`absolute inset-x-0 bottom-0 bg-gradient-to-t from-black via-black/90 to-transparent p-6 pt-32 text-center flex flex-col items-center transition-all duration-500 ${unlocked ? 'opacity-0 group-hover:opacity-100' : ''}`}>
+                              <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black via-black/90 to-transparent p-4 pt-20 text-center flex flex-col items-center transition-all duration-300">
                                 {unlocked ? (
                                   <>
-                                    <Badge className="mb-3 bg-red-500 text-white font-bold border-none shadow-lg px-3 py-1">Unlocked</Badge>
+                                    <Badge className="mb-2 bg-red-500 text-white font-bold border-none shadow-lg px-2.5 py-0.5 inline-flex items-center gap-1.5 text-[11px]">
+                                      <span>Unlocked</span>
+                                      <RotateCw className="w-3 h-3 opacity-80" />
+                                    </Badge>
                                     <h3 className="text-2xl font-black text-white  tracking-wider mb-3 drop-shadow-md">{monsterName}</h3>
                                     <div className="flex items-center gap-3 mt-1">
                                       <Badge variant="secondary" className="bg-zinc-950 border border-amber-500/30 text-amber-400 flex items-center gap-1.5 px-2">
@@ -1468,8 +1554,8 @@ export default function Page() {
                       key={achievement.id}
                       role="listitem"
                       aria-label={`${achievement.name} - ${unlocked ? 'Unlocked' : 'Locked'}`}
-                      className="relative h-[600px] w-full [perspective:1000px] group cursor-pointer"
-                      onClick={() => unlocked && setFlippedCardId(isFlipped ? null : achievement.id)}
+                      className="relative h-[380px] sm:h-[420px] w-full [perspective:1000px] group cursor-pointer"
+                      onClick={() => unlocked && handleToggleFlip(achievement.id)}
                     >
                       <div className={`relative w-full h-full transition-all duration-700 [transform-style:preserve-3d] ${isFlipped ? '[transform:rotateY(180deg)]' : ''}`}>
                         {/* FRONT FACE */}
@@ -1484,10 +1570,13 @@ export default function Page() {
                                 sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
                                 unoptimized
                               />
-                            <div className={`absolute inset-x-0 bottom-0 bg-gradient-to-t from-black via-black/90 to-transparent p-6 pt-32 text-center flex flex-col items-center transition-all duration-500 ${unlocked ? 'opacity-0 group-hover:opacity-100' : ''}`}>
+                            <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black via-black/90 to-transparent p-4 pt-20 text-center flex flex-col items-center transition-all duration-300">
                               {unlocked ? (
                                 <>
-                                  <Badge className="mb-3 bg-emerald-500 text-white font-bold border-none shadow-lg px-3 py-1">Unlocked</Badge>
+                                  <Badge className="mb-2 bg-emerald-500 text-white font-bold border-none shadow-lg px-2.5 py-0.5 inline-flex items-center gap-1.5 text-[11px]">
+                                    <span>Unlocked</span>
+                                    <RotateCw className="w-3 h-3 opacity-80" />
+                                  </Badge>
                                   <h3 className="text-2xl font-black text-white  tracking-wider mb-3 drop-shadow-md">{achievement.name}</h3>
                                   <div className="flex items-center gap-3 mt-1">
                                     <Badge variant="secondary" className="bg-zinc-950 border border-amber-500/30 text-amber-400 flex items-center gap-1.5 px-2">

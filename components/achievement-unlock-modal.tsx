@@ -1,5 +1,8 @@
 "use client"
 
+import { useEffect } from "react";
+import { useRouter } from "next/navigation";
+import { motion } from "framer-motion";
 import {
   Dialog,
   DialogContent,
@@ -10,8 +13,9 @@ import {
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import Image from "next/image";
-import { Sparkles, Eye, Trophy } from "lucide-react";
-import { cn } from "@/lib/utils";
+import { Eye, Trophy } from "lucide-react";
+import { playSFX } from "@/lib/sound-manager";
+import { hapticMedium } from "@/lib/haptics";
 
 interface AchievementUnlockModalProps {
   isOpen: boolean;
@@ -26,23 +30,32 @@ export function AchievementUnlockModal({
   creatureId,
   creatureName,
 }: AchievementUnlockModalProps) {
+  const router = useRouter();
+
+  useEffect(() => {
+    if (isOpen) {
+      playSFX("matchChime");
+      hapticMedium();
+    }
+  }, [isOpen]);
+
   const handleViewAchievement = () => {
     onClose();
+    router.push("/achievements");
   };
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
       <DialogContent
-        className="bg-gradient-to-b from-amber-950/90 via-zinc-950 to-zinc-950 border-amber-600/30 shadow-2xl shadow-amber-500/20 overflow-hidden max-h-[90vh] p-0 flex flex-col"
+        className="bg-gradient-to-b from-amber-950/95 via-zinc-950 to-zinc-950 border border-amber-500/45 shadow-2xl overflow-hidden max-h-[88dvh] p-0 flex flex-col rounded-2xl"
         role="dialog"
         aria-label="achievement-unlock-modal"
       >
         <div className="relative z-10 flex-1 overflow-y-auto p-6 scrollbar-hide">
           <div className="flex flex-col items-center">
-            {/* Background Effects */}
+            {/* Calm ambient warm backdrop (no flickering pulse) */}
             <div className="absolute inset-0 pointer-events-none overflow-hidden">
-              <div className="absolute top-1/4 left-1/2 -translate-x-1/2 w-80 h-80 bg-amber-400/10 rounded-full blur-3xl animate-pulse" />
-              <div className="absolute top-0 left-0 w-full h-full bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-amber-500/5 via-transparent to-transparent" />
+              <div className="absolute top-1/4 left-1/2 -translate-x-1/2 w-72 h-72 bg-amber-500/10 rounded-full blur-3xl" />
             </div>
 
             <DialogDescription id="achievement-unlock-modal-desc" className="sr-only">
@@ -51,63 +64,66 @@ export function AchievementUnlockModal({
 
             <DialogHeader className="relative z-10 text-center items-center">
               <div className="flex items-center justify-center gap-2 mb-1">
-                <Trophy className="w-6 h-6 text-amber-400 " />
-                <DialogTitle className="text-3xl font-serif text-amber-300 tracking-wide">
-                  Discovery!
+                <Trophy className="w-5 h-5 text-amber-400" />
+                <DialogTitle className="text-2xl sm:text-3xl font-serif text-amber-300 tracking-wide">
+                  Discovery
                 </DialogTitle>
-                <Trophy className="w-6 h-6 text-amber-400 " />
               </div>
-              <DialogDescription className="text-amber-200/70 italic font-light">
-                A new creature joins your collection
+              <DialogDescription className="text-amber-200/75 italic font-light text-xs sm:text-sm">
+                A new creature joins your Valoreth collection
               </DialogDescription>
             </DialogHeader>
 
-            {/* Creature Display */}
-            <div className="relative z-10 flex flex-col items-center py-8">
-              {/* Decorative Ring System */}
-              <div className="relative group">
-                <div className="absolute inset-0 bg-amber-400/20 rounded-full blur-3xl animate-pulse scale-150 opacity-40" />
-                <div className="absolute -inset-2 border-2 border-dashed border-amber-400/30 rounded-full animate-spin-slow" />
-                <div className="relative w-52 h-52 rounded-full bg-zinc-900 border-4 border-amber-500/40 p-1.5 shadow-2xl shadow-amber-500/20 overflow-hidden group-hover:scale-105 transition-transform duration-500">
-                  <div className="relative w-full h-full rounded-full overflow-hidden bg-gradient-to-b from-amber-900/20 to-zinc-950">
-                    <Image
-                      src={`/images/creatures/${creatureId}_front.webp`}
-                      alt={creatureName}
-                      fill
-                      className="object-contain p-6 drop-shadow-[0_0_20px_rgba(251,191,36,0.4)]"
-                    />
-                    <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,_transparent_40%,_black_90%)] opacity-40" />
-                  </div>
-                </div>
-                <div className="absolute -top-6 -left-6">
-                  <Sparkles className="w-8 h-8 text-amber-300/60 animate-pulse" />
-                </div>
-                <div className="absolute -bottom-4 -right-2">
-                  <Sparkles className="w-6 h-6 text-amber-400/50 animate-pulse" style={{ animationDelay: '0.7s' }} />
+            {/* Dignified Crest Display with single-pass light sweep */}
+            <motion.div
+              initial={{ opacity: 0, scale: 0.9, y: 10 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              transition={{ type: "spring", stiffness: 260, damping: 22 }}
+              className="relative z-10 flex flex-col items-center py-6"
+            >
+              <div className="relative w-48 h-48 sm:w-52 sm:h-52 rounded-full bg-zinc-900 border-2 border-amber-400/60 p-1.5 shadow-[0_0_28px_rgba(245,158,11,0.22)] overflow-hidden">
+                <div className="relative w-full h-full rounded-full overflow-hidden bg-gradient-to-b from-amber-900/20 to-zinc-950">
+                  <Image
+                    src={`/images/creatures/${creatureId}_front.webp`}
+                    alt={creatureName}
+                    fill
+                    className="object-contain p-5 drop-shadow-[0_10px_18px_rgba(0,0,0,0.7)]"
+                  />
+                  {/* Single-pass golden light sweep */}
+                  <motion.div
+                    initial={{ x: "-130%" }}
+                    animate={{ x: "230%" }}
+                    transition={{ duration: 0.95, delay: 0.15, ease: "easeInOut" }}
+                    className="absolute inset-y-0 w-1/2 bg-gradient-to-r from-transparent via-amber-200/30 to-transparent -skew-x-12 pointer-events-none"
+                  />
                 </div>
               </div>
 
               {/* Creature Info */}
-              <div className="mt-8 text-center relative z-10">
-                <h3 className="text-3xl font-serif text-amber-100 mb-1">{creatureName}</h3>
-                <p className="text-amber-400/60 font-mono text-sm tracking-widest uppercase">Registry Entry #{creatureId}</p>
+              <div className="mt-6 text-center relative z-10 space-y-1">
+                <h3 className="text-2xl sm:text-3xl font-serif font-bold text-amber-100">
+                  {creatureName}
+                </h3>
+                <p className="text-amber-400/70 font-mono text-xs tracking-wide">
+                  Registry entry #{creatureId}
+                </p>
               </div>
-            </div>
+            </motion.div>
 
-            <DialogFooter className="relative z-10 flex flex-row gap-3 w-full mt-4">
+            <DialogFooter className="relative z-10 flex flex-col sm:flex-row gap-2.5 w-full mt-2">
               <Button
                 variant="ghost"
                 onClick={onClose}
-                className="flex-1 h-12 text-amber-200/60 hover:text-amber-100 hover:bg-amber-900/20 rounded-xl"
+                className="flex-1 h-11 text-amber-200/70 hover:text-amber-100 hover:bg-amber-900/20 rounded-xl"
               >
                 Close
               </Button>
               <Button
                 onClick={handleViewAchievement}
-                className="flex-1 h-12 bg-amber-600 hover:bg-amber-500 text-white shadow-lg shadow-amber-500/20 gap-2 rounded-xl"
+                className="btn-primary-cta flex-1 h-11 gap-2 rounded-xl text-xs font-serif font-bold"
               >
                 <Eye className="w-4 h-4" />
-                View in Collection
+                <span>View in collection</span>
               </Button>
             </DialogFooter>
           </div>
