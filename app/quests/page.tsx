@@ -3,6 +3,7 @@
 import { logger } from "@/lib/logger";
 
 import { useState, useEffect } from 'react'
+import dynamic from 'next/dynamic'
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card'
 import { Checkbox } from '@/components/ui/checkbox'
@@ -15,7 +16,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Sword, Brain, Crown, Castle, Hammer, Heart, Plus, Trash2, Trophy, Sun, PersonStanding, Pencil, Flame, Star, CheckCircle2, Zap, Scroll, RefreshCw, Shield, Lock } from 'lucide-react'
 import { Switch } from '@/components/ui/switch'
 import { HeaderSection } from '@/components/HeaderSection'
-import { PageGuide } from '@/components/page-guide'
+const PageGuide = dynamic(() => import('@/components/page-guide').then(m => m.PageGuide), { ssr: false })
 import { useUser, useAuth } from '@clerk/nextjs'
 import { fetchWithAuth } from '@/lib/fetchWithAuth'
 import { reconcileQuestList } from '@/lib/quests-persistence'
@@ -44,7 +45,7 @@ import { removeTileFromInventory } from '@/lib/tile-inventory-manager'
 
 import { KeyboardShortcutsProvider } from '@/components/keyboard-shortcuts'
 import { showQuestCompletionToast } from '@/components/enhanced-reward-toast'
-import { EmptyQuests } from '@/components/empty-states'
+const EmptyQuests = dynamic(() => import('@/components/empty-states').then(m => m.EmptyQuests), { ssr: false })
 import { QuestToggleButton } from '@/components/quest-toggle-button'
 import TasksLoading from './loading'
 
@@ -54,7 +55,6 @@ import { SyncStatusIndicator } from '@/components/sync-status-indicator'
 import { OfflineQueueIndicator } from '@/components/offline-queue-indicator'
 import { ToastContainer, useQuestToasts } from '@/components/enhanced-toast-system'
 import { MedievalErrorBoundary as EnhancedErrorBoundary } from '@/components/medieval-error-boundary'
-import dynamic from 'next/dynamic';
 const AddMilestoneForm = dynamic(() => import('@/components/add-milestone-form').then(m => m.AddMilestoneForm), { ssr: false });
 const AddChallengeForm = dynamic(() => import('@/components/add-challenge-form').then(m => m.AddChallengeForm), { ssr: false });
 const StreaksHubTab = dynamic(() => import('@/components/streaks/streaks-hub-tab').then(m => m.StreaksHubTab), { ssr: false });
@@ -84,8 +84,8 @@ const FriendDareModal = dynamic(() => import('@/components/quests/FriendDareModa
 const MasteryLedger = dynamic(() => import('@/components/mastery-ledger').then(m => m.MasteryLedger), { ssr: false });
 const Milestones = dynamic(() => import('@/components/milestones').then(m => m.Milestones), { ssr: false });
 const PetitionsTab = dynamic(() => import('@/components/quests/petitions-tab').then(m => m.PetitionsTab), { ssr: false });
-import { StreakIndicator } from "@/components/streak-indicator"
-import { ResponsiveModal } from "@/components/ui/responsive-modal"
+const StreakIndicator = dynamic(() => import("@/components/streak-indicator").then(m => m.StreakIndicator), { ssr: false })
+const ResponsiveModal = dynamic(() => import("@/components/ui/responsive-modal").then(m => m.ResponsiveModal), { ssr: false })
 import { useQuickAdd } from "@/components/quick-add-provider"
 import { LoadingScreen } from "@/components/loading-screen"
 import { TEXT_CONTENT } from '@/lib/text-content'

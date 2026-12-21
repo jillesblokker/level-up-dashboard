@@ -82,7 +82,7 @@ const KingdomPropertiesInventory = dynamic(() => import("@/components/kingdom-pr
 const KingdomTileGrid = dynamic(() => import("@/components/kingdom-tile-grid").then(m => m.KingdomTileGrid), { ssr: false });
 const KingdomGuide = dynamic(() => import("@/components/kingdom/kingdom-guide").then(m => m.KingdomGuide), { ssr: false });
 const PackOpeningModal = dynamic(() => import("@/components/pack-opening-modal").then(m => m.PackOpeningModal), { ssr: false });
-import { KingdomBonusesBlock } from "@/components/kingdom/kingdom-bonuses-block";
+const KingdomBonusesBlock = dynamic(() => import("@/components/kingdom/kingdom-bonuses-block").then(m => m.KingdomBonusesBlock), { ssr: false });
 import { comprehensiveItems } from "@/app/lib/comprehensive-items";
 
 

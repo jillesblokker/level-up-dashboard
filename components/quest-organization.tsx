@@ -11,7 +11,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Input } from '@/components/ui/input'
 import { DebouncedInput } from '@/components/debounced-input'
-import { Search, Filter, Star, Trophy, Target, TrendingUp, CheckCircle, Check, Pencil, Trash2, Plus, Minus, Copy, Scroll, Dumbbell, Flag, Crown, Lock } from 'lucide-react'
+import { Search, Filter, Star, Trophy, Target, TrendingUp, CheckCircle, Check, Pencil, Trash2, Plus, Minus, Copy, Scroll, Dumbbell, Flag, Crown, Lock, Flame } from 'lucide-react'
 import { QuestToggleButton } from '@/components/quest-toggle-button'
 import { QuestCardSkeleton } from '@/components/skeletons/quest-card-skeleton'
 import { EmptyState } from '@/components/ui/empty-state'
@@ -862,8 +862,9 @@ export function QuestOrganization({
                         {quest.description}
                       </p>
                       {!quest.completed && getQuestKindling(kindlingMap, quest.id, quest.name) && (
-                        <p className="text-xs text-amber-300/80 mb-3 line-clamp-2">
-                          🕯️ 2-min: {getQuestKindling(kindlingMap, quest.id, quest.name)}
+                        <p className="text-xs text-amber-300/80 mb-3 line-clamp-2 flex items-center gap-1">
+                          <Flame className="h-3 w-3 text-amber-400 shrink-0" />
+                          <span>2-min: {getQuestKindling(kindlingMap, quest.id, quest.name)}</span>
                         </p>
                       )}
 
@@ -933,9 +934,10 @@ export function QuestOrganization({
                                   handleToggleWrapper(quest.id, true, 'kindling');
                                 }}
                                 title={getQuestKindling(kindlingMap, quest.id, quest.name) ? `Two-minute kindling: ${getQuestKindling(kindlingMap, quest.id, quest.name)}` : 'Two-minute kindling (keeps streak ember lit)'}
-                                className="h-6 px-2 text-[11px] border-amber-500/40 bg-amber-950/30 hover:bg-amber-900/50 text-amber-200 mr-1"
+                                className="h-6 px-2 text-[11px] border-amber-500/40 bg-amber-950/30 hover:bg-amber-900/50 text-amber-200 mr-1 inline-flex items-center gap-1"
                               >
-                                🕯️ 2m
+                                <Flame className="h-3 w-3 text-amber-400" />
+                                <span>2m</span>
                               </Button>
                             )}
                             <Button

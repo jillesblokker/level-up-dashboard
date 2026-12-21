@@ -17,11 +17,11 @@ export const TEXT_CONTENT = {
     },
     errorPage: {
         notFound: {
-            title: "Path Shrouded in Mist",
-            description: "The location you seek lies beyond the borders of restored Thrivehaven. Error 404.",
-            subtext: "This ancient building tile or scroll has not yet been reconstructed by royal mages.",
-            return: "Return to Castle Valoreth",
-            retrace: "Retrace Your Steps"
+            title: "Page not found",
+            description: "We couldn't find the page you were looking for (404).",
+            subtext: "The link may be outdated, or the page may have moved. You can head back to the daily hub or return to the previous page.",
+            return: "Go to daily hub",
+            retrace: "Go back"
         },
         generic: {
             title: "Something went wrong",

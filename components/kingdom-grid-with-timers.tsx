@@ -4,15 +4,15 @@ import { logger } from "@/lib/logger";
 
 import React, { useState, useEffect, useCallback, useMemo, useRef } from "react"
 import Image from "next/image"
+import dynamic from 'next/dynamic'
 import { Tile, TileType } from '@/types/core-interfaces'
 import { cn } from '@/lib/utils'
-import { KingdomPropertiesInventory } from './kingdom-properties-inventory'
+const KingdomPropertiesInventory = dynamic(() => import('./kingdom-properties-inventory').then(m => m.KingdomPropertiesInventory), { ssr: false })
 import { Button } from '@/components/ui/button'
 import { ArrowRightLeft, Clock, RotateCw, Sparkles, Trash2, Check } from 'lucide-react'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { useRouter } from "next/navigation"
 import { ScrollArea } from "@/components/ui/scroll-area"
-import dynamic from 'next/dynamic'
 import { KINGDOM_TILES, getRandomItem, getRandomGold, isLucky as isLuckyTile, getRarityColor } from '@/lib/kingdom-tiles'
 import { countReadyTaxTiles, isTaxCollectableTile } from '@/lib/kingdom-grid-helpers'
 import { useToast, toast } from '@/components/ui/use-toast';
@@ -20,7 +20,7 @@ import { ToastAction } from '@/components/ui/toast';
 import { notificationService } from '@/lib/notification-service';
 import { KingdomTileItem } from './KingdomTileItem'
 import { fetchWithAuth } from '@/lib/fetchWithAuth'
-import { CreatureLayer } from '@/components/creature-layer'
+const CreatureLayer = dynamic(() => import('@/components/creature-layer').then(m => m.CreatureLayer), { ssr: false })
 import { AnimatedCharacterSprite } from '@/app/components/AnimatedCharacterSprite'
 import {
   KingdomSeason,
@@ -34,17 +34,17 @@ import { TEXT_CONTENT } from '@/lib/text-content'
 import { formatFoodDisplayName, useCitizensStore } from '@/stores/citizensStore'
 import { getDistrictBonusForTile } from '@/lib/district-work'
 import { AnimatePresence, motion } from 'framer-motion'
-import { LuckyCelebration } from '@/components/lucky-celebration'
+const LuckyCelebration = dynamic(() => import('@/components/lucky-celebration').then(m => m.LuckyCelebration), { ssr: false })
 import { checkAndUnlockTileQuests } from '@/lib/tile-quest-service'
-import { TileActionSheet } from '@/components/tile-action-sheet'
+const TileActionSheet = dynamic(() => import('@/components/tile-action-sheet').then(m => m.TileActionSheet), { ssr: false })
 import { checkMonthlySiegeReset } from '@/lib/siege-engine-utils'
 import { getCharacterStats, addToCharacterStat } from '@/lib/character-stats-service'
 import { useGameStore } from '@/stores/game-store'
 
 // Dynamic lazy-loaded modals to eliminate hundreds of KB from initial page chunk
-import { KingdomTileModal } from './kingdom-tile-modal';
+const KingdomTileModal = dynamic(() => import('./kingdom-tile-modal').then(m => m.KingdomTileModal), { ssr: false });
 const ZenMeditateModal = dynamic(() => import('./kingdom/ZenMeditateModal').then(m => m.ZenMeditateModal), { ssr: false });
-import { KingdomSummaryModal } from './kingdom-summary-modal';
+const KingdomSummaryModal = dynamic(() => import('./kingdom-summary-modal').then(m => m.KingdomSummaryModal), { ssr: false });
 const FortuneTellerModal = dynamic(() => import('./fortune-teller-modal').then(m => m.FortuneTellerModal), { ssr: false });
 const PrisonModal = dynamic(() => import('@/components/kingdom/prison-modal').then(m => m.PrisonModal), { ssr: false });
 const ApothecaModal = dynamic(() => import('@/components/kingdom/apotheca-modal').then(m => m.ApothecaModal), { ssr: false });
