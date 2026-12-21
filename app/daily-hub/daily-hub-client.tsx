@@ -206,6 +206,15 @@ export function DailyHubClient() {
     const [recentCompletions, setRecentCompletions] = useState<ScribeCompletionRecord[]>([])
     const [hubTab, setHubTab] = useState<'today' | 'sanctuary' | 'progress'>('today')
 
+    useEffect(() => {
+        if (typeof window !== 'undefined') {
+            const tabParam = new URLSearchParams(window.location.search).get('tab');
+            if (tabParam === 'today' || tabParam === 'sanctuary' || tabParam === 'progress') {
+                setHubTab(tabParam);
+            }
+        }
+    }, []);
+
     // Yesterday's Report Card State
     const [showReportCard, setShowReportCard] = useState(false)
     const [yesterdayReport, setYesterdayReport] = useState<{

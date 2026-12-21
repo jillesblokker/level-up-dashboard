@@ -129,6 +129,15 @@ export default function AlliesPage() {
     const router = useRouter();
     const { toast } = useToast();
     const [activeTab, setActiveTab] = useState("house-cup");
+
+    useEffect(() => {
+        if (typeof window !== 'undefined') {
+            const tabParam = new URLSearchParams(window.location.search).get('tab');
+            if (tabParam && ['house-cup', 'alliances', 'friends', 'legends', 'tavern-dice'].includes(tabParam)) {
+                setActiveTab(tabParam);
+            }
+        }
+    }, []);
     const [friends, setFriends] = useState<Friend[]>([]);
     const [requests, setRequests] = useState<Friend[]>([]);
     const [isLoading, setIsLoading] = useState(true);

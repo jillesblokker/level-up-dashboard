@@ -15,8 +15,10 @@ import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { gainGold } from '@/lib/gold-manager';
 import { getCharacterStats, addToCharacterStat } from '@/lib/character-stats-service';
-import { Heart, Sparkles, Star, Clock, Coins } from 'lucide-react';
+import { Heart, Sparkles, Star, Clock, Coins, ArrowRight } from 'lucide-react';
 import Image from 'next/image';
+import { useRouter } from 'next/navigation';
+import { pickPetDailyNudge } from '@/lib/pet-daily-nudges';
 import { STORY_ADVENTURES } from '@/components/storybook/stories-data';
 import { StoryAdventure } from '@/lib/storybook-manager';
 import { StorybookModal } from '@/components/storybook/storybook-modal';
@@ -240,9 +242,10 @@ function CitizenWithChatter({
     totalCols,
     dailyEncounter
 }: CitizenWithChatterProps) {
-    const [chatter, setChatter] = useState<string | null>(null);
+    const [chatter, setChatter] = useState<{ text: string; href?: string; ctaLabel?: string } | null>(null);
     const [visible, setVisible] = useState(false);
     const { user } = useUser();
+    const router = useRouter();
 
     const hasEncounter = dailyEncounter && dailyEncounter.citizenId === def.id;
 
@@ -253,7 +256,7 @@ function CitizenWithChatter({
         
         // Add quest requests to the pool if active
         const pool = hasEncounter && !dailyEncounter.completed
-            ? [...basePool, "Traveler, I have a request for you! 💬", "Could you spare some raw materials? 🪵"]
+            ? [...basePool, "Traveler, I have a request for you!", "Could you spare some raw materials?"]
             : basePool;
 
         // Set chatter periodically
@@ -261,15 +264,26 @@ function CitizenWithChatter({
             // Higher chance (50% vs 30%) if there is an active quest
             const chance = hasEncounter && !dailyEncounter.completed ? 0.5 : 0.3;
             if (Math.random() < chance) {
-                const randomPhrase = pool[Math.floor(Math.random() * pool.length)];
-                if (randomPhrase) {
-                    setChatter(randomPhrase);
+                const useActionNudge = (!hasEncounter || dailyEncounter.completed) && Math.random() < 0.45;
+                if (useActionNudge) {
+                    const nudge = pickPetDailyNudge({
+                        speakerName: def?.name,
+                        hasHarvestReadyCitizens: isHarvestReady,
+                    });
+                    setChatter({ text: nudge.text, href: nudge.href, ctaLabel: nudge.ctaLabel });
                     setVisible(true);
-                    
-                    // Hide after 6 seconds
                     setTimeout(() => {
                         setVisible(false);
-                    }, 6000);
+                    }, 7500);
+                } else {
+                    const randomPhrase = pool[Math.floor(Math.random() * pool.length)];
+                    if (randomPhrase) {
+                        setChatter({ text: randomPhrase });
+                        setVisible(true);
+                        setTimeout(() => {
+                            setVisible(false);
+                        }, 6000);
+                    }
                 }
             }
         };
@@ -316,16 +330,48 @@ function CitizenWithChatter({
                     ? "-top-1 border-l border-t"
                     : "-bottom-1 border-r border-b";
 
+                const isActionable = Boolean(chatter.href && visible);
+
                 return (
                     <div
+                        onClick={
+                            isActionable
+                                ? (e) => {
+                                    e.stopPropagation();
+                                    if (chatter.href) router.push(chatter.href);
+                                }
+                                : undefined
+                        }
+                        role={isActionable ? "button" : undefined}
+                        tabIndex={isActionable ? 0 : undefined}
+                        onKeyDown={
+                            isActionable
+                                ? (e) => {
+                                    if (e.key === 'Enter' || e.key === ' ') {
+                                        e.preventDefault();
+                                        e.stopPropagation();
+                                        if (chatter.href) router.push(chatter.href);
+                                    }
+                                }
+                                : undefined
+                        }
                         className={cn(
-                            "absolute z-[30] bg-zinc-950/95 text-[10px] text-amber-100 px-2.5 py-1.5 rounded-xl border border-amber-500/40 shadow-2xl transition-all duration-500 min-w-[125px] max-w-[160px] text-center font-serif pointer-events-none leading-relaxed select-none",
+                            "absolute z-[30] bg-zinc-950/95 text-[10px] text-amber-100 px-2.5 py-1.5 rounded-xl border border-amber-500/40 shadow-2xl transition-all duration-500 min-w-[135px] max-w-[180px] text-center font-serif leading-relaxed select-none",
+                            isActionable
+                                ? "pointer-events-auto cursor-pointer hover:border-amber-400/80 hover:bg-zinc-900"
+                                : "pointer-events-none",
                             verticalPos,
                             horizontalPos,
                             visible ? "opacity-100 scale-100 translate-y-0" : "opacity-0 scale-95 translate-y-2"
                         )}
                     >
-                        {hasEncounter && !dailyEncounter.completed ? `⭐ ${chatter}` : chatter}
+                        <span>{chatter.text}</span>
+                        {chatter.href && chatter.ctaLabel && (
+                            <span className="mt-1 flex items-center justify-center gap-1 text-[9px] font-sans font-bold text-amber-300">
+                                <span>{chatter.ctaLabel}</span>
+                                <ArrowRight className="w-2.5 h-2.5" />
+                            </span>
+                        )}
                         {/* Edge-aware bubble tail */}
                         <div className={cn("absolute w-2 h-2 bg-zinc-950 border-amber-500/40 rotate-45", tailVertical, tailHorizontal)} />
                     </div>

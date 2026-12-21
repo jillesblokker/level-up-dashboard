@@ -3,12 +3,13 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import NextImage from "next/image";
-import { AlertTriangle, Crown, Flame, Leaf, RefreshCw, Shield, Snowflake, Sparkles, Star, Swords, Target, Wind, Zap } from "lucide-react";
+import { AlertTriangle, ArrowRight, Crown, Flame, Leaf, RefreshCw, Shield, Snowflake, Sparkles, Star, Swords, Target, Wind, Zap } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { MedievalOrbIcon } from "@/components/ui/medieval-orb-icon";
 import { cn } from "@/lib/utils";
 import { KingdomSeason, resolveKingdomSeason } from "@/lib/kingdom-seasons";
 import { getCompanionLine } from "@/lib/companion-voice";
+import { pickPetDailyNudge } from "@/lib/pet-daily-nudges";
 
 interface PartnerCitizen {
   id: string;
@@ -82,6 +83,16 @@ export function MorningFocusCard({
     topVirtueToday,
     variantOffset: speechOffset,
   });
+  const showActionNudge = !isAtRisk && !isRestDayToday && speechOffset % 2 === 1;
+  const activeNudge = showActionNudge
+    ? pickPetDailyNudge(
+        {
+          speakerName: activePartner?.name,
+          collectableTaxesCount,
+        },
+        Math.floor(speechOffset / 2)
+      )
+    : null;
   const endowedSteps = 1 + completedCount;
   const targetProgress = isRestDayToday
     ? 100
@@ -260,11 +271,22 @@ export function MorningFocusCard({
                 <div className="h-full bg-gradient-to-r from-amber-600 to-yellow-400 transition-all duration-700" style={{ width: `${bondProgress}%` }} />
               </div>
             </div>
-            {/* Living Companion Dispatch (reacts to season, time, streak, taxes & virtues) */}
+            {/* Living Companion Dispatch (reacts to season, time, streak, taxes & daily nudges) */}
             <div className="flex items-start justify-between gap-2 rounded-lg bg-zinc-900/60 border border-amber-900/30 px-2.5 py-2">
-              <p className="text-[11px] text-zinc-300 italic leading-snug">
-                &ldquo;{companionLine}&rdquo;
-              </p>
+              <div className="min-w-0 space-y-1.5">
+                <p className="text-[11px] text-zinc-300 italic leading-snug">
+                  &ldquo;{activeNudge ? activeNudge.text : companionLine}&rdquo;
+                </p>
+                {activeNudge && (
+                  <Link
+                    href={activeNudge.href}
+                    className="inline-flex items-center gap-1 text-[10px] font-sans font-semibold text-amber-300 hover:text-amber-200 transition-colors"
+                  >
+                    <span>{activeNudge.ctaLabel}</span>
+                    <ArrowRight className="w-3 h-3" />
+                  </Link>
+                )}
+              </div>
               <button
                 type="button"
                 onClick={() => setSpeechOffset((n) => n + 1)}
