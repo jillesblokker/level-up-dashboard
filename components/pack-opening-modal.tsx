@@ -261,7 +261,7 @@ export function PackOpeningModal({ packData, ownedPackId, onClose, onClaimed }: 
       <div
         className={cn(
           "relative w-full mx-auto flex-1 flex flex-col items-center z-10 min-h-0 py-1",
-          viewMode === 'grid' && (!isWon || showBoardOnEndScreen) ? "max-w-6xl" : "max-w-4xl",
+          viewMode === 'grid' && (!isWon || showBoardOnEndScreen) ? "max-w-[1320px]" : "max-w-4xl",
           isWon && !showBoardOnEndScreen ? "justify-start sm:justify-center overflow-y-auto pb-6" : "justify-center overflow-hidden"
         )}
       >
@@ -409,21 +409,29 @@ export function PackOpeningModal({ packData, ownedPackId, onClose, onClaimed }: 
 
               const topRowCards = cards.slice(0, 5);
               const bottomRowCards = cards.slice(5);
+              // Bound card width simultaneously by 5-across viewport width AND 2-row viewport height so nothing ever clips
+              const desktopCardStyle: React.CSSProperties = {
+                width: 'min(220px, calc((100vw - 128px) / 5), calc((100dvh - 140px) / 3))',
+              };
 
               return (
                 <div className="flex flex-col items-center justify-center w-full h-full min-h-0 gap-3">
                   {/* Desktop 2-row layout: 5 cards top row, 4 cards bottom row centered */}
-                  <div className="hidden md:flex flex-col items-center justify-center gap-4 lg:gap-5 w-full flex-1 min-h-0 py-2">
-                    <div className="flex items-center justify-center gap-4 lg:gap-5 w-full flex-1 min-h-0">
-                      {topRowCards.map((card: any) =>
-                        renderGridCard(card, "h-full max-h-[390px] aspect-[2/3]")
-                      )}
+                  <div className="hidden md:flex flex-col items-center justify-center gap-3.5 lg:gap-4 w-full flex-1 min-h-0 py-1">
+                    <div className="flex items-center justify-center gap-3.5 lg:gap-4 w-full">
+                      {topRowCards.map((card: any) => (
+                        <div key={card.id} style={desktopCardStyle} className="aspect-[2/3] shrink-0">
+                          {renderGridCard(card, "h-full w-full")}
+                        </div>
+                      ))}
                     </div>
                     {bottomRowCards.length > 0 && (
-                      <div className="flex items-center justify-center gap-4 lg:gap-5 w-full flex-1 min-h-0">
-                        {bottomRowCards.map((card: any) =>
-                          renderGridCard(card, "h-full max-h-[390px] aspect-[2/3]")
-                        )}
+                      <div className="flex items-center justify-center gap-3.5 lg:gap-4 w-full">
+                        {bottomRowCards.map((card: any) => (
+                          <div key={card.id} style={desktopCardStyle} className="aspect-[2/3] shrink-0">
+                            {renderGridCard(card, "h-full w-full")}
+                          </div>
+                        ))}
                       </div>
                     )}
                   </div>
