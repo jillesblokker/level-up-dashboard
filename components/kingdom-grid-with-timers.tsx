@@ -15,6 +15,7 @@ import { useRouter } from "next/navigation"
 import { ScrollArea } from "@/components/ui/scroll-area"
 import { KINGDOM_TILES, getRandomItem, getRandomGold, isLucky as isLuckyTile, getRarityColor } from '@/lib/kingdom-tiles'
 import { countReadyTaxTiles, isTaxCollectableTile } from '@/lib/kingdom-grid-helpers'
+import { getKingdomTileSynergies } from '@/lib/kingdom-synergies'
 import { useToast, toast } from '@/components/ui/use-toast';
 import { ToastAction } from '@/components/ui/toast';
 import { notificationService } from '@/lib/notification-service';
@@ -693,45 +694,10 @@ export function KingdomGridWithTimers({
     return (n.type || n.id?.split('-')[0] || '').toLowerCase();
   };
 
-  // Helper to calculate exact adjacency bonus multiplier
-  const calculateAdjacencyBonus = (x: number, y: number, tileType: string): number => {
-    const neighbors = [
-      grid[y - 1]?.[x],
-      grid[y + 1]?.[x],
-      grid[y]?.[x - 1],
-      grid[y]?.[x + 1]
-    ].filter(Boolean);
-
-    let bonus = 0;
-    const baseTileType = (tileType.split('-')[0] || '').toLowerCase();
-
-    if (baseTileType === 'farm' && neighbors.some(n => getBaseType(n) === 'water')) {
-      bonus = 0.2;
-    } else if (baseTileType === 'lumber_mill' && neighbors.some(n => getBaseType(n) === 'forest')) {
-      bonus = 0.2;
-    } else if (baseTileType === 'market') {
-      const houseCount = neighbors.filter(n =>
-        ['house', 'mansion', 'cottage'].includes(getBaseType(n))
-      ).length;
-      bonus = 0.1 * houseCount;
-    } else if (['well', 'fountain', 'fisherman'].includes(baseTileType) && neighbors.some(n => getBaseType(n) === 'water')) {
-      bonus = 0.2; // +20% next to water
-    } else if (baseTileType === 'blacksmith' && neighbors.some(n => ['mountain', 'lava'].includes(getBaseType(n)))) {
-      bonus = 0.25;
-    } else if (baseTileType === 'sawmill' && neighbors.some(n => getBaseType(n) === 'forest')) {
-      bonus = 0.2;
-    } else if (['library', 'wizard'].includes(baseTileType) && neighbors.some(n => ['ice', 'mountain'].includes(getBaseType(n)))) {
-      bonus = 0.3;
-    } else if (['inn', 'bakery', 'grocery', 'foodcourt'].includes(baseTileType)) {
-      const residentCount = neighbors.filter(n =>
-        ['house', 'mansion', 'cottage', 'town', 'city'].includes(getBaseType(n))
-      ).length;
-      bonus = 0.1 * residentCount;
-    } else if (['vegetables', 'pumpkin_patch'].includes(baseTileType) && neighbors.some(n => ['water', 'grass'].includes(getBaseType(n)))) {
-      bonus = 0.15;
-    }
-
-    return 1 + bonus;
+  // Helper to calculate exact adjacency bonus multiplier using real Kingdom tile synergies
+  const calculateAdjacencyBonus = (x: number, y: number, _tileType: string): number => {
+    const synergy = getKingdomTileSynergies(grid, x, y);
+    return 1 + synergy.totalGoldBonusPercent / 100;
   };
   const [zenModalOpen, setZenModalOpen] = useState(false)
   const [showModal, setShowModal] = useState(false)
@@ -745,6 +711,7 @@ export function KingdomGridWithTimers({
     } | undefined
     isLucky: boolean
     message: string
+    synergyNote?: string | undefined
   } | null>(null)
 
   // State for lucky celebration
@@ -2397,6 +2364,11 @@ export function KingdomGridWithTimers({
       message += ` 🌿 Refreshed by today's Vitality & Wellness habit.`;
     }
 
+    const tileSynergyForModal = getKingdomTileSynergies(grid, x, y);
+    const synergyNote = tileSynergyForModal.activeSynergies.length > 0
+      ? `${tileSynergyForModal.activeSynergies.map(s => s.name).join(' + ')} (+${tileSynergyForModal.totalGoldBonusPercent}% gold)`
+      : undefined;
+
     // Show modal with rewards
     setModalData({
       tileName: kingdomTile.name,
@@ -2407,7 +2379,8 @@ export function KingdomGridWithTimers({
         type: kingdomTile.itemType
       } : undefined,
       isLucky: wasLucky,
-      message: message
+      message: message,
+      synergyNote,
     })
 
     // If lucky, show celebration first, then modal
@@ -3182,6 +3155,10 @@ export function KingdomGridWithTimers({
               kt.id === tile.type?.toLowerCase() || 
               kt.name?.toLowerCase() === tile.name?.toLowerCase()
             );
+            const tileSynergy = getKingdomTileSynergies(grid, x, y);
+            const synergyLabel = tileSynergy.activeSynergies.length > 0
+              ? tileSynergy.activeSynergies.map(s => `${s.name}: ${s.summary}`).join(' • ')
+              : tileSynergy.tip;
 
             return (
               <KingdomTileItem
@@ -3198,6 +3175,8 @@ export function KingdomGridWithTimers({
                 pendingHabits={pendingHabits}
                 hasChaosRift={chaosRiftTiles.has(tile.id)}
                 season={activeSeason}
+                synergyBonusPercent={tileSynergy.totalGoldBonusPercent}
+                adjacencySynergyLabel={synergyLabel}
                 onClick={handleTileClick}
                 onMove={handleMoveTile}
                 onDelete={handleDeleteTile}

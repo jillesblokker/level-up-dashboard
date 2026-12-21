@@ -22,6 +22,12 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog"
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription } from "@/components/ui/sheet"
 import { gainGold, spendGold } from '@/lib/gold-manager'
+import {
+    generateDailyWanderingEncounters,
+    getLocalDateKey,
+    type WanderingEncounter,
+    type EncounterChoice,
+} from '@/lib/realm-wandering-encounters'
 import { gainExperience } from '@/lib/experience-manager'
 import { useCreatureStore } from '@/stores/creatureStore'
 import { useCitizensStore } from '@/stores/citizensStore'
@@ -329,6 +335,94 @@ function RealmPageContent() {
             setShowSecretExpandModal(false);
         } finally {
             setIsPurchasingSecretExpand(false);
+        }
+    };
+
+    // Daily Wandering Encounters (strict local-midnight reset, persisted locally + cross-device)
+    const todayEncounterDate = getLocalDateKey();
+    const [claimedEncounterIds, setClaimedEncounterIds] = useState<string[]>([]);
+    const [activeWanderingEncounter, setActiveWanderingEncounter] = useState<WanderingEncounter | null>(null);
+    const [encounterOutcome, setEncounterOutcome] = useState<EncounterChoice | null>(null);
+
+    useEffect(() => {
+        if (!userId || typeof window === 'undefined') return;
+        let cancelled = false;
+        const storageKey = `realm_encounters_claimed_${userId}_${todayEncounterDate}`;
+        try {
+            const localRaw = localStorage.getItem(storageKey);
+            if (localRaw) {
+                const parsed = JSON.parse(localRaw);
+                if (Array.isArray(parsed)) setClaimedEncounterIds(parsed.map(String));
+            }
+        } catch {}
+
+        getUserPreference('realm_encounters_claimed')
+            .then((prefVal: any) => {
+                if (cancelled) return;
+                if (prefVal && prefVal.date === todayEncounterDate && Array.isArray(prefVal.ids)) {
+                    setClaimedEncounterIds((prev) => Array.from(new Set([...prev, ...prefVal.ids.map(String)])));
+                }
+            })
+            .catch(() => {});
+
+        return () => { cancelled = true; };
+    }, [userId, todayEncounterDate]);
+
+    const dailyEncounters = React.useMemo(() => {
+        if (!userId || !grid || grid.length === 0) return [];
+        return generateDailyWanderingEncounters(grid, userId, todayEncounterDate);
+    }, [grid, userId, todayEncounterDate]);
+
+    const unclaimedEncounters = React.useMemo(
+        () => dailyEncounters.filter((enc) => !claimedEncounterIds.includes(enc.id)),
+        [dailyEncounters, claimedEncounterIds]
+    );
+
+    // Trigger wandering encounter automatically when hero walks onto its tile
+    useEffect(() => {
+        if (!characterPosition || activeWanderingEncounter) return;
+        const match = unclaimedEncounters.find(
+            (enc) => enc.x === characterPosition.x && enc.y === characterPosition.y
+        );
+        if (match) {
+            setEncounterOutcome(null);
+            setActiveWanderingEncounter(match);
+        }
+    }, [characterPosition, unclaimedEncounters, activeWanderingEncounter]);
+
+    const handleResolveWanderingEncounter = async (choice: EncounterChoice) => {
+        if (!activeWanderingEncounter || encounterOutcome) return;
+        const encId = activeWanderingEncounter.id;
+
+        const nextClaimed = Array.from(new Set([...claimedEncounterIds, encId]));
+        setClaimedEncounterIds(nextClaimed);
+        setEncounterOutcome(choice);
+
+        if (userId && typeof window !== 'undefined') {
+            try {
+                localStorage.setItem(
+                    `realm_encounters_claimed_${userId}_${todayEncounterDate}`,
+                    JSON.stringify(nextClaimed)
+                );
+            } catch {}
+            setUserPreference('realm_encounters_claimed', {
+                date: todayEncounterDate,
+                ids: nextClaimed,
+            }).catch(() => {});
+        }
+
+        if (choice.gold > 0) gainGold(choice.gold, 'realm-encounter', { silent: true });
+        if (choice.xp > 0) gainExperience(choice.xp, 'realm-encounter');
+        if (choice.item && userId) {
+            await addToInventory(userId, {
+                id: choice.item.id,
+                name: choice.item.name,
+                image: choice.item.image,
+                type: choice.item.type,
+                category: choice.item.type,
+                rarity: choice.item.rarity,
+                quantity: choice.item.quantity,
+            } as any).catch(() => {});
         }
     };
 
@@ -2593,6 +2687,18 @@ function RealmPageContent() {
                                     </TooltipContent>
                                 </Tooltip>
 
+                                {!isVisiting && dailyEncounters.length > 0 && (
+                                    <div
+                                        title="Walk onto glowing markers on your Realm map to claim daily encounters"
+                                        className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-amber-950/50 border border-amber-600/35 text-xs font-serif text-amber-200"
+                                    >
+                                        <Compass className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+                                        <span>
+                                            Encounters {dailyEncounters.length - unclaimedEncounters.length}/{dailyEncounters.length}
+                                        </span>
+                                    </div>
+                                )}
+
                                 {selectedTile && (
                                     <div className="hidden sm:flex items-center gap-3 bg-zinc-900 border border-amber-500/30 rounded-lg px-3 py-1 mr-1 shadow-inner shadow-black/50 animate-in fade-in zoom-in-95 duration-200">
                                         <div className="flex flex-col items-start min-w-[60px]">
@@ -2756,6 +2862,12 @@ function RealmPageContent() {
                         penguinCaught={penguinCaught}
                         monsters={monsters}
                         onMonsterClick={handleMonsterClick}
+                        wanderingEncounters={isVisiting ? [] : unclaimedEncounters}
+                        onWanderingEncounterClick={(enc) => {
+                            setCharacterPosition(enc.x, enc.y);
+                            setEncounterOutcome(null);
+                            setActiveWanderingEncounter(enc);
+                        }}
                         onTileMove={handleMoveTile}
                         onTileRotate={handleRotateTile}
                         onTileDelete={handleDestroyTile}
@@ -3936,6 +4048,90 @@ function RealmPageContent() {
           title="Realm Tax Receipt "
                     description="Taxes and resources harvested from cities, towns, abbeys, and settlements across your sandbox realm."
                 />
+
+                {/* Daily Wandering Encounter Modal */}
+                <Dialog
+                    open={Boolean(activeWanderingEncounter)}
+                    onOpenChange={(open) => {
+                        if (!open) {
+                            setActiveWanderingEncounter(null);
+                            setEncounterOutcome(null);
+                        }
+                    }}
+                >
+                    <DialogContent className="bg-zinc-950 border border-amber-600/40 text-amber-50 max-w-sm">
+                        {activeWanderingEncounter && (
+                            <>
+                                <div className="flex flex-col items-center text-center gap-3 pt-1">
+                                    <div className="relative w-24 h-24 rounded-2xl bg-amber-950/30 border border-amber-500/30 p-2 flex items-center justify-center">
+                                        <Image
+                                            src={activeWanderingEncounter.image}
+                                            alt={activeWanderingEncounter.title}
+                                            fill
+                                            unoptimized
+                                            sizes="96px"
+                                            className="object-contain p-2"
+                                        />
+                                    </div>
+                                    <DialogHeader className="text-center items-center">
+                                        <span className="text-[11px] font-mono text-amber-400/85">
+                                            {activeWanderingEncounter.subtitle}
+                                        </span>
+                                        <DialogTitle className="font-serif text-xl text-amber-200">
+                                            {activeWanderingEncounter.title}
+                                        </DialogTitle>
+                                        <DialogDescription className="text-zinc-300 text-sm leading-relaxed">
+                                            {encounterOutcome ? encounterOutcome.outcomeText : activeWanderingEncounter.description}
+                                        </DialogDescription>
+                                    </DialogHeader>
+                                </div>
+
+                                {!encounterOutcome ? (
+                                    <div className="flex flex-col gap-2 pt-2">
+                                        {activeWanderingEncounter.choices.map((choice) => (
+                                            <Button
+                                                key={choice.id}
+                                                variant="outline"
+                                                onClick={() => handleResolveWanderingEncounter(choice)}
+                                                className="w-full h-auto py-3 px-4 border-amber-700/40 bg-zinc-900/80 hover:bg-amber-950/50 hover:border-amber-500/60 text-amber-100 font-serif text-sm justify-between text-left"
+                                            >
+                                                <span>{choice.label}</span>
+                                                <span className="text-[11px] font-mono text-amber-300 shrink-0 ml-2">
+                                                    +{choice.gold}g
+                                                </span>
+                                            </Button>
+                                        ))}
+                                    </div>
+                                ) : (
+                                    <div className="space-y-3 pt-2">
+                                        <div className="rounded-xl bg-amber-950/30 border border-amber-500/30 p-3 flex flex-wrap items-center justify-center gap-2 text-xs font-mono">
+                                            <span className="text-amber-300 font-bold">+{encounterOutcome.gold} gold</span>
+                                            <span className="text-zinc-500">•</span>
+                                            <span className="text-emerald-300 font-bold">+{encounterOutcome.xp} XP</span>
+                                            {encounterOutcome.item && (
+                                                <>
+                                                    <span className="text-zinc-500">•</span>
+                                                    <span className="text-amber-100 font-bold">
+                                                        {encounterOutcome.item.quantity}x {encounterOutcome.item.name}
+                                                    </span>
+                                                </>
+                                            )}
+                                        </div>
+                                        <Button
+                                            onClick={() => {
+                                                setActiveWanderingEncounter(null);
+                                                setEncounterOutcome(null);
+                                            }}
+                                            className="w-full btn-rpg-emerald font-serif font-bold"
+                                        >
+                                            Continue exploring
+                                        </Button>
+                                    </div>
+                                )}
+                            </>
+                        )}
+                    </DialogContent>
+                </Dialog>
 
                 {/* Hidden Long-Press 3-Row Expansion Confirmation */}
                 <Dialog open={showSecretExpandModal} onOpenChange={setShowSecretExpandModal}>

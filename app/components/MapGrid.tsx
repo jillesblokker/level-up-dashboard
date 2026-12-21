@@ -5,6 +5,7 @@ import { Tile } from "@/types/tiles";
 import { RotateCw, Trash2, ArrowRightLeft, LocateFixed } from "lucide-react";
 import { CreatureLayer } from '@/components/creature-layer';
 import { MonsterSpawn } from "@/types/monsters";
+import type { WanderingEncounter } from "@/lib/realm-wandering-encounters";
 import { AnimatedCharacterSprite } from "./AnimatedCharacterSprite";
 
 interface MapGridProps {
@@ -30,6 +31,8 @@ interface MapGridProps {
   penguinCaught?: boolean;
   monsters?: MonsterSpawn[];
   onMonsterClick?: (monster: MonsterSpawn) => void;
+  wanderingEncounters?: WanderingEncounter[];
+  onWanderingEncounterClick?: (encounter: WanderingEncounter) => void;
   onCenterHero?: () => void;
 }
 
@@ -284,6 +287,8 @@ export function MapGrid({
   penguinCaught = false,
   monsters = [],
   onMonsterClick,
+  wanderingEncounters = [],
+  onWanderingEncounterClick,
   onTileMove,
   onTileRotate,
   onTileDelete,
@@ -605,6 +610,41 @@ export function MapGrid({
             />
           </div>
         )}
+
+        {/* Daily Wandering Encounter Markers */}
+        {wanderingEncounters && wanderingEncounters.map(encounter => (
+          <div
+            key={encounter.id}
+            className="absolute z-25 cursor-pointer hover:scale-110 transition-transform"
+            style={{
+              left: `${encounter.x * tileSize}px`,
+              top: `${encounter.y * tileSize}px`,
+              width: `${tileSize}px`,
+              height: `${tileSize}px`,
+            }}
+            onClick={(e) => {
+              e.stopPropagation();
+              onWanderingEncounterClick?.(encounter);
+            }}
+            role="button"
+            title={encounter.title}
+            aria-label={encounter.title}
+          >
+            <div className="relative w-full h-full flex items-center justify-center p-1.5">
+              <div className="absolute inset-2 rounded-full bg-amber-400/20 blur-md pointer-events-none" />
+              <div className="relative w-full h-full">
+                <Image
+                  src={encounter.image}
+                  alt={encounter.title}
+                  fill
+                  unoptimized
+                  sizes={`${tileSize}px`}
+                  className="object-contain drop-shadow-[0_4px_8px_rgba(0,0,0,0.85)]"
+                />
+              </div>
+            </div>
+          </div>
+        ))}
 
         {/* Monster Overlays */}
         {monsters && monsters.map(monster => (

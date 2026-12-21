@@ -16,6 +16,7 @@ interface KingdomTileReward {
   } | undefined
   isLucky: boolean
   message: string
+  synergyNote?: string | undefined
 }
 
 interface KingdomTileModalProps {
@@ -113,6 +114,14 @@ export function KingdomTileModal({ isOpen, onClose, reward }: KingdomTileModalPr
                   }}
                 />
               </div>
+            </div>
+          )}
+
+          {/* Synergy Bonus Pill */}
+          {reward.synergyNote && (
+            <div className="rounded-lg p-2 bg-amber-950/35 border border-amber-500/35 text-center flex items-center justify-center gap-1.5 text-xs text-amber-200">
+              <Sparkles className="h-3.5 w-3.5 text-amber-400 shrink-0" />
+              <span>{reward.synergyNote}</span>
             </div>
           )}
 

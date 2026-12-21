@@ -22,6 +22,8 @@ interface KingdomTileItemProps {
   pendingHabits: string[]
   hasChaosRift?: boolean
   season?: KingdomSeason
+  synergyBonusPercent?: number | undefined
+  adjacencySynergyLabel?: string | undefined
   onClick: (x: number, y: number, tile: Tile) => void
   onMove: (x: number, y: number, tile: Tile) => void
   onDelete: (x: number, y: number, tile: Tile) => void
@@ -110,6 +112,8 @@ export const KingdomTileItem = React.memo(({
   pendingHabits,
   hasChaosRift = false,
   season: seasonProp,
+  synergyBonusPercent = 0,
+  adjacencySynergyLabel,
   onClick,
   onMove,
   onDelete,
@@ -496,6 +500,17 @@ export const KingdomTileItem = React.memo(({
         }
         return null;
       })()}
+
+      {/* Quiet adjacency synergy corner badge */}
+      {isKingdomTile && synergyBonusPercent > 0 && (
+        <div
+          title={adjacencySynergyLabel || `Adjacency synergy: +${synergyBonusPercent}% gold`}
+          className="absolute top-1 right-1 z-30 px-1.5 py-0.5 rounded-md bg-amber-950/90 border border-amber-400/50 text-[8px] sm:text-[9px] font-mono font-bold text-amber-200 shadow-sm pointer-events-none flex items-center gap-0.5"
+        >
+          <Sparkles className="w-2.5 h-2.5 text-amber-400 shrink-0" />
+          <span>+{synergyBonusPercent}%</span>
+        </div>
+      )}
 
       {/* Timer overlay */}
       {isKingdomTile && (
