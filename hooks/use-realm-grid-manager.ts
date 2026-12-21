@@ -238,17 +238,18 @@ export function useRealmGridManager(userId: string | undefined, isMounted: boole
         return () => clearTimeout(saveTimeout);
     }, [grid, autoSave, isLoading, userId, gridInitialized, saveGridData]);
 
-    const expandMap = useCallback(async () => {
-        const newSize = INITIAL_ROWS + (expansions + 1) * EXPANSION_INCREMENT;
-        let diffTiles: Tile[] = [];
+    const expandMapByRows = useCallback(async (rowsToAdd: number) => {
+        const diffTiles: Tile[] = [];
+        let finalRowCount = INITIAL_ROWS;
 
         setGrid(prevGrid => {
+            const newSize = Math.max(prevGrid.length, INITIAL_ROWS) + rowsToAdd;
+            finalRowCount = newSize;
             const newGrid = Array.from({ length: newSize }, (_, y) =>
                 Array.from({ length: GRID_COLS }, (_, x) => {
                     const existingTile = prevGrid[y]?.[x];
                     if (existingTile) return existingTile;
 
-                    // New Tile
                     let randomType: TileType = 'empty';
                     const roll = Math.random();
                     if (roll < 0.01) {
@@ -279,11 +280,12 @@ export function useRealmGridManager(userId: string | undefined, isMounted: boole
             return newGrid;
         });
 
-        const newExpansions = expansions + 1;
-        setExpansions(newExpansions);
-        localStorage.setItem('realm-expansions', newExpansions.toString());
+        const inferredNextExpansions = Math.max(expansions + 1, Math.ceil((finalRowCount - INITIAL_ROWS) / EXPANSION_INCREMENT));
+        setExpansions(inferredNextExpansions);
+        try {
+            localStorage.setItem('realm-expansions', inferredNextExpansions.toString());
+        } catch {}
 
-        // Save expansion to Server (Batch Insert)
         if (userId && diffTiles.length > 0) {
             setSaveStatus('saving');
             try {
@@ -316,10 +318,14 @@ export function useRealmGridManager(userId: string | undefined, isMounted: boole
         }
 
         toast({
-            title: "Realm Expanded!",
-            description: `Your realm is now larger. You can now place tiles up to ${newSize} rows deep!`,
+            title: "Realm expanded",
+            description: `Added ${rowsToAdd} new rows. Your realm now reaches ${finalRowCount} rows deep.`,
         });
-    }, [expansions, userId, toast, getToken]);
+    }, [expansions, userId, toast]);
+
+    const expandMap = useCallback(async () => {
+        await expandMapByRows(EXPANSION_INCREMENT);
+    }, [expandMapByRows]);
 
     const updateCharacterPosition = useCallback((x: number, y: number) => {
         setCharacterPosition({ x, y });
@@ -337,7 +343,7 @@ export function useRealmGridManager(userId: string | undefined, isMounted: boole
         isLoading,
         saveStatus,
         characterPosition, setCharacterPosition: updateCharacterPosition,
-        expansions, expandMap,
+        expansions, expandMap, expandMapByRows,
         autoSave, setAutoSave,
         gridInitialized,
         userPlacedTilesRef,

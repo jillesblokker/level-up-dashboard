@@ -21,7 +21,7 @@ import { useRouter, useSearchParams } from 'next/navigation'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog"
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription } from "@/components/ui/sheet"
-import { gainGold } from '@/lib/gold-manager'
+import { gainGold, spendGold } from '@/lib/gold-manager'
 import { gainExperience } from '@/lib/experience-manager'
 import { useCreatureStore } from '@/stores/creatureStore'
 import { useCitizensStore } from '@/stores/citizensStore'
@@ -197,7 +197,7 @@ function RealmPageContent() {
         isLoading,
         saveStatus,
         characterPosition, setCharacterPosition,
-        expansions, expandMap,
+        expansions, expandMap, expandMapByRows,
         autoSave, setAutoSave,
         gridInitialized,
         userPlacedTilesRef,
@@ -269,6 +269,68 @@ function RealmPageContent() {
             window.removeEventListener('open-animal-interaction', handleOpenAnimalInteraction);
         };
     }, []);
+
+    // Hidden long-press 3-row expansion (500,000 gold, no guiding text)
+    const SECRET_EXPANSION_COST = 500_000;
+    const SECRET_EXPANSION_ROWS = 3;
+    const [showSecretExpandModal, setShowSecretExpandModal] = useState(false);
+    const [isPurchasingSecretExpand, setIsPurchasingSecretExpand] = useState(false);
+    const expandHoldTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+    const suppressExpandClickRef = useRef(false);
+
+    const cancelExpandHold = () => {
+        if (expandHoldTimerRef.current) {
+            clearTimeout(expandHoldTimerRef.current);
+            expandHoldTimerRef.current = null;
+        }
+    };
+
+    const handleExpandPointerDown = () => {
+        cancelExpandHold();
+        expandHoldTimerRef.current = setTimeout(() => {
+            suppressExpandClickRef.current = true;
+            setShowSecretExpandModal(true);
+        }, 650);
+    };
+
+    const handleExpandClick = () => {
+        if (suppressExpandClickRef.current) {
+            suppressExpandClickRef.current = false;
+            return;
+        }
+        if (canExpand) {
+            expandMap();
+        }
+    };
+
+    const handleConfirmSecretExpand = async () => {
+        if (isPurchasingSecretExpand) return;
+        const freshStats = getCharacterStats();
+        if ((freshStats?.gold || 0) < SECRET_EXPANSION_COST) {
+            toast({
+                title: "Not enough gold",
+                description: `You need ${SECRET_EXPANSION_COST.toLocaleString()} gold to chart 3 extra rows.`,
+                variant: "destructive",
+            });
+            return;
+        }
+        setIsPurchasingSecretExpand(true);
+        try {
+            const paid = await spendGold(SECRET_EXPANSION_COST, 'realm-secret-expansion');
+            if (!paid) {
+                toast({
+                    title: "Expansion failed",
+                    description: "Could not complete the gold payment. Please try again.",
+                    variant: "destructive",
+                });
+                return;
+            }
+            await expandMapByRows(SECRET_EXPANSION_ROWS);
+            setShowSecretExpandModal(false);
+        } finally {
+            setIsPurchasingSecretExpand(false);
+        }
+    };
 
     // Realm Tax Collection State (1-hour cooldown, persisted locally + cross-device)
     const REALM_TAX_COOLDOWN_MS = 60 * 60 * 1000;
@@ -2497,11 +2559,18 @@ function RealmPageContent() {
                                 )}
                                 <Tooltip>
                                     <TooltipTrigger asChild>
-                                        <div className="flex items-center">
+                                        <div
+                                            className="flex items-center select-none"
+                                            onPointerDown={handleExpandPointerDown}
+                                            onPointerUp={cancelExpandHold}
+                                            onPointerLeave={cancelExpandHold}
+                                            onPointerCancel={cancelExpandHold}
+                                            onContextMenu={(e) => e.preventDefault()}
+                                        >
                                             <Button
                                                 variant="outline"
                                                 size="sm"
-                                                onClick={expandMap}
+                                                onClick={handleExpandClick}
                                                 disabled={!canExpand}
                                                 aria-label="Expand Map"
                                                 className={cn(
@@ -3867,6 +3936,36 @@ function RealmPageContent() {
           title="Realm Tax Receipt "
                     description="Taxes and resources harvested from cities, towns, abbeys, and settlements across your sandbox realm."
                 />
+
+                {/* Hidden Long-Press 3-Row Expansion Confirmation */}
+                <Dialog open={showSecretExpandModal} onOpenChange={setShowSecretExpandModal}>
+                    <DialogContent className="bg-zinc-950 border border-amber-600/40 text-amber-50 max-w-sm">
+                        <DialogHeader>
+                            <DialogTitle className="font-serif text-amber-200">
+                                Charter 3 extra rows
+                            </DialogTitle>
+                            <DialogDescription className="text-zinc-400 text-sm">
+                                Push the southern frontier 3 rows deeper right away for 500,000 gold.
+                            </DialogDescription>
+                        </DialogHeader>
+                        <DialogFooter className="flex flex-col sm:flex-row gap-2 pt-2">
+                            <Button
+                                variant="outline"
+                                onClick={() => setShowSecretExpandModal(false)}
+                                className="w-full sm:w-auto border-amber-800/40 text-amber-200 hover:bg-amber-950/40"
+                            >
+                                Cancel
+                            </Button>
+                            <Button
+                                onClick={handleConfirmSecretExpand}
+                                disabled={isPurchasingSecretExpand}
+                                className="w-full sm:w-auto bg-amber-600 hover:bg-amber-500 text-zinc-950 font-serif font-bold"
+                            >
+                                {isPurchasingSecretExpand ? "Expanding..." : "Pay 500,000 gold"}
+                            </Button>
+                        </DialogFooter>
+                    </DialogContent>
+                </Dialog>
 
                 {/* Mobile Precision Nudge D-Pad for Sandbox Tile Placement */}
                 {selectedTile && mobileNudgeCoord && (
