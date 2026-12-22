@@ -1,5 +1,7 @@
 // Achievement message mappings (dry British tone, sentence case, zero raw emojis)
 
+import { TITAN_ACHIEVEMENTS } from './titan-achievements';
+
 export interface AchievementMessage {
   title: string;
   description: string;
@@ -118,7 +120,17 @@ export const achievementMessages: Record<string, AchievementMessage> = {
 };
 
 export function getAchievementMessage(achievementId: string): AchievementMessage | null {
-  return achievementMessages[achievementId] || null;
+  if (achievementMessages[achievementId]) {
+    return achievementMessages[achievementId];
+  }
+  const titan = TITAN_ACHIEVEMENTS.find((t) => t.id === achievementId);
+  if (titan) {
+    return {
+      title: `${titan.displayTitle} vanquished`,
+      description: `You and your fellowship brought down the ${titan.monthName} raid titan ${titan.displayTitle}, earning ${titan.goldReward} gold and ${titan.xpReward} XP.`
+    };
+  }
+  return null;
 }
 
 export function getAchievementIdFromSource(source: string): string | null {

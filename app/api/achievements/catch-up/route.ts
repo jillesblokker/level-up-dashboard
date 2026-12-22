@@ -1,4 +1,5 @@
 import { logger } from "@/lib/logger";
+import { getTitanAchievementByMonth } from '@/lib/titan-achievements';
 import { NextResponse } from 'next/server';
 import { auth } from '@clerk/nextjs/server';
 import { supabaseServer } from '@/lib/supabase/server-client';
@@ -262,6 +263,35 @@ export async function POST(request: Request) {
                 if (monsterType && monsterAchievements[monsterType]) {
                     const ach = monsterAchievements[monsterType];
                     await unlockAchievement(ach.id, null, ach.name, ach.desc, 100, 100);
+                }
+            }
+        }
+
+        // Retroactively unlock defeated Monthly Raid Titans (211-222)
+        const { data: titanRaidPrefs } = await supabaseServer
+            .from('user_preferences')
+            .select('preference_key, preference_value')
+            .eq('user_id', userId)
+            .like('preference_key', 'titan_raid_%');
+
+        if (titanRaidPrefs && titanRaidPrefs.length > 0) {
+            for (const pref of titanRaidPrefs) {
+                const val = pref.preference_value as any;
+                const defeated = Boolean(val?.claimed) || (Number(val?.damageDealt) || 0) >= 1000;
+                if (!defeated) continue;
+                const match = String(pref.preference_key || '').match(/titan_raid_\d+-(\d+)/);
+                if (!match) continue;
+                const monthNumber = parseInt(match[1]!, 10);
+                if (monthNumber >= 1 && monthNumber <= 12) {
+                    const titanAch = getTitanAchievementByMonth(monthNumber - 1);
+                    await unlockAchievement(
+                        titanAch.id,
+                        null,
+                        titanAch.displayTitle,
+                        titanAch.description,
+                        titanAch.xpReward,
+                        titanAch.goldReward
+                    );
                 }
             }
         }

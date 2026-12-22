@@ -3,6 +3,35 @@ import { auth } from '@clerk/nextjs/server';
 import { supabaseServer } from '@/lib/supabase/server-client';
 import { apiLogger } from '@/lib/logger';
 import { getCurrentMonthlyTitan } from '@/lib/titan-bosses';
+import { getTitanAchievementByMonth } from '@/lib/titan-achievements';
+
+async function ensureTitanAchievementUnlocked(userId: string, monthIndex: number): Promise<void> {
+  try {
+    const titanAch = getTitanAchievementByMonth(monthIndex);
+    const { data: existing } = await supabaseServer
+      .from('achievements')
+      .select('id')
+      .eq('user_id', userId)
+      .eq('achievement_id', titanAch.id)
+      .maybeSingle();
+
+    if (existing) return;
+
+    const nowIso = new Date().toISOString();
+    await supabaseServer.from('achievements').insert([
+      {
+        user_id: userId,
+        achievement_id: titanAch.id,
+        achievement_name: titanAch.displayTitle,
+        unlocked_at: nowIso,
+        created_at: nowIso,
+        updated_at: nowIso,
+      },
+    ]);
+  } catch (err) {
+    apiLogger.warn('Failed to auto-unlock Titan achievement:', err);
+  }
+}
 
 export async function GET(request: NextRequest) {
   try {
@@ -65,6 +94,10 @@ export async function GET(request: NextRequest) {
 
     const remainingHp = Math.max(0, currentTitan.totalHp - totalDamageDealt);
     const isDefeated = totalDamageDealt >= currentTitan.totalHp;
+
+    if (isDefeated) {
+      await ensureTitanAchievementUnlocked(userId, currentTitan.monthIndex);
+    }
 
     // Update persistent preference if data changed or was corrupted by all-time counts
     if (totalDamageDealt !== raidData.damageDealt || monthlyQuests !== raidData.questsCompleted) {
@@ -164,6 +197,10 @@ export async function POST(request: NextRequest) {
           updated_at: new Date().toISOString()
         }, { onConflict: 'user_id,preference_key' });
 
+      if (newDmg >= currentTitan.totalHp) {
+        await ensureTitanAchievementUnlocked(userId, currentTitan.monthIndex);
+      }
+
       return NextResponse.json({
         success: true,
         damageDealt: dmg,
@@ -223,6 +260,10 @@ export async function POST(request: NextRequest) {
           updated_at: new Date().toISOString()
         }, { onConflict: 'user_id,preference_key' });
 
+      if (newDmg >= currentTitan.totalHp) {
+        await ensureTitanAchievementUnlocked(userId, currentTitan.monthIndex);
+      }
+
       return NextResponse.json({
         success: true,
         damageDealt: finalDmg,
@@ -233,6 +274,9 @@ export async function POST(request: NextRequest) {
     } else if (action === 'claim' || action === 'claim_tier') {
       const targetTier = tier || 'mythic';
       const hpPct = Math.round((raidData.damageDealt / currentTitan.totalHp) * 100);
+      if (raidData.damageDealt >= currentTitan.totalHp) {
+        await ensureTitanAchievementUnlocked(userId, currentTitan.monthIndex);
+      }
 
       // Define tier thresholds & rewards
       const tierConfig: Record<string, { threshold: number; gold: number; gems: number; name: string }> = {

@@ -14,6 +14,7 @@ import { PageGuide } from '@/components/page-guide'
 import { Trophy, Users, Sword, Crosshair, Coins, Star, Shield, Zap, Sparkles, CheckCircle2, ArrowRight, X } from 'lucide-react'
 import { CollectorCard } from '@/components/achievements/CollectorCard'
 import { getCreatureDiscoveryHint } from '@/lib/creature-discovery-hints'
+import { TITAN_ACHIEVEMENTS, getTitanAchievementById } from '@/lib/titan-achievements'
 import { useUser, SignedIn, SignedOut, SignIn, useAuth } from '@clerk/nextjs'
 import { TEXT_CONTENT } from '@/lib/text-content'
 import { CARD_TYPES, getMythicName } from '@/lib/pack-generator'
@@ -367,7 +368,23 @@ export default function Page() {
             }
           ];
           const existingAfterAlliance = new Set(data.map(a => a.id));
-          data = [...data, ...dungeonMonsterAchievements.filter(a => !existingAfterAlliance.has(a.id))];
+          const titanAchievementDefs: AchievementDefinition[] = TITAN_ACHIEVEMENTS.map((t) => ({
+            id: t.id,
+            name: t.displayTitle,
+            description: t.description,
+            category: 'combat',
+            difficulty: 'legendary',
+            xp_reward: t.xpReward,
+            gold_reward: t.goldReward,
+            image_url: t.imageUrl,
+            is_hidden: false,
+            unlock_condition: t.unlockCondition,
+          }));
+          data = [
+            ...data,
+            ...dungeonMonsterAchievements.filter(a => !existingAfterAlliance.has(a.id)),
+            ...titanAchievementDefs.filter(a => !existingAfterAlliance.has(a.id)),
+          ];
 
           // Deduplicate all achievements by ID just in case
           const uniqueData = Array.from(new Map(data.map(item => [item.id, item])).values());
@@ -1057,7 +1074,7 @@ export default function Page() {
   const unlockedAllianceCount = allianceAchievementsList.filter(a => isUnlocked(a.id)).length;
   const allianceProgress = totalAlliance > 0 ? (unlockedAllianceCount / totalAlliance) * 100 : 0;
 
-  const combatAchievements = achievementDefinitions.filter(a => { const id = parseInt(a.id); return id >= 201 && id <= 210; });
+  const combatAchievements = achievementDefinitions.filter(a => { const id = parseInt(a.id); return id >= 201 && id <= 222; });
   const totalCombat = combatAchievements.length;
   const unlockedCombatCount = combatAchievements.filter(a => isUnlocked(a.id)).length;
   const combatProgress = totalCombat > 0 ? (unlockedCombatCount / totalCombat) * 100 : 0;
@@ -1502,7 +1519,7 @@ export default function Page() {
                 {achievementDefinitions
                   .filter(achievement => {
                     const achievementId = parseInt(achievement.id);
-                    return achievementId >= 201 && achievementId <= 210;
+                    return achievementId >= 201 && achievementId <= 222;
                   })
                   .map((achievement, idx) => {
                     if (!achievement) return null;
@@ -1522,7 +1539,8 @@ export default function Page() {
                       '210': 'Frost drake'
                     };
 
-                    const monsterName = monsterNames[achievement.id] || achievement.name;
+                    const titanMeta = getTitanAchievementById(achievement.id);
+                    const monsterName = titanMeta?.displayTitle || monsterNames[achievement.id] || achievement.name;
                     const cardImg = achievement.image_url ? achievement.image_url.replace(/\.png$/i, '.webp') : '/images/placeholders/undiscovered.webp';
 
                     return (
@@ -1533,10 +1551,10 @@ export default function Page() {
                         imageSrc={cardImg}
                         unlocked={unlocked}
                         isFlipped={isFlipped}
-                        accent="red"
+                        accent={titanMeta ? 'amber' : 'red'}
                         priority={idx < 4}
-                        conditionLabel="Victory condition"
-                        conditionText={achievement.unlock_condition}
+                        conditionLabel={titanMeta ? 'Raid victory' : 'Victory condition'}
+                        conditionText={titanMeta ? titanMeta.seasonalHint : achievement.unlock_condition}
                         description={achievement.description}
                         xpReward={achievement.xp_reward}
                         goldReward={achievement.gold_reward}
