@@ -26,7 +26,7 @@ export const TITAN_SIEGE_WEAPONS: TitanSiegeWeapon[] = [
     category: 'Might',
     emoji: '🗡️',
     threshold: 100,
-    perk: '+20% Might & Fire Siege damage in Titan Raids',
+    perk: 'Hurls stone and embers at the Wyrm',
     image: '/images/kingdom-tiles/siege_catapult.webp',
     attackPower: 20
   },
@@ -36,7 +36,7 @@ export const TITAN_SIEGE_WEAPONS: TitanSiegeWeapon[] = [
     category: 'Knowledge',
     emoji: '🧠',
     threshold: 100,
-    perk: '+20% Precision Siege damage in Titan Raids',
+    perk: 'Fires sharp bolts across the breach',
     image: '/images/kingdom-tiles/siege_scorpion.webp',
     attackPower: 20
   },
@@ -46,7 +46,7 @@ export const TITAN_SIEGE_WEAPONS: TitanSiegeWeapon[] = [
     category: 'Honor',
     emoji: '🛡️',
     threshold: 100,
-    perk: '+20% Armor Break & Defense penetration on Titan Wyrm',
+    perk: 'Shakes the Titan Wyrm guard',
     image: '/images/kingdom-tiles/siege_battering_ram.webp',
     attackPower: 20
   },
@@ -56,7 +56,7 @@ export const TITAN_SIEGE_WEAPONS: TitanSiegeWeapon[] = [
     category: 'Castle',
     emoji: '🏰',
     threshold: 100,
-    perk: '+20% Fortification Breach & Shield penetration in Titan Raids',
+    perk: 'Carries the vanguard to the wall',
     image: '/images/kingdom-tiles/siege_tower.webp',
     attackPower: 20
   },
@@ -66,7 +66,7 @@ export const TITAN_SIEGE_WEAPONS: TitanSiegeWeapon[] = [
     category: 'Craft',
     emoji: '🔧',
     threshold: 100,
-    perk: '+20% Craft & Burning Siege Bolt damage in Titan Raids',
+    perk: 'Launches burning bolts into the smoke',
     image: '/images/kingdom-tiles/siege_flame_ballista.webp',
     attackPower: 20
   },
@@ -76,7 +76,7 @@ export const TITAN_SIEGE_WEAPONS: TitanSiegeWeapon[] = [
     category: 'Vitality',
     emoji: '❤️',
     threshold: 100,
-    perk: '+25% Heavy Siege Splash damage in Titan Raids',
+    perk: 'Drops heavy boulders from afar',
     image: '/images/kingdom-tiles/siege_trebuchet.webp',
     attackPower: 25
   },
@@ -86,7 +86,7 @@ export const TITAN_SIEGE_WEAPONS: TitanSiegeWeapon[] = [
     category: 'Wellness',
     emoji: '🌿',
     threshold: 100,
-    perk: '+20% Wellness Healing & Squad Regeneration in Titan Raids',
+    perk: 'Answers every habit with thunder',
     image: '/images/kingdom-tiles/siege_spring_cannon.webp',
     attackPower: 20
   },
@@ -96,7 +96,7 @@ export const TITAN_SIEGE_WEAPONS: TitanSiegeWeapon[] = [
     category: 'Exploration',
     emoji: '🧭',
     threshold: 100,
-    perk: '+20% Long-Range Ether Bombardment damage in Titan Raids',
+    perk: 'Arcs glowing ether over the frontier',
     image: '/images/kingdom-tiles/siege_ether_mortar.webp',
     attackPower: 20
   },
@@ -106,7 +106,7 @@ export const TITAN_SIEGE_WEAPONS: TitanSiegeWeapon[] = [
     category: 'Conquest',
     emoji: '⚔️',
     threshold: 100,
-    perk: '+25% Conquest Mythic Fire Blast damage in Titan Raids',
+    perk: 'Sears scales with molten bolts',
     image: '/images/kingdom-tiles/siege_dragon_mortar.webp',
     attackPower: 25
   },
@@ -116,7 +116,7 @@ export const TITAN_SIEGE_WEAPONS: TitanSiegeWeapon[] = [
     category: 'Spirit',
     emoji: '✨',
     threshold: 100,
-    perk: '+25% Holy Energy Surge & Critical Multiplier in Titan Raids',
+    perk: 'Casts starfire across the arena',
     image: '/images/kingdom-tiles/siege_astral_projector.webp',
     attackPower: 25
   }
@@ -166,9 +166,6 @@ export function TitanSiegeArsenal({ onOpenWorkshop, className = "" }: TitanSiege
   }, [])
 
   const unlockedCount = TITAN_SIEGE_WEAPONS.filter(w => unlockedEngineIds.includes(w.id)).length
-  const totalPowerBoost = TITAN_SIEGE_WEAPONS
-    .filter(w => unlockedEngineIds.includes(w.id))
-    .reduce((sum, w) => sum + w.attackPower, 0)
 
   const handleSlotClick = (weapon: TitanSiegeWeapon) => {
     // Open mobile detail modal on touch viewports or click
@@ -193,8 +190,8 @@ export function TitanSiegeArsenal({ onOpenWorkshop, className = "" }: TitanSiege
           </div>
         </div>
         <div className="inline-flex items-center gap-1.5 bg-amber-950/80 border border-amber-500/40 text-amber-300 px-3 py-1 rounded-full text-xs font-mono font-bold">
-          <Flame className="w-3.5 h-3.5 text-amber-400 animate-pulse" />
-          <span>Total siege power: +{totalPowerBoost}%</span>
+          <Flame className="w-3.5 h-3.5 text-amber-400" />
+          <span>{unlockedCount}/10 ready</span>
         </div>
       </div>
 
@@ -236,8 +233,8 @@ export function TitanSiegeArsenal({ onOpenWorkshop, className = "" }: TitanSiege
                         <div className="absolute top-1 right-1 z-20 bg-emerald-500 text-zinc-950 rounded-full p-0.5 shadow-md">
                           <CheckCircle2 className="w-3 h-3" />
                         </div>
-                        <span className="relative z-10 text-[10px] font-mono font-bold text-amber-300 bg-black/70 border border-amber-500/40 px-1.5 py-0.5 rounded-full mt-1">
-                          +{weapon.attackPower}% ATK
+                        <span className="relative z-10 text-[9px] font-serif font-semibold text-amber-100 bg-black/70 border border-amber-500/35 px-1.5 py-0.5 rounded-full mt-1 truncate max-w-full">
+                          {weapon.name}
                         </span>
                       </>
                     ) : (
@@ -321,8 +318,8 @@ export function TitanSiegeArsenal({ onOpenWorkshop, className = "" }: TitanSiege
                   <div className="absolute top-1 right-1 z-20 bg-emerald-500 text-zinc-950 rounded-full p-0.5">
                     <CheckCircle2 className="w-3 h-3" />
                   </div>
-                  <span className="relative z-10 text-[9px] font-mono font-bold text-amber-300 bg-black/70 border border-amber-500/40 px-1 py-0.5 rounded-full mt-1">
-                    +{weapon.attackPower}%
+                  <span className="relative z-10 text-[9px] font-serif font-semibold text-amber-100 bg-black/70 border border-amber-500/35 px-1.5 py-0.5 rounded-full mt-1 truncate max-w-full">
+                    {weapon.name}
                   </span>
                 </>
               ) : (

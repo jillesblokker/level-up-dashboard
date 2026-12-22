@@ -15,6 +15,53 @@ export interface PetitionOutcome {
   raidBossDamage?: number;
   itemReward?: string;
   isFunnyTwist: boolean;
+  echoLine?: string;
+}
+
+export interface RecentDecree {
+  id: string;
+  title: string;
+  echoLine: string;
+  expiresAt: string;
+}
+
+const RECENT_DECREES_KEY = 'pref:recent-decrees';
+const SEVEN_DAYS_MS = 7 * 24 * 60 * 60 * 1000;
+
+export function getRecentDecrees(): RecentDecree[] {
+  if (typeof window === 'undefined') return [];
+  try {
+    const raw = localStorage.getItem(RECENT_DECREES_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+    const now = Date.now();
+    return parsed.filter(
+      (d: any) => d && typeof d.echoLine === 'string' && new Date(d.expiresAt).getTime() > now
+    );
+  } catch {
+    return [];
+  }
+}
+
+export function getActiveDecreeEcho(): string | null {
+  const recent = getRecentDecrees();
+  return recent[0]?.echoLine || null;
+}
+
+function saveRecentDecree(petition: Petition | undefined, outcome: PetitionOutcome) {
+  if (!petition || !outcome.echoLine || typeof window === 'undefined') return;
+  const entry: RecentDecree = {
+    id: petition.id,
+    title: petition.title,
+    echoLine: outcome.echoLine,
+    expiresAt: new Date(Date.now() + SEVEN_DAYS_MS).toISOString(),
+  };
+  const next = [entry, ...getRecentDecrees().filter((d) => d.id !== petition.id)].slice(0, 3);
+  try {
+    localStorage.setItem(RECENT_DECREES_KEY, JSON.stringify(next));
+  } catch {}
+  setUserPreference('recent_decrees', next).catch(() => {});
 }
 
 export interface PetitionOption {
@@ -1777,7 +1824,274 @@ function generateProceduralPool(): Petition[] {
   return list;
 }
 
-const ALL_100_PETITIONS = generateProceduralPool();
+const DILEMMA_PETITIONS: Petition[] = [
+  {
+    id: 'dilemma-bridge-toll',
+    title: 'The bridge toll dispute',
+    requesterRole: 'Bridge Warden',
+    requesterAvatar: '🌉',
+    description: 'Trade carts pile up at the stone crossing. The treasury wants coin; the bakers want cheaper flour.',
+    optionA: {
+      label: 'Keep the bridge toll',
+      description: 'Steady coin for the vault, cooler tempers at the gates.',
+      outcomes: [
+        {
+          storyText: 'Carts pay up with polite sighs. The vault grows heavier, though the bakers now serve noticeably smaller rolls.',
+          goldChange: 180,
+          loyaltyChange: -6,
+          isFunnyTwist: false,
+          echoLine: 'The bakers are still trimming the crusts in protest of your bridge toll.',
+        },
+      ],
+    },
+    optionB: {
+      label: 'Open the gates for free',
+      description: 'Warmer streets, lighter royal purse.',
+      outcomes: [
+        {
+          storyText: 'The toll-keeper removes his hat in stunned silence as wagons roll through laughing. The square smells of warm bread again.',
+          goldChange: -60,
+          loyaltyChange: 12,
+          isFunnyTwist: false,
+          echoLine: 'The toll-keepers are still grumbling about your open bridge.',
+        },
+      ],
+    },
+  },
+  {
+    id: 'dilemma-grain-store',
+    title: 'The autumn grain store',
+    requesterRole: 'Quartermaster',
+    requesterAvatar: '🌾',
+    description: 'One surplus cart remains before frost. The abbey asks for quiet charity; the barracks wants winter rations.',
+    optionA: {
+      label: 'Send the grain to the abbey',
+      description: 'Kindness remembered by the people, leaner garrison.',
+      outcomes: [
+        {
+          storyText: 'The abbey bells ring a single grateful chime at dusk. The guards pretend not to notice their thinner porridge.',
+          goldChange: -25,
+          loyaltyChange: 11,
+          isFunnyTwist: false,
+          echoLine: 'The abbey monks have been leaving extra honey jars at your gate.',
+        },
+      ],
+    },
+    optionB: {
+      label: 'Stock the barracks pantry',
+      description: 'Well-fed troops, quiet murmurs from the cloister.',
+      outcomes: [
+        {
+          storyText: 'The garrison cheers into their stew bowls. The abbot sends a very short letter praising "practical stewardship".',
+          goldChange: 85,
+          loyaltyChange: -5,
+          isFunnyTwist: false,
+          echoLine: 'The garrison has been marching noticeably faster since the grain shipment.',
+        },
+      ],
+    },
+  },
+  {
+    id: 'dilemma-oak-grove',
+    title: 'The old oak grove',
+    requesterRole: 'Master Mason',
+    requesterAvatar: '🪵',
+    description: 'Carpenters want straight timber from the ancient grove. The woodland folk say those trees keep the owls calm.',
+    optionA: {
+      label: 'Fell the outer oaks',
+      description: 'Fine timber for profit, ruffled feathers in the shade.',
+      outcomes: [
+        {
+          storyText: 'Sawdust drifts across the lane as fresh beams reach the yard. Two owls now stare at the guildhall window all morning.',
+          goldChange: 160,
+          loyaltyChange: -6,
+          isFunnyTwist: false,
+          echoLine: 'Two owls still perch silently outside the guildhall since the grove was trimmed.',
+        },
+      ],
+    },
+    optionB: {
+      label: 'Leave the grove untouched',
+      description: 'Happy neighbours, pricier building planks.',
+      outcomes: [
+        {
+          storyText: 'The woodland citizens nod approvingly and leave woven garlands by the crossroads. The mason quietly recalculates his budget.',
+          goldChange: -55,
+          loyaltyChange: 10,
+          isFunnyTwist: false,
+          echoLine: 'Lanterns now sway calmly beneath the spared oaks each evening.',
+        },
+      ],
+    },
+  },
+  {
+    id: 'dilemma-clever-smuggler',
+    title: 'The polite smuggler',
+    requesterRole: 'Harbor Watch',
+    requesterAvatar: '⛵',
+    description: 'A courier brought rare ink past customs without paying duty, claiming it was "for the realm’s own scribes".',
+    optionA: {
+      label: 'Pardon the courier',
+      description: 'Bend the charter, keep a useful contact.',
+      outcomes: [
+        {
+          storyText: 'The courier bows far too low and leaves a neat parcel of fine parchment behind. The harbor watch folds its arms.',
+          goldChange: 120,
+          loyaltyChange: -4,
+          isFunnyTwist: false,
+          echoLine: 'Rumour says the pardoned courier left a parcel of fine ink near the docks.',
+        },
+      ],
+    },
+    optionB: {
+      label: 'Enforce the charter',
+      description: 'Honest order at the pier, fewer quiet favours.',
+      outcomes: [
+        {
+          storyText: 'The fine is paid coin by coin. The watch appreciates the backing, though exotic parcels arrive slower this week.',
+          goldChange: -20,
+          loyaltyChange: 10,
+          isFunnyTwist: false,
+          echoLine: 'The harbor watch speaks proudly of how firmly you kept the charter.',
+        },
+      ],
+    },
+  },
+  {
+    id: 'dilemma-night-lanterns',
+    title: 'The lantern curfew',
+    requesterRole: 'Town Watch',
+    requesterAvatar: '🏮',
+    description: 'Oil is costly this month. Keeping the alleys lit cheers the nightfolk, while dimming them trims expenses.',
+    optionA: {
+      label: 'Keep every lantern lit',
+      description: 'Safe warm streets, steeper oil bill.',
+      outcomes: [
+        {
+          storyText: 'Even the late bakers whistle walking home. The steward sighs gently over the candle ledger.',
+          goldChange: -65,
+          loyaltyChange: 12,
+          isFunnyTwist: false,
+          echoLine: 'Folks in the lower lane still praise the warm glow from your lantern order.',
+        },
+      ],
+    },
+    optionB: {
+      label: 'Dim the side lanes',
+      description: 'Saved oil for the treasury, darker shortcuts.',
+      outcomes: [
+        {
+          storyText: 'The coin stays in the chest and the owls enjoy the peace. Several merchants now carry oversized tin lanterns.',
+          goldChange: 140,
+          loyaltyChange: -5,
+          isFunnyTwist: false,
+          echoLine: 'Merchants have taken to carrying remarkably bright pocket lanterns after dusk.',
+        },
+      ],
+    },
+  },
+  {
+    id: 'dilemma-bell-repair',
+    title: 'The cracked abbey bell',
+    requesterRole: 'Elder Bellringer',
+    requesterAvatar: '🔔',
+    description: 'The old bell rings slightly flat on Tuesdays. Melting it down saves metal; recasting it restores the old song.',
+    optionA: {
+      label: 'Recast the old bell',
+      description: 'Beloved sound, steep smithing fee.',
+      outcomes: [
+        {
+          storyText: 'Buldour’s foundry rings late into the night. At dawn, the clear chime stops half the market just to listen.',
+          goldChange: -75,
+          loyaltyChange: 13,
+          isFunnyTwist: false,
+          echoLine: 'The newly cast bell still hums clean across the valley every morning.',
+        },
+      ],
+    },
+    optionB: {
+      label: 'Salvage the bronze',
+      description: 'Useful coin and metal, quiet mornings.',
+      outcomes: [
+        {
+          storyText: 'A tidy pile of bronze ingots enters the royal vault. The bellringer now strikes a tea kettle out of mild spite.',
+          goldChange: 170,
+          loyaltyChange: -6,
+          isFunnyTwist: false,
+          echoLine: 'Someone at the abbey is still politely ringing a copper kettle at noon.',
+        },
+      ],
+    },
+  },
+  {
+    id: 'dilemma-river-mill',
+    title: 'The river weir',
+    requesterRole: 'Miller’s Guild',
+    requesterAvatar: '💧',
+    description: 'Diverting the stream turns two mill wheels faster, though the fishers downstream say the trout prefer the old bend.',
+    optionA: {
+      label: 'Power the twin mills',
+      description: 'Brisk flour trade, cross looks by the reedbed.',
+      outcomes: [
+        {
+          storyText: 'Both wheels spin merrily and the millers pay their dues early. Two anglers sit staring at a remarkably dry stump.',
+          goldChange: 155,
+          loyaltyChange: -5,
+          isFunnyTwist: false,
+          echoLine: 'The twin mills hum steadily while the anglers murmur about the old bend.',
+        },
+      ],
+    },
+    optionB: {
+      label: 'Leave the stream wide',
+      description: 'Plump trout and calm banks, slower milling.',
+      outcomes: [
+        {
+          storyText: 'The fishers celebrate with smoked trout for the watch. Flour prices drift a sliver upward.',
+          goldChange: -40,
+          loyaltyChange: 10,
+          isFunnyTwist: false,
+          echoLine: 'Downstream fishers sent word that the trout are back in force.',
+        },
+      ],
+    },
+  },
+  {
+    id: 'dilemma-festival-budget',
+    title: 'The market day feast',
+    requesterRole: 'Guild Herald',
+    requesterAvatar: '🎺',
+    description: 'The stalls are ready for a grand feast. Sponsoring it wins hearts across the realm; holding a modest fair protects the reserves.',
+    optionA: {
+      label: 'Sponsor the grand feast',
+      description: 'High spirits everywhere, thinner royal chest.',
+      outcomes: [
+        {
+          storyText: 'Three days of fiddles, pies, and remarkably bad dancing brighten the whole frontier. Your treasurer takes up knitting to cope.',
+          goldChange: -85,
+          loyaltyChange: 15,
+          isFunnyTwist: false,
+          echoLine: 'Townsfolk are still humming tunes from the grand market feast.',
+        },
+      ],
+    },
+    optionB: {
+      label: 'Keep the fair modest',
+      description: 'Sensible treasury, quiet grumbling over small pies.',
+      outcomes: [
+        {
+          storyText: 'The books balance neatly and the fair still runs smoothly. A bard invents a polite song called "The Sensible Tart".',
+          goldChange: 135,
+          loyaltyChange: -4,
+          isFunnyTwist: false,
+          echoLine: 'A bard in the square is still singing "The Sensible Tart" to modest applause.',
+        },
+      ],
+    },
+  },
+];
+
+const ALL_100_PETITIONS = [...DILEMMA_PETITIONS, ...generateProceduralPool()];
 
 function parseStoredDate(raw: unknown): string | null {
   if (!raw) return null;
@@ -1965,6 +2279,7 @@ export function resolvePetition(
   };
 
   const newHappiness = updateCitizenHappiness(rolledOutcome.loyaltyChange || 0);
+  saveRecentDecree(target, resolvedOutcome);
 
   // Update petitions in list
   const hasTargetInList = activeList.some(p => p.id === petitionId);

@@ -18,6 +18,7 @@ import {
   DEFAULT_HERO_EQUIPMENT,
   type HeroEquipmentSlot
 } from '@/lib/hero-equipment'
+import { getWeaponArchetype } from '@/lib/weapon-archetype'
 
 export interface EquippedItem {
   id: string
@@ -331,9 +332,16 @@ export function PaperdollEquipmentGrid({
                     <span className="text-[9px] font-mono font-bold text-amber-300 truncate">
                       {item.stats.atk ? `+${item.stats.atk} atk` : item.stats.def ? `+${item.stats.def} def` : `+${item.stats.spd} spd`}
                     </span>
-                    <Badge variant="outline" className={`text-[8px] capitalize px-1 py-0 shrink-0 ${getRarityBadge(item.rarity)}`}>
-                      {item.rarity}
-                    </Badge>
+                    <div className="flex items-center gap-1 shrink-0">
+                      {slot === 'weapon' && (
+                        <Badge variant="outline" className="text-[8px] px-1 py-0 border-amber-500/35 text-amber-200 bg-amber-950/40 shrink-0">
+                          {getWeaponArchetype(item).label}
+                        </Badge>
+                      )}
+                      <Badge variant="outline" className={`text-[8px] capitalize px-1 py-0 shrink-0 ${getRarityBadge(item.rarity)}`}>
+                        {item.rarity}
+                      </Badge>
+                    </div>
                   </div>
                 )}
               </div>

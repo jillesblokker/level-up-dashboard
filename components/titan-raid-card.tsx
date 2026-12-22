@@ -24,8 +24,8 @@ export function TitanRaidCard() {
   const [isDefeated, setIsDefeated] = useState(false);
   const [claimed, setClaimed] = useState(false);
   const [claimedTiers, setClaimedTiers] = useState<string[]>([]);
-  const [siegeBonusPct, setSiegeBonusPct] = useState(0);
   const [siegeCount, setSiegeCount] = useState(0);
+  const [volleyActive, setVolleyActive] = useState(false);
   const [stats, setStats] = useState({ quests: 0, challenges: 0, milestones: 0, petitions: 0 });
   const [loading, setLoading] = useState(true);
   const [claiming, setClaiming] = useState(false);
@@ -43,7 +43,6 @@ export function TitanRaidCard() {
           setIsDefeated(!!data.isDefeated);
           setClaimed(!!data.claimed);
           if (Array.isArray(data.claimedTiers)) setClaimedTiers(data.claimedTiers);
-          if (typeof data.siegeBonusPct === 'number') setSiegeBonusPct(data.siegeBonusPct);
           if (typeof data.siegeCount === 'number') setSiegeCount(data.siegeCount);
           if (data.stats) setStats(data.stats);
         }
@@ -56,6 +55,8 @@ export function TitanRaidCard() {
     fetchRaidStatus();
     const handleHabitSync = () => {
       fetchRaidStatus();
+      setVolleyActive(true);
+      setTimeout(() => setVolleyActive(false), 1100);
     };
     window.addEventListener('habit-completed', handleHabitSync);
     window.addEventListener('questCompleted', handleHabitSync);
@@ -64,6 +65,15 @@ export function TitanRaidCard() {
       window.removeEventListener('questCompleted', handleHabitSync);
     };
   }, []);
+
+  useEffect(() => {
+    if (siegeCount > 0 && !isDefeated && !loading) {
+      setVolleyActive(true);
+      const t = setTimeout(() => setVolleyActive(false), 1100);
+      return () => clearTimeout(t);
+    }
+    return undefined;
+  }, [siegeCount, isDefeated, loading]);
 
   const handleClaimTier = async (tier: 'bronze' | 'silver' | 'gold' | 'mythic') => {
     if (claiming) return;
@@ -209,10 +219,10 @@ export function TitanRaidCard() {
                 <span>Threat dispatch</span>
                 <span className="text-zinc-500">•</span>
                 <span className="font-normal text-zinc-400 font-sans capitalize">{titan.element} threat</span>
-                {siegeBonusPct > 0 && (
-                  <Badge variant="outline" className="ml-1 text-[10px] font-mono border-amber-500/40 bg-amber-950/60 text-amber-300 px-2 py-0">
-                    +{siegeBonusPct}% siege dmg ({siegeCount} {siegeCount === 1 ? 'engine' : 'engines'})
-                  </Badge>
+                {siegeCount > 0 && !isDefeated && (
+                  <span className="text-[11px] font-serif italic text-amber-300/90">
+                    • Your siege engines joined the assault.
+                  </span>
                 )}
               </div>
               <p className="text-xs sm:text-[13px] text-zinc-200 font-serif italic leading-relaxed">
@@ -230,8 +240,8 @@ export function TitanRaidCard() {
           <div className="lg:col-span-5 flex flex-col">
             <motion.div 
               initial={{ scale: 0.98, opacity: 0.9 }}
-              animate={{ scale: 1, opacity: 1 }}
-              transition={{ duration: 0.5 }}
+              animate={volleyActive ? { scale: [1, 0.985, 1], x: [0, -5, 5, -3, 2, 0], opacity: 1 } : { scale: 1, x: 0, opacity: 1 }}
+              transition={{ duration: volleyActive ? 0.55 : 0.5 }}
               className={cn(
                 "relative w-full h-full min-h-[320px] sm:min-h-[360px] rounded-2xl overflow-hidden border-2 shadow-2xl p-6 sm:p-8 flex flex-col items-center justify-center group bg-gradient-to-b",
                 biome.gradient,
@@ -239,6 +249,23 @@ export function TitanRaidCard() {
                 biome.glow
               )}
             >
+              {/* Brief visual siege volley arc (no stat pills) */}
+              {volleyActive && siegeCount > 0 && !isDefeated && (
+                <div className="pointer-events-none absolute inset-0 z-20 overflow-hidden">
+                  <motion.div
+                    initial={{ x: -40, y: 180, opacity: 0, scale: 0.7 }}
+                    animate={{ x: 180, y: 110, opacity: [0, 1, 0], scale: [0.7, 1.25, 0.4] }}
+                    transition={{ duration: 0.65, ease: 'easeOut' }}
+                    className="absolute w-10 h-10 rounded-full bg-amber-400/70 blur-md"
+                  />
+                  <motion.div
+                    initial={{ x: -60, y: 210, opacity: 0, scale: 0.6 }}
+                    animate={{ x: 165, y: 135, opacity: [0, 0.9, 0], scale: [0.6, 1.15, 0.3] }}
+                    transition={{ duration: 0.75, delay: 0.14, ease: 'easeOut' }}
+                    className="absolute w-7 h-7 rounded-full bg-orange-500/70 blur-md"
+                  />
+                </div>
+              )}
               {/* Radial Aura Glow */}
               <div className={cn("absolute inset-0 rounded-2xl blur-2xl opacity-40 pointer-events-none animate-pulse", biome.auraDot)} />
               

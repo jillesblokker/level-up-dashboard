@@ -48,6 +48,8 @@ import { DungeonSquadPlanner } from '@/components/dungeon/DungeonSquadPlanner';
 import { useAuth } from '@clerk/nextjs';
 import { useCitizensStore, getCitizenEffectiveStats } from '@/stores/citizensStore';
 import { getEquippedGearStats } from '@/components/character/PaperdollEquipmentGrid';
+import { getHeroEquipment } from '@/lib/hero-equipment';
+import { getWeaponArchetype } from '@/lib/weapon-archetype';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent } from '@/components/ui/card';
 import { ScrollArea } from '@/components/ui/scroll-area';
@@ -992,6 +994,7 @@ export default function DungeonPage() {
     const heroAtkBuff = Math.round((heroGear?.atk || 0) * 0.25);
     const heroDefBuff = Math.round((heroGear?.def || 0) * 0.25);
     const heroSpdBuff = Math.round((heroGear?.spd || 0) * 0.25);
+    const weaponArchetype = getWeaponArchetype(getHeroEquipment().weapon);
 
     const playerSpd = activeFighter.stats.spd + heroSpdBuff;
     const playerDef = Math.round((activeFighter.stats.def + heroDefBuff) * (1 + honorMultiplier + temperBonus.defPercent / 100));
@@ -1003,7 +1006,7 @@ export default function DungeonPage() {
     const isBossRoom = run.currentRoom % 5 === 0 || Boolean(enemyDef.isMythic);
     const scaledEnemy = calculateScaledEnemyStats(enemyDef, activeTierId, run.currentRoom, squadAvgLv, isBossRoom);
     const enemySpd = scaledEnemy.spd;
-    let enemyDefStat = scaledEnemy.def;
+    let enemyDefStat = weaponArchetype.id === 'heavy' ? Math.round(scaledEnemy.def * 0.5) : scaledEnemy.def;
     let enemyAtk = scaledEnemy.atk + Math.floor(Math.random() * 4);
 
     // Active Elemental Combo from the player's actual 3-being squad (REAL combat bonus!)
@@ -1162,6 +1165,24 @@ export default function DungeonPage() {
         healAmount += 5;
       }
    logEntries.push(`${activeCombo.name}: +${comboBonus} combo damage!`);
+    }
+
+    // Weapon archetype signature (quiet, unmistakable combat feel)
+    if (playerFinalDmg > 0 && actionType !== 'potion' && actionType !== 'status') {
+      if (weaponArchetype.id === 'bow' && turnNumber === 1) {
+        const volley = Math.max(2, Math.round(playerFinalDmg * 0.25));
+        playerFinalDmg += volley;
+        logEntries.push(`First volley: ${enemyDef.name} caught off guard.`);
+      } else if (weaponArchetype.id === 'heavy') {
+        logEntries.push(`Guard crack: heavy blow cuts past armor.`);
+      } else if (weaponArchetype.id === 'blade' && Math.random() < 0.16) {
+        const extra = Math.max(2, Math.round(playerFinalDmg * 0.35));
+        playerFinalDmg += extra;
+        logEntries.push(`Double cut: a swift second slash lands.`);
+      } else if (weaponArchetype.id === 'blunt' && (nextStatusState.statusImmuneTurns || 0) <= 0 && !isBossRoom && Math.random() < 0.18) {
+        nextStatusState = { ...nextStatusState, sleepTurns: Math.max(nextStatusState.sleepTurns || 0, 1) };
+        logEntries.push(`Staggered: ${enemyDef.name} reels for a moment.`);
+      }
     }
 
     // Boss Phase 2 Shield absorption / break mechanic

@@ -27,6 +27,8 @@ const ApothecaModal = dynamic(
   { ssr: false }
 );
 import { CollectibleRune } from '@/components/runes/collectible-rune';
+import { getLeadingVirtueIdentity, type VirtueIdentity } from '@/lib/house-cup-utils';
+import { unwrapApiResponse } from '@/lib/api-response-unwrapper';
 import { useRealmInventory } from '@/hooks/use-realm-inventory';
 import { Progress } from "@/components/ui/progress"
 import {
@@ -170,6 +172,22 @@ export default function CharacterPage() {
   const [hatchedDragons, setHatchedDragons] = useState<DragonBreedId[]>([])
   const [hatcheryProgress, setHatcheryProgress] = useState<{ activeBreed: DragonBreedId; nurtureDays: number; hatched: boolean } | null>(null)
   const [activeGuardianPetId, setActiveGuardianPetIdState] = useState<string>(() => getActiveGuardianPetId() || 'ember-drake')
+  const [leadingVirtue, setLeadingVirtue] = useState<VirtueIdentity | null>(null)
+
+  useEffect(() => {
+    fetch('/api/house-cup/standings')
+      .then((res) => (res.ok ? res.json() : null))
+      .then((raw) => {
+        if (!raw) return;
+        const data = unwrapApiResponse(raw) as any;
+        const standings = Array.isArray(data?.standings) ? data.standings : [];
+        const viewer = standings.find((s: any) => s?.is_viewer) || standings[0];
+        if (viewer?.categories) {
+          setLeadingVirtue(getLeadingVirtueIdentity(viewer.categories));
+        }
+      })
+      .catch(() => {});
+  }, []);
 
   useEffect(() => {
     if (typeof window !== 'undefined') {
@@ -1076,7 +1094,9 @@ export default function CharacterPage() {
                     )}
                   </div>
                   <p className="text-xs text-zinc-400 font-serif mt-1">
-                    A powerful noble, ruling over a large county in Thrivehaven.
+                    {leadingVirtue
+                      ? `${leadingVirtue.epithet} • A powerful noble, ruling over a large county in Thrivehaven.`
+                      : 'A powerful noble, ruling over a large county in Thrivehaven.'}
                   </p>
                 </div>
 

@@ -83,7 +83,12 @@ export async function GET(request: NextRequest) {
       .eq('user_id', userId)
       .like('tile_type', 'siege_%');
 
-    const siegeCount = (siegeRows || []).reduce((sum, row: any) => sum + (Number(row.quantity) > 0 ? 1 : 0), 0);
+    const distinctSiegeTypes = new Set(
+      (siegeRows || [])
+        .filter((row: any) => Number(row.quantity) > 0 && typeof row.tile_type === 'string')
+        .map((row: any) => row.tile_type)
+    );
+    const siegeCount = distinctSiegeTypes.size;
     const siegeBonusPct = Math.min(30, siegeCount * 5);
     const siegeMultiplier = 1 + siegeBonusPct / 100;
 

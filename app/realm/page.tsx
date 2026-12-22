@@ -41,6 +41,7 @@ import { gainExperience } from '@/lib/experience-manager'
 import { useCreatureStore } from '@/stores/creatureStore'
 import { useCitizensStore } from '@/stores/citizensStore'
 import { CollectibleRune } from '@/components/runes/collectible-rune'
+import { getLandmarkPlaque, type LandmarkPlaque } from '@/lib/settlement-lore'
 import { generateMysteryEvent, handleEventOutcome } from '@/lib/mystery-events'
 import { cn } from "@/lib/utils"
 import Image from 'next/image'
@@ -1058,6 +1059,7 @@ function RealmPageContent() {
     }, [selectedTile, characterPosition.x, characterPosition.y]);
 
     const [abbeyEventOpen, setAbbeyEventOpen] = useState(false);
+    const [landmarkPlaque, setLandmarkPlaque] = useState<LandmarkPlaque | null>(null);
     const [wellEvent, setWellEvent] = useState<{ open: boolean; pact: any; availableHabits: any[]; loading: boolean } | null>(null);
     const [selectedWellCategory, setSelectedWellCategory] = useState<string>('all');
     const [sphinxEvent, setSphinxEvent] = useState<{ open: boolean; blocked: boolean; completedCount: number } | null>(null);
@@ -2328,6 +2330,13 @@ function RealmPageContent() {
                     setFairyRingEvent({ open: true, rolled: false });
                     break;
                 }
+                default: {
+                    const plaque = getLandmarkPlaque(currentTile.type, characterPosition.x, characterPosition.y);
+                    if (plaque) {
+                        setLandmarkPlaque(plaque);
+                    }
+                    break;
+                }
             }
         }
     }, [characterPosition, grid, toast, setModalState, setCastleEvent, setDungeonEvent, setCaveEvent, setMysteryEvent, setLastMysteryTile, getToken, setCharacterPosition, setPyramidEvent, setWellEvent, setSphinxEvent, setCanopyEvent, setObeliskEvent, setFairyRingEvent]);
@@ -3315,6 +3324,21 @@ function RealmPageContent() {
                         onOpenChange={setAbbeyEventOpen}
                         coordinates={characterPosition}
                     />
+                )}
+
+                {landmarkPlaque && (
+                    <Dialog open={!!landmarkPlaque} onOpenChange={() => setLandmarkPlaque(null)}>
+                        <DialogContent className="w-[90%] sm:max-w-[360px] bg-gradient-to-b from-[#1a140d] via-zinc-950 to-zinc-950 border border-amber-700/50 text-amber-50 rounded-2xl p-5 shadow-2xl">
+                            <DialogHeader className="text-center items-center space-y-2">
+                                <DialogTitle className="font-serif text-lg font-bold text-amber-300">
+                                    {landmarkPlaque.title}
+                                </DialogTitle>
+                                <DialogDescription className="font-serif italic text-sm text-amber-100/85 leading-relaxed">
+                                    &ldquo;{landmarkPlaque.inscription}&rdquo;
+                                </DialogDescription>
+                            </DialogHeader>
+                        </DialogContent>
+                    </Dialog>
                 )}
 
                 {/* Monolith of Devotion (Pyramid) Modal */}

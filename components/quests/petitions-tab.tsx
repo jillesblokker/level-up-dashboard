@@ -12,14 +12,19 @@ import {
   resolvePetition,
   refreshAllPetitions,
   syncPetitionsFromCloud,
+  getActiveDecreeEcho,
   Petition,
   PetitionOutcome,
 } from '@/lib/petitions-service';
+import { getLeadingVirtueIdentity, type VirtueIdentity } from '@/lib/house-cup-utils';
+import { unwrapApiResponse } from '@/lib/api-response-unwrapper';
 import { addToCharacterStat } from '@/lib/character-stats-service';
 import { Scale, RefreshCw } from 'lucide-react';
 
 export function PetitionsTab() {
   const [petitions, setPetitions] = useState<Petition[]>([]);
+  const [decreeEcho, setDecreeEcho] = useState<string | null>(null);
+  const [virtueIdentity, setVirtueIdentity] = useState<VirtueIdentity | null>(null);
   const [activeOutcomeModal, setActiveOutcomeModal] = useState<{
     isOpen: boolean;
     petitionTitle: string;
@@ -35,10 +40,24 @@ export function PetitionsTab() {
   useEffect(() => {
     // 1. Instant local read (auto-refreshes if new calendar day)
     setPetitions(getActivePetitions());
+    setDecreeEcho(getActiveDecreeEcho());
     // 2. Cloud sync to ensure cross-device consistency
     syncPetitionsFromCloud().then((p) => {
       if (p && p.length === 4) setPetitions(p);
     });
+    // 3. Quiet leading virtue reaction
+    fetch('/api/house-cup/standings')
+      .then((res) => (res.ok ? res.json() : null))
+      .then((raw) => {
+        if (!raw) return;
+        const data = unwrapApiResponse(raw) as any;
+        const standings = Array.isArray(data?.standings) ? data.standings : [];
+        const viewer = standings.find((s: any) => s?.is_viewer) || standings[0];
+        if (viewer?.categories) {
+          setVirtueIdentity(getLeadingVirtueIdentity(viewer.categories));
+        }
+      })
+      .catch(() => {});
   }, []);
 
   const handleChoice = (petitionId: string, choice: 'A' | 'B') => {
@@ -47,6 +66,7 @@ export function PetitionsTab() {
 
     const res = resolvePetition(petitionId, choice, petitions);
     setPetitions(res.updatedPetitions);
+    if (res.outcome.echoLine) setDecreeEcho(res.outcome.echoLine);
 
     if (res.goldChange !== 0) {
       addToCharacterStat('gold', res.goldChange, `petition-${petitionId}`);
@@ -101,7 +121,7 @@ export function PetitionsTab() {
                   Royal court petitions
                 </CardTitle>
                 <CardDescription className="text-zinc-400 text-[11px] sm:text-xs">
-                  Review decrees and resolve town dilemmas from creatures and citizens to earn gold and experience.
+                  {decreeEcho || virtueIdentity?.greeting || 'Review decrees and resolve town dilemmas from creatures and citizens to earn gold and experience.'}
                 </CardDescription>
               </div>
             </div>

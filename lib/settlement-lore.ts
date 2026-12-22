@@ -357,3 +357,96 @@ export function getSettlementLore(
     shopNames,
   };
 }
+
+export interface LandmarkPlaque {
+  title: string;
+  inscription: string;
+}
+
+const LANDMARK_PLAQUES: Record<string, { title: string; lines: string[] }> = {
+  monument: {
+    title: 'Realm monument',
+    lines: [
+      'Raised three winters before the flood. The mason spelled his own name wrong and blamed the chisel.',
+      'An old plaque reads: "Walk ten paces north for a splendid view of a remarkably ordinary bush."',
+      'Drakon insisted the plinth be leveled twice. The pigeons remain unimpressed.',
+      'Built to honor quiet days kept faithfully when nobody was keeping score.',
+    ],
+  },
+  astral_citadel_monument: {
+    title: 'Astral citadel monument',
+    lines: [
+      'Warm to the touch even in frost. Shello swears it hums softly during clear nights.',
+      'Carved from fallen star-slate; locals use its shadow to tell when supper is running late.',
+      'A faded mark near the base reads: "Do not lean ladders against the skyward arch."',
+    ],
+  },
+  astral_citadel: {
+    title: 'Astral citadel',
+    lines: [
+      'Once a beacon along Queen Valandriel’s outer road, now lit again by your steady streak.',
+      'Its wind-bells ring softly before storms, giving couriers half an hour to find a kettle.',
+      'Stonework from three eras meets cleanly at the gate. Buldour still checks the mortar each spring.',
+    ],
+  },
+  watchtower: {
+    title: 'Watchtower',
+    lines: [
+      'The top step creaks on purpose. An old captain insisted it prevented sneaky naps on duty.',
+      'Carved into the doorframe: "Fog from the north brings rain. Fog from the east brings tax collectors."',
+      'On clear mornings you can spot the smoke from Flamio’s favorite kettle miles away.',
+      'Ninety-one stone steps up, and a view worth every breathless grumble.',
+    ],
+  },
+  titan_watchtower: {
+    title: 'Titan watchtower',
+    lines: [
+      'Built high enough to spot the Wyrm’s shadow moving across the valley haze.',
+      'A weathered brass horn rests beside the parapet, polished far more often than it is blown.',
+      'Scribbled inside the arch: "If the sky turns purple, finish your morning chores briskly."',
+    ],
+  },
+  'stone-quarry': {
+    title: 'Stone quarry',
+    lines: [
+      'Nearly every garden wall in Valoreth began as a stubborn grey lump in this pit.',
+      'A tiny cairn marks where Rockie paused for lunch and accidentally founded a landmark.',
+      'The chisel marks climb down in tidy rows, recording decades of patient craft.',
+    ],
+  },
+  stone_quarry: {
+    title: 'Stone quarry',
+    lines: [
+      'Nearly every garden wall in Valoreth began as a stubborn grey lump in this pit.',
+      'A tiny cairn marks where Rockie paused for lunch and accidentally founded a landmark.',
+      'The chisel marks climb down in tidy rows, recording decades of patient craft.',
+    ],
+  },
+  archery: {
+    title: 'Archery range',
+    lines: [
+      'The outer hay bale still holds an arrow fired in an ambitious crosswind four summers ago.',
+      'Painted neatly beneath the target line: "Aim for the straw, not the hedge behind it."',
+      'Feathers drift into the moat whenever the breeze turns from the hill.',
+    ],
+  },
+  'archery-range': {
+    title: 'Archery range',
+    lines: [
+      'The outer hay bale still holds an arrow fired in an ambitious crosswind four summers ago.',
+      'Painted neatly beneath the target line: "Aim for the straw, not the hedge behind it."',
+      'Feathers drift into the moat whenever the breeze turns from the hill.',
+    ],
+  },
+};
+
+export function getLandmarkPlaque(tileType: string, x: number, y: number): LandmarkPlaque | null {
+  const key = (tileType || '').toLowerCase();
+  const entry = LANDMARK_PLAQUES[key];
+  if (!entry) return null;
+  const idx = hashString(`plaque:${key}:${x}:${y}`) % entry.lines.length;
+  return {
+    title: entry.title,
+    inscription: entry.lines[idx]!,
+  };
+}
