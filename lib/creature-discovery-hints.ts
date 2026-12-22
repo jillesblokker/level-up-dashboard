@@ -28,20 +28,20 @@ export const CREATURE_DISCOVERY_HINTS: Record<string, CreatureDiscoveryHint> = {
   '013': { id: '013', name: 'Icey', hint: 'Invite the frost onto your map and a cold little shadow follows.', solution: 'Place 1 ice tile in your realm.', revealCost: 100, lore: 'A frost spirit drawn to newly frozen tundra.' },
   '014': { id: '014', name: 'Blizzey', hint: 'Spreading snowfields bring a playful chill with a grin.', solution: 'Place 5 ice tiles in your realm.', revealCost: 250, lore: 'A playful snow spirit thriving in winter reaches.' },
   '015': { id: '015', name: 'Hailey', hint: 'Turn the frontier into deep winter to wake the frost sovereign.', solution: 'Place 10 ice tiles in your realm.', revealCost: 500, lore: 'The frost sovereign ruling over vast frozen expanses.' },
-  // Electric creatures (clearing water)
-  '016': { id: '016', name: 'Sparky', hint: 'Drain a quiet pool and a stray spark leaps from the mud.', solution: 'Clear 1 water tile in your realm.', revealCost: 100, lore: 'A crackling spark spirit awakened near redirected waterways.' },
-  '017': { id: '017', name: 'Boulty', hint: 'Reclaim the waterways and the air begins to crackle.', solution: 'Clear 5 water tiles in your realm.', revealCost: 250, lore: 'A swift storm creature drawn to reshaped canals.' },
-  '018': { id: '018', name: 'Voulty', hint: 'Empty the waters across your land until thunder finds a voice.', solution: 'Clear 10 water tiles in your realm.', revealCost: 500, lore: 'The high-voltage guardian of thriving city networks.' },
+  // Electric creatures (building cities, towns, and settlements)
+  '016': { id: '016', name: 'Sparky', hint: 'Raise a settlement on the frontier and a lively spark leaps from the rooftops.', solution: 'Place 1 city, town, or settlement in your realm.', revealCost: 100, lore: 'A crackling spark spirit drawn to the hum of new settlements.' },
+  '017': { id: '017', name: 'Boulty', hint: 'As towns and spires multiply across the frontier, the air begins to crackle.', solution: 'Place 5 cities, towns, or settlements in your realm.', revealCost: 250, lore: 'A swift storm creature drawn to growing city networks.' },
+  '018': { id: '018', name: 'Voulty', hint: 'Weave a grand network of thriving cities until thunder finds a voice.', solution: 'Place 10 cities, towns, or settlements in your realm.', revealCost: 500, lore: 'The high-voltage guardian of thriving city networks.' },
   // Special
-  '019': { id: '019', name: 'Crypto', hint: 'Wander off the beaten path of your realm where secrets hide.', solution: 'Uncover a hidden mystery event while exploring your realm.', revealCost: 500, lore: 'A rare, elusive companion sighted only by curious explorers.' },
+  '019': { id: '019', name: 'Crypto', hint: 'Seek out the hidden runes scattered across Valoreth and carve them into the codex.', solution: 'Collect all 8 hidden runes in the Codex of runes.', revealCost: 500, lore: 'A rare, elusive companion awakened by mastering the Codex of runes.' },
   // Dragon creatures (quest milestones)
   '101': { id: '101', name: 'Drakon', hint: 'Many small promises kept will stir a sleeping hatchling.', solution: 'Complete 100 daily quests.', revealCost: 250, lore: 'A young dragon awakened by steady daily persistence.' },
   '102': { id: '102', name: 'Fireon', hint: 'Seasons of unbroken daily steps wake a louder pair of wings.', solution: 'Complete 500 daily quests.', revealCost: 500, lore: 'A mighty dragon drawn to months of unbroken dedication.' },
   '103': { id: '103', name: 'Valerion', hint: 'Relentless, lifelong persistence calls down the elder dragon.', solution: 'Complete 1,000 daily quests.', revealCost: 750, lore: 'The legendary dragon lord of Valoreth.' },
   // Milestone turtles
-  '104': { id: '104', name: 'Shello', hint: 'Set your sights on a long road and finish a great dream.', solution: 'Complete your first lifetime milestone.', revealCost: 250, lore: 'A calm turtle who honors those who dare to dream big.' },
-  '105': { id: '105', name: 'Turtoisy', hint: 'Keep walking until a grand lifetime mark stands behind you.', solution: 'Complete a grand lifetime milestone.', revealCost: 500, lore: 'A wise companion who celebrates steady, lasting achievements.' },
-  '106': { id: '106', name: 'Turtlo', hint: 'Only those who finish a world-sized goal meet the oldest shell.', solution: 'Complete a world-tier lifetime milestone.', revealCost: 750, lore: 'The ancient world turtle, emblem of true mastery.' },
+  '104': { id: '104', name: 'Shello', hint: 'Set your sights on a long road and finish a great dream.', solution: 'Complete 1 lifetime milestone.', revealCost: 250, lore: 'A calm turtle who honors those who dare to dream big.' },
+  '105': { id: '105', name: 'Turtoisy', hint: 'Keep walking until a handful of lasting marks stand behind you.', solution: 'Complete 5 lifetime milestones.', revealCost: 500, lore: 'A wise companion who celebrates steady, lasting achievements.' },
+  '106': { id: '106', name: 'Turtlo', hint: 'Only those who finish many long journeys meet the oldest shell.', solution: 'Complete 10 lifetime milestones.', revealCost: 750, lore: 'The ancient world turtle, emblem of true mastery.' },
 };
 
 export function getCreatureDiscoveryHint(id?: string, name?: string): CreatureDiscoveryHint | undefined {

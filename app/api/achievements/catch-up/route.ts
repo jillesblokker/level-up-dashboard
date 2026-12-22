@@ -189,34 +189,46 @@ export async function POST(request: Request) {
             logger.error('[ACHIEVEMENTS][CATCH-UP] Error counting tiles:', tileError);
             errors.push(`Tile count error: ${tileError.message}`);
         } else if (tileCounts) {
-            // Count tiles by type
-            const tileTypeCounts: Record<number, number> = {};
+            // Count tiles by type (supporting both legacy numeric codes and string tile_type names)
+            const tileTypeCounts: Record<string, number> = {};
             tileCounts.forEach(tile => {
-                tileTypeCounts[tile.tile_type] = (tileTypeCounts[tile.tile_type] || 0) + 1;
+                const key = String(tile.tile_type ?? '').toLowerCase();
+                tileTypeCounts[key] = (tileTypeCounts[key] || 0) + 1;
             });
 
             logger.debug(`[ACHIEVEMENTS][CATCH-UP] Tile type counts:`, tileTypeCounts);
 
             // Tile type mappings:
             // 1 = grass, 2 = forest, 3 = mountain, 4 = water, 5 = lava, 6 = snow/ice
-            const waterCount = tileTypeCounts[4] || 0;
-            const forestCount = (tileTypeCounts[2] || 0) + (tileTypeCounts[1] || 0); // forest + grass
-            const iceCount = tileTypeCounts[6] || 0; // snow/ice
+            const waterCount = (tileTypeCounts['4'] || 0) + (tileTypeCounts['water'] || 0) + (tileTypeCounts['oasis'] || 0) + (tileTypeCounts['coral_reef'] || 0);
+            const forestCount = (tileTypeCounts['2'] || 0) + (tileTypeCounts['forest'] || 0) + (tileTypeCounts['tree'] || 0) + (tileTypeCounts['jungle'] || 0);
+            const iceCount = (tileTypeCounts['6'] || 0) + (tileTypeCounts['ice'] || 0) + (tileTypeCounts['snow'] || 0);
+            const cityCount =
+                (tileTypeCounts['city'] || 0) +
+                (tileTypeCounts['town'] || 0) +
+                (tileTypeCounts['settlement'] || 0) +
+                (tileTypeCounts['megapolis'] || 0) +
+                (tileTypeCounts['abbey'] || 0);
 
-            // Water creatures
-            if (waterCount >= 1) await unlockAchievement('004', null, 'Dolphio', 'A playful water creature that appears when expanding water territories.', 100, 50);
-            if (waterCount >= 5) await unlockAchievement('005', null, 'Divero', 'A more experienced water dweller, guardian of expanding waters.', 200, 100);
-            if (waterCount >= 10) await unlockAchievement('006', null, 'Flippur', 'The supreme water creature, master of vast water territories.', 500, 250);
+            // Water creatures (Dolphio line)
+            if (waterCount >= 1) await unlockAchievement('004', null, 'Dolphio', 'A playful water creature that appears when expanding waterways.', 100, 50);
+            if (waterCount >= 5) await unlockAchievement('005', null, 'Divero', 'A seasoned tide dweller, guardian of growing lakes.', 200, 100);
+            if (waterCount >= 10) await unlockAchievement('006', null, 'Flippur', 'The sovereign of vast waterways across the frontier.', 500, 250);
 
-            // Forest/Grass creatures  
-            if (forestCount >= 1) await unlockAchievement('007', null, 'Leaf', 'A small grass creature that appears when planting new forests.', 100, 50);
-            if (forestCount >= 5) await unlockAchievement('008', null, 'Oaky', 'A stronger forest guardian, protector of growing woodlands.', 200, 100);
-            if (forestCount >= 10) await unlockAchievement('009', null, 'Seqoio', 'The mighty forest spirit, overseer of vast woodlands.', 500, 250);
+            // Forest creatures (Leaf line)
+            if (forestCount >= 1) await unlockAchievement('007', null, 'Leaf', 'A small woodland spirit that appears when planting new trees.', 100, 50);
+            if (forestCount >= 5) await unlockAchievement('008', null, 'Oaky', 'A sturdy forest guardian watching over growing groves.', 200, 100);
+            if (forestCount >= 10) await unlockAchievement('009', null, 'Seqoio', 'The towering forest spirit, overseer of deep woodlands.', 500, 250);
 
-            // Ice creatures
-            if (iceCount >= 1) await unlockAchievement('013', null, 'IceCube', 'A small ice creature born from placing ice tiles.', 100, 50);
-            if (iceCount >= 5) await unlockAchievement('014', null, 'Iciclo', 'A sharp ice spirit responding to expanded frozen lands.', 200, 100);
-            if (iceCount >= 10) await unlockAchievement('015', null, 'Glacior', 'The ruler of the frozen wastes, master of ice placement.', 500, 250);
+            // Ice creatures (Icey line)
+            if (iceCount >= 1) await unlockAchievement('013', null, 'Icey', 'A frost spirit drawn to newly frozen tundra.', 100, 50);
+            if (iceCount >= 5) await unlockAchievement('014', null, 'Blizzey', 'A playful snow spirit thriving in winter reaches.', 200, 100);
+            if (iceCount >= 10) await unlockAchievement('015', null, 'Hailey', 'The frost sovereign ruling over vast frozen expanses.', 500, 250);
+
+            // Electric creatures (Sparky / Boulty / Voulty — built cities & settlements)
+            if (cityCount >= 1) await unlockAchievement('016', null, 'Sparky', 'A crackling spark spirit drawn to the hum of new settlements.', 100, 50);
+            if (cityCount >= 5) await unlockAchievement('017', null, 'Boulty', 'A swift storm creature drawn to growing city networks.', 200, 100);
+            if (cityCount >= 10) await unlockAchievement('018', null, 'Voulty', 'The high-voltage guardian of thriving city networks.', 500, 250);
         }
 
         // ============================================
@@ -323,6 +335,34 @@ export async function POST(request: Request) {
             }
             if (completedQuestCount && completedQuestCount >= 50) {
                 await unlockAchievement('303', null, 'Quest Master', 'Legendary heroes are forged through countless trials. Complete 50 quests.', 500, 250);
+            }
+
+            // Dragon Quest Milestone Creatures (101-103)
+            if (completedQuestCount && completedQuestCount >= 100) {
+                await unlockAchievement('101', null, 'Drakon', 'A young dragon awakened by completing 100 daily quests.', 250, 150);
+            }
+            if (completedQuestCount && completedQuestCount >= 500) {
+                await unlockAchievement('102', null, 'Fireon', 'A mighty dragon drawn to 500 completed daily quests.', 500, 300);
+            }
+            if (completedQuestCount && completedQuestCount >= 1000) {
+                await unlockAchievement('103', null, 'Valerion', 'The legendary dragon lord awakened by 1,000 completed quests.', 1000, 500);
+            }
+
+            // Milestone Turtle Creatures (104-106)
+            const { count: completedMilestoneCount } = await supabaseServer
+                .from('milestones')
+                .select('*', { count: 'exact', head: true })
+                .eq('user_id', userId)
+                .eq('completed', true);
+
+            if (completedMilestoneCount && completedMilestoneCount >= 1) {
+                await unlockAchievement('104', null, 'Shello', 'A calm turtle honoring your first completed lifetime milestone.', 250, 150);
+            }
+            if (completedMilestoneCount && completedMilestoneCount >= 5) {
+                await unlockAchievement('105', null, 'Turtoisy', 'A wise companion honoring 5 completed lifetime milestones.', 500, 300);
+            }
+            if (completedMilestoneCount && completedMilestoneCount >= 10) {
+                await unlockAchievement('106', null, 'Turtlo', 'The ancient world turtle honoring 10 completed lifetime milestones.', 1000, 500);
             }
         }
 

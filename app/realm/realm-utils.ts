@@ -288,4 +288,7 @@ export const creatureRequirements = [
     { id: '013', action: 'ice_tiles_placed', threshold: 1 },
     { id: '014', action: 'ice_tiles_placed', threshold: 5 },
     { id: '015', action: 'ice_tiles_placed', threshold: 10 },
+    { id: '016', action: 'city_tiles_placed', threshold: 1 },
+    { id: '017', action: 'city_tiles_placed', threshold: 5 },
+    { id: '018', action: 'city_tiles_placed', threshold: 10 },
 ];

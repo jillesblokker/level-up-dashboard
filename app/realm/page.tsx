@@ -1598,14 +1598,16 @@ function RealmPageContent() {
         if (tileType === 'tree' || tileType === 'jungle' || tileType === 'farmland') counterKey = 'forest'; // Combine with forest
         if (tileType === 'snow') counterKey = 'ice'; // Combine snow with ice
         if (tileType === 'oasis' || tileType === 'coral_reef') counterKey = 'water'; // Combine with water
+        if (tileType === 'town' || tileType === 'settlement' || tileType === 'megapolis' || tileType === 'abbey') counterKey = 'city'; // Combine settlements with city
 
         const key = `stats_${action}_${counterKey}`;
         const current = parseInt(localStorage.getItem(key) || '0');
         const newVal = current + 1;
         localStorage.setItem(key, newVal.toString());
 
-        // Helper to unlock both locally and on server
+        // Helper to unlock both locally and on server (guarded so >= thresholds never double-fire)
         const unlock = (creatureId: string, name: string, description: string) => {
+            if (useCreatureStore.getState().isCreatureDiscovered(creatureId)) return;
             discoverCreature(creatureId);
             unlockAchievement({
                 achievementId: creatureId,
@@ -1616,15 +1618,15 @@ function RealmPageContent() {
 
         // Forest Destruction (Flamio line) - counts both 'forest' and 'tree' together
         if (action === 'destroy' && counterKey === 'forest') {
-            if (newVal === 1) unlock('001', 'Flamio', 'A fiery creature awakened by any forest destruction.');
-            if (newVal === 5) unlock('002', 'Embera', 'A more powerful fire entity born from continued forest destruction.');
-            if (newVal === 10) unlock('003', 'Vulcana', 'The ultimate fire creature, master of forest destruction.');
+            if (newVal >= 1) unlock('001', 'Flamio', 'A fiery creature awakened by clearing woodland.');
+            if (newVal >= 5) unlock('002', 'Embera', 'A bolder fire spirit drawn to cleared groves.');
+            if (newVal >= 10) unlock('003', 'Vulcana', 'The elder flame spirit, master of cleared timberlands.');
         }
         // Mountain Destruction (Rockie line)
         if (action === 'destroy' && counterKey === 'mountain') {
-            if (newVal === 1) unlock('010', 'Rockie', 'A small rock creature that emerges from destroyed mountains.');
-            if (newVal === 5) unlock('011', 'Buldour', 'A stronger mountain spirit, born from continued destruction.');
-            if (newVal === 10) unlock('012', 'Montano', 'The ultimate mountain creature, master of destroyed peaks.');
+            if (newVal >= 1) unlock('010', 'Rockie', 'A small rock creature unearthed when quarrying mountain rock.');
+            if (newVal >= 5) unlock('011', 'Buldour', 'A heavy granite spirit shaped by persistent quarrying.');
+            if (newVal >= 10) unlock('012', 'Montano', 'The ancient mountain titan, master of carved peaks.');
         }
 
         // Placement Achievements
@@ -1648,29 +1650,45 @@ function RealmPageContent() {
                 }
             }
 
+            // Count existing matching tiles on the live grid too so cross-device players always unlock reliably
+            const countOnGrid = (types: string[]) =>
+                (gridRef.current || []).reduce(
+                    (sum, row) => sum + (row || []).filter((t) => t && types.includes(String(t.type))).length,
+                    0
+                );
+
             // Water (Dolphio line)
             if (counterKey === 'water') {
-                if (newVal === 1) unlock('004', 'Dolphio', 'A playful water creature that appears when expanding water territories.');
-                if (newVal === 5) unlock('005', 'Divero', 'A more experienced water dweller, guardian of expanding waters.');
-                if (newVal === 10) unlock('006', 'Flippur', 'The supreme water creature, master of vast water territories.');
+                const total = Math.max(newVal, countOnGrid(['water', 'oasis', 'coral_reef']));
+                if (total >= 1) unlock('004', 'Dolphio', 'A playful water creature that appears when expanding waterways.');
+                if (total >= 5) unlock('005', 'Divero', 'A seasoned tide dweller, guardian of growing lakes.');
+                if (total >= 10) unlock('006', 'Flippur', 'The sovereign of vast waterways across the frontier.');
             }
             // Forest/Grass (Leaf line) - counts forest, tree, grass together
             if (counterKey === 'forest' || counterKey === 'grass') {
-                // Use a combined key for forest+grass placement
                 const forestGrassKey = `stats_place_forest_grass`;
                 const fgCurrent = parseInt(localStorage.getItem(forestGrassKey) || '0');
                 const fgNewVal = fgCurrent + 1;
                 localStorage.setItem(forestGrassKey, fgNewVal.toString());
+                const total = Math.max(fgNewVal, countOnGrid(['forest', 'tree', 'jungle', 'farmland']));
 
-                if (fgNewVal === 1) unlock('007', 'Leaf', 'A small grass creature that appears when planting new forests.');
-                if (fgNewVal === 5) unlock('008', 'Oaky', 'A stronger forest guardian, protector of growing woodlands.');
-                if (fgNewVal === 10) unlock('009', 'Seqoio', 'The mighty forest spirit, overseer of vast woodlands.');
+                if (total >= 1) unlock('007', 'Leaf', 'A small woodland spirit that appears when planting new trees.');
+                if (total >= 5) unlock('008', 'Oaky', 'A sturdy forest guardian watching over growing groves.');
+                if (total >= 10) unlock('009', 'Seqoio', 'The towering forest spirit, overseer of deep woodlands.');
             }
-            // Ice (IceCube line) - Fixed names to match database
+            // Ice (Icey line)
             if (counterKey === 'ice') {
-                if (newVal === 1) unlock('013', 'IceCube', 'A small ice creature born from placing ice tiles.');
-                if (newVal === 5) unlock('014', 'Iciclo', 'A sharp ice spirit responding to expanded frozen lands.');
-                if (newVal === 10) unlock('015', 'Glacior', 'The ruler of the frozen wastes, master of ice placement.');
+                const total = Math.max(newVal, countOnGrid(['ice', 'snow']));
+                if (total >= 1) unlock('013', 'Icey', 'A frost spirit drawn to newly frozen tundra.');
+                if (total >= 5) unlock('014', 'Blizzey', 'A playful snow spirit thriving in winter reaches.');
+                if (total >= 10) unlock('015', 'Hailey', 'The frost sovereign ruling over vast frozen expanses.');
+            }
+            // Cities & Settlements (Sparky / Boulty / Voulty electric line)
+            if (counterKey === 'city') {
+                const total = Math.max(newVal, countOnGrid(['city', 'town', 'settlement', 'megapolis', 'abbey']));
+                if (total >= 1) unlock('016', 'Sparky', 'A crackling spark spirit drawn to the hum of new settlements.');
+                if (total >= 5) unlock('017', 'Boulty', 'A swift storm creature drawn to growing city networks.');
+                if (total >= 10) unlock('018', 'Voulty', 'The high-voltage guardian of thriving city networks.');
             }
         }
     };
