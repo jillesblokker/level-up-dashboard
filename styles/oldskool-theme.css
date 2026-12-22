@@ -79,6 +79,12 @@
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.7) !important;
 }
 
+[data-theme="oldskool"] .parchment-container .btn-rpg-emerald svg,
+.theme-oldskool .parchment-container .btn-rpg-emerald svg {
+  color: #ffffff !important;
+  stroke: #ffffff !important;
+}
+
 .chronicle-dropcap,
 [data-theme="oldskool"] .chronicle-dropcap,
 .theme-oldskool .chronicle-dropcap,
