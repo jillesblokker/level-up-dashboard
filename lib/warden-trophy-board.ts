@@ -13,7 +13,7 @@ export interface ValorethVaultDefinition {
     name: string;
     image: string;
     type: 'material';
-    rarity: string;
+    rarity: 'common' | 'uncommon' | 'rare' | 'epic' | 'legendary';
     description: string;
   };
 }
