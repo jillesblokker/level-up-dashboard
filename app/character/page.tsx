@@ -2,6 +2,7 @@
 
 import { logger } from "@/lib/logger";
 import { cn } from "@/lib/utils";
+import { fetchWithAuth } from "@/lib/fetchWithAuth";
 
 import { useState, useEffect, useRef, useCallback } from "react"
 import { Edit, X, Upload, Sword, Lock, Brain, Crown, Castle as CastleIcon, Hammer, Heart, AlertCircle, Loader2, Sparkles, AlertTriangle, Star, Coins, Clock, Check, ChevronDown, Utensils, Compass, Shield, FlaskConical, Zap } from "lucide-react"
