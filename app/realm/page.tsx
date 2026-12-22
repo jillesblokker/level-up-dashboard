@@ -4096,8 +4096,8 @@ function RealmPageContent() {
                                                 className="w-full h-auto py-3 px-4 border-amber-700/40 bg-zinc-900/80 hover:bg-amber-950/50 hover:border-amber-500/60 text-amber-100 font-serif text-sm justify-between text-left"
                                             >
                                                 <span>{choice.label}</span>
-                                                <span className="text-[11px] font-mono text-amber-300 shrink-0 ml-2">
-                                                    +{choice.gold}g
+                                                <span className="text-[11px] font-sans text-amber-300/85 bg-amber-950/50 border border-amber-600/30 px-2 py-0.5 rounded-md shrink-0 ml-2">
+                                                    {choice.tag}
                                                 </span>
                                             </Button>
                                         ))}
