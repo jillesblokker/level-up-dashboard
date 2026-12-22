@@ -44,6 +44,84 @@ export const CREATURE_DISCOVERY_HINTS: Record<string, CreatureDiscoveryHint> = {
   '106': { id: '106', name: 'Turtlo', hint: 'Only those who finish many long journeys meet the oldest shell.', solution: 'Complete 10 lifetime milestones.', revealCost: 750, lore: 'The ancient world turtle, emblem of true mastery.' },
 };
 
+export interface CreatureProgressInput {
+  completedQuests: number;
+  completedMilestones: number;
+  waterPlaced: number;
+  forestPlaced: number;
+  icePlaced: number;
+  citiesPlaced: number;
+  forestCleared: number;
+  mountainCleared: number;
+  runesCollected: number;
+}
+
+export interface CreatureDiscoveryProgress {
+  current: number;
+  target: number;
+  label: string;
+}
+
+export function getCreatureDiscoveryProgress(
+  id: string,
+  progress: CreatureProgressInput
+): CreatureDiscoveryProgress | undefined {
+  switch (id) {
+    case '001':
+      return { current: Math.min(progress.forestCleared, 1), target: 1, label: 'forest tiles cleared' };
+    case '002':
+      return { current: Math.min(progress.forestCleared, 5), target: 5, label: 'forest tiles cleared' };
+    case '003':
+      return { current: Math.min(progress.forestCleared, 10), target: 10, label: 'forest tiles cleared' };
+    case '004':
+      return { current: Math.min(progress.waterPlaced, 1), target: 1, label: 'water tiles placed' };
+    case '005':
+      return { current: Math.min(progress.waterPlaced, 5), target: 5, label: 'water tiles placed' };
+    case '006':
+      return { current: Math.min(progress.waterPlaced, 10), target: 10, label: 'water tiles placed' };
+    case '007':
+      return { current: Math.min(progress.forestPlaced, 1), target: 1, label: 'forest tiles placed' };
+    case '008':
+      return { current: Math.min(progress.forestPlaced, 5), target: 5, label: 'forest tiles placed' };
+    case '009':
+      return { current: Math.min(progress.forestPlaced, 10), target: 10, label: 'forest tiles placed' };
+    case '010':
+      return { current: Math.min(progress.mountainCleared, 1), target: 1, label: 'mountain tiles cleared' };
+    case '011':
+      return { current: Math.min(progress.mountainCleared, 5), target: 5, label: 'mountain tiles cleared' };
+    case '012':
+      return { current: Math.min(progress.mountainCleared, 10), target: 10, label: 'mountain tiles cleared' };
+    case '013':
+      return { current: Math.min(progress.icePlaced, 1), target: 1, label: 'ice tiles placed' };
+    case '014':
+      return { current: Math.min(progress.icePlaced, 5), target: 5, label: 'ice tiles placed' };
+    case '015':
+      return { current: Math.min(progress.icePlaced, 10), target: 10, label: 'ice tiles placed' };
+    case '016':
+      return { current: Math.min(progress.citiesPlaced, 1), target: 1, label: 'settlements built' };
+    case '017':
+      return { current: Math.min(progress.citiesPlaced, 5), target: 5, label: 'settlements built' };
+    case '018':
+      return { current: Math.min(progress.citiesPlaced, 10), target: 10, label: 'settlements built' };
+    case '019':
+      return { current: Math.min(progress.runesCollected, 8), target: 8, label: 'runes collected' };
+    case '101':
+      return { current: Math.min(progress.completedQuests, 100), target: 100, label: 'quests completed' };
+    case '102':
+      return { current: Math.min(progress.completedQuests, 500), target: 500, label: 'quests completed' };
+    case '103':
+      return { current: Math.min(progress.completedQuests, 1000), target: 1000, label: 'quests completed' };
+    case '104':
+      return { current: Math.min(progress.completedMilestones, 1), target: 1, label: 'milestones completed' };
+    case '105':
+      return { current: Math.min(progress.completedMilestones, 5), target: 5, label: 'milestones completed' };
+    case '106':
+      return { current: Math.min(progress.completedMilestones, 10), target: 10, label: 'milestones completed' };
+    default:
+      return undefined;
+  }
+}
+
 export function getCreatureDiscoveryHint(id?: string, name?: string): CreatureDiscoveryHint | undefined {
   if (id && CREATURE_DISCOVERY_HINTS[id]) {
     return CREATURE_DISCOVERY_HINTS[id];

@@ -32,6 +32,9 @@ export interface CollectorCardProps {
   solutionRevealed?: boolean | undefined;
   revealCost?: number | undefined;
   onRevealSolution?: (() => Promise<boolean> | void) | undefined;
+  progressCurrent?: number | undefined;
+  progressTarget?: number | undefined;
+  progressLabel?: string | undefined;
   xpReward?: number | undefined;
   goldReward?: number | undefined;
   stats?: CollectorCardStats | undefined;
@@ -100,6 +103,9 @@ export function CollectorCard({
   solutionRevealed = false,
   revealCost,
   onRevealSolution,
+  progressCurrent,
+  progressTarget,
+  progressLabel,
   xpReward,
   goldReward,
   stats,
@@ -352,6 +358,25 @@ export function CollectorCard({
                         ? solutionText
                         : (discoveryHint || conditionText || description)}
                     </p>
+                    {solutionRevealed &&
+                      typeof progressCurrent === "number" &&
+                      typeof progressTarget === "number" &&
+                      progressTarget > 0 && (
+                        <div className="w-full mt-1 pt-2 border-t border-amber-500/20 space-y-1.5">
+                          <div className="text-[11px] font-mono text-amber-300 font-semibold">
+                            {progressCurrent.toLocaleString()} / {progressTarget.toLocaleString()}{" "}
+                            {progressLabel || "completed"}
+                          </div>
+                          <div className="w-full h-1.5 rounded-full bg-zinc-900 border border-amber-500/25 overflow-hidden">
+                            <div
+                              className="h-full bg-gradient-to-r from-amber-600 to-amber-400 transition-all duration-500"
+                              style={{
+                                width: `${Math.min(100, Math.round((progressCurrent / progressTarget) * 100))}%`,
+                              }}
+                            />
+                          </div>
+                        </div>
+                      )}
                   </>
                 )}
               </div>

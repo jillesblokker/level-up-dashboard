@@ -13,7 +13,8 @@ import { HeaderSection } from '@/components/HeaderSection'
 import { PageGuide } from '@/components/page-guide'
 import { Trophy, Users, Sword, Crosshair, Coins, Star, Shield, Zap, Sparkles, CheckCircle2, ArrowRight, X } from 'lucide-react'
 import { CollectorCard } from '@/components/achievements/CollectorCard'
-import { getCreatureDiscoveryHint } from '@/lib/creature-discovery-hints'
+import { getCreatureDiscoveryHint, getCreatureDiscoveryProgress, type CreatureProgressInput } from '@/lib/creature-discovery-hints'
+import { unwrapApiResponse } from '@/lib/api-response-unwrapper'
 import { TITAN_ACHIEVEMENTS, getTitanAchievementById } from '@/lib/titan-achievements'
 import { useUser, SignedIn, SignedOut, SignIn, useAuth } from '@clerk/nextjs'
 import { TEXT_CONTENT } from '@/lib/text-content'
@@ -83,6 +84,64 @@ export default function Page() {
   const [unlockedRunesCount, setUnlockedRunesCount] = useState<number>(0);
   const [claimedMythicSets, setClaimedMythicSets] = useState<string[]>([])
   const [revealedHintIds, setRevealedHintIds] = useState<string[]>([]);
+  const [liveProgress, setLiveProgress] = useState<CreatureProgressInput>({
+    completedQuests: 0,
+    completedMilestones: 0,
+    waterPlaced: 0,
+    forestPlaced: 0,
+    icePlaced: 0,
+    citiesPlaced: 0,
+    forestCleared: 0,
+    mountainCleared: 0,
+    runesCollected: 0,
+  });
+
+  useEffect(() => {
+    const readLocalCount = (key: string) => {
+      try {
+        return parseInt(localStorage.getItem(key) || '0', 10) || 0;
+      } catch {
+        return 0;
+      }
+    };
+
+    const loadProgress = async () => {
+      const baseLocal: CreatureProgressInput = {
+        completedQuests: 0,
+        completedMilestones: 0,
+        waterPlaced: readLocalCount('stats_place_water'),
+        forestPlaced: readLocalCount('stats_place_forest_grass') || readLocalCount('stats_place_forest'),
+        icePlaced: readLocalCount('stats_place_ice'),
+        citiesPlaced: readLocalCount('stats_place_city'),
+        forestCleared: readLocalCount('stats_destroy_forest'),
+        mountainCleared: readLocalCount('stats_destroy_mountain'),
+        runesCollected: getCollectedRuneIds().length,
+      };
+      setLiveProgress(baseLocal);
+
+      if (!user?.id) return;
+      try {
+        const res = await fetch('/api/achievements/progress', { cache: 'no-store' });
+        if (!res.ok) return;
+        const raw = await res.json();
+        const data = unwrapApiResponse(raw) as any;
+        if (!data || typeof data !== 'object') return;
+        setLiveProgress({
+          completedQuests: Number(data.completedQuests) || 0,
+          completedMilestones: Number(data.completedMilestones) || 0,
+          waterPlaced: Math.max(baseLocal.waterPlaced, Number(data.waterPlaced) || 0),
+          forestPlaced: Math.max(baseLocal.forestPlaced, Number(data.forestPlaced) || 0),
+          icePlaced: Math.max(baseLocal.icePlaced, Number(data.icePlaced) || 0),
+          citiesPlaced: Math.max(baseLocal.citiesPlaced, Number(data.citiesPlaced) || 0),
+          forestCleared: baseLocal.forestCleared,
+          mountainCleared: baseLocal.mountainCleared,
+          runesCollected: getCollectedRuneIds().length,
+        });
+      } catch {}
+    };
+
+    loadProgress();
+  }, [user?.id, unlockedRunesCount]);
 
   const getMythicSetRewardGold = (cardNumber: number) => {
     if (cardNumber >= 9) return 1500;
@@ -1255,6 +1314,7 @@ export default function Page() {
                   const isFlipped = flippedCardId === creature.id;
                   const cardImg = creature.id === '019' ? '/images/creatures/107.webp' : `/images/creatures/${creature.id}.webp`;
                   const discovery = getCreatureDiscoveryHint(creature.id, creature.name);
+                  const progressInfo = getCreatureDiscoveryProgress(creature.id, liveProgress);
 
                   return (
                     <CollectorCard
@@ -1271,6 +1331,9 @@ export default function Page() {
                       solutionText={discovery?.solution}
                       revealCost={discovery?.revealCost}
                       solutionRevealed={revealedHintIds.includes(creature.id)}
+                      progressCurrent={progressInfo?.current}
+                      progressTarget={progressInfo?.target}
+                      progressLabel={progressInfo?.label}
                       onRevealSolution={
                         discovery
                           ? () => handleRevealCreatureHint(creature.id, discovery.revealCost)
