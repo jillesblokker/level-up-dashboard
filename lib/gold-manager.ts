@@ -7,6 +7,7 @@ import { createGoldGainedNotification } from "@/lib/notifications";
 import { fetchWithAuth } from '@/lib/fetchWithAuth';
 import { getAchievementMessage, getAchievementIdFromSource } from "@/lib/achievement-messages";
 import { getActivePerks } from '@/lib/active-perks-manager';
+import { getActiveHatchedDragon } from '@/lib/dragon-hatchery';
 
 import { formatCleanName } from "@/lib/utils";
 
@@ -121,6 +122,19 @@ export async function gainGold(amount: number, source: string, metadata?: any) {
     } catch (e) {
       logger.warn('[Gold Manager] Error calculating kingdom gold bonus:', e);
     }
+
+    // Apply active hatched dragon passive (+10% gold for matching domain)
+    try {
+      const activeDragon = getActiveHatchedDragon();
+      const srcLower = source.toLowerCase();
+      if (
+        (activeDragon?.id === 'emerald' && (srcLower.includes('tile-collect') || srcLower.includes('kingdom') || srcLower.includes('realm-taxes'))) ||
+        (activeDragon?.id === 'ember' && (srcLower.includes('dungeon') || srcLower.includes('battle') || srcLower.includes('boss'))) ||
+        (activeDragon?.id === 'astral' && (srcLower.includes('airship') || srcLower.includes('voyage')))
+      ) {
+        bonusAmount += Math.max(1, Math.floor(amount * 0.10));
+      }
+    } catch {}
 
     const totalAmount = amount + bonusAmount;
 

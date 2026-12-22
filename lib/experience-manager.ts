@@ -12,6 +12,7 @@ import { fetchWithAuth } from '@/lib/fetchWithAuth'
 import { loadKingdomGrid } from '@/lib/supabase-persistence-client'
 import { calculateKingdomBonuses } from '@/lib/kingdom-utils'
 import { getActivePerks } from '@/lib/active-perks-manager'
+import { getActiveHatchedDragon } from '@/lib/dragon-hatchery'
 
 interface Perk {
   id: string;
@@ -160,6 +161,18 @@ export async function gainExperience(amount: number, source: string, category: s
     } catch (e) {
       logger.error('Failed to check kingdom synergy for EXP:', e);
     }
+
+    // Apply hatched dragon passive (+10% XP for Sapphire whelp on quests, Astral dragon on voyages)
+    try {
+      const activeDragon = getActiveHatchedDragon();
+      const srcLower = source.toLowerCase();
+      if (
+        (activeDragon?.id === 'sapphire' && (srcLower.includes('quest') || srcLower.includes('daily-hub'))) ||
+        (activeDragon?.id === 'astral' && (srcLower.includes('airship') || srcLower.includes('voyage')))
+      ) {
+        totalAmount += Math.max(1, Math.floor(amount * 0.10));
+      }
+    } catch {}
 
     // Calculate new stats locally
     const newExperience = currentStats.experience + totalAmount

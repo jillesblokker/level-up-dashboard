@@ -130,3 +130,117 @@ export function getLocalCalendarDateString(date: Date = new Date()): string {
   const day = String(date.getDate()).padStart(2, '0');
   return `${year}-${month}-${day}`;
 }
+
+export const ACTIVE_GUARDIAN_PET_KEY = 'active_guardian_pet';
+
+export function getActiveGuardianPetId(): string | null {
+  if (typeof window === 'undefined') return null;
+  try {
+    return localStorage.getItem(ACTIVE_GUARDIAN_PET_KEY);
+  } catch {
+    return null;
+  }
+}
+
+export function setActiveGuardianPetId(petId: string): void {
+  if (typeof window === 'undefined') return;
+  try {
+    localStorage.setItem(ACTIVE_GUARDIAN_PET_KEY, petId);
+    window.dispatchEvent(new CustomEvent('guardian-pet-changed', { detail: { petId } }));
+  } catch {}
+}
+
+export function getHatchedDragonByCompanionId(companionId?: string | null): DragonBreed | null {
+  if (!companionId) return null;
+  return Object.values(DRAGON_BREEDS).find((b) => b.companionId === companionId) || null;
+}
+
+export function getActiveHatchedDragon(): DragonBreed | null {
+  return getHatchedDragonByCompanionId(getActiveGuardianPetId());
+}
+
+export interface GuardianStrikerSpec {
+  id: string;
+  name: string;
+  skillName: string;
+  skillSummary: string;
+  damage: number;
+  heal: number;
+}
+
+export function getGuardianStrikerSpec(petId?: string | null): GuardianStrikerSpec {
+  switch (petId) {
+    case 'hatchery-sapphire-whelp':
+      return {
+        id: 'hatchery-sapphire-whelp',
+        name: 'Sapphire whelp',
+        skillName: 'Tidal surge',
+        skillSummary: 'Tidal surge (55 water DMG + 20 heal)',
+        damage: 55,
+        heal: 20,
+      };
+    case 'hatchery-emerald-drake':
+      return {
+        id: 'hatchery-emerald-drake',
+        name: 'Emerald drake',
+        skillName: 'Verdant breath',
+        skillSummary: 'Verdant breath (35 nature DMG + 35 heal)',
+        damage: 35,
+        heal: 35,
+      };
+    case 'hatchery-ember-wyrm':
+      return {
+        id: 'hatchery-ember-wyrm',
+        name: 'Ember wyrm',
+        skillName: 'Solar flare',
+        skillSummary: 'Solar flare (65 fire DMG)',
+        damage: 65,
+        heal: 0,
+      };
+    case 'hatchery-astral-dragon':
+      return {
+        id: 'hatchery-astral-dragon',
+        name: 'Astral dragon',
+        skillName: 'Starfall beam',
+        skillSummary: 'Starfall beam (60 arcane DMG + 15 heal)',
+        damage: 60,
+        heal: 15,
+      };
+    case 'sage-owl':
+      return {
+        id: 'sage-owl',
+        name: 'Sage Owl',
+        skillName: 'Arcane gust',
+        skillSummary: 'Arcane gust (25 DMG + 35 team heal)',
+        damage: 25,
+        heal: 35,
+      };
+    case 'spirit-sprite':
+      return {
+        id: 'spirit-sprite',
+        name: 'Spirit Sprite',
+        skillName: 'Floral blessing',
+        skillSummary: 'Floral blessing (30 DMG + 30 shield heal)',
+        damage: 30,
+        heal: 30,
+      };
+    case 'grove-fox':
+      return {
+        id: 'grove-fox',
+        name: 'Grove Fox',
+        skillName: 'Swift pounce',
+        skillSummary: 'Swift pounce (50 crit strike)',
+        damage: 50,
+        heal: 0,
+      };
+    default:
+      return {
+        id: 'ember-drake',
+        name: 'Ember Drake',
+        skillName: 'Flame breath',
+        skillSummary: 'Flame breath (45 AOE fire DMG)',
+        damage: 45,
+        heal: 0,
+      };
+  }
+}

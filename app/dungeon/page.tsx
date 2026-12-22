@@ -547,14 +547,11 @@ export default function DungeonPage() {
 
         try {
           const { getUserPreference } = await import('@/lib/user-preferences-manager');
+          const { getActiveGuardianPetId, getGuardianStrikerSpec } = await import('@/lib/dragon-hatchery');
           const guardianPref: any = await getUserPreference('habit_guardian_state');
-          if (guardianPref?.selectedId === 'sage-owl') {
-            setActivePet({ id: 'sage-owl', name: 'Sage Owl', emoji: '🦉', skill: 'Arcane gust (+35 team heal)' });
-          } else if (guardianPref?.selectedId === 'spirit-sprite') {
-            setActivePet({ id: 'spirit-sprite', name: 'Spirit Sprite', emoji: '🧚', skill: 'Floral blessing (+40 defense shield)' });
-          } else {
-            setActivePet({ id: 'ember-drake', name: 'Ember Drake', emoji: '🐉', skill: 'Flame breath (45 AOE fire DMG)' });
-          }
+          const selectedPetId = guardianPref?.selectedId || guardianPref?.companionId || getActiveGuardianPetId() || 'ember-drake';
+          const spec = getGuardianStrikerSpec(selectedPetId);
+          setActivePet({ id: spec.id, name: spec.name, emoji: '', skill: spec.skillSummary });
         } catch {}
       } catch (e) {
         logger.error('[Dungeon] Error loading buffs:', e);
@@ -3044,24 +3041,29 @@ export default function DungeonPage() {
                             <div className="pt-1">
                               <Button
                                 disabled={petStrikerUsed || !run?.currentEncounter}
-                                onClick={() => {
+                                onClick={async () => {
                                   if (!run || !run.currentEncounter || petStrikerUsed) return;
-                                  const petName = selectedCreature?.type === 'Fire' ? 'Ember Drake' : selectedCreature?.type === 'Water' ? 'Sage Owl' : 'Spirit Sprite';
-                 const petSkill = selectedCreature?.type === 'Fire' ? 'Flame Breath (45 AOE Fire DMG)' : selectedCreature?.type === 'Water' ? 'Arcane Gust (+35 Team Heal)' : 'Floral Blessing (+40 Defense Shield)';
-                                  
-                                  const petDmg = 45;
+                                  const { getGuardianStrikerSpec } = await import('@/lib/dragon-hatchery');
+                                  const spec = getGuardianStrikerSpec(activePet.id);
+                                  const petDmg = spec.damage;
+                                  const petHeal = spec.heal;
                                   const newMonsterHp = Math.max(0, (run.currentEncounter.hp || 0) - petDmg);
                                   setPetStrikerUsed(true);
 
+                                  const healSuffix = petHeal > 0 ? ` and restored +${petHeal} HP` : '';
                                   setBattleLog(prev => [
-                  `Guardian Pet ${petName} summoned! Used ${petSkill} dealing ${petDmg} DMG!`,
+                                    `${spec.name} used ${spec.skillName} for ${petDmg} DMG${healSuffix}!`,
                                     ...prev
                                   ]);
 
                                   setRun(prev => {
                                     if (!prev) return prev;
+                                    const nextHp = petHeal > 0
+                                      ? Math.min(prev.maxHp || 100, (prev.currentHp || 0) + petHeal)
+                                      : prev.currentHp;
                                     return {
                                       ...prev,
+                                      currentHp: nextHp,
                                       currentEncounter: {
                                         ...prev.currentEncounter,
                                         hp: newMonsterHp

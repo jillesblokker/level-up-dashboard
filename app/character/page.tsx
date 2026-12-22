@@ -58,7 +58,12 @@ import { getUserPreference, setUserPreference } from '@/lib/user-preferences-man
 import { AscensionPrestigeCard } from '@/components/character/AscensionPrestigeCard'
 import { EquipmentTemperCard } from '@/components/character/EquipmentTemperCard'
 import { getPrestigeData } from '@/lib/level-utils'
-import { DRAGON_BREEDS, DragonBreedId } from '@/lib/dragon-hatchery'
+import {
+  DRAGON_BREEDS,
+  DragonBreedId,
+  getActiveGuardianPetId,
+  setActiveGuardianPetId,
+} from '@/lib/dragon-hatchery'
 import { WhelpSprite } from '@/components/dragon-hatchery-visual'
 
 
@@ -160,6 +165,7 @@ export default function CharacterPage() {
   const [activePotionPerks, setActivePotionPerks] = useState<{ name: string, effect: string, expiresAt: string }[]>([])
   const [activeTab, setActiveTab] = useState("titles")
   const [hatchedDragons, setHatchedDragons] = useState<DragonBreedId[]>([])
+  const [activeGuardianPetId, setActiveGuardianPetIdState] = useState<string>(() => getActiveGuardianPetId() || 'ember-drake')
 
   useEffect(() => {
     if (typeof window !== 'undefined') {
@@ -191,6 +197,12 @@ export default function CharacterPage() {
         const hatcheryPref = (await getUserPreference('dragon_hatchery_state')) as any;
         if (hatcheryPref && Array.isArray(hatcheryPref.hatchedBreeds)) {
           setHatchedDragons(hatcheryPref.hatchedBreeds.filter((b: any) => typeof b === 'string' && b in DRAGON_BREEDS));
+        }
+        const guardianStatePref: any = await getUserPreference('habit_guardian_state');
+        const savedPetId = guardianStatePref?.selectedId || guardianStatePref?.companionId;
+        if (typeof savedPetId === 'string' && savedPetId) {
+          setActiveGuardianPetIdState(savedPetId);
+          setActiveGuardianPetId(savedPetId);
         }
         setPetAffections((prev) => {
           const merged = { ...prev, ...(stored || {}) };
@@ -1895,6 +1907,36 @@ export default function CharacterPage() {
                                   />
                                 </div>
                               </div>
+
+                              <Button
+                                size="sm"
+                                variant={activeGuardianPetId === pet.id ? "outline" : "default"}
+                                disabled={activeGuardianPetId === pet.id}
+                                onClick={async () => {
+                                  setActiveGuardianPetIdState(pet.id);
+                                  setActiveGuardianPetId(pet.id);
+                                  try {
+                                    const existing: any = await getUserPreference('habit_guardian_state') || {};
+                                    await setUserPreference('habit_guardian_state', {
+                                      ...existing,
+                                      selectedId: pet.id,
+                                      companionId: pet.id,
+                                    });
+                                  } catch {}
+                                  toast({
+                                    title: `${pet.name} equipped`,
+                                    description: `Active passive: ${pet.yield}. Ready as your Dungeon striker.`,
+                                  });
+                                }}
+                                className={cn(
+                                  "w-full font-bold text-xs h-8 rounded-lg transition-all font-serif",
+                                  activeGuardianPetId === pet.id
+                                    ? "bg-emerald-950/50 border-emerald-500/40 text-emerald-300 cursor-default"
+                                    : "bg-amber-600 hover:bg-amber-500 text-zinc-950"
+                                )}
+                              >
+                                {activeGuardianPetId === pet.id ? "Active companion" : "Set as active pet"}
+                              </Button>
 
                               <Button
                                 size="sm"
