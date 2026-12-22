@@ -302,7 +302,7 @@ export const ALL_RUNES: RuneDefinition[] = [
     description: 'The hailstone: sudden cosmic disruption that dissolves into nourishing water. In Thrivehaven, it watches over the shifting sun, moon, and weather overhead.',
     hint: 'Seek where the shifting sun and moon govern atmospheric cycles.',
     placements: [
-      { id: 'hagalaz_weather', label: 'Day-night atmospheric cycle', page: 'floating' },
+      { id: 'hagalaz_weather', label: 'Day and night cycle toggle', page: '/settings' },
     ],
   },
   {

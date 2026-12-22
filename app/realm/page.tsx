@@ -2603,30 +2603,32 @@ function RealmPageContent() {
                 shouldRevealImage={true}
                 ctaButton={
                     !isVisiting && (
-                        <Button
-                            onClick={handleCollectRealmTaxes}
-                            disabled={!isRealmTaxReady}
-                            className={cn(
-                                "font-serif font-bold text-sm px-5 py-2.5 flex items-center gap-1.5 animate-in fade-in zoom-in duration-300",
-                                isRealmTaxReady
-                                    ? "btn-rpg-emerald shadow-lg shadow-emerald-950/50"
-                                    : "bg-zinc-900/85 border border-amber-700/35 text-amber-200/70 cursor-not-allowed hover:bg-zinc-900/85"
-                            )}
-                        >
-                            <span>
-                                {isRealmTaxReady
-                                    ? `Collect realm taxes (${realmSettlementTiles.length || 2})`
-                                    : `Realm taxes ready in ${realmTaxRemainingMinutes}m`}
-                            </span>
+                        <div className="flex items-center gap-2">
+                            <Button
+                                onClick={handleCollectRealmTaxes}
+                                disabled={!isRealmTaxReady}
+                                className={cn(
+                                    "font-serif font-bold text-sm px-5 py-2.5 flex items-center gap-1.5 animate-in fade-in zoom-in duration-300",
+                                    isRealmTaxReady
+                                        ? "btn-rpg-emerald shadow-lg shadow-emerald-950/50"
+                                        : "bg-zinc-900/85 border border-amber-700/35 text-amber-200/70 cursor-not-allowed hover:bg-zinc-900/85"
+                                )}
+                            >
+                                <span>
+                                    {isRealmTaxReady
+                                        ? `Collect realm taxes (${realmSettlementTiles.length || 2})`
+                                        : `Realm taxes ready in ${realmTaxRemainingMinutes}m`}
+                                </span>
+                            </Button>
                             <CollectibleRune
                                 id="laguz_realm"
                                 runeId="laguz"
                                 symbol="ᛚ"
                                 name="Laguz"
                                 meaning="Living water, creative flow, and intuitive depth"
-                                className="text-amber-200 ml-1"
+                                className="text-amber-200"
                             />
-                        </Button>
+                        </div>
                     )
                 }
                 guideComponent={

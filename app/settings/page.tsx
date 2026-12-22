@@ -22,6 +22,7 @@ import { CharacterStats } from "@/types/character"
 import { getAppThemeSync, setAppTheme, AppTheme } from "@/lib/theme-manager"
 import { soundManager } from "@/lib/sound-manager"
 import { DataExportCard } from "@/components/settings/data-export-card"
+import { CollectibleRune } from "@/components/runes/collectible-rune"
 
 export default function SettingsPage() {
   const { user } = useUser()
@@ -600,7 +601,15 @@ export default function SettingsPage() {
                   <div className="space-y-1">
                     <Label className="text-white text-base font-medium flex items-center gap-3">
                       <Palette className="w-4 h-4 text-amber-500 shrink-0" />
-                      Day & Night Lighting Cycle
+                      <span>Day & Night Lighting Cycle</span>
+                      <CollectibleRune
+                        id="hagalaz_weather"
+                        runeId="hagalaz"
+                        symbol="ᚺ"
+                        name="Hagalaz"
+                        meaning="Atmospheric upheaval, hail, and elemental transformation"
+                        className="text-sm"
+                      />
                     </Label>
                     <p className="text-sm text-zinc-400 max-w-md">
                       Automatically adjust ambient lighting for morning sunlight, warm evening dusk, and nocturnal night cycles.
