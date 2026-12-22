@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useRef } from 'react';
 import Image from 'next/image';
+import Link from 'next/link';
 import {
   ALL_RUNES,
   RuneDefinition,
@@ -49,16 +50,21 @@ import {
   Zap,
   Crosshair,
   Sword,
+  Coins,
+  ArrowUpRight,
 } from 'lucide-react';
 import { playSFX } from '@/lib/sound-manager';
 import { hapticLight, hapticMedium, hapticSuccess } from '@/lib/haptics';
 import { toast } from '@/components/ui/use-toast';
 import { setUserPreference, getUserPreference } from '@/lib/user-preferences-manager';
 import { updateCharacterStats, getCharacterStats } from '@/lib/character-stats-service';
+import { spendGold } from '@/lib/gold-manager';
 import { useCreatureStore } from '@/stores/creatureStore';
 import { useCitizensStore } from '@/stores/citizensStore';
 
 const CIPHER_CLAIMED_KEY = 'thrivehaven_runic_cipher_claimed';
+const REVEALED_RUNES_KEY = 'revealed_rune_hints';
+const RUNE_REVEAL_COST = 250;
 
 export function CodexOfRunesTab() {
   const [unlockedRuneIds, setUnlockedRuneIds] = useState<string[]>([]);
@@ -77,6 +83,15 @@ export function CodexOfRunesTab() {
   const [activeView, setActiveView] = useState<'runes' | 'cipher' | 'word-hunt'>('runes');
   const inputRef = useRef<HTMLInputElement | null>(null);
 
+  // Secret long-press reveal state for undiscovered runes
+  const [revealedRuneIds, setRevealedRuneIds] = useState<string[]>([]);
+  const [holdingRuneId, setHoldingRuneId] = useState<string | null>(null);
+  const [promptRuneId, setPromptRuneId] = useState<string | null>(null);
+  const [revealingRuneId, setRevealingRuneId] = useState<string | null>(null);
+  const holdTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const startPosRef = useRef<{ x: number; y: number } | null>(null);
+  const suppressClickRef = useRef(false);
+
   const refreshState = () => {
     setUnlockedRuneIds(getCollectedRuneIds());
     setCollectedPlacements(getCollectedPlacements());
@@ -86,7 +101,7 @@ export function CodexOfRunesTab() {
   useEffect(() => {
     refreshState();
 
-    // Check if cipher reward was claimed
+    // Check if cipher reward was claimed and hydrate revealed rune hints
     try {
       const localClaimed = localStorage.getItem(CIPHER_CLAIMED_KEY) === 'true';
       setIsCipherClaimed(localClaimed);
@@ -94,12 +109,24 @@ export function CodexOfRunesTab() {
       const cryptoClaimed = localStorage.getItem(CRYPTO_UNLOCKED_STORAGE_KEY) === 'true';
       setIsCryptoClaimed(cryptoClaimed);
 
+      const rawRevealed = localStorage.getItem(REVEALED_RUNES_KEY);
+      if (rawRevealed) {
+        const parsed = JSON.parse(rawRevealed);
+        if (Array.isArray(parsed)) setRevealedRuneIds(parsed.filter((id) => typeof id === 'string'));
+      }
+
       getUserPreference(CIPHER_CLAIMED_KEY).then((val) => {
         if (val === true) setIsCipherClaimed(true);
       }).catch(() => {});
 
       getUserPreference(CRYPTO_UNLOCKED_STORAGE_KEY).then((val) => {
         if (val === true) setIsCryptoClaimed(true);
+      }).catch(() => {});
+
+      getUserPreference(REVEALED_RUNES_KEY).then((val) => {
+        if (Array.isArray(val)) {
+          setRevealedRuneIds((prev) => Array.from(new Set([...prev, ...val.filter((id) => typeof id === 'string')])));
+        }
       }).catch(() => {});
     } catch {}
 
@@ -112,6 +139,10 @@ export function CodexOfRunesTab() {
     return () => {
       window.removeEventListener(RUNE_COLLECTED_EVENT, handleUpdate);
       window.removeEventListener(RUNE_WORD_INSCRIBED_EVENT, handleUpdate);
+      if (holdTimerRef.current) {
+        clearTimeout(holdTimerRef.current);
+        holdTimerRef.current = null;
+      }
     };
   }, []);
 
@@ -147,11 +178,84 @@ export function CodexOfRunesTab() {
   // Alphabetical list of runes for translation key (A–Z)
   const alphabetRunes = [...ALL_RUNES].sort((a, b) => a.letter.localeCompare(b.letter));
 
+  const cancelRuneHold = () => {
+    setHoldingRuneId(null);
+    startPosRef.current = null;
+    if (holdTimerRef.current) {
+      clearTimeout(holdTimerRef.current);
+      holdTimerRef.current = null;
+    }
+  };
+
+  const handleRunePointerDown = (e: React.PointerEvent, runeId: string, canReveal: boolean) => {
+    if (!canReveal || promptRuneId === runeId) return;
+    startPosRef.current = { x: e.clientX, y: e.clientY };
+    setHoldingRuneId(runeId);
+    holdTimerRef.current = setTimeout(() => {
+      suppressClickRef.current = true;
+      setHoldingRuneId(null);
+      setPromptRuneId(runeId);
+      try { hapticLight(); } catch {}
+    }, 650);
+  };
+
+  const handleRunePointerMove = (e: React.PointerEvent) => {
+    if (!startPosRef.current) return;
+    const dx = Math.abs(e.clientX - startPosRef.current.x);
+    const dy = Math.abs(e.clientY - startPosRef.current.y);
+    if (dx > 12 || dy > 12) {
+      cancelRuneHold();
+    }
+  };
+
+  const handleRevealRune = async (e: React.MouseEvent, runeId: string) => {
+    e.stopPropagation();
+    if (revealingRuneId) return;
+    const stats = getCharacterStats();
+    if ((stats?.gold || 0) < RUNE_REVEAL_COST) {
+      toast({
+        title: 'Not enough gold',
+        description: `You need ${RUNE_REVEAL_COST} gold to reveal this rune location.`,
+        variant: 'destructive',
+      });
+      return;
+    }
+
+    setRevealingRuneId(runeId);
+    try {
+      const ok = await spendGold(RUNE_REVEAL_COST, 'secret-rune-hint');
+      if (!ok) return;
+
+      const next = Array.from(new Set([...revealedRuneIds, runeId]));
+      setRevealedRuneIds(next);
+      try {
+        localStorage.setItem(REVEALED_RUNES_KEY, JSON.stringify(next));
+      } catch {}
+      setUserPreference(REVEALED_RUNES_KEY, next).catch(() => {});
+      setPromptRuneId(null);
+      playSFX('achievement');
+      hapticSuccess();
+    } finally {
+      setRevealingRuneId(null);
+    }
+  };
+
   const handleRuneClick = (rune: RuneDefinition, isUnlocked: boolean) => {
+    if (suppressClickRef.current) {
+      suppressClickRef.current = false;
+      return;
+    }
+    if (promptRuneId === rune.id) return;
     if (isUnlocked) {
       playSFX('achievement');
       hapticSuccess();
       setActiveRuneModal(rune);
+    } else if (revealedRuneIds.includes(rune.id)) {
+      const places = rune.placements.map((p) => p.label).join(', ');
+      toast({
+        title: `${rune.name} location revealed`,
+        description: `Look in: ${places}.`,
+      });
     } else {
       toast({
         title: `Undiscovered rune (${rune.aettLabel})`,
@@ -572,6 +676,11 @@ export function CodexOfRunesTab() {
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5 sm:gap-4">
             {filteredRunes.map((rune) => {
               const isUnlocked = unlockedRuneIds.includes(rune.id);
+              const isRevealed = !isUnlocked && revealedRuneIds.includes(rune.id);
+              const canSecretReveal = !isUnlocked && !isRevealed;
+              const isHolding = holdingRuneId === rune.id;
+              const isPrompting = promptRuneId === rune.id;
+              const isRevealing = revealingRuneId === rune.id;
               const foundPlacements = rune.placements.filter((p) =>
                 collectedPlacements.includes(p.id)
               );
@@ -580,75 +689,153 @@ export function CodexOfRunesTab() {
                 <div
                   key={rune.id}
                   onClick={() => handleRuneClick(rune, isUnlocked)}
+                  onPointerDown={(e) => handleRunePointerDown(e, rune.id, canSecretReveal)}
+                  onPointerMove={handleRunePointerMove}
+                  onPointerUp={cancelRuneHold}
+                  onPointerLeave={cancelRuneHold}
+                  onPointerCancel={cancelRuneHold}
+                  onContextMenu={(e) => {
+                    if (canSecretReveal) e.preventDefault();
+                  }}
                   className={`relative group rounded-2xl p-3.5 sm:p-5 border transition-all duration-300 cursor-pointer select-none flex flex-col justify-between min-h-[140px] sm:min-h-[160px] ${
                     isUnlocked
                       ? 'bg-gradient-to-b from-amber-950/20 via-zinc-950 to-zinc-950/90 border-amber-500/40 hover:border-amber-400 hover:shadow-[0_0_20px_rgba(245,158,11,0.2)] hover:-translate-y-0.5'
-                      : 'bg-zinc-950/60 border-zinc-800/80 hover:border-amber-900/50 opacity-80 hover:opacity-100'
+                      : isHolding
+                        ? 'bg-amber-500/10 border-amber-500/50 opacity-100'
+                        : isRevealed
+                          ? 'bg-zinc-950/85 border-amber-500/35 hover:border-amber-400/60 opacity-100'
+                          : 'bg-zinc-950/60 border-zinc-800/80 hover:border-amber-900/50 opacity-80 hover:opacity-100'
                   }`}
                 >
-                  <div className="flex items-start justify-between gap-3">
-                    <div className="flex items-center gap-3">
-                      <div
-                        className={`w-11 h-11 sm:w-14 sm:h-14 rounded-2xl flex items-center justify-center font-serif text-2xl sm:text-3xl font-bold transition-transform group-hover:scale-105 shrink-0 ${
-                          isUnlocked
-                            ? 'bg-amber-500/10 border border-amber-500/40 text-amber-300 drop-shadow-[0_0_10px_rgba(245,158,11,0.5)]'
-                            : 'bg-zinc-900/80 border border-zinc-800 text-zinc-600'
-                        }`}
-                      >
-                        {isUnlocked ? rune.symbol : '᛬'}
-                      </div>
-                      <div>
-                        <div className="flex items-center gap-2">
-                          <h3
-                            className={`font-serif font-bold text-sm sm:text-base ${
-                              isUnlocked ? 'text-amber-200' : 'text-zinc-500'
-                            }`}
-                          >
-                            {isUnlocked ? rune.name : 'Undiscovered'}
-                          </h3>
-                          {isUnlocked && (
-                            <span className="text-[11px] text-amber-500/70 font-medium">
-                              {rune.letter} • {rune.phonetic}
-                            </span>
-                          )}
-                        </div>
-                        <p className="text-xs text-zinc-400 font-medium line-clamp-1">
-                          {isUnlocked ? rune.meaning : rune.aettLabel}
-                        </p>
+                  {isPrompting ? (
+                    <div
+                      onClick={(e) => e.stopPropagation()}
+                      className="flex flex-col items-center justify-center text-center gap-3 h-full py-1"
+                    >
+                      <h3 className="font-serif font-bold text-sm text-amber-200 leading-snug">
+                        Reveal hidden rune location
+                      </h3>
+                      <p className="text-[11px] text-zinc-400 font-serif italic line-clamp-2">
+                        &ldquo;{rune.hint}&rdquo;
+                      </p>
+                      <div className="flex flex-col sm:flex-row items-center justify-center gap-2 w-full pt-0.5">
+                        <button
+                          type="button"
+                          disabled={isRevealing}
+                          onClick={(e) => handleRevealRune(e, rune.id)}
+                          className="w-full sm:flex-1 py-2 px-3 rounded-lg bg-amber-600 hover:bg-amber-500 text-zinc-950 font-serif font-bold text-xs inline-flex items-center justify-center gap-1.5 transition-colors disabled:opacity-60"
+                        >
+                          <Coins className="w-3.5 h-3.5" />
+                          {isRevealing ? 'Revealing...' : `Reveal (${RUNE_REVEAL_COST}g)`}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setPromptRuneId(null);
+                          }}
+                          className="w-full sm:w-auto py-2 px-3 rounded-lg text-xs text-zinc-400 hover:text-zinc-200 border border-zinc-800 hover:border-zinc-700 transition-colors"
+                        >
+                          Cancel
+                        </button>
                       </div>
                     </div>
-
-                    {isUnlocked ? (
-                      <Badge className="bg-emerald-500/10 text-emerald-400 border-emerald-500/30 text-[10px] uppercase font-medium shrink-0">
-                        Bound
-                      </Badge>
-                    ) : (
-                      <Badge className="bg-zinc-900 text-zinc-500 border-zinc-800 text-[10px] flex items-center gap-1 font-medium shrink-0">
-                        <Lock className="w-2.5 h-2.5" /> Hidden
-                      </Badge>
-                    )}
-                  </div>
-
-                  <div className="mt-3 pt-2.5 border-t border-zinc-900 text-xs">
-                    {isUnlocked ? (
-                      <div className="space-y-1">
-                        <p className="text-zinc-300 text-[11px] line-clamp-2 leading-relaxed font-serif">
-                          {rune.description}
-                        </p>
-                        <div className="flex items-center gap-1 text-[10px] text-amber-500/80 pt-0.5 font-serif">
-                          <Compass className="w-3 h-3" />
-                          <span>
-                            Found in {foundPlacements.map((p) => p.label).join(', ') || 'the realm'}
-                          </span>
+                  ) : (
+                    <>
+                      <div className="flex items-start justify-between gap-3">
+                        <div className="flex items-center gap-3">
+                          <div
+                            className={`w-11 h-11 sm:w-14 sm:h-14 rounded-2xl flex items-center justify-center font-serif text-2xl sm:text-3xl font-bold transition-transform group-hover:scale-105 shrink-0 ${
+                              isUnlocked
+                                ? 'bg-amber-500/10 border border-amber-500/40 text-amber-300 drop-shadow-[0_0_10px_rgba(245,158,11,0.5)]'
+                                : isRevealed
+                                  ? 'bg-amber-500/5 border border-amber-500/30 text-amber-400/80'
+                                  : 'bg-zinc-900/80 border border-zinc-800 text-zinc-600'
+                            }`}
+                          >
+                            {isUnlocked ? rune.symbol : '᛬'}
+                          </div>
+                          <div>
+                            <div className="flex items-center gap-2">
+                              <h3
+                                className={`font-serif font-bold text-sm sm:text-base ${
+                                  isUnlocked ? 'text-amber-200' : isRevealed ? 'text-amber-100/90' : 'text-zinc-500'
+                                }`}
+                              >
+                                {isUnlocked ? rune.name : isRevealed ? rune.name : 'Undiscovered'}
+                              </h3>
+                              {isUnlocked && (
+                                <span className="text-[11px] text-amber-500/70 font-medium">
+                                  {rune.letter} • {rune.phonetic}
+                                </span>
+                              )}
+                            </div>
+                            <p className="text-xs text-zinc-400 font-medium line-clamp-1">
+                              {isUnlocked ? rune.meaning : rune.aettLabel}
+                            </p>
+                          </div>
                         </div>
+
+                        {isUnlocked ? (
+                          <Badge className="bg-emerald-500/10 text-emerald-400 border-emerald-500/30 text-[10px] uppercase font-medium shrink-0">
+                            Bound
+                          </Badge>
+                        ) : isRevealed ? (
+                          <Badge className="bg-amber-500/10 text-amber-300 border-amber-500/30 text-[10px] flex items-center gap-1 font-medium shrink-0">
+                            <Eye className="w-2.5 h-2.5" /> Revealed
+                          </Badge>
+                        ) : (
+                          <Badge className="bg-zinc-900 text-zinc-500 border-zinc-800 text-[10px] flex items-center gap-1 font-medium shrink-0">
+                            <Lock className="w-2.5 h-2.5" /> Hidden
+                          </Badge>
+                        )}
                       </div>
-                    ) : (
-                      <p className="text-zinc-400 text-[11px] italic line-clamp-2 leading-relaxed font-serif flex items-center gap-1">
-                        <span>💡</span>
-                        <span>&ldquo;{rune.hint}&rdquo;</span>
-                      </p>
-                    )}
-                  </div>
+
+                      <div className="mt-3 pt-2.5 border-t border-zinc-900 text-xs">
+                        {isUnlocked ? (
+                          <div className="space-y-1">
+                            <p className="text-zinc-300 text-[11px] line-clamp-2 leading-relaxed font-serif">
+                              {rune.description}
+                            </p>
+                            <div className="flex items-center gap-1 text-[10px] text-amber-500/80 pt-0.5 font-serif">
+                              <Compass className="w-3 h-3" />
+                              <span>
+                                Found in {foundPlacements.map((p) => p.label).join(', ') || 'the realm'}
+                              </span>
+                            </div>
+                          </div>
+                        ) : isRevealed ? (
+                          <div className="space-y-1.5">
+                            {rune.placements.map((placement) =>
+                              placement.page.startsWith('/') ? (
+                                <Link
+                                  key={placement.id}
+                                  href={placement.page}
+                                  onClick={(e) => e.stopPropagation()}
+                                  className="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/30 text-amber-200 hover:text-amber-100 text-[11px] font-medium transition-colors"
+                                >
+                                  <span className="truncate">{placement.label}</span>
+                                  <ArrowUpRight className="w-3.5 h-3.5 shrink-0 text-amber-400" />
+                                </Link>
+                              ) : (
+                                <div
+                                  key={placement.id}
+                                  className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-amber-500/10 border border-amber-500/25 text-amber-200 text-[11px] font-medium"
+                                >
+                                  <Compass className="w-3.5 h-3.5 shrink-0 text-amber-400" />
+                                  <span>{placement.label} (floating widget)</span>
+                                </div>
+                              )
+                            )}
+                          </div>
+                        ) : (
+                          <p className="text-zinc-400 text-[11px] italic line-clamp-2 leading-relaxed font-serif">
+                            &ldquo;{rune.hint}&rdquo;
+                          </p>
+                        )}
+                      </div>
+                    </>
+                  )}
                 </div>
               );
             })}
