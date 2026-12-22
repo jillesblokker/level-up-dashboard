@@ -1,9 +1,11 @@
 "use client"
 
-import { logger } from "@/lib/logger";
-
-import { useState, useEffect } from 'react'
+import React, { useState, useEffect, useRef } from 'react'
 import dynamic from 'next/dynamic'
+import Image from 'next/image'
+import { useSearchParams } from 'next/navigation'
+import { useUser, useAuth, SignedIn, SignedOut, SignIn } from '@clerk/nextjs'
+import { logger } from "@/lib/logger";
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card'
 import { Checkbox } from '@/components/ui/checkbox'
@@ -16,8 +18,6 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Sword, Brain, Crown, Castle, Hammer, Heart, Plus, Trash2, Trophy, Sun, PersonStanding, Pencil, Flame, Star, CheckCircle2, Zap, Scroll, RefreshCw, Shield, Lock } from 'lucide-react'
 import { Switch } from '@/components/ui/switch'
 import { HeaderSection } from '@/components/HeaderSection'
-const PageGuide = dynamic(() => import('@/components/page-guide').then(m => m.PageGuide), { ssr: false })
-import { useUser, useAuth } from '@clerk/nextjs'
 import { fetchWithAuth } from '@/lib/fetchWithAuth'
 import { reconcileQuestList } from '@/lib/quests-persistence'
 import { updateCharacterStats, getCharacterStats, addToCharacterStat } from '@/lib/character-stats-service'
@@ -25,36 +25,34 @@ import { recordCompletion } from '@/lib/daily-activity-summary-service'
 import { useCharacterStats } from '@/hooks/use-character-stats'
 import { toast, useToast } from '@/components/ui/use-toast'
 import { ToastAction } from "@/components/ui/toast";
-import { MedievalErrorBoundary } from '@/components/medieval-error-boundary'
-import React from 'react'
-import { SignedIn, SignedOut, SignIn } from '@clerk/nextjs'
-import { useSearchParams } from 'next/navigation'
-import Image from 'next/image'
-
+import { MedievalErrorBoundary, MedievalErrorBoundary as EnhancedErrorBoundary } from '@/components/medieval-error-boundary'
 import { gainGold } from '@/lib/gold-manager';
-import { useRef } from 'react';
 import { StreakShieldBadge } from '@/components/StreakShieldBadge';
 import { FullPageLoading, DataLoadingState } from '@/components/ui/loading-states';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { gainExperience } from '@/lib/experience-manager'
 import { gainStrengthFromQuest } from '@/lib/strength-manager'
 import { MobileLayoutWrapper, MobileScrollContainer, MobileContentWrapper } from '@/components/mobile-layout-wrapper'
-
 import { CollectibleRune } from '@/components/runes/collectible-rune'
 import { removeTileFromInventory } from '@/lib/tile-inventory-manager'
-
 import { KeyboardShortcutsProvider } from '@/components/keyboard-shortcuts'
 import { showQuestCompletionToast } from '@/components/enhanced-reward-toast'
-const EmptyQuests = dynamic(() => import('@/components/empty-states').then(m => m.EmptyQuests), { ssr: false })
 import { QuestToggleButton } from '@/components/quest-toggle-button'
 import TasksLoading from './loading'
-
 import { useQuestSync } from '@/hooks/useQuestSync'
 import { useOfflineSupport } from '@/hooks/useOfflineSupport'
 import { SyncStatusIndicator } from '@/components/sync-status-indicator'
 import { OfflineQueueIndicator } from '@/components/offline-queue-indicator'
 import { ToastContainer, useQuestToasts } from '@/components/enhanced-toast-system'
-import { MedievalErrorBoundary as EnhancedErrorBoundary } from '@/components/medieval-error-boundary'
+import { useQuickAdd } from "@/components/quick-add-provider"
+import { LoadingScreen } from "@/components/loading-screen"
+import { TEXT_CONTENT } from '@/lib/text-content'
+import { useCitizensStore } from '@/stores/citizensStore'
+import { useGameStore } from '@/stores/game-store'
+import { getUserScopedItem, setUserScopedItem, removeUserScopedItem } from '@/lib/user-scoped-storage'
+
+const PageGuide = dynamic(() => import('@/components/page-guide').then(m => m.PageGuide), { ssr: false })
+const EmptyQuests = dynamic(() => import('@/components/empty-states').then(m => m.EmptyQuests), { ssr: false })
 const AddMilestoneForm = dynamic(() => import('@/components/add-milestone-form').then(m => m.AddMilestoneForm), { ssr: false });
 const AddChallengeForm = dynamic(() => import('@/components/add-challenge-form').then(m => m.AddChallengeForm), { ssr: false });
 const StreaksHubTab = dynamic(() => import('@/components/streaks/streaks-hub-tab').then(m => m.StreaksHubTab), { ssr: false });
@@ -86,13 +84,6 @@ const Milestones = dynamic(() => import('@/components/milestones').then(m => m.M
 const PetitionsTab = dynamic(() => import('@/components/quests/petitions-tab').then(m => m.PetitionsTab), { ssr: false });
 const StreakIndicator = dynamic(() => import("@/components/streak-indicator").then(m => m.StreakIndicator), { ssr: false })
 const ResponsiveModal = dynamic(() => import("@/components/ui/responsive-modal").then(m => m.ResponsiveModal), { ssr: false })
-import { useQuickAdd } from "@/components/quick-add-provider"
-import { LoadingScreen } from "@/components/loading-screen"
-import { TEXT_CONTENT } from '@/lib/text-content'
-
-import { useCitizensStore } from '@/stores/citizensStore'
-import { useGameStore } from '@/stores/game-store'
-import { getUserScopedItem, setUserScopedItem, removeUserScopedItem } from '@/lib/user-scoped-storage'
 
 interface Quest {
   id: string;
