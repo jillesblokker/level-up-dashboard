@@ -11,7 +11,8 @@ import { Input } from "@/components/ui/input"
 import { cn } from "@/lib/utils"
 import { toast } from "sonner"
 import { Tile, TileType, InventoryItem } from "@/types/core-interfaces"
-import { spendGold } from "@/lib/gold-manager"
+import { spendGold, gainGold } from "@/lib/gold-manager"
+import { getTileImage as getCanonicalTileImage } from "@/app/realm/realm-utils"
 import { calculateEscalatingTileCost } from "@/lib/economy-scaling"
 import { useState, useEffect, useMemo } from "react"
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs"
@@ -52,10 +53,13 @@ const allPossibleTiles: Tile[] = [
   { id: 'megapolis', name: 'Megapolis', type: 'megapolis', quantity: 0, cost: 3000, connections: [], description: 'A grand fortress city landscape', rotation: 0, revealed: true, isVisited: false, x: 0, y: 0, ariaLabel: 'Megapolis tile', image: '/images/tiles/megapolis-tile.webp' },
   { id: 'abbey', name: 'Silent Abbey', type: 'abbey', quantity: 0, cost: 600, connections: [], description: 'A silent gothic monastery sanctuary', rotation: 0, revealed: true, isVisited: false, x: 0, y: 0, ariaLabel: 'Silent Abbey tile', image: '/images/tiles/abbey-tile.webp' },
   { id: 'coral_reef', name: 'Mermaid Coral Reef', type: 'coral_reef', quantity: 0, cost: 150, connections: [], description: 'A mermaid resting on a rock reef', rotation: 0, revealed: true, isVisited: false, x: 0, y: 0, ariaLabel: 'Mermaid tile', image: '/images/tiles/coral_reef-tile.webp' },
-  { id: 'granary', name: 'Granary', type: 'granary' as any, quantity: 0, cost: 450, connections: [], description: 'Silo storage for bumper harvests (+20% Farm yields)', rotation: 0, revealed: true, isVisited: false, x: 0, y: 0, ariaLabel: 'Granary tile', image: '/images/tiles/granary.webp' },
-  { id: 'falconer', name: "Falconer's Mews", type: 'falconer' as any, quantity: 0, cost: 950, connections: [], description: 'Hunting eagles that scout borderlands', rotation: 0, revealed: true, isVisited: false, x: 0, y: 0, ariaLabel: "Falconer tile", image: '/images/tiles/falconer.webp' },
-  { id: 'scriptorium', name: 'Scriptorium', type: 'scriptorium' as any, quantity: 0, cost: 2400, connections: [], description: 'Scholarly sanctuary where rare manuscripts are illuminated', rotation: 0, revealed: true, isVisited: false, x: 0, y: 0, ariaLabel: 'Scriptorium tile', image: '/images/tiles/scriptorium.webp' },
-  { id: 'jester_stage', name: 'Jester Stage', type: 'jester_stage' as any, quantity: 0, cost: 1800, connections: [], description: 'Open-air theater lifting kingdom happiness and morale', rotation: 0, revealed: true, isVisited: false, x: 0, y: 0, ariaLabel: 'Jester stage tile', image: '/images/tiles/jester_stage.webp' },
+  { id: 'granary', name: 'Granary', type: 'granary' as any, quantity: 0, cost: 450, connections: [], description: 'Silo storage for bumper harvests (+20% Farm yields)', rotation: 0, revealed: true, isVisited: false, x: 0, y: 0, ariaLabel: 'Granary tile', image: '/images/kingdom-tiles/granary.webp' },
+  { id: 'falconer', name: "Falconer's Mews", type: 'falconer' as any, quantity: 0, cost: 950, connections: [], description: 'Hunting eagles that scout borderlands', rotation: 0, revealed: true, isVisited: false, x: 0, y: 0, ariaLabel: "Falconer tile", image: '/images/kingdom-tiles/falconer.webp' },
+  { id: 'scriptorium', name: 'Scriptorium', type: 'scriptorium' as any, quantity: 0, cost: 2400, connections: [], description: 'Scholarly sanctuary where rare manuscripts are illuminated', rotation: 0, revealed: true, isVisited: false, x: 0, y: 0, ariaLabel: 'Scriptorium tile', image: '/images/kingdom-tiles/scriptorium.webp' },
+  { id: 'jester_stage', name: 'Jester Stage', type: 'jester_stage' as any, quantity: 0, cost: 1800, connections: [], description: 'Open-air theater lifting kingdom happiness and morale', rotation: 0, revealed: true, isVisited: false, x: 0, y: 0, ariaLabel: 'Jester stage tile', image: '/images/kingdom-tiles/jester_stage.webp' },
+  { id: 'serene_lake', name: 'Serene Lake', type: 'serene_lake' as any, quantity: 0, cost: 250, connections: [], description: 'A tranquil lake mirror', rotation: 0, revealed: true, isVisited: false, x: 0, y: 0, ariaLabel: 'Serene lake tile', image: '/images/kingdom-tiles/SereneLake.webp' },
+  { id: 'waterway_canal', name: 'Waterway Canal', type: 'waterway_canal' as any, quantity: 0, cost: 750, connections: [], description: 'A paved canal connecting districts', rotation: 0, revealed: true, isVisited: false, x: 0, y: 0, ariaLabel: 'Waterway canal tile', image: '/images/kingdom-tiles/WaterwayCanal.webp' },
+  { id: 'astral_citadel_monument', name: 'Astral Citadel', type: 'astral_citadel_monument' as any, quantity: 0, cost: 1500, connections: [], description: 'A soaring starlit monument', rotation: 0, revealed: true, isVisited: false, x: 0, y: 0, ariaLabel: 'Astral citadel tile', image: '/images/kingdom-tiles/AstralCitadelMonument.webp' },
 
   // Ancient Ruins & Caverns (Level 50-75)
   { id: 'ruins', name: 'Ancient Ruins', type: 'ruins', quantity: 0, cost: 150, connections: [], description: 'Ancient mysterious ruins', rotation: 0, revealed: true, isVisited: false, x: 0, y: 0, ariaLabel: 'Ancient Ruins tile', image: '/images/tiles/ruins-tile.webp' },
@@ -67,7 +71,7 @@ const allPossibleTiles: Tile[] = [
   { id: 'portal-entrance', name: 'Portal Entrance', type: 'portal-entrance', quantity: 0, cost: 1000, connections: [], description: 'Portal entry point', rotation: 0, revealed: true, isVisited: false, x: 0, y: 0, ariaLabel: 'Portal entrance tile', image: '/images/tiles/portal-entrance-tile.webp' },
   { id: 'portal-exit', name: 'Portal Exit', type: 'portal-exit', quantity: 0, cost: 1000, connections: [], description: 'Portal exit point', rotation: 0, revealed: true, isVisited: false, x: 0, y: 0, ariaLabel: 'Portal exit tile', image: '/images/tiles/portal-exit-tile.webp' },
   { id: 'floating_island', name: 'Floating Island', type: 'floating_island', quantity: 0, cost: 500, connections: [], description: 'A mysterious floating island landscape (Prestige I wonder)', rotation: 0, revealed: true, isVisited: false, x: 0, y: 0, ariaLabel: 'Island tile', image: '/images/tiles/floating_island-tile.webp' },
-  { id: 'crystal_cascades', name: 'Crystal Cascades', type: 'crystal_cavern', quantity: 0, cost: 5000, connections: [], description: 'Legendary crystalline waterfalls and radiant pools (Prestige I wonder)', rotation: 0, revealed: true, isVisited: false, x: 0, y: 0, ariaLabel: 'Crystal Cascades tile', image: '/images/tiles/crystal_cavern-tile.webp' },
+  { id: 'crystal_cascades', name: 'Crystal Cascades', type: 'crystal_cascades' as any, quantity: 0, cost: 5000, connections: [], description: 'Legendary crystalline waterfalls and radiant pools (Prestige I wonder)', rotation: 0, revealed: true, isVisited: false, x: 0, y: 0, ariaLabel: 'Crystal Cascades tile', image: '/images/tiles/crystal_cavern-tile.webp' },
 
   // Siege Engines (Habit Unlocked - 1 per month)
   { id: 'siege_catapult', name: 'Catapult', type: 'siege_catapult', quantity: 0, cost: 500, connections: [], description: 'Deals bonus damage in Titan Raids (1/month placement)', rotation: 0, revealed: true, isVisited: false, x: 0, y: 0, ariaLabel: 'Catapult tile', image: '/images/kingdom-tiles/siege_catapult.webp' },
@@ -335,10 +339,9 @@ export function TileInventory({ tiles, selectedTile, onSelectTile, onUpdateTiles
   useEffect(() => {
     checkMonthlySiegeReset();
     const handleTileInventoryUpdate = () => {
+      // Only bump local sandbox memo key; parent hook reloads authoritative tiles from API.
+      // Never call onUpdateTiles(tiles) here because that overwrites fresh updates with stale props!
       setSandboxVersion(v => v + 1);
-      if (user?.id) {
-        onUpdateTiles(tiles);
-      }
     };
 
     window.addEventListener('tile-inventory-update', handleTileInventoryUpdate);
@@ -352,7 +355,7 @@ export function TileInventory({ tiles, selectedTile, onSelectTile, onUpdateTiles
       window.removeEventListener('add-realm-tile-inventory', handleTileInventoryUpdate);
       window.removeEventListener('storage', handleTileInventoryUpdate);
     };
-  }, [tiles, onUpdateTiles, user?.id]);
+  }, []);
 
   const totalOwnedTiles = useMemo(
     () => tiles.reduce((sum, t) => sum + Math.max(0, t.quantity || 0), 0),
@@ -365,39 +368,52 @@ export function TileInventory({ tiles, selectedTile, onSelectTile, onUpdateTiles
     const quantity = buyQuantities[tile.type] || 1
     const unitCost = calculateEscalatingTileCost(tile.cost || 0, totalOwnedTiles)
     const totalCost = unitCost * quantity
+    const previousTiles = tiles;
 
     try {
       const success = await spendGold(totalCost, `purchase-${quantity}-${tile.name || tile.type}-tiles`);
-      if (success) {
-        // Optimistically update local inventory state immediately (0ms visual delay)
-        let found = false;
-        let newTiles = tiles.map(item => {
-          if (item.type === tile.type) {
-            found = true;
-            return { ...item, quantity: (item.quantity || 0) + quantity };
-          }
-          return item;
-        });
-        if (!found) {
-          newTiles.push({ ...tile, quantity: quantity });
-        }
-        onUpdateTiles(newTiles);
-        setBuyQuantities(prev => ({ ...prev, [tile.type]: 1 }));
-        toast.success(`Purchased ${quantity} ${tile.name || tile.type} tile(s)`);
+      if (!success) return;
 
-        // Asynchronously persist to database in background
-        if (user?.id) {
-          addTileToInventory(user.id, {
+      // Optimistically update local inventory state immediately (0ms visual delay)
+      let found = false;
+      const newTiles = tiles.map(item => {
+        if (item.type === tile.type) {
+          found = true;
+          return { ...item, quantity: (item.quantity || 0) + quantity };
+        }
+        return item;
+      });
+      if (!found) {
+        newTiles.push({ ...tile, id: tile.id || tile.type, quantity: quantity, image: getCanonicalTileImage(tile.type) });
+      }
+      onUpdateTiles(newTiles);
+      setBuyQuantities(prev => ({ ...prev, [tile.type]: 1 }));
+
+      // Persist to database and only roll back + refund if server explicitly rejects
+      if (user?.id) {
+        const saved = await addTileToInventory(
+          user.id,
+          {
             id: tile.id || tile.type,
             type: tile.type as any,
             name: tile.name || tile.type,
             quantity: quantity,
             cost: tile.cost,
             connections: tile.connections || [],
-          });
+          },
+          { skipEvent: true }
+        );
+        if (!saved) {
+          onUpdateTiles(previousTiles);
+          gainGold(totalCost, `refund-${tile.type}`, { silent: true });
+          toast.error('Could not save tile purchase. Your gold has been refunded.');
+          return;
         }
       }
+
+      toast.success(`Purchased ${quantity} ${tile.name || tile.type} tile(s)`);
     } catch (error) {
+      onUpdateTiles(previousTiles);
       logger.error('[Tile Inventory] Error updating tile inventory:', error);
       toast.error('Failed to update tile inventory');
     }
@@ -409,87 +425,11 @@ export function TileInventory({ tiles, selectedTile, onSelectTile, onUpdateTiles
   }
 
   const getTileImage = (type: TileType) => {
-    const t = String(type || '');
-    if (t.startsWith('siege_')) return `/images/kingdom-tiles/${t}.webp`;
     const rareTile = (Array.isArray(RARE_TILES) ? RARE_TILES : []).find(rt => rt && rt.type === type);
     if (rareTile) {
       return rareTile.image;
     }
-
-    switch (type) {
-      case 'city':
-        return '/images/tiles/city-tile.webp'
-      case 'town':
-        return '/images/tiles/town-tile.webp'
-      case 'crossroad':
-        return '/images/kingdom-tiles/Crossroad.webp'
-      case 'straightroad':
-        return '/images/kingdom-tiles/Straightroad.webp'
-      case 'cornerroad':
-        return '/images/kingdom-tiles/Cornerroad.webp'
-      case 'tsplitroad':
-        return '/images/kingdom-tiles/Tsplitroad.webp'
-      case 'fortune_teller':
-        return '/images/kingdom-tiles/fortune_teller.webp'
-      case 'pyramid':
-        return '/images/tiles/pyramid-tile.webp'
-      case 'whispering-well':
-        return '/images/tiles/whispering-well-tile.webp'
-      case 'sphinx-gates':
-        return '/images/tiles/sphinx-gates-tile.webp'
-      case 'whispering-canopy':
-        return '/images/tiles/whispering-canopy-tile.webp'
-      case 'frostfire-obelisk':
-        return '/images/tiles/frostfire-obelisk-tile.webp'
-      case 'fairy-ring':
-        return '/images/tiles/fairy-ring-tile.webp'
-      case 'settlement':
-        return '/images/tiles/settlement-tile.webp'
-      case 'megapolis':
-        return '/images/tiles/megapolis-tile.webp'
-      case 'mystic-obelisk':
-        return '/images/tiles/mystic-obelisk-tile.webp'
-      case 'golden-pantheon':
-        return '/images/tiles/golden-pantheon-tile.webp'
-      case 'plank-labyrinth':
-        return '/images/tiles/plank-labyrinth-tile.webp'
-      case 'prison':
-        return '/images/tiles/prison-tile.webp'
-      case 'apotheca':
-        return '/images/tiles/apotheca-tile.webp'
-      case 'abbey':
-        return '/images/tiles/abbey-tile.webp'
-      case 'waterway_canal':
-        return '/images/kingdom-tiles/WaterwayCanal.webp'
-      case 'astral_citadel_monument':
-        return '/images/kingdom-tiles/AstralCitadelMonument.webp'
-      case 'serene_lake':
-        return '/images/kingdom-tiles/SereneLake.webp'
-      case 'mystic_bazaar':
-        return '/images/kingdom-tiles/Mystic_bazaar.webp'
-      case 'airship_harbor':
-        return '/images/kingdom-tiles/Airship_harbor.webp'
-      case 'housecup':
-        return '/images/kingdom-tiles/Housecup.webp'
-      case 'observatory':
-        return '/images/kingdom-tiles/Observatory.webp'
-      case 'hall_of_champions':
-        return '/images/kingdom-tiles/Hall_of_champions.webp'
-      case 'titan_watchtower':
-        return '/images/kingdom-tiles/Titan_watchtower.webp'
-      case 'siege_workshop':
-        return '/images/kingdom-tiles/siege_workshop.webp'
-      case 'siege_catapult':
-        return '/images/kingdom-tiles/siege_catapult.webp'
-      case 'siege_scorpion':
-        return '/images/kingdom-tiles/siege_scorpion.webp'
-      case 'siege_battering_ram':
-        return '/images/kingdom-tiles/siege_battering_ram.webp'
-      case 'siege_trebuchet':
-        return '/images/kingdom-tiles/siege_trebuchet.webp'
-      default:
-        return `/images/kingdom-tiles/Vacant.webp`
-    }
+    return getCanonicalTileImage(type);
   }
 
   return (

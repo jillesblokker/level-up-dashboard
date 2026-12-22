@@ -21,10 +21,14 @@ export async function getTileInventory(userId: string): Promise<Tile[]> {
     }
 }
 
-export async function addTileToInventory(userId: string, tile: Partial<Tile>) {
+export async function addTileToInventory(
+    userId: string,
+    tile: Partial<Tile>,
+    options?: { skipEvent?: boolean }
+): Promise<boolean> {
     if (!userId) {
         logger.error('[Tile Inventory Manager] No userId provided');
-        return;
+        return false;
     }
 
     try {
@@ -35,19 +39,28 @@ export async function addTileToInventory(userId: string, tile: Partial<Tile>) {
 
         if (!response || !response.ok) {
             logger.error('[Tile Inventory Manager] Failed to add tile to inventory:', response?.status);
-            return;
+            return false;
         }
 
-        // Dispatch events to notify all kingdom UI components
-        window.dispatchEvent(new Event('tile-inventory-update'));
+        // Dispatch events to notify all kingdom UI components unless caller already updated optimistically
+        if (!options?.skipEvent) {
+            window.dispatchEvent(new Event('tile-inventory-update'));
+        }
         window.dispatchEvent(new Event('character-stats-update'));
+        return true;
     } catch (error) {
         logger.error('[Tile Inventory] Error adding tile to inventory:', error);
+        return false;
     }
 }
 
-export async function removeTileFromInventory(userId: string, tileId: string, quantity: number = 1) {
-    if (!userId) return;
+export async function removeTileFromInventory(
+    userId: string,
+    tileId: string,
+    quantity: number = 1,
+    options?: { skipEvent?: boolean }
+): Promise<boolean> {
+    if (!userId) return false;
 
     try {
         const response = await fetchWithAuth(`/api/tile-inventory?tileId=${encodeURIComponent(tileId)}&quantity=${quantity}`, {
@@ -56,14 +69,18 @@ export async function removeTileFromInventory(userId: string, tileId: string, qu
 
         if (!response || !response.ok) {
             logger.error('[Tile Inventory] Failed to remove tile from inventory:', response?.status);
-            return;
+            return false;
         }
 
         // Dispatch events to notify all kingdom UI components
-        window.dispatchEvent(new Event('tile-inventory-update'));
+        if (!options?.skipEvent) {
+            window.dispatchEvent(new Event('tile-inventory-update'));
+        }
         window.dispatchEvent(new Event('character-stats-update'));
+        return true;
     } catch (error) {
         logger.error('[Tile Inventory] Error removing tile from inventory:', error);
+        return false;
     }
 }
 

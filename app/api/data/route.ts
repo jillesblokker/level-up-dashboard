@@ -45,11 +45,14 @@ export async function GET(request: NextRequest) {
             .select('*')
             .eq('user_id', userId);
           
-          // Convert array to object format expected by the frontend
+          // Convert array to object format expected by the frontend, preserving id and name
           const inventoryObject: Record<string, any> = {};
           invData?.forEach(item => {
-            inventoryObject[item.tile_type] = {
+            const key = item.tile_id || item.tile_type;
+            inventoryObject[key] = {
+              id: item.tile_id || item.tile_type,
               type: item.tile_type,
+              name: item.name || item.tile_type,
               quantity: item.quantity,
               cost: item.cost
             };
@@ -154,24 +157,44 @@ export async function POST(request: NextRequest) {
           return { error: charError };
 
         case 'inventory':
-          // Clear existing inventory
-          await supabase
-            .from('tile_inventory')
-            .delete()
-            .eq('user_id', userId);
+          // Safely upsert inventory items including required tile_id (never blindly wipe the table)
+          const entries = Object.entries(data || {}).filter(
+            ([, item]: [string, any]) => item && (item.type || item.id)
+          );
 
-          // Insert new inventory items
-          if (Object.keys(data).length > 0) {
-            const items = Object.entries(data).map(([tileType, item]: [string, any]) => ({
-              user_id: userId,
-              tile_type: tileType,
-              quantity: item.quantity || 1,
-              cost: item.cost || 0
-            }));
+          const toUpsert = entries
+            .filter(([, item]: [string, any]) => (item.quantity ?? 0) > 0)
+            .map(([key, item]: [string, any]) => {
+              const tileId = item.id || item.type || key;
+              return {
+                user_id: userId,
+                tile_id: String(tileId),
+                tile_type: String(item.type || tileId),
+                name: String(item.name || item.type || tileId),
+                quantity: Number(item.quantity) || 1,
+                cost: Number(item.cost) || 0,
+                connections: Array.isArray(item.connections) ? item.connections : [],
+                rotation: typeof item.rotation === 'number' ? item.rotation : 0,
+                last_updated: new Date().toISOString(),
+              };
+            });
 
+          const toDeleteIds = entries
+            .filter(([, item]: [string, any]) => (item.quantity ?? 0) <= 0)
+            .map(([key, item]: [string, any]) => String(item.id || item.type || key));
+
+          if (toDeleteIds.length > 0) {
+            await supabase
+              .from('tile_inventory')
+              .delete()
+              .eq('user_id', userId)
+              .in('tile_id', toDeleteIds);
+          }
+
+          if (toUpsert.length > 0) {
             const { error: invError } = await supabase
               .from('tile_inventory')
-              .insert(items);
+              .upsert(toUpsert, { onConflict: 'user_id,tile_id' });
 
             return { error: invError };
           }

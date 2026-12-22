@@ -9,6 +9,7 @@ import type { WanderingEncounter } from "@/lib/realm-wandering-encounters";
 import type { RealmTaleCreatureSpawn } from "@/lib/realm-tale-encounters";
 import { BookOpen } from "lucide-react";
 import { AnimatedCharacterSprite } from "./AnimatedCharacterSprite";
+import { getTileImage as getCanonicalTileImage } from "@/app/realm/realm-utils";
 
 interface MapGridProps {
   grid: Tile[][];
@@ -41,44 +42,7 @@ interface MapGridProps {
 }
 
 const getTileImage = (tileType: string) => {
-  if (tileType?.startsWith('siege_')) {
-    return `/images/kingdom-tiles/${tileType}.webp`;
-  }
-  switch (tileType) {
-    case 'grass': return '/images/tiles/grass-tile.webp';
-    case 'forest': return '/images/tiles/forest-tile.webp';
-    case 'water': return '/images/tiles/water-tile.webp';
-    case 'mountain': return '/images/tiles/mountain-tile.webp';
-    case 'desert': return '/images/tiles/desert-tile.webp';
-    case 'ice': return '/images/tiles/ice-tile.webp';
-    case 'city': return '/images/tiles/city-tile.webp';
-    case 'town': return '/images/tiles/town-tile.webp';
-    case 'mystery': return '/images/tiles/mystery-tile.webp';
-    case 'portal-entrance': return '/images/tiles/portal-entrance-tile.webp';
-    case 'portal-exit': return '/images/tiles/portal-exit-tile.webp';
-    case 'cave': return '/images/tiles/cave-tile.webp';
-    case 'dungeon': return '/images/tiles/dungeon-tile.webp';
-    case 'castle': return '/images/tiles/castle-tile.webp';
-    case 'crossroad': return '/images/kingdom-tiles/Crossroad.webp';
-    case 'straightroad': return '/images/kingdom-tiles/Straightroad.webp';
-    case 'cornerroad': return '/images/kingdom-tiles/Cornerroad.webp';
-    case 'tsplitroad': return '/images/kingdom-tiles/Tsplitroad.webp';
-    case 'pyramid': return '/images/tiles/pyramid-tile.webp';
-    case 'whispering-well': return '/images/tiles/whispering-well-tile.webp';
-    case 'sphinx-gates': return '/images/tiles/sphinx-gates-tile.webp';
-    case 'whispering-canopy': return '/images/tiles/whispering-canopy-tile.webp';
-    case 'frostfire-obelisk': return '/images/tiles/frostfire-obelisk-tile.webp';
-    case 'fairy-ring': return '/images/tiles/fairy-ring-tile.webp';
-    case 'settlement': return '/images/tiles/settlement-tile.webp';
-    case 'megapolis': return '/images/tiles/megapolis-tile.webp';
-    case 'prison': return '/images/tiles/prison-tile.webp';
-    case 'apotheca': return '/images/tiles/apotheca-tile.webp';
-    case 'abbey': return '/images/tiles/abbey-tile.webp';
-    case 'waterway_canal': return '/images/kingdom-tiles/WaterwayCanal.webp';
-    case 'astral_citadel_monument': return '/images/kingdom-tiles/AstralCitadelMonument.webp';
-    case 'serene_lake': return '/images/kingdom-tiles/SereneLake.webp';
-    default: return '/images/tiles/grass-tile.webp';
-  }
+  return getCanonicalTileImage(tileType || 'grass');
 };
 
 const getMonsterImageUrl = (monsterType: string) => {
@@ -166,7 +130,10 @@ const MapTile = memo(({
     >
       {(() => {
         const isLegacySiege = tile.type?.startsWith('siege_');
-        const baseSrc = isLegacySiege ? '/images/tiles/grass-tile.webp' : (tile.image || getTileImage(tile.type));
+        const resolvedTileImg = getTileImage(tile.type);
+        const baseSrc = isLegacySiege
+          ? '/images/tiles/grass-tile.webp'
+          : (tile.image && !tile.image.endsWith('.png') ? tile.image : resolvedTileImg);
         const siegeEngine = tile.placedSiegeEngine || (isLegacySiege ? { id: tile.type, type: tile.type as any, name: tile.name || 'Siege Engine', rotation: tile.rotation || 0 } : null);
 
         return (

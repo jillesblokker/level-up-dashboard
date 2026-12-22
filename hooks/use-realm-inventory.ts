@@ -1,20 +1,68 @@
-import { useState, useEffect, useCallback } from 'react';
-import { useToast } from '@/components/ui/use-toast';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { Tile, TileType } from '@/types/core-interfaces';
 type TileInventoryItem = Tile;
 import { useDataLoaders } from './use-data-loaders';
-import { initialInventory } from '@/app/realm/realm-utils';
+import { initialInventory, getTileImage } from '@/app/realm/realm-utils';
+import { fetchWithAuth } from '@/lib/fetchWithAuth';
+import { addTileToInventory, removeTileFromInventory } from '@/lib/tile-inventory-manager';
+
+function buildInventoryMap(items: TileInventoryItem[]): Record<string, Tile> {
+    const mergedInventory: Record<string, Tile> = { ...initialInventory };
+    items.forEach(item => {
+        const existing = mergedInventory[item.type];
+        const qty = item.quantity ?? 0;
+        const resolvedImg = item.image && !item.image.endsWith('.png')
+            ? item.image
+            : getTileImage(item.type);
+        if (existing) {
+            mergedInventory[item.type] = {
+                ...existing,
+                ...item,
+                id: item.id || existing.id || item.type,
+                image: resolvedImg,
+                quantity: qty,
+                owned: qty,
+            } as Tile;
+        } else {
+            mergedInventory[item.type] = {
+                ...item,
+                id: item.id || item.type,
+                image: resolvedImg,
+                quantity: qty,
+                owned: qty,
+            } as Tile;
+        }
+    });
+    return mergedInventory;
+}
 
 export function useRealmInventory(userId: string | undefined, isMounted: boolean) {
-    const { toast } = useToast();
-    const { loadTileInventory, saveTileInventory } = useDataLoaders();
+    const { loadTileInventory } = useDataLoaders();
 
     const [inventory, setInventory] = useState<Record<string, Tile>>(initialInventory);
-    const [inventoryAsItems, setInventoryAsItems] = useState<TileInventoryItem[]>([]);
+    const [inventoryAsItems, setInventoryAsItemsState] = useState<TileInventoryItem[]>([]);
     const [isLoading, setIsLoading] = useState(true);
+    const latestLoadSeqRef = useRef(0);
+    const inventoryAsItemsRef = useRef<TileInventoryItem[]>([]);
+
+    // Keep legacy `inventory` map and localStorage backup in lockstep whenever items change
+    const setInventoryAsItems = useCallback((nextOrUpdater: React.SetStateAction<TileInventoryItem[]>) => {
+        const next = typeof nextOrUpdater === 'function' ? nextOrUpdater(inventoryAsItemsRef.current) : nextOrUpdater;
+        inventoryAsItemsRef.current = next;
+        setInventoryAsItemsState(next);
+        setInventory(buildInventoryMap(next));
+        try {
+            const asRecord: Record<string, Tile> = {};
+            next.forEach(item => {
+                asRecord[item.id || item.type] = item;
+            });
+            localStorage.setItem('tileInventory', JSON.stringify(asRecord));
+        } catch {}
+    }, []);
 
     const loadInventory = useCallback(async () => {
         if (!userId || !isMounted) return;
+        const seq = ++latestLoadSeqRef.current;
 
         try {
             setIsLoading(true);
@@ -25,17 +73,47 @@ export function useRealmInventory(userId: string | undefined, isMounted: boolean
                 } catch { return 1; }
             })();
 
-            const inventoryResult = await loadTileInventory(userId);
+            // Primary: read straight from /api/tile-inventory (same endpoint POST/DELETE use)
+            let rawItems: any[] | null = null;
+            try {
+                const res = await fetchWithAuth('/api/tile-inventory');
+                if (res && res.ok) {
+                    const json = await res.json();
+                    if (Array.isArray(json)) {
+                        rawItems = json;
+                    }
+                }
+            } catch {}
 
-            // inventoryResult IS the data object (Record<string, any>)
-            if (inventoryResult && typeof inventoryResult === 'object') {
-                const items: TileInventoryItem[] = Object.values(inventoryResult)
+            // Fallback: use legacy loader if direct endpoint wasn't available
+            if (!rawItems) {
+                const inventoryResult = await loadTileInventory(userId);
+                if (inventoryResult && typeof inventoryResult === 'object') {
+                    rawItems = Object.values(inventoryResult);
+                }
+            }
+
+            // Ignore stale out-of-order responses
+            if (seq !== latestLoadSeqRef.current) return;
+
+            if (rawItems) {
+                const items: TileInventoryItem[] = rawItems
                     .filter((t: any) => t && t.type !== 'empty' && !['sheep', 'horse', 'special', 'swamp', 'treasure', 'monster'].includes(t.type))
-                    .map((t: any) => ({
-                        ...t,
-                        cost: t.cost ?? 0,
-                        quantity: t.quantity || 0,
-                    }));
+                    .map((t: any) => {
+                        const tileType = t.type || t.tile_type || t.id;
+                        const existingImg = typeof t.image === 'string' && t.image && !t.image.endsWith('.png')
+                            ? t.image
+                            : getTileImage(tileType);
+                        return {
+                            ...t,
+                            id: t.id || t.tile_id || tileType,
+                            type: tileType as TileType,
+                            name: t.name || tileType,
+                            cost: t.cost ?? 0,
+                            quantity: t.quantity || 0,
+                            image: existingImg,
+                        };
+                    });
 
                 const foundationTiles = ['grass', 'water', 'forest', 'mountain'];
                 const hasFoundationTiles = items.some(item => foundationTiles.includes(item.type) && (item.quantity ?? 0) > 0);
@@ -49,7 +127,7 @@ export function useRealmInventory(userId: string | undefined, isMounted: boolean
                                 name: tileType.charAt(0).toUpperCase() + tileType.slice(1),
                                 type: tileType as TileType,
                                 quantity: 5,
-                                cost: 25, // default cost
+                                cost: 25,
                                 connections: [],
                                 description: '',
                                 rotation: 0,
@@ -58,7 +136,7 @@ export function useRealmInventory(userId: string | undefined, isMounted: boolean
                                 x: 0,
                                 y: 0,
                                 ariaLabel: `${tileType} tile`,
-                                image: `/images/tiles/${tileType}-tile.png`,
+                                image: getTileImage(tileType),
                             });
                         }
                     });
@@ -66,15 +144,12 @@ export function useRealmInventory(userId: string | undefined, isMounted: boolean
 
                 // MERGE MISSING DEFAULT TILES (Fix for new tiles not showing up)
                 Object.entries(initialInventory).forEach(([key, val]) => {
-                    // If this tile type is meant to be owned by default (owned > 0)
-                    // and it is NOT in the current items list
                     if (val.owned && val.owned > 0 && !items.some(i => i.type === key)) {
                         items.push({
                             ...val,
-                            quantity: val.owned, // explicit quantity from default
-                            // ensure required fields
+                            quantity: val.owned,
                             id: val.id || key,
-                            image: val.image || `/images/tiles/${key}-tile.png`
+                            image: getTileImage(key)
                         } as TileInventoryItem);
                     }
                 });
@@ -128,14 +203,14 @@ export function useRealmInventory(userId: string | undefined, isMounted: boolean
 
                     if (quantity > 0 || isClaimed) {
                         const existingIdx = items.findIndex(i => i.type === tileType || i.id === tileType);
-                        const img = tileType.startsWith('siege_') ? `/images/kingdom-tiles/${tileType}.webp` : `/images/tiles/${tileType}-tile.png`;
+                        const img = getTileImage(tileType);
                         if (existingIdx >= 0) {
                             const curItem = items[existingIdx];
                             if (curItem) {
                                 items[existingIdx] = {
                                     ...curItem,
                                     quantity: quantity,
-                                    image: curItem.image || img
+                                    image: curItem.image && !curItem.image.endsWith('.png') ? curItem.image : img
                                 };
                             }
                         } else {
@@ -160,35 +235,15 @@ export function useRealmInventory(userId: string | undefined, isMounted: boolean
                 });
 
                 setInventoryAsItems(items);
-
-                // Update the legacy inventory mapping if still needed
-                const mergedInventory = { ...initialInventory };
-                items.forEach(item => {
-                    const existing = mergedInventory[item.type];
-                    if (existing) {
-                        mergedInventory[item.type] = {
-                            ...existing,
-                            id: existing.id || item.type,
-                            quantity: item.quantity ?? 0,
-                            owned: item.quantity ?? 0
-                        } as Tile;
-                    } else {
-                        mergedInventory[item.type] = {
-                            ...item,
-                            id: item.id || item.type,
-                            quantity: item.quantity ?? 0,
-                            owned: item.quantity ?? 0
-                        } as Tile;
-                    }
-                });
-                setInventory(mergedInventory);
             }
         } catch (error) {
             console.error('Failed to load inventory', error);
         } finally {
-            setIsLoading(false);
+            if (seq === latestLoadSeqRef.current) {
+                setIsLoading(false);
+            }
         }
-    }, [userId, isMounted, loadTileInventory]);
+    }, [userId, isMounted, loadTileInventory, setInventoryAsItems]);
 
     useEffect(() => {
         loadInventory();
@@ -207,6 +262,9 @@ export function useRealmInventory(userId: string | undefined, isMounted: boolean
     }, [loadInventory]);
 
     const updateTileQuantity = useCallback(async (tileType: TileType, delta: number) => {
+        if (delta === 0) return;
+
+        // Optimistically update both inventoryAsItems and inventory map
         setInventoryAsItems(prev => {
             let found = false;
             const newItems = prev.map(item => {
@@ -218,77 +276,40 @@ export function useRealmInventory(userId: string | undefined, isMounted: boolean
             });
 
             if (!found && delta > 0) {
-                // Create new item if not found
                 newItems.push({
                     id: tileType,
                     type: tileType,
-                    name: tileType, // Fallback name
+                    name: tileType,
                     quantity: delta,
                     cost: 0,
                     connections: [],
-                    description: 'Material',
+                    description: `${tileType} tile`,
                     rotation: 0,
                     revealed: true,
                     isVisited: false,
                     x: 0,
                     y: 0,
                     ariaLabel: tileType,
-                    image: '', // No image for pure materials
+                    image: getTileImage(tileType),
                 } as TileInventoryItem);
-            }
-
-            // Sync with backend
-            if (userId) {
-                const updatedInventory: Record<string, any> = {};
-                newItems.forEach(item => {
-                    updatedInventory[item.id || item.type] = item;
-                });
-                saveTileInventory(userId, updatedInventory);
             }
 
             return newItems;
         });
 
-        // Sync legacy inventory
-        setInventory(prev => {
-            if (!prev[tileType] && delta > 0) {
-                // Add to legacy inventory if missing
-                return {
-                    ...prev,
-                    [tileType]: {
-                        id: tileType,
-                        type: tileType,
-                        name: tileType,
-                        quantity: delta,
-                        owned: delta,
-                        // Default props
-                        connections: [],
-                        rotation: 0,
-                        revealed: true,
-                        isVisited: false,
-                        x: 0,
-                        y: 0,
-                        ariaLabel: tileType,
-                        image: '',
-                        description: ''
-                    } as Tile
-                };
+        // Persist the delta via the per-tile endpoint (never wipes the table)
+        if (userId && !String(tileType).startsWith('siege_')) {
+            if (delta > 0) {
+                await addTileToInventory(
+                    userId,
+                    { id: tileType, type: tileType, name: tileType, quantity: delta },
+                    { skipEvent: true }
+                );
+            } else {
+                await removeTileFromInventory(userId, tileType, Math.abs(delta), { skipEvent: true });
             }
-            if (!prev[tileType]) return prev;
-
-            const existingTile = prev[tileType];
-            const newQuantity = Math.max(0, (existingTile?.quantity ?? 0) + delta);
-            return {
-                ...prev,
-                [tileType]: {
-                    ...existingTile,
-                    id: existingTile?.id || tileType,
-                    quantity: newQuantity,
-                    owned: newQuantity
-                } as Tile
-            };
-        });
-    }, [userId, saveTileInventory]);
+        }
+    }, [userId, setInventoryAsItems]);
 
     return {
         inventory,

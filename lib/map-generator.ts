@@ -252,7 +252,16 @@ export class MapGenerator {
       siege_spring_cannon: 'Canon',
       siege_ether_mortar: 'Flaming catapult',
       siege_dragon_mortar: 'Flaming scorpion',
-      siege_astral_projector: 'Flaming trebuchet'
+      siege_astral_projector: 'Flaming trebuchet',
+      granary: 'Granary',
+      falconer: "Falconer's mews",
+      scriptorium: 'Scriptorium',
+      jester_stage: 'Jester stage',
+      crystal_cascades: 'Crystal cascades',
+      monastery: 'Silent monastery',
+      'gold-mine': 'Gold mine',
+      'iron-mine': 'Iron mine',
+      hangman_station: 'Hangman station'
     };
 
     const tileDescriptions: Record<string, string> = {
@@ -359,7 +368,16 @@ export class MapGenerator {
       siege_spring_cannon: 'Canon: Unlocked at 100 Wellness Quests!',
       siege_ether_mortar: 'Flaming catapult: Unlocked at 100 Exploration Quests!',
       siege_dragon_mortar: 'Flaming scorpion: Unlocked at 100 Conquest Quests!',
-      siege_astral_projector: 'Flaming trebuchet: Unlocked at 100 Spirit Quests!'
+      siege_astral_projector: 'Flaming trebuchet: Unlocked at 100 Spirit Quests!',
+      granary: 'Silo storage for bumper harvests',
+      falconer: 'Hunting eagles scouting the borderlands',
+      scriptorium: 'Scholarly sanctuary for illuminating manuscripts',
+      jester_stage: 'Open-air theater lifting morale',
+      crystal_cascades: 'Radiant crystalline waterfalls',
+      monastery: 'A quiet stone sanctuary on the frontier',
+      'gold-mine': 'A rich seam of gold ore',
+      'iron-mine': 'A deep quarry of iron ore',
+      hangman_station: 'A roadside word-puzzle post'
     };
 
     const tileImages: Record<string, string> = {
@@ -466,7 +484,16 @@ export class MapGenerator {
       siege_spring_cannon: '/images/kingdom-tiles/siege_spring_cannon.webp',
       siege_ether_mortar: '/images/kingdom-tiles/siege_ether_mortar.webp',
       siege_dragon_mortar: '/images/kingdom-tiles/siege_dragon_mortar.webp',
-      siege_astral_projector: '/images/kingdom-tiles/siege_astral_projector.webp'
+      siege_astral_projector: '/images/kingdom-tiles/siege_astral_projector.webp',
+      granary: '/images/kingdom-tiles/granary.webp',
+      falconer: '/images/kingdom-tiles/falconer.webp',
+      scriptorium: '/images/kingdom-tiles/scriptorium.webp',
+      jester_stage: '/images/kingdom-tiles/jester_stage.webp',
+      crystal_cascades: '/images/tiles/crystal_cavern-tile.webp',
+      monastery: '/images/kingdom-tiles/Monastery.webp',
+      'gold-mine': '/images/kingdom-tiles/GoldMine.webp',
+      'iron-mine': '/images/kingdom-tiles/IronMine.webp',
+      hangman_station: '/images/kingdom-tiles/HangmanStation.webp'
     };
 
     return {
@@ -475,12 +502,12 @@ export class MapGenerator {
       connections: [],
       rotation: 0,
       revealed: true,
-      name: tileNames[type] || `${type} tile`,
-      description: tileDescriptions[type] || `A ${type} tile`,
+      name: (tileNames as Record<string, string>)[type] || `${type} tile`,
+      description: (tileDescriptions as Record<string, string>)[type] || `A ${type} tile`,
       isVisited: false,
       x,
       y,
-      ariaLabel: `${tileNames[type] || type} at position ${x}, ${y}`,
+      ariaLabel: `${(tileNames as Record<string, string>)[type] || type} at position ${x}, ${y}`,
       image: tileImages[type] || `/images/tiles/${type}-tile.webp`,
       cost: 0,
       quantity: 1

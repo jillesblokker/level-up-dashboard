@@ -60,25 +60,40 @@ export async function POST(req: NextRequest) {
     const { tile } = validation.data;
 
     const result = await authenticatedSupabaseQuery(req, async (supabase, userId) => {
-      // Check if tile exists
-      const { data: existing, error: fetchError } = await supabase
+      const tileId = tile.id || tile.type;
+      // Check if tile exists by tile_id first, then fall back to tile_type to avoid duplicates
+      const { data: existingById, error: fetchError } = await supabase
         .from('tile_inventory')
         .select('*')
         .eq('user_id', userId)
-        .eq('tile_id', tile.id)
-        .single();
+        .eq('tile_id', tileId)
+        .maybeSingle();
 
-      if (fetchError && fetchError.code !== 'PGRST116') {
+      if (fetchError) {
         throw fetchError;
       }
 
+      let existing = existingById;
+      if (!existing && tile.type) {
+        const { data: existingByType } = await supabase
+          .from('tile_inventory')
+          .select('*')
+          .eq('user_id', userId)
+          .eq('tile_type', tile.type)
+          .maybeSingle();
+        existing = existingByType;
+      }
+
       if (existing) {
-        // Update quantity
         const { data, error } = await supabase
           .from('tile_inventory')
-          .update({ quantity: existing.quantity + (tile.quantity || 1) })
+          .update({
+            quantity: (existing.quantity || 0) + (tile.quantity || 1),
+            cost: tile.cost ?? existing.cost ?? 0,
+            last_updated: new Date().toISOString(),
+          })
+          .eq('id', existing.id)
           .eq('user_id', userId)
-          .eq('tile_id', tile.id)
           .select()
           .single();
 
@@ -94,9 +109,9 @@ export async function POST(req: NextRequest) {
           .from('tile_inventory')
           .insert({
             user_id: userId,
-            tile_id: tile.id,
+            tile_id: tileId,
             tile_type: tile.type,
-            name: tile.name || tile.type || tile.id,
+            name: tile.name || tile.type || tileId,
             quantity: tile.quantity || 1,
             cost: tile.cost || 0,
             connections: tile.connections || [],
@@ -142,16 +157,31 @@ export async function DELETE(req: NextRequest) {
     }
 
     const result = await authenticatedSupabaseQuery(req, async (supabase, userId) => {
-      // Check current quantity
-      const { data: existing, error: fetchError } = await supabase
+      // Check current quantity by tile_id first, then fall back to tile_type
+      const { data: existingById, error: fetchError } = await supabase
         .from('tile_inventory')
-        .select('quantity')
+        .select('id, tile_id, quantity')
         .eq('user_id', userId)
         .eq('tile_id', tileId)
-        .single();
+        .maybeSingle();
 
       if (fetchError) {
         throw fetchError;
+      }
+
+      let existing = existingById;
+      if (!existing) {
+        const { data: existingByType } = await supabase
+          .from('tile_inventory')
+          .select('id, tile_id, quantity')
+          .eq('user_id', userId)
+          .eq('tile_type', tileId)
+          .maybeSingle();
+        existing = existingByType;
+      }
+
+      if (!existing) {
+        return { removed: false, notFound: true };
       }
 
       if (existing.quantity <= quantity) {
@@ -159,8 +189,8 @@ export async function DELETE(req: NextRequest) {
         const { error } = await supabase
           .from('tile_inventory')
           .delete()
-          .eq('user_id', userId)
-          .eq('tile_id', tileId);
+          .eq('id', existing.id)
+          .eq('user_id', userId);
 
         if (error) throw error;
         return { removed: true };
@@ -168,9 +198,12 @@ export async function DELETE(req: NextRequest) {
         // Reduce quantity
         const { data, error } = await supabase
           .from('tile_inventory')
-          .update({ quantity: existing.quantity - quantity })
+          .update({
+            quantity: existing.quantity - quantity,
+            last_updated: new Date().toISOString(),
+          })
+          .eq('id', existing.id)
           .eq('user_id', userId)
-          .eq('tile_id', tileId)
           .select()
           .single();
 

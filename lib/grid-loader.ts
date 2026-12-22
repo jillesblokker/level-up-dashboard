@@ -249,7 +249,19 @@ export const numericToTileType: { [key: number]: TileType } = {
   98: 'siege_spring_cannon',
   99: 'siege_ether_mortar',
   100: 'siege_dragon_mortar',
-  101: 'siege_astral_projector'
+  101: 'siege_astral_projector',
+  102: 'granary',
+  103: 'falconer',
+  104: 'scriptorium',
+  105: 'jester_stage',
+  106: 'waterway_canal',
+  107: 'astral_citadel_monument',
+  108: 'serene_lake',
+  109: 'crystal_cascades',
+  110: 'monastery',
+  111: 'gold-mine',
+  112: 'iron-mine',
+  113: 'hangman_station'
 }
 
 // Create the reverse mapping from TileType to numeric
@@ -356,10 +368,30 @@ export function createTileFromNumeric(numeric: number, x: number, y: number) {
   }
   let image = `/images/tiles/${type}-tile.webp`;
   if (type === 'crossroad') image = '/images/kingdom-tiles/Crossroad.webp';
-  if (type === 'straightroad') image = '/images/kingdom-tiles/Straightroad.webp';
-  if (type === 'cornerroad') image = '/images/kingdom-tiles/Cornerroad.webp';
-  if (type === 'tsplitroad') image = '/images/kingdom-tiles/Tsplitroad.webp';
-  if (type === 'zen-garden') image = '/images/kingdom-tiles/ZenGarden.webp';
+  else if (type === 'straightroad') image = '/images/kingdom-tiles/Straightroad.webp';
+  else if (type === 'cornerroad') image = '/images/kingdom-tiles/Cornerroad.webp';
+  else if (type === 'tsplitroad') image = '/images/kingdom-tiles/Tsplitroad.webp';
+  else if (type === 'zen-garden') image = '/images/kingdom-tiles/ZenGarden.webp';
+  else if (type === 'granary') image = '/images/kingdom-tiles/granary.webp';
+  else if (type === 'falconer') image = '/images/kingdom-tiles/falconer.webp';
+  else if (type === 'scriptorium') image = '/images/kingdom-tiles/scriptorium.webp';
+  else if (type === 'jester_stage') image = '/images/kingdom-tiles/jester_stage.webp';
+  else if (type === 'waterway_canal') image = '/images/kingdom-tiles/WaterwayCanal.webp';
+  else if (type === 'astral_citadel_monument') image = '/images/kingdom-tiles/AstralCitadelMonument.webp';
+  else if (type === 'serene_lake') image = '/images/kingdom-tiles/SereneLake.webp';
+  else if (type === 'crystal_cascades') image = '/images/tiles/crystal_cavern-tile.webp';
+  else if (type === 'monastery') image = '/images/kingdom-tiles/Monastery.webp';
+  else if (type === 'gold-mine') image = '/images/kingdom-tiles/GoldMine.webp';
+  else if (type === 'iron-mine') image = '/images/kingdom-tiles/IronMine.webp';
+  else if (type === 'hangman_station') image = '/images/kingdom-tiles/HangmanStation.webp';
+  else if (type === 'mystic_bazaar') image = '/images/kingdom-tiles/Mystic_bazaar.webp';
+  else if (type === 'airship_harbor') image = '/images/kingdom-tiles/Airship_harbor.webp';
+  else if (type === 'housecup') image = '/images/kingdom-tiles/Housecup.webp';
+  else if (type === 'observatory') image = '/images/kingdom-tiles/Observatory.webp';
+  else if (type === 'hall_of_champions') image = '/images/kingdom-tiles/Hall_of_champions.webp';
+  else if (type === 'titan_watchtower') image = '/images/kingdom-tiles/Titan_watchtower.webp';
+  else if (type === 'siege_workshop') image = '/images/kingdom-tiles/siege_workshop.webp';
+  else if (String(type).startsWith('siege_')) image = `/images/kingdom-tiles/${type}.webp`;
 
   return {
     id: `tile-${x}-${y}`,

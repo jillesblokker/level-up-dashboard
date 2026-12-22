@@ -103,7 +103,16 @@ export type TileType =
   | 'siege_spring_cannon'
   | 'siege_ether_mortar'
   | 'siege_dragon_mortar'
-  | 'siege_astral_projector';
+  | 'siege_astral_projector'
+  | 'granary'
+  | 'falconer'
+  | 'scriptorium'
+  | 'jester_stage'
+  | 'crystal_cascades'
+  | 'monastery'
+  | 'gold-mine'
+  | 'iron-mine'
+  | 'hangman_station';
 
 export type MysteryEventType = 'treasure' | 'quest' | 'trade' | 'blessing' | 'curse' | 'riddle';
 
