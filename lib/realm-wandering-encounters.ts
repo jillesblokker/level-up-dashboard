@@ -3,9 +3,11 @@ export type WanderingEncounterKind = 'courier' | 'cache' | 'tracks';
 export interface EncounterChoice {
   id: string;
   label: string;
+  tag: string;
   outcomeText: string;
   gold: number;
   xp: number;
+  honorPoints?: number;
   item?: {
     id: string;
     name: string;
@@ -85,8 +87,9 @@ function buildEncounterDefinition(
         {
           id: 'repair-cart',
           label: 'Help mend the saddlebag',
-          outcomeText: 'The courier thanks you with spare timber and a handful of coin for the road.',
-          gold: 120,
+          tag: 'Forge & build',
+          outcomeText: 'The courier thanks you with sturdy building planks and travel coin.',
+          gold: 60,
           xp: 45,
           item: {
             id: 'material-planks',
@@ -94,15 +97,17 @@ function buildEncounterDefinition(
             image: '/images/items/materials/material-planks.webp',
             type: 'material',
             rarity: 'common',
-            quantity: 2,
+            quantity: 3,
           },
         },
         {
           id: 'escort-gate',
-          label: 'Walk them to the next marker',
-          outcomeText: 'Safe passage earned you a scholar seal of gratitude and a gleaming silver bar.',
-          gold: 75,
-          xp: 80,
+          label: 'Escort them to the next marker',
+          tag: 'XP & silver',
+          outcomeText: 'Safe passage earned you a scholar seal, extra experience, and a silver bar.',
+          gold: 60,
+          xp: 90,
+          honorPoints: 5,
           item: {
             id: 'material-silver',
             name: 'Silver Bars',
@@ -129,24 +134,26 @@ function buildEncounterDefinition(
       choices: [
         {
           id: 'claim-materials',
-          label: 'Take the forge steel',
-          outcomeText: 'Inside you find neatly wrapped steel ingots and a pouch of travel coin.',
-          gold: 95,
-          xp: 40,
+          label: 'Pack the forged steel ingots',
+          tag: 'Blacksmith',
+          outcomeText: 'Inside you find neatly wrapped steel ingots ready for the anvil.',
+          gold: 65,
+          xp: 50,
           item: {
             id: 'material-steel',
             name: 'Steel Ingots',
             image: '/images/items/materials/material-steel.webp',
             type: 'material',
             rarity: 'uncommon',
-            quantity: 2,
+            quantity: 3,
           },
         },
         {
           id: 'claim-crystal',
           label: 'Pocket the glowing crystal',
+          tag: 'Alchemy',
           outcomeText: 'A cool Essence Crystal rests in velvet cloth beside a note from an old surveyor.',
-          gold: 80,
+          gold: 65,
           xp: 60,
           item: {
             id: 'material-crystal',
@@ -154,7 +161,7 @@ function buildEncounterDefinition(
             image: '/images/items/materials/material-crystal.webp',
             type: 'material',
             rarity: 'rare',
-            quantity: 1,
+            quantity: 2,
           },
         },
       ],
@@ -175,9 +182,10 @@ function buildEncounterDefinition(
       {
         id: 'follow-trail',
         label: 'Follow the trail quietly',
+        tag: 'Pet treat',
         outcomeText: 'A shy woodland companion darts away, leaving a crisp Golden Apple behind for your pet.',
-        gold: 65,
-        xp: 70,
+        gold: 50,
+        xp: 65,
         item: {
           id: 'golden-apple',
           name: 'Golden Apple',
@@ -190,16 +198,17 @@ function buildEncounterDefinition(
       {
         id: 'gather-feathers',
         label: 'Gather the crystal dew',
-        outcomeText: 'You bottle shimmering spring water and crystal dust where the creature rested.',
-        gold: 90,
-        xp: 55,
+        tag: 'Cauldron',
+        outcomeText: 'You bottle clear spring water where the creature rested, ready for the cauldron.',
+        gold: 50,
+        xp: 65,
         item: {
           id: 'material-water',
           name: 'Water',
           image: '/images/items/materials/material-water.webp',
           type: 'material',
           rarity: 'common',
-          quantity: 2,
+          quantity: 3,
         },
       },
     ],
