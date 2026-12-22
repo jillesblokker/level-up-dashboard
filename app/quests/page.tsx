@@ -53,6 +53,7 @@ import { getUserScopedItem, setUserScopedItem, removeUserScopedItem } from '@/li
 
 const PageGuide = dynamic(() => import('@/components/page-guide').then(m => m.PageGuide), { ssr: false })
 const EmptyQuests = dynamic(() => import('@/components/empty-states').then(m => m.EmptyQuests), { ssr: false })
+import dynamic from 'next/dynamic';
 const AddMilestoneForm = dynamic(() => import('@/components/add-milestone-form').then(m => m.AddMilestoneForm), { ssr: false });
 const AddChallengeForm = dynamic(() => import('@/components/add-challenge-form').then(m => m.AddChallengeForm), { ssr: false });
 const StreaksHubTab = dynamic(() => import('@/components/streaks/streaks-hub-tab').then(m => m.StreaksHubTab), { ssr: false });
@@ -82,8 +83,8 @@ const FriendDareModal = dynamic(() => import('@/components/quests/FriendDareModa
 const MasteryLedger = dynamic(() => import('@/components/mastery-ledger').then(m => m.MasteryLedger), { ssr: false });
 const Milestones = dynamic(() => import('@/components/milestones').then(m => m.Milestones), { ssr: false });
 const PetitionsTab = dynamic(() => import('@/components/quests/petitions-tab').then(m => m.PetitionsTab), { ssr: false });
-const StreakIndicator = dynamic(() => import("@/components/streak-indicator").then(m => m.StreakIndicator), { ssr: false })
-const ResponsiveModal = dynamic(() => import("@/components/ui/responsive-modal").then(m => m.ResponsiveModal), { ssr: false })
+import { StreakIndicator } from "@/components/streak-indicator"
+import { ResponsiveModal } from "@/components/ui/responsive-modal"
 
 interface Quest {
   id: string;
@@ -324,7 +325,7 @@ export default function QuestsPage() {
           const parsed = JSON.parse(cached);
           if (Array.isArray(parsed) && parsed.length > 0) return parsed;
         }
-      } catch {}
+      } catch { }
     }
     return [];
   });
@@ -336,7 +337,7 @@ export default function QuestsPage() {
           const parsed = JSON.parse(cached);
           if (Array.isArray(parsed) && parsed.length > 0) return parsed;
         }
-      } catch {}
+      } catch { }
     }
     return [];
   });
@@ -374,7 +375,7 @@ export default function QuestsPage() {
         }
 
         const data: Quest[] = await res.json();
-        
+
         // Smart merge: Match by ID, Name, and Title across devices
         setQuests(prevQuests => {
           const serverList = Array.isArray(data) ? data : ((data as any)?.quests || []);
@@ -389,7 +390,7 @@ export default function QuestsPage() {
           try {
             setUserScopedItem('quests-cache', JSON.stringify(nextQuests));
             setUserScopedItem('quests-cache-date', todayStr);
-          } catch {}
+          } catch { }
 
           return nextQuests;
         });
@@ -438,7 +439,7 @@ export default function QuestsPage() {
       try {
         setUserScopedItem('quests-cache', JSON.stringify(nextQuests));
         setUserScopedItem('quests-cache-date', todayStr);
-      } catch {}
+      } catch { }
 
       window.dispatchEvent(new Event('character-stats-update'));
       window.dispatchEvent(new Event('milestone-update'));
@@ -579,7 +580,7 @@ export default function QuestsPage() {
       // Removed debugging log
       let t = await getToken();
       if (!t) {
-        try { t = await getToken({ template: 'supabase' }); } catch {}
+        try { t = await getToken({ template: 'supabase' }); } catch { }
       }
       let attempts = 0;
       while (!t && attempts < 2) {
@@ -707,7 +708,7 @@ export default function QuestsPage() {
     if (typeof window !== 'undefined' && 'indexedDB' in window) {
       try {
         indexedDB.deleteDatabase('LevelUpOfflineDB');
-      } catch (_) {}
+      } catch (_) { }
     }
 
     return () => window.removeEventListener('quest-added', handleQuestAdded);
@@ -756,10 +757,10 @@ export default function QuestsPage() {
           completedCount: completedQuests.length,
           uncompletedCount: uncompletedQuests.length
         });
-        
+
         // Check specifically for Walk
-        const walkQuest = (data || []).find((q: any) => 
-          String(q.name || '').toLowerCase().includes('walk') || 
+        const walkQuest = (data || []).find((q: any) =>
+          String(q.name || '').toLowerCase().includes('walk') ||
           String(q.id || '').toLowerCase().includes('walk')
         );
         if (walkQuest) {
@@ -786,7 +787,7 @@ export default function QuestsPage() {
             setUserScopedItem('quests-cache', JSON.stringify(merged));
             setUserScopedItem('quests-cache-date', todayStr);
             logger.info('[QUEST-BOARD-DIAGNOSTIC][FETCH QUESTS SUCCESS] Updated user-scoped cache with smart-merged data', { todayStr, count: merged.length, completedCount: merged.filter((q: any) => q.completed).length });
-          } catch {}
+          } catch { }
 
           return merged;
         });
@@ -795,7 +796,7 @@ export default function QuestsPage() {
         setError('[Quests Debug] Error fetching quests: ' + (err.message || 'Failed to fetch quests'));
         // Retain local state & localStorage cache on network error so checked quests are never lost
         logger.warn('[Quests Debug] Network error during fetchQuests - retaining local quest state & cache.');
-    } finally {
+      } finally {
         setLoading(false);
       }
     }
@@ -817,7 +818,7 @@ export default function QuestsPage() {
             try {
               setUserScopedItem('quests-cache', JSON.stringify(merged));
               setUserScopedItem('quests-cache-date', todayStr);
-            } catch {}
+            } catch { }
             return merged;
           });
         }
@@ -1359,7 +1360,7 @@ export default function QuestsPage() {
         setUserScopedItem('quests-cache', JSON.stringify(nextQuests));
         setUserScopedItem('quests-cache-date', todayStr);
         logger.info('[QUEST-BOARD-DIAGNOSTIC][CHECK CLICKED] Updated user-scoped cache', { questId, newCompleted, todayStr });
-      } catch {}
+      } catch { }
       return nextQuests;
     });
 
@@ -1368,7 +1369,7 @@ export default function QuestsPage() {
     const isDreadActive = activeModifiers.some(m => m.name === 'Dread Tonic');
     const isMidasActive = activeModifiers.some(m => m.name === 'Midas Draught');
     const isSageActive = activeModifiers.some(m => m.name === 'Sage Brew');
-    
+
     const goldMultiplier = isMidasActive ? 2.0 : (isDreadActive ? 1.50 : 1.0);
     const xpMultiplier = isSageActive ? 1.50 : (isFocusActive ? 1.25 : 1.0);
 
@@ -1564,7 +1565,7 @@ export default function QuestsPage() {
       }
     } catch (error) {
       logger.warn('[QUEST-TOGGLE] Network or API error when persisting quest — retaining local completion and queueing offline sync:', error);
-      
+
       // Enqueue to offline sync queue so it retries automatically when connection or server recovers
       try {
         addToQueue({
@@ -1590,7 +1591,7 @@ export default function QuestsPage() {
           const todayStr = new Intl.DateTimeFormat('en-CA').format(new Date());
           setUserScopedItem('quests-cache', JSON.stringify(nextQuests));
           setUserScopedItem('quests-cache-date', todayStr);
-        } catch {}
+        } catch { }
         return nextQuests;
       });
 
@@ -1711,8 +1712,8 @@ export default function QuestsPage() {
         description: `"${questToRestore.title}" has been removed.`,
         duration: 5000,
         action: (
-          <ToastAction 
-            altText="Undo" 
+          <ToastAction
+            altText="Undo"
             onClick={() => {
               if (deleteTimeouts.current[questId]) {
                 clearTimeout(deleteTimeouts.current[questId]);
@@ -1758,11 +1759,11 @@ export default function QuestsPage() {
     setChallenges(prevChallenges =>
       prevChallenges.map(challenge =>
         challenge.id === challengeId
-          ? { 
-              ...challenge, 
-              completed: newCompleted, 
-              milestoneCompleted: newCompleted ? isMilestone : false 
-            }
+          ? {
+            ...challenge,
+            completed: newCompleted,
+            milestoneCompleted: newCompleted ? isMilestone : false
+          }
           : challenge
       )
     );
@@ -1775,7 +1776,7 @@ export default function QuestsPage() {
       const isDreadActive = activeModifiers.some(m => m.name === 'Dread Tonic');
       const isMidasActive = activeModifiers.some(m => m.name === 'Midas Draught');
       const isSageActive = activeModifiers.some(m => m.name === 'Sage Brew');
-      
+
       const goldMultiplier = isMidasActive ? 2.0 : (isDreadActive ? 1.50 : 1.0);
       const xpMultiplier = isSageActive ? 1.50 : (isFocusActive ? 1.25 : 1.0);
 
@@ -1804,7 +1805,7 @@ export default function QuestsPage() {
       // Show success toast with rewards
       toast({
         title: isMilestone ? "Milestone Achieved! 🏆⭐" : TEXT_CONTENT.questBoard.toasts.completion.challenge.title,
-        description: (isMilestone 
+        description: (isMilestone
           ? `Incredible! You completed the milestone for "${challengeObj.name}" and earned ${goldReward} Gold & ${xpReward} XP!`
           : TEXT_CONTENT.questBoard.toasts.completion.challenge.desc.replace('{name}', challengeObj.name)
         )
@@ -1916,7 +1917,7 @@ export default function QuestsPage() {
             const todayStr = new Intl.DateTimeFormat('en-CA').format(new Date());
             setUserScopedItem('quests-cache', JSON.stringify(nextQuests));
             setUserScopedItem('quests-cache-date', todayStr);
-          } catch {}
+          } catch { }
           return nextQuests;
         });
 
@@ -1998,7 +1999,7 @@ export default function QuestsPage() {
               const todayStr = new Intl.DateTimeFormat('en-CA').format(new Date());
               setUserScopedItem('quests-cache', JSON.stringify(nextQuests));
               setUserScopedItem('quests-cache-date', todayStr);
-            } catch {}
+            } catch { }
             return nextQuests;
           });
         }
@@ -2121,7 +2122,7 @@ export default function QuestsPage() {
             const todayStr = new Intl.DateTimeFormat('en-CA').format(new Date());
             setUserScopedItem('quests-cache', JSON.stringify(nextQuests));
             setUserScopedItem('quests-cache-date', todayStr);
-          } catch {}
+          } catch { }
           return nextQuests;
         });
 
@@ -2186,7 +2187,7 @@ export default function QuestsPage() {
               const todayStr = new Intl.DateTimeFormat('en-CA').format(new Date());
               setUserScopedItem('quests-cache', JSON.stringify(nextQuests));
               setUserScopedItem('quests-cache-date', todayStr);
-            } catch {}
+            } catch { }
             return nextQuests;
           });
         }
@@ -2396,7 +2397,7 @@ export default function QuestsPage() {
         setChallenges(challengesData);
         try {
           setUserScopedItem('challenges-cache', JSON.stringify(challengesData));
-        } catch {}
+        } catch { }
       } else {
         logger.error('[Challenges Frontend] Challenges fetch failed:', challengesRes.status, challengesRes.statusText);
         toast({
@@ -2439,7 +2440,7 @@ export default function QuestsPage() {
         setMilestones(milestonesData || []);
         try {
           setUserScopedItem('milestones-cache', JSON.stringify(milestonesData || []));
-        } catch {}
+        } catch { }
       } else {
         logger.error('[Challenges Frontend] Milestones fetch failed:', milestonesRes.status, milestonesRes.statusText);
       }
@@ -2550,7 +2551,7 @@ export default function QuestsPage() {
         headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
         body: JSON.stringify({ milestoneId }),
       });
-      
+
       // Then update the completion status (this grants rewards on the server)
       const response = await fetch('/api/milestones/completion', {
         method: 'PUT',
@@ -2915,7 +2916,7 @@ export default function QuestsPage() {
 
   return (
     <EnhancedErrorBoundary>
-    <div className="min-h-screen quests-page-container pb-28 pb-safe md:pb-12">
+      <div className="min-h-screen quests-page-container pb-28 pb-safe md:pb-12">
 
 
         <MobileLayoutWrapper className="quests-page-container" enableScroll={true}>
@@ -2962,242 +2963,243 @@ export default function QuestsPage() {
           <MedievalErrorBoundary componentName="QuestsSubView">
             <MobileContentWrapper>
 
-            {/* 2-Column Row ABOVE TAB FILTERS: Activity Rings (Daily Momentum) on Left, Daily Fate (Tarot Card) on Right */}
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-stretch mb-6">
-              <div className="w-full h-full">
-                <ActivityRingsCard
-                  completedCount={quests.filter(q => q.completed).length}
-                  dailyGoal={Math.max(dailyGoal || 10, 10)}
-                  xpEarnedToday={quests.filter(q => q.completed).reduce((sum, q) => sum + (q.xp || 25), 0)}
-                  xpDailyTarget={Math.max(dailyGoal || 10, 10) * 25}
-                  categoriesTouched={new Set(quests.filter(q => q.completed).map(q => q.category)).size}
-                  totalCategories={8}
-                />
-              </div>
-              <div className="w-full h-full">
-                <TarotCardDisplay />
-              </div>
-            </div>
-
-            {/* UNIFIED HORIZONTAL CAROUSEL TAB BAR */}
-            <Tabs value={forgeTab} onValueChange={(val: any) => setForgeTab(val)} className="w-full mb-6">
-              <TabsList className="flex w-full items-center justify-start gap-2 bg-black/90 border border-amber-800/30 rounded-2xl p-1.5 shadow-inner overflow-x-auto overflow-y-hidden no-scrollbar flex-nowrap scroll-smooth">
-                <TabsTrigger
-                  value="quests"
-                  className="flex-shrink-0 whitespace-nowrap rounded-xl text-xs sm:text-sm font-bold font-serif py-2.5 px-4 sm:px-6 flex items-center justify-center gap-1.5 data-[state=active]:bg-gradient-to-r data-[state=active]:from-amber-600/40 data-[state=active]:to-amber-800/50 data-[state=active]:text-amber-300 data-[state=active]:border data-[state=active]:border-amber-500/40 data-[state=active]:shadow-md transition-all tracking-wide"
-                >
-                  <Sword className="w-4 h-4 text-amber-400 shrink-0" />
-                  <span>Daily quests</span>
-                  <CollectibleRune
-                    id="dagaz_quests"
-                    runeId="dagaz"
-                    symbol="ᛞ"
-                    name="Dagaz"
-                    meaning="The dawn and renewal of everyday habits"
-                    className="ml-0.5"
+              {/* 2-Column Row ABOVE TAB FILTERS: Activity Rings (Daily Momentum) on Left, Daily Fate (Tarot Card) on Right */}
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-stretch mb-6">
+                <div className="w-full h-full">
+                  <ActivityRingsCard
+                    completedCount={quests.filter(q => q.completed).length}
+                    dailyGoal={Math.max(dailyGoal || 10, 10)}
+                    xpEarnedToday={quests.filter(q => q.completed).reduce((sum, q) => sum + (q.xp || 25), 0)}
+                    xpDailyTarget={Math.max(dailyGoal || 10, 10) * 25}
+                    categoriesTouched={new Set(quests.filter(q => q.completed).map(q => q.category)).size}
+                    totalCategories={8}
                   />
-                </TabsTrigger>
-                <TabsTrigger
-                  value="challenges"
-                  className="flex-shrink-0 whitespace-nowrap rounded-xl text-xs sm:text-sm font-bold font-serif py-2.5 px-4 sm:px-6 flex items-center justify-center gap-1.5 data-[state=active]:bg-gradient-to-r data-[state=active]:from-amber-600/40 data-[state=active]:to-amber-800/50 data-[state=active]:text-amber-300 data-[state=active]:border data-[state=active]:border-amber-500/40 data-[state=active]:shadow-md transition-all tracking-wide"
-                >
-                  <Zap className="w-4 h-4 text-amber-400 shrink-0" />
-                  <span>Challenges</span>
-                  <CollectibleRune
-                    id="uruz_challenges"
-                    runeId="uruz"
-                    symbol="ᚢ"
-                    name="Uruz"
-                    meaning="Physical endurance, vitality, and overcoming difficulty"
-                    className="ml-0.5"
-                  />
-                </TabsTrigger>
-                <TabsTrigger
-                  value="milestones"
-                  className="flex-shrink-0 whitespace-nowrap rounded-xl text-xs sm:text-sm font-bold font-serif py-2.5 px-4 sm:px-6 flex items-center justify-center gap-1.5 data-[state=active]:bg-gradient-to-r data-[state=active]:from-amber-600/40 data-[state=active]:to-amber-800/50 data-[state=active]:text-amber-300 data-[state=active]:border data-[state=active]:border-amber-500/40 data-[state=active]:shadow-md transition-all tracking-wide"
-                >
-                  <Trophy className="w-4 h-4 text-green-400 shrink-0" />
-                  <span>Milestones</span>
-                  <CollectibleRune
-                    id="tiwaz_milestones"
-                    runeId="tiwaz"
-                    symbol="ᛏ"
-                    name="Tiwaz"
-                    meaning="Steadfast discipline and victory earned through long-term persistency"
-                    className="ml-0.5"
-                  />
-                </TabsTrigger>
-                <TabsTrigger
-                  value="petitions"
-                  className="flex-shrink-0 whitespace-nowrap rounded-xl text-xs sm:text-sm font-bold font-serif py-2.5 px-4 sm:px-6 flex items-center justify-center gap-1.5 data-[state=active]:bg-gradient-to-r data-[state=active]:from-amber-600/40 data-[state=active]:to-amber-800/50 data-[state=active]:text-amber-300 data-[state=active]:border data-[state=active]:border-amber-500/40 data-[state=active]:shadow-md transition-all tracking-wide"
-                >
-                  <Scroll className="w-4 h-4 text-blue-400 shrink-0" />
-                  <span>Petitions</span>
-                  <CollectibleRune
-                    id="ansuz_petitions"
-                    runeId="ansuz"
-                    symbol="ᚨ"
-                    name="Ansuz"
-                    meaning="Wisdom, sovereign counsel, and ancestral voice"
-                    className="ml-0.5"
-                  />
-                </TabsTrigger>
-                <TabsTrigger
-                  value="recovery"
-                  className="flex-shrink-0 whitespace-nowrap rounded-xl text-xs sm:text-sm font-bold font-serif py-2.5 px-4 sm:px-6 flex items-center justify-center gap-1.5 data-[state=active]:bg-gradient-to-r data-[state=active]:from-cyan-900/40 data-[state=active]:to-blue-900/50 data-[state=active]:text-cyan-300 data-[state=active]:border data-[state=active]:border-cyan-500/40 data-[state=active]:shadow-md transition-all tracking-wide"
-                >
-                  <Flame className="w-4 h-4 text-orange-400 shrink-0" />
-                  <span>Streaks ({streakData?.streak_days || 0}d)</span>
-                  <CollectibleRune
-                    id="isa_freeze"
-                    runeId="isa"
-                    symbol="ᛁ"
-                    name="Isa"
-                    meaning="Ice, stillness, and patience that freezes time to guard streaks"
-                    className="ml-0.5 text-cyan-300"
-                  />
-                </TabsTrigger>
-              </TabsList>
-            </Tabs>
-
-            {/* TAB CONTENTS */}
-            {forgeTab === 'petitions' ? (
-              <PetitionsTab />
-            ) : forgeTab === 'milestones' ? (
-              <div className="space-y-6">
-                <Milestones token={token} />
-                <QuestOrganization
-                  quests={milestones}
-                  onQuestToggle={handleMilestoneToggle}
-                  onQuestFavorite={() => { }}
-                  onQuestEdit={handleMilestoneEdit}
-                  onQuestDelete={handleMilestoneDelete}
-                  onAddQuest={handleAddMilestone}
-                  showCategoryFilter={true}
-                  context="milestones"
-                  hideOverview={true}
-                  hideCategoryOverview={true}
-                  isLoading={loading}
-                />
-              </div>
-            ) : forgeTab === 'challenges' ? (
-              <QuestOrganization
-                quests={challenges}
-                onQuestToggle={handleChallengeToggle}
-                onQuestFavorite={handleQuestFavorite}
-                onQuestEdit={handleEditChallenge}
-                onQuestDelete={handleDeleteChallenge}
-                onAddQuest={handleAddChallengeType}
-                showCategoryFilter={true}
-                context="challenges"
-                hideOverview={true}
-                hideCategoryOverview={true}
-                isLoading={loading}
-              />
-            ) : forgeTab === 'recovery' ? (
-              <div className="space-y-6">
-                <StreaksHubTab
-                  currentStreak={streakData?.streak_days || 0}
-                  longestStreak={streakData?.longest_streak || 0}
-                  userId={userId || undefined}
-                  token={token}
-                />
-              </div>
-            ) : (
-              /* DAILY QUESTS TAB CONTENT */
-              <div className="space-y-8">
-                {/* Bulk Action Buttons */}
-                <div className="flex flex-col sm:flex-row gap-3 sm:justify-between sm:items-center">
-                  <Button
-                    onClick={handleBulkCompleteFavorites}
-                    disabled={loading || quests.filter(q => q.category === questCategory && favoritedQuests.has(q.id) && !q.completed).length === 0}
-                    className="btn-rpg-emerald px-4 py-3 font-serif font-bold rounded-xl shadow-lg text-xs"
-                    aria-label="Complete all favorited quests in this category"
-                  >
-                    <Star className="w-4 h-4 text-amber-300" />
-                    <span className="hidden sm:inline">
-                      {TEXT_CONTENT.questBoard.buttons.completeFavorites.replace('{count}', String(quests.filter(q => q.category === questCategory && favoritedQuests.has(q.id) && !q.completed).length))}
-                    </span>
-                    <span className="sm:hidden">
-                      Complete Starred ({quests.filter(q => q.category === questCategory && favoritedQuests.has(q.id) && !q.completed).length})
-                    </span>
-                  </Button>
-                  <Button
-                    onClick={handleBulkCompleteAllFavorites}
-                    disabled={loading || quests.filter(q => favoritedQuests.has(q.id) && !q.completed).length === 0}
-                    className="btn-rpg-emerald px-4 py-3 font-serif font-bold rounded-xl shadow-lg text-xs"
-                    aria-label="Complete all favorited quests across all categories"
-                  >
-                    <Star className="w-4 h-4 text-amber-300" />
-                    <span className="hidden sm:inline">
-                      {TEXT_CONTENT.questBoard.buttons.completeAllFavorites.replace('{count}', String(quests.filter(q => favoritedQuests.has(q.id) && !q.completed).length))}
-                    </span>
-                    <span className="sm:hidden">
-                      Complete All ({quests.filter(q => favoritedQuests.has(q.id) && !q.completed).length})
-                    </span>
-                  </Button>
-                  <Button
-                    onClick={handleManualReset}
-                    disabled={manualResetLoading || !token}
-                    isLoading={manualResetLoading}
-                    variant="outline"
-                    className="border border-red-500/60 bg-red-950/20 text-red-300 hover:bg-red-900/40 hover:text-red-100 hover:border-red-400 px-4 py-3 font-serif font-bold rounded-xl shadow-md text-xs disabled:opacity-50"
-                    aria-label="Manually reset today's quests"
-                  >
-                    🔄 {TEXT_CONTENT.questBoard.buttons.reset}
-                  </Button>
                 </div>
+                <div className="w-full h-full">
+                  <TarotCardDisplay />
+                </div>
+              </div>
 
-                {/* Routine Evolution Guidance Banner */}
-                <div className="p-3.5 bg-gradient-to-r from-amber-950/30 via-zinc-950 to-amber-950/30 border border-amber-500/20 rounded-xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shadow-inner">
-                  <div className="flex items-center gap-2.5 text-xs text-zinc-300">
-                    <span className="text-base select-none">⚡</span>
-                    <span className="font-serif">
-                      <strong className="text-amber-300 font-bold">Routine evolution:</strong> Click edit on any habit to pivot routines while preserving 100% of your historical completions and streak stats.
-                    </span>
-                  </div>
-                  <div className="shrink-0 flex items-center gap-2 self-end sm:self-center">
+              {/* UNIFIED HORIZONTAL CAROUSEL TAB BAR */}
+              <Tabs value={forgeTab} onValueChange={(val: any) => setForgeTab(val)} className="w-full mb-6">
+                <TabsList className="flex w-full items-center justify-start gap-2 bg-black/90 border border-amber-800/30 rounded-2xl p-1.5 shadow-inner overflow-x-auto overflow-y-hidden no-scrollbar flex-nowrap scroll-smooth">
+                  <TabsTrigger
+                    value="quests"
+                    className="flex-shrink-0 whitespace-nowrap rounded-xl text-xs sm:text-sm font-bold font-serif py-2.5 px-4 sm:px-6 flex items-center justify-center gap-1.5 data-[state=active]:bg-gradient-to-r data-[state=active]:from-amber-600/40 data-[state=active]:to-amber-800/50 data-[state=active]:text-amber-300 data-[state=active]:border data-[state=active]:border-amber-500/40 data-[state=active]:shadow-md transition-all tracking-wide"
+                  >
+                    <Sword className="w-4 h-4 text-amber-400 shrink-0" />
+                    <span>Daily quests</span>
                     <CollectibleRune
-                      id="nauthiz_evolve"
-                      runeId="nauthiz"
-                      symbol="ᚾ"
-                      name="Nauthiz"
-                      meaning="Need, necessity, and habit evolution without breaking streaks"
-                      className="text-amber-400"
+                      id="dagaz_quests"
+                      runeId="dagaz"
+                      symbol="ᛞ"
+                      name="Dagaz"
+                      meaning="The dawn and renewal of everyday habits"
+                      className="ml-0.5"
                     />
-                  </div>
-                </div>
+                  </TabsTrigger>
+                  <TabsTrigger
+                    value="challenges"
+                    className="flex-shrink-0 whitespace-nowrap rounded-xl text-xs sm:text-sm font-bold font-serif py-2.5 px-4 sm:px-6 flex items-center justify-center gap-1.5 data-[state=active]:bg-gradient-to-r data-[state=active]:from-amber-600/40 data-[state=active]:to-amber-800/50 data-[state=active]:text-amber-300 data-[state=active]:border data-[state=active]:border-amber-500/40 data-[state=active]:shadow-md transition-all tracking-wide"
+                  >
+                    <Zap className="w-4 h-4 text-amber-400 shrink-0" />
+                    <span>Challenges</span>
+                    <CollectibleRune
+                      id="uruz_challenges"
+                      runeId="uruz"
+                      symbol="ᚢ"
+                      name="Uruz"
+                      meaning="Physical endurance, vitality, and overcoming difficulty"
+                      className="ml-0.5"
+                    />
+                  </TabsTrigger>
+                  <TabsTrigger
+                    value="milestones"
+                    className="flex-shrink-0 whitespace-nowrap rounded-xl text-xs sm:text-sm font-bold font-serif py-2.5 px-4 sm:px-6 flex items-center justify-center gap-1.5 data-[state=active]:bg-gradient-to-r data-[state=active]:from-amber-600/40 data-[state=active]:to-amber-800/50 data-[state=active]:text-amber-300 data-[state=active]:border data-[state=active]:border-amber-500/40 data-[state=active]:shadow-md transition-all tracking-wide"
+                  >
+                    <Trophy className="w-4 h-4 text-green-400 shrink-0" />
+                    <span>Milestones</span>
+                    <CollectibleRune
+                      id="tiwaz_milestones"
+                      runeId="tiwaz"
+                      symbol="ᛏ"
+                      name="Tiwaz"
+                      meaning="Steadfast discipline and victory earned through long-term persistency"
+                      className="ml-0.5"
+                    />
+                  </TabsTrigger>
+                  <TabsTrigger
+                    value="petitions"
+                    className="flex-shrink-0 whitespace-nowrap rounded-xl text-xs sm:text-sm font-bold font-serif py-2.5 px-4 sm:px-6 flex items-center justify-center gap-1.5 data-[state=active]:bg-gradient-to-r data-[state=active]:from-amber-600/40 data-[state=active]:to-amber-800/50 data-[state=active]:text-amber-300 data-[state=active]:border data-[state=active]:border-amber-500/40 data-[state=active]:shadow-md transition-all tracking-wide"
+                  >
+                    <Scroll className="w-4 h-4 text-blue-400 shrink-0" />
+                    <span>Petitions</span>
+                    <CollectibleRune
+                      id="ansuz_petitions"
+                      runeId="ansuz"
+                      symbol="ᚨ"
+                      name="Ansuz"
+                      meaning="Wisdom, sovereign counsel, and ancestral voice"
+                      className="ml-0.5"
+                    />
+                  </TabsTrigger>
+                  <TabsTrigger
+                    value="recovery"
+                    className="flex-shrink-0 whitespace-nowrap rounded-xl text-xs sm:text-sm font-bold font-serif py-2.5 px-4 sm:px-6 flex items-center justify-center gap-1.5 data-[state=active]:bg-gradient-to-r data-[state=active]:from-cyan-900/40 data-[state=active]:to-blue-900/50 data-[state=active]:text-cyan-300 data-[state=active]:border data-[state=active]:border-cyan-500/40 data-[state=active]:shadow-md transition-all tracking-wide"
+                  >
+                    <Flame className="w-4 h-4 text-orange-400 shrink-0 animate-pulse" />
+                    <Flame className="w-4 h-4 text-orange-400 shrink-0" />
+                    <span>Streaks ({streakData?.streak_days || 0}d)</span>
+                    <CollectibleRune
+                      id="isa_freeze"
+                      runeId="isa"
+                      symbol="ᛁ"
+                      name="Isa"
+                      meaning="Ice, stillness, and patience that freezes time to guard streaks"
+                      className="ml-0.5 text-cyan-300"
+                    />
+                  </TabsTrigger>
+                </TabsList>
+              </Tabs>
 
+              {/* TAB CONTENTS */}
+              {forgeTab === 'petitions' ? (
+                <PetitionsTab />
+              ) : forgeTab === 'milestones' ? (
+                <div className="space-y-6">
+                  <Milestones token={token} />
+                  <QuestOrganization
+                    quests={milestones}
+                    onQuestToggle={handleMilestoneToggle}
+                    onQuestFavorite={() => { }}
+                    onQuestEdit={handleMilestoneEdit}
+                    onQuestDelete={handleMilestoneDelete}
+                    onAddQuest={handleAddMilestone}
+                    showCategoryFilter={true}
+                    context="milestones"
+                    hideOverview={true}
+                    hideCategoryOverview={true}
+                    isLoading={loading}
+                  />
+                </div>
+              ) : forgeTab === 'challenges' ? (
                 <QuestOrganization
-                  quests={quests}
-                  onQuestToggle={handleQuestToggle}
+                  quests={challenges}
+                  onQuestToggle={handleChallengeToggle}
                   onQuestFavorite={handleQuestFavorite}
-                  onQuestEdit={handleEditQuest}
-                  onQuestDelete={handleDeleteQuest}
-                  onAddQuest={() => openQuickAdd()}
+                  onQuestEdit={handleEditChallenge}
+                  onQuestDelete={handleDeleteChallenge}
+                  onAddQuest={handleAddChallengeType}
                   showCategoryFilter={true}
-                  context="quests"
+                  context="challenges"
                   hideOverview={true}
                   hideCategoryOverview={true}
                   isLoading={loading}
-                  bossQuestId={bossQuestId}
-                  onToggleBossQuest={(id) => setBossQuestId(prev => prev === id ? undefined : id)}
                 />
-
-                {/* Collapsible Mastery Ledger Accordion (Bottom of Daily Quests) */}
-                <details className="group border border-amber-900/30 rounded-2xl bg-zinc-950/80 overflow-hidden shadow-xl mt-8">
-                  <summary className="p-4 flex items-center justify-between font-serif font-bold text-amber-300 text-sm cursor-pointer hover:bg-amber-950/20 transition-colors select-none">
-                    <span className="flex items-center gap-2">
-                      📜 Mastery Ledger & Skill Progression
-                    </span>
-                    <span className="text-xs text-amber-400 font-mono font-normal group-open:hidden">
-                      Expand Ledger ▾
-                    </span>
-                  </summary>
-                  <div className="p-4 border-t border-amber-900/20">
-                    <MasteryLedger />
+              ) : forgeTab === 'recovery' ? (
+                <div className="space-y-6">
+                  <StreaksHubTab
+                    currentStreak={streakData?.streak_days || 0}
+                    longestStreak={streakData?.longest_streak || 0}
+                    userId={userId || undefined}
+                    token={token}
+                  />
+                </div>
+              ) : (
+                /* DAILY QUESTS TAB CONTENT */
+                <div className="space-y-8">
+                  {/* Bulk Action Buttons */}
+                  <div className="flex flex-col sm:flex-row gap-3 sm:justify-between sm:items-center">
+                    <Button
+                      onClick={handleBulkCompleteFavorites}
+                      disabled={loading || quests.filter(q => q.category === questCategory && favoritedQuests.has(q.id) && !q.completed).length === 0}
+                      className="btn-rpg-emerald px-4 py-3 font-serif font-bold rounded-xl shadow-lg text-xs"
+                      aria-label="Complete all favorited quests in this category"
+                    >
+                      <Star className="w-4 h-4 text-amber-300" />
+                      <span className="hidden sm:inline">
+                        {TEXT_CONTENT.questBoard.buttons.completeFavorites.replace('{count}', String(quests.filter(q => q.category === questCategory && favoritedQuests.has(q.id) && !q.completed).length))}
+                      </span>
+                      <span className="sm:hidden">
+                        Complete Starred ({quests.filter(q => q.category === questCategory && favoritedQuests.has(q.id) && !q.completed).length})
+                      </span>
+                    </Button>
+                    <Button
+                      onClick={handleBulkCompleteAllFavorites}
+                      disabled={loading || quests.filter(q => favoritedQuests.has(q.id) && !q.completed).length === 0}
+                      className="btn-rpg-emerald px-4 py-3 font-serif font-bold rounded-xl shadow-lg text-xs"
+                      aria-label="Complete all favorited quests across all categories"
+                    >
+                      <Star className="w-4 h-4 text-amber-300" />
+                      <span className="hidden sm:inline">
+                        {TEXT_CONTENT.questBoard.buttons.completeAllFavorites.replace('{count}', String(quests.filter(q => favoritedQuests.has(q.id) && !q.completed).length))}
+                      </span>
+                      <span className="sm:hidden">
+                        Complete All ({quests.filter(q => favoritedQuests.has(q.id) && !q.completed).length})
+                      </span>
+                    </Button>
+                    <Button
+                      onClick={handleManualReset}
+                      disabled={manualResetLoading || !token}
+                      isLoading={manualResetLoading}
+                      variant="outline"
+                      className="border border-red-500/60 bg-red-950/20 text-red-300 hover:bg-red-900/40 hover:text-red-100 hover:border-red-400 px-4 py-3 font-serif font-bold rounded-xl shadow-md text-xs disabled:opacity-50"
+                      aria-label="Manually reset today's quests"
+                    >
+                      🔄 {TEXT_CONTENT.questBoard.buttons.reset}
+                    </Button>
                   </div>
-                </details>
+
+                  {/* Routine Evolution Guidance Banner */}
+                  <div className="p-3.5 bg-gradient-to-r from-amber-950/30 via-zinc-950 to-amber-950/30 border border-amber-500/20 rounded-xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shadow-inner">
+                    <div className="flex items-center gap-2.5 text-xs text-zinc-300">
+                      <span className="text-base select-none">⚡</span>
+                      <span className="font-serif">
+                        <strong className="text-amber-300 font-bold">Routine evolution:</strong> Click edit on any habit to pivot routines while preserving 100% of your historical completions and streak stats.
+                      </span>
+                    </div>
+                    <div className="shrink-0 flex items-center gap-2 self-end sm:self-center">
+                      <CollectibleRune
+                        id="nauthiz_evolve"
+                        runeId="nauthiz"
+                        symbol="ᚾ"
+                        name="Nauthiz"
+                        meaning="Need, necessity, and habit evolution without breaking streaks"
+                        className="text-amber-400"
+                      />
+                    </div>
+                  </div>
+
+                  <QuestOrganization
+                    quests={quests}
+                    onQuestToggle={handleQuestToggle}
+                    onQuestFavorite={handleQuestFavorite}
+                    onQuestEdit={handleEditQuest}
+                    onQuestDelete={handleDeleteQuest}
+                    onAddQuest={() => openQuickAdd()}
+                    showCategoryFilter={true}
+                    context="quests"
+                    hideOverview={true}
+                    hideCategoryOverview={true}
+                    isLoading={loading}
+                    bossQuestId={bossQuestId}
+                    onToggleBossQuest={(id) => setBossQuestId(prev => prev === id ? undefined : id)}
+                  />
+
+                  {/* Collapsible Mastery Ledger Accordion (Bottom of Daily Quests) */}
+                  <details className="group border border-amber-900/30 rounded-2xl bg-zinc-950/80 overflow-hidden shadow-xl mt-8">
+                    <summary className="p-4 flex items-center justify-between font-serif font-bold text-amber-300 text-sm cursor-pointer hover:bg-amber-950/20 transition-colors select-none">
+                      <span className="flex items-center gap-2">
+                        📜 Mastery Ledger & Skill Progression
+                      </span>
+                      <span className="text-xs text-amber-400 font-mono font-normal group-open:hidden">
+                        Expand Ledger ▾
+                      </span>
+                    </summary>
+                    <div className="p-4 border-t border-amber-900/20">
+                      <MasteryLedger />
+                    </div>
+                  </details>
 
                   {/* Journey Progress Section */}
                   <div className="space-y-4">
@@ -3247,16 +3249,16 @@ export default function QuestsPage() {
                           {isEditingGoal ? (
                             <div className="flex items-center gap-2 bg-zinc-950 p-1.5 rounded-lg border border-amber-900/30">
                               <span className="text-xs text-amber-200/70">Goal:</span>
-                              <input 
-                                type="number" 
-                                min="1" max="50" 
-                                value={tempGoal} 
+                              <input
+                                type="number"
+                                min="1" max="50"
+                                value={tempGoal}
                                 onChange={e => setTempGoal(Number(e.target.value) || 1)}
                                 className="w-12 bg-zinc-900 text-white text-center text-sm border-none rounded"
                               />
-                              <Button 
-                                size="sm" 
-                                variant="ghost" 
+                              <Button
+                                size="sm"
+                                variant="ghost"
                                 className="h-6 px-2 text-green-400 hover:text-green-300 hover:bg-green-900/20"
                                 onClick={async () => {
                                   setDailyGoal(tempGoal);
@@ -3295,11 +3297,11 @@ export default function QuestsPage() {
                     <ChroniclesCard currentLevel={stats.level} />
                   </div>
                 </div>
-            )}
+              )}
 
-          </MobileContentWrapper>
-        </MedievalErrorBoundary>
-      </MobileLayoutWrapper>
+            </MobileContentWrapper>
+          </MedievalErrorBoundary>
+        </MobileLayoutWrapper>
 
 
 
