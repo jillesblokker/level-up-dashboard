@@ -30,7 +30,7 @@ export function AbbeyModal({ open, onOpenChange, onComplete, abbeyName, coordina
       try {
         const stats = getCharacterStats()
         if (stats?.level) setPlayerLevel(stats.level)
-      } catch {}
+      } catch { }
     }
   }, [open])
 

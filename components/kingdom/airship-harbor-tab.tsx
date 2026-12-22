@@ -431,7 +431,7 @@ const DEFAULT_CREW_FIGHTERS: any[] = [
 
 export function AirshipHarborTab() {
   const { user } = useUser();
-  
+
   // States
   const [activeVoyage, setActiveVoyage] = useState<any>(null);
   const [selectedJourneyId, setSelectedJourneyId] = useState<string>('pilgrimage-knowledge');
@@ -650,7 +650,7 @@ export function AirshipHarborTab() {
     }
     const progress = activeVoyage.progress || 0;
     if (progress < 15) return { available: false, bracket: 0 };
-    
+
     const bracket = Math.floor(progress / 25);
     const salvagedBrackets: number[] = activeVoyage.salvagedBrackets || [];
     const available = bracket >= 1 && !salvagedBrackets.includes(bracket);
@@ -997,7 +997,7 @@ export function AirshipHarborTab() {
 
       {/* TOP AIRSHIP HARBOR HERO HEADER (Image: /images/headers/airship-harbor.webp) */}
       <div className="relative rounded-3xl overflow-hidden border-2 border-amber-900/40 shadow-2xl bg-zinc-950">
-        
+
         <div className="relative h-64 sm:h-72 w-full">
           <Image
             src="/images/headers/airship-harbor.webp"
@@ -1042,7 +1042,7 @@ export function AirshipHarborTab() {
 
           {/* Living Quartermaster Mascot & Speech Bubble Overlay */}
           <div className="absolute bottom-4 left-4 right-4 z-20 flex flex-col sm:flex-row sm:items-end gap-3.5">
-            
+
             {/* Mascot Avatar Frame */}
             <div
               onClick={() => {
@@ -1106,7 +1106,7 @@ export function AirshipHarborTab() {
 
       {/* THE 4 ETHER VACUUM TUBES CONSOLE (ROTATING PER JOURNEY WITH ACTIVE PERKS) */}
       <Card className="bg-[#0b0d11] border-2 border-amber-900/40 rounded-3xl p-5 sm:p-6 shadow-2xl relative overflow-hidden">
-        
+
         {/* Boiler Pressure Bar Header */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-amber-900/30">
           <div className="flex items-center gap-3">
@@ -1123,8 +1123,8 @@ export function AirshipHarborTab() {
                   tubesState.hasResonance
                     ? "bg-emerald-500/20 text-emerald-300 border-emerald-500/40 animate-pulse"
                     : tubesState.chargedCount > 0
-                    ? "bg-cyan-500/20 text-cyan-300 border-cyan-500/40"
-                    : "bg-zinc-800 text-zinc-400 border-zinc-700"
+                      ? "bg-cyan-500/20 text-cyan-300 border-cyan-500/40"
+                      : "bg-zinc-800 text-zinc-400 border-zinc-700"
                 )}>
                   {tubesState.hasResonance
                     ? "Hyper-resonance active (4/4 tubes)"
@@ -1211,12 +1211,12 @@ export function AirshipHarborTab() {
 
       {/* CONDITIONAL DISPLAY: ACTIVE FLIGHT DECK vs. SKY-CHART COURSE PLOTTING */}
       {activeVoyage?.active ? (
-        
+
         /* ACTIVE IN-FLIGHT BRIDGE SCREEN */
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 animate-fade-in items-stretch">
-          
+
           <Card className="lg:col-span-2 bg-[#0b0d11] border-2 border-amber-900/40 rounded-3xl p-6 shadow-2xl flex flex-col justify-between min-h-[420px] space-y-6">
-            
+
             {(() => {
               const region = currentJourney;
               const progress = activeVoyage.progress || 0;
@@ -1224,7 +1224,7 @@ export function AirshipHarborTab() {
 
               return (
                 <div className="space-y-5">
-                  
+
                   {/* Voyage Header */}
                   <div className="flex justify-between items-start border-b border-amber-900/30 pb-4">
                     <div>
@@ -1247,8 +1247,8 @@ export function AirshipHarborTab() {
 
                     <Badge className={cn(
                       "text-[10px] font-mono font-bold tracking-wider px-3 py-1 border shadow-md",
-                      isFinished 
-                        ? "bg-emerald-950/80 text-emerald-300 border-emerald-500/50 shadow-[0_0_15px_rgba(16,185,129,0.3)] animate-pulse" 
+                      isFinished
+                        ? "bg-emerald-950/80 text-emerald-300 border-emerald-500/50 shadow-[0_0_15px_rgba(16,185,129,0.3)] animate-pulse"
                         : "bg-blue-950/80 text-blue-300 border-blue-500/50"
                     )}>
                       {isFinished ? "Anchors dropped" : "In flight"}
@@ -1469,7 +1469,7 @@ export function AirshipHarborTab() {
                 const curLvl = citizen.level || 1;
                 const reqExp = curLvl * 100;
                 const expPct = Math.min(100, Math.round((curExp / reqExp) * 100));
-                
+
                 const stationRoles = [
                   "Station 1: Helmsman / Navigator",
                   "Station 2: Machinist / Engineer",
@@ -1483,7 +1483,7 @@ export function AirshipHarborTab() {
                     className="bg-[#0b0d11] border-2 border-amber-500/40 rounded-3xl p-3.5 sm:p-4 shadow-xl relative overflow-hidden group"
                   >
                     <div className="flex items-center gap-3">
-                      
+
                       {/* Riveted Brass Porthole Frame */}
                       <div className="w-14 h-14 rounded-full border-4 border-amber-500/60 bg-gradient-to-b from-zinc-900 to-black flex items-center justify-center shrink-0 shadow-[0_0_12px_rgba(245,158,11,0.25)] relative p-1 overflow-hidden">
                         <Image
@@ -1568,10 +1568,10 @@ export function AirshipHarborTab() {
 
         /* LAUNCH SETUP: CELESTIAL SKY-CHART & 3 CREW STATIONS */
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 animate-fade-in items-stretch">
-          
+
           {/* THE CELESTIAL SKY-CHART NAVIGATION TABLE */}
           <div className="lg:col-span-2 space-y-4">
-            
+
             <div className="flex items-center justify-between px-1">
               <h3 className="text-lg font-cardo font-bold text-amber-100 flex items-center gap-2">
                 <Compass className="w-5 h-5 text-amber-500" /> Celestial sky chart & trade routes
@@ -1591,7 +1591,7 @@ export function AirshipHarborTab() {
 
             {/* Antique Navigation Table Map Frame */}
             <div className="relative rounded-3xl overflow-hidden border-2 border-amber-900/50 shadow-2xl bg-zinc-950 p-2 sm:p-3">
-              
+
               {/* Parchment Map Background Graphic */}
               <div className="relative h-[440px] sm:h-[560px] lg:h-[640px] w-full rounded-2xl overflow-hidden border border-amber-900/30">
                 <Image
@@ -1700,11 +1700,11 @@ export function AirshipHarborTab() {
 
           {/* RIGHT COLUMN: 3 BRIDGE CREW STATIONS & ENGINE TELEGRAPH LAUNCH */}
           <div className="lg:col-span-1 flex flex-col gap-4">
-            
+
             <Card className="bg-[#0b0d11] border-2 border-amber-900/40 rounded-3xl p-5 sm:p-6 shadow-2xl flex flex-col h-full space-y-4">
-              
+
               <div className="space-y-4">
-                
+
                 <div className="flex items-center justify-between pb-3 border-b border-amber-900/30">
                   <div>
                     <h3 className="font-cardo font-bold text-base text-amber-100">3 bridge crew stations</h3>
@@ -1717,13 +1717,13 @@ export function AirshipHarborTab() {
 
                 {/* The 3 Round Brass Portholes for Station Assignments */}
                 <div className="grid grid-cols-3 gap-2">
-                  
+
                   {/* Station 1: Helmsman */}
                   <div className="bg-zinc-950/80 border border-amber-500/30 rounded-2xl p-2 flex flex-col items-center text-center relative overflow-hidden shadow-md">
                     <span className="text-[8px] font-mono text-amber-400  font-bold tracking-wider mb-1">
                       1. Helmsman
                     </span>
-                    
+
                     {selectedCrew[0] ? (() => {
                       const citizen = citizens.find(c => c.id === selectedCrew[0]);
                       if (!citizen) return null;
@@ -1900,7 +1900,7 @@ export function AirshipHarborTab() {
 
               {/* TACTILE ENGINE ORDER TELEGRAPH LEVER (3-Crew Throttle) */}
               <div className="mt-auto pt-4 border-t border-amber-900/30 space-y-3">
-                
+
                 <div className="bg-zinc-950/90 border border-amber-500/30 rounded-2xl p-3 flex items-center justify-between text-[10px] font-mono">
                   <span className="text-zinc-400  font-bold">Engine telegraph:</span>
                   <div className="flex items-center gap-1 font-bold">
@@ -1979,7 +1979,7 @@ export function AirshipHarborTab() {
               const isUnlocked = tier.rank <= vesselRank;
               const isNext = tier.rank === vesselRank + 1;
 
-              const canAfford = 
+              const canAfford =
                 goldBalance >= tier.costs.gold &&
                 inventoryItemCounts.wood >= tier.costs.wood &&
                 inventoryItemCounts.steel >= tier.costs.steel &&
@@ -1993,8 +1993,8 @@ export function AirshipHarborTab() {
                     isCurrent
                       ? "bg-amber-950/40 border-amber-500 shadow-[0_0_15px_rgba(245,158,11,0.2)]"
                       : isNext
-                      ? "bg-zinc-900/80 border-amber-500/40 hover:border-amber-400"
-                      : "bg-zinc-950/40 border-zinc-800 opacity-60"
+                        ? "bg-zinc-900/80 border-amber-500/40 hover:border-amber-400"
+                        : "bg-zinc-950/40 border-zinc-800 opacity-60"
                   )}
                 >
                   <div className="flex items-start justify-between gap-3 pb-2">

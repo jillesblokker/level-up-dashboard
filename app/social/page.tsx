@@ -43,23 +43,23 @@ import { FriendDareModal } from "@/components/social/FriendDareModal";
 import { useAchievementCatchUp } from "@/hooks/use-achievement-catch-up";
 
 // Dynamically import heavy components to prevent initialization order issues (ReferenceError)
-const AllianceDashboard = dynamic(() => import("@/components/alliance-dashboard"), { 
+const AllianceDashboard = dynamic(() => import("@/components/alliance-dashboard"), {
     ssr: false,
     loading: () => <div className="h-48 flex items-center justify-center text-amber-500/50 animate-pulse bg-zinc-950 rounded-xl">Loading fellowships...</div>
 })
-const Leaderboard = dynamic(() => import("@/components/leaderboard"), { 
+const Leaderboard = dynamic(() => import("@/components/leaderboard"), {
     ssr: false,
     loading: () => <div className="h-48 flex items-center justify-center text-amber-500/50 animate-pulse bg-zinc-950 rounded-xl">Loading leaderboards...</div>
 })
-const ActivityFeed = dynamic(() => import("@/components/activity-feed"), { 
+const ActivityFeed = dynamic(() => import("@/components/activity-feed"), {
     ssr: false,
     loading: () => <div className="h-48 flex items-center justify-center text-amber-500/50 animate-pulse bg-zinc-950 rounded-xl">Loading activity record...</div>
 })
-const HouseCupPanel = dynamic(() => import("@/components/house-cup/house-cup-panel").then(m => m.HouseCupPanel), { 
+const HouseCupPanel = dynamic(() => import("@/components/house-cup/house-cup-panel").then(m => m.HouseCupPanel), {
     ssr: false,
     loading: () => <div className="h-48 flex items-center justify-center text-amber-500/50 animate-pulse bg-zinc-950 rounded-xl">Loading house cup...</div>
 })
-const TavernDiceGame = dynamic(() => import("@/components/tavern-dice-game").then(m => m.TavernDiceGame), { 
+const TavernDiceGame = dynamic(() => import("@/components/tavern-dice-game").then(m => m.TavernDiceGame), {
     ssr: false,
     loading: () => <div className="h-48 flex items-center justify-center text-amber-500/50 animate-pulse bg-zinc-950 rounded-xl">Loading tavern dice game...</div>
 })
@@ -501,7 +501,7 @@ export default function AlliesPage() {
 
             <div className="container mx-auto p-4 max-w-7xl space-y-6">
                 <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-                    <TabsList 
+                    <TabsList
                         className="flex h-12 bg-zinc-950/90 border border-amber-900/30 p-1.5 rounded-2xl mb-8 w-full md:w-auto overflow-x-auto overflow-y-hidden justify-start no-scrollbar gap-2"
                         style={{ WebkitOverflowScrolling: 'touch', scrollbarWidth: 'none', msOverflowStyle: 'none', touchAction: 'pan-x' }}
                     >
@@ -1200,32 +1200,32 @@ export default function AlliesPage() {
                                     </div>
 
                                     {(myStats.quests?.total || 0) === 0 && (compareStats.quests?.total || 0) === 0 ? (
-                                         <div className="py-6 px-4 text-center rounded-2xl border border-amber-800/40 bg-[#130e09]/90 shadow-xl space-y-3">
-                                             <div className="flex items-center justify-center">
-                                                 <div className="relative w-16 h-16 rounded-2xl border-2 border-amber-500/40 bg-zinc-950/90 shadow-xl overflow-hidden shrink-0">
-                                                     <Image
-                                                         src="/images/creatures/Turtoisy.webp"
-                                                         alt="Turtoisy"
-                                                         fill
-                                                         className="object-contain p-1"
-                                                         unoptimized
-                                                     />
-                                                 </div>
-                                             </div>
-                                             <div className="space-y-1 max-w-sm mx-auto">
-                                                 <h4 className="text-sm font-serif font-bold text-amber-200">No quests recorded yet</h4>
-                                                 <p className="text-xs text-amber-300/80 leading-relaxed font-sans">
-                                                     Turtoisy reviews the scroll: &quot;Neither ally has logged daily habits today. Embark on a quest to take the lead!&quot;
-                                                 </p>
-                                             </div>
-                                             <div className="pt-1">
-                                                 <Link href="/quests?tab=quests">
-                                                     <Button className="btn-primary-cta text-xs px-5 py-2 h-auto shadow-md font-serif font-bold">
-                                                         ⚔️ Embark on quests
-                                                     </Button>
-                                                 </Link>
-                                             </div>
-                                         </div>
+                                        <div className="py-6 px-4 text-center rounded-2xl border border-amber-800/40 bg-[#130e09]/90 shadow-xl space-y-3">
+                                            <div className="flex items-center justify-center">
+                                                <div className="relative w-16 h-16 rounded-2xl border-2 border-amber-500/40 bg-zinc-950/90 shadow-xl overflow-hidden shrink-0">
+                                                    <Image
+                                                        src="/images/creatures/Turtoisy.webp"
+                                                        alt="Turtoisy"
+                                                        fill
+                                                        className="object-contain p-1"
+                                                        unoptimized
+                                                    />
+                                                </div>
+                                            </div>
+                                            <div className="space-y-1 max-w-sm mx-auto">
+                                                <h4 className="text-sm font-serif font-bold text-amber-200">No quests recorded yet</h4>
+                                                <p className="text-xs text-amber-300/80 leading-relaxed font-sans">
+                                                    Turtoisy reviews the scroll: &quot;Neither ally has logged daily habits today. Embark on a quest to take the lead!&quot;
+                                                </p>
+                                            </div>
+                                            <div className="pt-1">
+                                                <Link href="/quests?tab=quests">
+                                                    <Button className="btn-primary-cta text-xs px-5 py-2 h-auto shadow-md font-serif font-bold">
+                                                        ⚔️ Embark on quests
+                                                    </Button>
+                                                </Link>
+                                            </div>
+                                        </div>
                                     ) : (
                                         <div className="space-y-3">
                                             {Object.keys(CATEGORY_ICONS).map(category => {
@@ -1283,32 +1283,32 @@ export default function AlliesPage() {
                                     </div>
 
                                     {(myStats.challenges?.total || 0) === 0 && (compareStats.challenges?.total || 0) === 0 ? (
-                                         <div className="py-6 px-4 text-center rounded-2xl border border-orange-800/40 bg-[#140c08]/90 shadow-xl space-y-3">
-                                             <div className="flex items-center justify-center">
-                                                 <div className="relative w-16 h-16 rounded-2xl border-2 border-orange-500/40 bg-zinc-950/90 shadow-xl overflow-hidden shrink-0">
-                                                     <Image
-                                                         src="/images/creatures/Flamio.webp"
-                                                         alt="Flamio"
-                                                         fill
-                                                         className="object-contain p-1"
-                                                         unoptimized
-                                                     />
-                                                 </div>
-                                             </div>
-                                             <div className="space-y-1 max-w-sm mx-auto">
-                                                 <h4 className="text-sm font-serif font-bold text-orange-200">No challenges conquered yet</h4>
-                                                 <p className="text-xs text-orange-300/80 leading-relaxed font-sans">
-                                                     Flamio sparks the challenge beacon: &quot;The arena stands open! Take on a weekly challenge to prove your prowess.&quot;
-                                                 </p>
-                                             </div>
-                                             <div className="pt-1">
-                                                 <Link href="/quests?tab=challenges">
-                                                     <Button className="btn-primary-cta text-xs px-5 py-2 h-auto shadow-md font-serif font-bold">
-                                                         🔥 Embark on challenges
-                                                     </Button>
-                                                 </Link>
-                                             </div>
-                                         </div>
+                                        <div className="py-6 px-4 text-center rounded-2xl border border-orange-800/40 bg-[#140c08]/90 shadow-xl space-y-3">
+                                            <div className="flex items-center justify-center">
+                                                <div className="relative w-16 h-16 rounded-2xl border-2 border-orange-500/40 bg-zinc-950/90 shadow-xl overflow-hidden shrink-0">
+                                                    <Image
+                                                        src="/images/creatures/Flamio.webp"
+                                                        alt="Flamio"
+                                                        fill
+                                                        className="object-contain p-1"
+                                                        unoptimized
+                                                    />
+                                                </div>
+                                            </div>
+                                            <div className="space-y-1 max-w-sm mx-auto">
+                                                <h4 className="text-sm font-serif font-bold text-orange-200">No challenges conquered yet</h4>
+                                                <p className="text-xs text-orange-300/80 leading-relaxed font-sans">
+                                                    Flamio sparks the challenge beacon: &quot;The arena stands open! Take on a weekly challenge to prove your prowess.&quot;
+                                                </p>
+                                            </div>
+                                            <div className="pt-1">
+                                                <Link href="/quests?tab=challenges">
+                                                    <Button className="btn-primary-cta text-xs px-5 py-2 h-auto shadow-md font-serif font-bold">
+                                                        🔥 Embark on challenges
+                                                    </Button>
+                                                </Link>
+                                            </div>
+                                        </div>
                                     ) : (
                                         <div className="space-y-3">
                                             {Object.keys(CATEGORY_ICONS).map(category => {
@@ -1366,32 +1366,32 @@ export default function AlliesPage() {
                                     </div>
 
                                     {(myStats.milestones?.total || 0) === 0 && (compareStats.milestones?.total || 0) === 0 ? (
-                                         <div className="py-6 px-4 text-center rounded-2xl border border-purple-800/40 bg-[#120a16]/90 shadow-xl space-y-3">
-                                             <div className="flex items-center justify-center">
-                                                 <div className="relative w-16 h-16 rounded-2xl border-2 border-purple-500/40 bg-zinc-950/90 shadow-xl overflow-hidden shrink-0">
-                                                     <Image
-                                                         src="/images/creatures/SageOwl.webp"
-                                                         alt="Sage Owl"
-                                                         fill
-                                                         className="object-contain p-1"
-                                                         unoptimized
-                                                     />
-                                                 </div>
-                                             </div>
-                                             <div className="space-y-1 max-w-sm mx-auto">
-                                                 <h4 className="text-sm font-serif font-bold text-purple-200">No milestones recorded yet</h4>
-                                                 <p className="text-xs text-purple-300/80 leading-relaxed font-sans">
-                                                     Sage Owl checks the realm archive: &quot;Lifetime milestones await! Strive towards cumulative greatness together.&quot;
-                                                 </p>
-                                             </div>
-                                             <div className="pt-1">
-                                                 <Link href="/quests?tab=milestones">
-                                                     <Button className="btn-primary-cta text-xs px-5 py-2 h-auto shadow-md font-serif font-bold">
-                                                         🏆 View milestones
-                                                     </Button>
-                                                 </Link>
-                                             </div>
-                                         </div>
+                                        <div className="py-6 px-4 text-center rounded-2xl border border-purple-800/40 bg-[#120a16]/90 shadow-xl space-y-3">
+                                            <div className="flex items-center justify-center">
+                                                <div className="relative w-16 h-16 rounded-2xl border-2 border-purple-500/40 bg-zinc-950/90 shadow-xl overflow-hidden shrink-0">
+                                                    <Image
+                                                        src="/images/creatures/SageOwl.webp"
+                                                        alt="Sage Owl"
+                                                        fill
+                                                        className="object-contain p-1"
+                                                        unoptimized
+                                                    />
+                                                </div>
+                                            </div>
+                                            <div className="space-y-1 max-w-sm mx-auto">
+                                                <h4 className="text-sm font-serif font-bold text-purple-200">No milestones recorded yet</h4>
+                                                <p className="text-xs text-purple-300/80 leading-relaxed font-sans">
+                                                    Sage Owl checks the realm archive: &quot;Lifetime milestones await! Strive towards cumulative greatness together.&quot;
+                                                </p>
+                                            </div>
+                                            <div className="pt-1">
+                                                <Link href="/quests?tab=milestones">
+                                                    <Button className="btn-primary-cta text-xs px-5 py-2 h-auto shadow-md font-serif font-bold">
+                                                        🏆 View milestones
+                                                    </Button>
+                                                </Link>
+                                            </div>
+                                        </div>
                                     ) : (
                                         <div className="space-y-3">
                                             {Object.keys(CATEGORY_ICONS).map(category => {
@@ -1437,7 +1437,7 @@ export default function AlliesPage() {
                             </Tabs>
                         </div>
                     ) : (
-                            <p className="text-muted-foreground italic font-serif opacity-80 animate-pulse">Summoning stats from the archives...</p>
+                        <p className="text-muted-foreground italic font-serif opacity-80 animate-pulse">Summoning stats from the archives...</p>
 
                     )}
                 </DialogContent>
