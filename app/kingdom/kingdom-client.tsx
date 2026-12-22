@@ -84,6 +84,7 @@ const KingdomGuide = dynamic(() => import("@/components/kingdom/kingdom-guide").
 const PackOpeningModal = dynamic(() => import("@/components/pack-opening-modal").then(m => m.PackOpeningModal), { ssr: false });
 const KingdomBonusesBlock = dynamic(() => import("@/components/kingdom/kingdom-bonuses-block").then(m => m.KingdomBonusesBlock), { ssr: false });
 import { comprehensiveItems } from "@/app/lib/comprehensive-items";
+import { WardensTrophyBoard } from "@/components/kingdom/wardens-trophy-board";
 
 
 const ProgressionVisualization = dynamic(
@@ -2082,97 +2083,8 @@ export function KingdomClient() {
                 </Card>
               </div>
 
-              {/* Dungeon History */}
-              <Card className="bg-zinc-950 border-amber-900/30">
-                <CardHeader>
-                  <CardTitle className="text-lg text-amber-500 flex items-center gap-2">
-                    <Skull className="w-5 h-5" /> Recent Dungeon History
-                  </CardTitle>
-                </CardHeader>
-                <CardContent>
-                  {journeyStats.dungeonRuns.length > 0 ? (
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3 md:gap-4">
-                      {journeyStats.dungeonRuns.map((run: any) => {
-                        // Calculate highest rarity for visual effects
-                        let highestRarity = 'common';
-                        const rarities = ['common', 'uncommon', 'rare', 'epic', 'legendary'];
-
-                        if (run.loot_obtained && Array.isArray(run.loot_obtained)) {
-                          run.loot_obtained.forEach((l: any) => {
-                            if (l.type === 'item' && l.itemId) {
-                              const item = comprehensiveItems.find(i => i.id === l.itemId);
-                              if (item && rarities.indexOf(item.rarity) > rarities.indexOf(highestRarity)) {
-                                highestRarity = item.rarity;
-                              }
-                            }
-                          });
-                        }
-
-                        const rarityGlows: Record<string, string> = {
-                          legendary: 'border-yellow-500/50 shadow-[0_0_15px_rgba(234,179,8,0.3)] bg-yellow-900/10',
-                          epic: 'border-purple-500/50 shadow-[0_0_15px_rgba(168,85,247,0.3)] bg-purple-900/10',
-                          rare: 'border-blue-500/50 shadow-[0_0_15px_rgba(59,130,246,0.3)] bg-blue-900/10',
-                          uncommon: 'border-green-500/30 shadow-[0_0_10px_rgba(34,197,94,0.1)] bg-green-900/5',
-                          common: 'border-amber-900/10 bg-zinc-900'
-                        };
-
-                        return (
-                          <div key={run.id} className={cn("flex items-center justify-between p-3 rounded-lg border transition-all duration-300", rarityGlows[highestRarity])}>
-                            <div className="flex items-center gap-3">
-                              <div className="w-10 h-10 bg-amber-900/20 rounded-full flex items-center justify-center border border-amber-900/30">
-                                <Sword className="w-5 h-5 text-amber-600" />
-                              </div>
-                              <div>
-                                <div className="font-bold text-amber-200 capitalize">
-                                  {run.dungeon_id && run.dungeon_id !== 'unknown'
-                                    ? run.dungeon_id.replace(/-/g, ' ')
-                                    : [
-                                      "The Forgotten Deep",
-                                      "Obsidian Crypt",
-                                      "Whispering Catacombs",
-                                      "Shadowy Abyss",
-                                      "The Emerald Maw",
-                                      "Ancestral Vault",
-                                      "Starlight Grotto"
-                                    ][(run.id.split('-')[0].split('').reduce((acc: number, char: string) => acc + char.charCodeAt(0), 0)) % 7]}
-                                </div>
-                                <div className="text-xs text-zinc-500">{new Date(run.completed_at).toLocaleDateString()} at {new Date(run.completed_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</div>
-                              </div>
-                            </div>
-                            <div className="flex flex-col items-end gap-1">
-                              <Badge variant="outline" className="text-green-400 border-green-900/30 bg-green-900/10">Victory</Badge>
-                              <div className="flex gap-2 text-xs">
-                                <span className="text-yellow-500">+{run.gold_earned}g</span>
-                                <span className="text-blue-400">+{run.xp_earned}xp</span>
-                              </div>
-                              {/* Loot Visualization */}
-                              {run.loot_obtained && Array.isArray(run.loot_obtained) && run.loot_obtained.filter((l: any) => l.type === 'item').length > 0 && (
-                                <div className="flex -space-x-1 overflow-hidden mt-1">
-                                  {run.loot_obtained.filter((l: any) => l.type === 'item').map((lootItem: any, idx: number) => (
-                                    <div
-                                      key={idx}
-                                      className="w-6 h-6 rounded-full border border-amber-900/50 bg-zinc-950 flex items-center justify-center p-0.5"
-                                      title={lootItem.name}
-                                    >
-                                      <span className="text-[10px] leading-none" role="img" aria-label={lootItem.name}>
-                                        {lootItem.emoji || (lootItem.name?.toLowerCase().includes('sword') ? '⚔️' : lootItem.name?.toLowerCase().includes('potion') ? '🧪' : '📦')}
-                                      </span>
-                                    </div>
-                                  ))}
-                                </div>
-                              )}
-                            </div>
-                          </div>
-                        );
-                      })}
-                    </div>
-                  ) : (
-                    <div className="text-center py-8 text-zinc-500">
-                      <p>No dungeon conquests recorded yet.</p>
-                    </div>
-                  )}
-                </CardContent>
-              </Card>
+              {/* Warden's Trophy Board & Daily Scavenger Sweep */}
+              <WardensTrophyBoard runs={journeyStats.dungeonRuns} userId={user?.id} />
               {/* Kingdom Passive Bonuses */}
               <div className="mb-6">
                 <KingdomBonusesBlock grid={kingdomGrid} />
