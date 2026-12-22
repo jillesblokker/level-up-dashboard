@@ -28,7 +28,10 @@ import {
     type WanderingEncounter,
     type EncounterChoice,
 } from '@/lib/realm-wandering-encounters'
-import { generateRealmTaleSpawns } from '@/lib/realm-tale-encounters'
+import {
+    generateRealmTaleSpawns,
+    getUndiscoveredAnimalTale,
+} from '@/lib/realm-tale-encounters'
 import {
     getCompletedStories,
     syncCompletedStoriesFromCloud,
@@ -262,9 +265,17 @@ function RealmPageContent() {
         const handleOpenAnimalInteraction = (e: Event) => {
             const customEvent = e as CustomEvent;
             if (customEvent.detail) {
+                const animalType = (customEvent.detail.animalType || 'penguin') as 'horse' | 'sheep' | 'penguin' | 'eagle';
+                const undiscoveredTale = !isVisiting
+                    ? getUndiscoveredAnimalTale(animalType, getCompletedStories().map((r) => r.storyId))
+                    : null;
+                if (undiscoveredTale) {
+                    setActiveRealmTale(undiscoveredTale);
+                    return;
+                }
                 setAnimalInteractionModal({
                     isOpen: true,
-                    animalType: customEvent.detail.animalType || 'penguin',
+                    animalType,
                     animalName: customEvent.detail.animalName || 'Penguino',
                 });
             }
@@ -947,11 +958,25 @@ function RealmPageContent() {
         }
     }, [userId]);
 
+    const openAnimalOrTale = useCallback((modal: { isOpen: boolean; animalType: 'horse' | 'sheep' | 'penguin' | 'eagle'; animalName: string } | null) => {
+        if (modal?.isOpen && !isVisiting) {
+            const undiscoveredTale = getUndiscoveredAnimalTale(
+                modal.animalType,
+                getCompletedStories().map((r) => r.storyId)
+            );
+            if (undiscoveredTale) {
+                setActiveRealmTale(undiscoveredTale);
+                return;
+            }
+        }
+        setAnimalInteractionModal(modal);
+    }, [isVisiting]);
+
     const {
         horsePos, eaglePos, isHorsePresent, isPenguinPresent, penguinPos,
         sheepPos, isSheepPresent, horseCaught, sheepCaught, penguinCaught,
         handleAnimalInteraction, setIsPenguinPresent
-    } = useRealmAnimals(grid, isMounted, characterPosition, setAnimalInteractionModal);
+    } = useRealmAnimals(grid, isMounted, characterPosition, openAnimalOrTale);
 
     const handleAnimalFeed = async (animalType: string, itemId: string) => {
         try {

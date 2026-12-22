@@ -38,6 +38,9 @@ export interface StoryCharacter {
   image: string;
 }
 
+export type StorySpawnCadence = 'daily' | 'weekly' | 'monthly' | 'animal';
+export type StoryAnimalTrigger = 'penguin' | 'horse' | 'sheep' | 'eagle';
+
 export interface StoryAdventure {
   id: string;
   storyNumber: string;
@@ -46,6 +49,11 @@ export interface StoryAdventure {
   avatarImage: string;
   locationName: string;
   rumorHint?: string;
+  spawnCadence?: StorySpawnCadence;
+  animalTrigger?: StoryAnimalTrigger;
+  preferredTiles?: string[];
+  monthlyWindow?: 1 | 2 | 3 | 4;
+  weeklyDays?: number[];
   narrativeText: string;
   dialogue?: {
     speaker: string;

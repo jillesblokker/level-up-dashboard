@@ -1,6 +1,9 @@
 import { StoryAdventure } from '@/lib/storybook-manager';
+import { DAILY_AND_ANIMAL_TALES } from './stories-daily';
+import { WEEKLY_TALES } from './stories-weekly';
+import { MONTHLY_RARE_TALES } from './stories-monthly';
 
-export const STORY_ADVENTURES: StoryAdventure[] = [
+const CORE_STORY_ADVENTURES: StoryAdventure[] = [
   {
     id: 'story-sparky-pace',
     storyNumber: 'Tale 1',
@@ -339,13 +342,15 @@ Twenty minutes later, the pigeon fetches two twigs, arranges them neatly between
     id: 'story-penguin-walk',
     storyNumber: 'Tale 5',
     title: 'Penguin vs. summer grass',
+    spawnCadence: 'animal',
+    animalTrigger: 'penguin',
     characters: [
-      { name: 'Penguin', image: '/images/Animals/penguin.webp' },
+      { name: 'Penguino', image: '/images/Animals/penguin.webp' },
       { name: 'Leaf', image: '/images/creatures/Leaf.webp' }
     ],
     avatarImage: '/images/Animals/penguin.webp',
     locationName: 'South clover hill',
-    rumorHint: 'A very indignant Penguin has been spotted lecturing a patch of summer clover out in the Realm.',
+    rumorHint: 'Visit Penguino on your Realm map to hear why summer clover has offended him deeply.',
     narrativeText: `Happy Penguin firmly believed that legs were an awkward backup feature meant solely for queueing at the fishmonger. In winter, he slid everywhere on his belly at respectable speeds.
 
 Unfortunately, July had arrived without consulting him.
@@ -658,6 +663,8 @@ The aqueduct blueprint, however, remains majestically blank. Sage Owl inspects t
     id: 'story-spirit-sprite-walk',
     storyNumber: 'Tale 9',
     title: 'Spirit Sprite sees daylight',
+    spawnCadence: 'weekly',
+    weeklyDays: [0, 3, 6],
     characters: [
       { name: 'Spirit Sprite', image: '/images/creatures/SpiritSprite.webp' },
       { name: 'Leaf', image: '/images/creatures/Leaf.webp' }
@@ -813,6 +820,13 @@ Turtoisy takes a calm sip of mint tea. "Splendid initiative, lad. That will be 1
       }
     ]
   }
+];
+
+export const STORY_ADVENTURES: StoryAdventure[] = [
+  ...CORE_STORY_ADVENTURES,
+  ...DAILY_AND_ANIMAL_TALES,
+  ...WEEKLY_TALES,
+  ...MONTHLY_RARE_TALES,
 ];
 
 export function getStoryById(id: string): StoryAdventure | undefined {

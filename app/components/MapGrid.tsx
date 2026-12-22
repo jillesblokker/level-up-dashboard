@@ -621,7 +621,7 @@ export function MapGrid({
         {taleSpawns && taleSpawns.map(spawn => (
           <div
             key={`tale-${spawn.story.id}`}
-            className="absolute z-25 cursor-pointer hover:scale-110 transition-transform"
+            className="absolute z-[25] cursor-pointer hover:scale-110 transition-transform"
             style={{
               left: `${spawn.x * tileSize}px`,
               top: `${spawn.y * tileSize}px`,
@@ -659,7 +659,7 @@ export function MapGrid({
         {wanderingEncounters && wanderingEncounters.map(encounter => (
           <div
             key={encounter.id}
-            className="absolute z-25 cursor-pointer hover:scale-110 transition-transform"
+            className="absolute z-[25] cursor-pointer hover:scale-110 transition-transform"
             style={{
               left: `${encounter.x * tileSize}px`,
               top: `${encounter.y * tileSize}px`,

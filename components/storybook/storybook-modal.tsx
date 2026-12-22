@@ -108,9 +108,6 @@ export function StorybookModal({ isOpen, onClose, story, onCompleted }: Storyboo
         <div className="relative shrink-0 bg-gradient-to-b from-[#1b140d] via-[#15100a] to-[#0e131f] p-5 pb-4 border-b border-amber-900/40">
           <div className="flex flex-wrap items-center justify-between gap-2.5 mb-2.5 pr-8">
             <div className="flex flex-wrap items-center gap-2">
-              <Badge variant="outline" className="border-amber-500/60 text-amber-300 bg-amber-950/70 font-mono text-xs px-2.5 py-0.5 font-bold shrink-0">
-                {story.storyNumber}
-              </Badge>
               <span className="text-xs text-amber-200/80 font-mono flex items-center gap-1">
                 <Compass className="w-3.5 h-3.5 text-amber-400 shrink-0" /> {story.locationName}
               </span>

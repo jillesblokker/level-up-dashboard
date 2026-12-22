@@ -369,9 +369,20 @@ button:focus-visible,
 .parchment-container h4,
 [data-theme="medieval"] .parchment-container p,
 [data-theme="medieval"] .parchment-container h4,
-[data-theme="medieval"] .parchment-container .font-serif {
+[data-theme="medieval"] .parchment-container .font-serif:not(.btn-rpg-emerald) {
   color: #050302 !important;
   text-shadow: none !important;
+}
+
+.parchment-container .btn-rpg-emerald,
+.parchment-container .btn-rpg-emerald *,
+[data-theme="medieval"] .parchment-container .btn-rpg-emerald,
+[data-theme="medieval"] .parchment-container .btn-rpg-emerald *,
+.theme-medieval .parchment-container .btn-rpg-emerald,
+.theme-medieval .parchment-container .btn-rpg-emerald * {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.7) !important;
 }
 
 /* 3. Global Card & Container Transformation (Gold Filigree Frames & 4px Radius) */
