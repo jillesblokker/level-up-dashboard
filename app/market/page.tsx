@@ -139,6 +139,8 @@ export default function MarketPage() {
       const tabParam = params.get("tab")
       if (tabParam === "mystic-bazaar" || tabParam === "mystic-shop" || tabParam === "mystic_bazaar") {
         setActiveTab("mystic-shop")
+      } else if (tabParam === "buy" || tabParam === "sell") {
+        setActiveTab(tabParam)
       }
     }
 

@@ -1862,6 +1862,14 @@ export default function CharacterPage() {
                       </span>
                     </div>
                     <div className="flex items-center gap-2 shrink-0 self-end sm:self-center">
+                      <CollectibleRune
+                        id="algiz_guardian"
+                        runeId="algiz"
+                        symbol="ᛉ"
+                        name="Algiz"
+                        meaning="Divine protection, guardian sanctuary, and spirit companionship"
+                        className="text-sm"
+                      />
                       <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-950/60 border border-amber-500/40 text-xs text-amber-200">
                         <span>🍎</span>
                         <span className="font-mono font-bold text-amber-300">{totalTreatCount}</span>

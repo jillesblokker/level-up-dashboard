@@ -178,7 +178,7 @@ export const ALL_RUNES: RuneDefinition[] = [
     description: 'The primordial measure of mobile wealth, fertile cattle, and flowing trade. In Thrivehaven, it guides the Royal Exchange where merchants buy construction materials.',
     hint: 'Seek where merchants trade royal gold for raw construction materials.',
     placements: [
-      { id: 'fehu_buy', label: 'Buy materials tab', page: '/market' },
+      { id: 'fehu_buy', label: 'Buy materials tab', page: '/market?tab=buy' },
     ],
   },
   {
@@ -193,7 +193,7 @@ export const ALL_RUNES: RuneDefinition[] = [
     description: 'The untamed European wild aurochs, embodying physical grit, endurance, and fortitude against disease. In Thrivehaven, it steels your body for weekly challenges.',
     hint: 'Seek where rigorous weekly trials test physical endurance and stamina.',
     placements: [
-      { id: 'uruz_challenges', label: 'Weekly challenges tab', page: '/quests' },
+      { id: 'uruz_challenges', label: 'Weekly challenges tab', page: '/quests?tab=challenges' },
     ],
   },
   {
@@ -208,7 +208,7 @@ export const ALL_RUNES: RuneDefinition[] = [
     description: 'The raw lightning bolt of Thor (Mjölnir) and the giant thorn that shatters monsters. In Thrivehaven, it channels the combined might of your alliance against the Titan Wyrm.',
     hint: 'Seek where fellowships assemble to strike down the colossal weekly raid boss.',
     placements: [
-      { id: 'thurisaz_raid', label: 'Fellowship Titan Wyrm raid', page: '/social' },
+      { id: 'thurisaz_raid', label: 'Fellowship Titan Wyrm raid', page: '/social?tab=alliances' },
     ],
   },
   {
@@ -223,7 +223,7 @@ export const ALL_RUNES: RuneDefinition[] = [
     description: 'The breath of Odin, ancestral wisdom, and the inspired spoken word. In Thrivehaven, it watches over citizen petitions and the heroic chronicles of the realm.',
     hint: 'Seek where wisdom is spoken in citizen petitions and tales of the realm.',
     placements: [
-      { id: 'ansuz_petitions', label: 'Petitions tab', page: '/quests' },
+      { id: 'ansuz_petitions', label: 'Petitions tab', page: '/quests?tab=petitions' },
       { id: 'ansuz_chronicle', label: 'Tales of the realm header', page: '/chronicle' },
     ],
   },
@@ -239,8 +239,8 @@ export const ALL_RUNES: RuneDefinition[] = [
     description: 'The solar wagon and cyclical rhythm of travel. In Thrivehaven, it measures the disciplined, unbroken momentum of your daily habits and long-distance voyages.',
     hint: 'Seek where daily habits measure the unbroken rhythm of your journey.',
     placements: [
-      { id: 'raidho_momentum', label: 'Daily momentum card', page: '/daily-hub' },
-      { id: 'raidho_journey', label: 'Journey drawer tab', page: '/kingdom' },
+      { id: 'raidho_momentum', label: 'Daily momentum card', page: '/quests' },
+      { id: 'raidho_journey', label: 'Journey drawer tab', page: '/kingdom?tab=journey' },
     ],
   },
   {
@@ -255,7 +255,7 @@ export const ALL_RUNES: RuneDefinition[] = [
     description: 'The blazing torch of human ingenuity, artistic craft, and inner illumination. In Thrivehaven, it stokes the alchemical fires of the enhanced workshop.',
     hint: 'Seek where advanced alchemy and enhanced workshop craft are practiced.',
     placements: [
-      { id: 'kenaz_alchemy', label: 'Enhanced alchemy tab', page: '/kingdom' },
+      { id: 'kenaz_alchemy', label: 'Enhanced alchemy tab', page: '/kingdom?tab=alchemy' },
     ],
   },
   {
@@ -270,7 +270,7 @@ export const ALL_RUNES: RuneDefinition[] = [
     description: 'The sacred gift that binds giver and receiver in equal honor. In Thrivehaven, it represents the bonds between companions sharing daily accountability.',
     hint: 'Seek where allies share vows of fellowship and mutual support.',
     placements: [
-      { id: 'gebo_allies', label: 'My allies tab', page: '/social' },
+      { id: 'gebo_allies', label: 'My allies tab', page: '/social?tab=allies' },
     ],
   },
   {
@@ -285,7 +285,7 @@ export const ALL_RUNES: RuneDefinition[] = [
     description: 'The culmination of hard work in joy, harmony, and lack of strife. In Thrivehaven, it welcomes new companions into your growing circle of friends.',
     hint: 'Seek where new companions are welcomed into your circle.',
     placements: [
-      { id: 'wunjo_recruit', label: 'Recruit allies tab', page: '/social' },
+      { id: 'wunjo_recruit', label: 'Recruit allies tab', page: '/social?tab=allies&subtab=add' },
     ],
   },
 
@@ -302,7 +302,7 @@ export const ALL_RUNES: RuneDefinition[] = [
     description: 'The hailstone: sudden cosmic disruption that dissolves into nourishing water. In Thrivehaven, it watches over the shifting sun, moon, and weather overhead.',
     hint: 'Seek where the shifting sun and moon govern atmospheric cycles.',
     placements: [
-      { id: 'hagalaz_weather', label: 'Day and night cycle toggle', page: '/settings' },
+      { id: 'hagalaz_weather', label: 'Day and night cycle toggle', page: '/settings?tab=appearance' },
     ],
   },
   {
@@ -317,7 +317,7 @@ export const ALL_RUNES: RuneDefinition[] = [
     description: 'The friction that kindles the fire of necessity. In Thrivehaven, it guides habit evolution: adapting routines when life shifts without forfeiting streaks.',
     hint: 'Seek where routine evolution guides life pivots without breaking streaks.',
     placements: [
-      { id: 'nauthiz_evolve', label: 'Evolve routine guidance banner', page: '/quests' },
+      { id: 'nauthiz_evolve', label: 'Evolve routine guidance banner', page: '/quests?tab=quests' },
     ],
   },
   {
@@ -332,7 +332,7 @@ export const ALL_RUNES: RuneDefinition[] = [
     description: 'Solid crystal ice: a sacred pause that freezes time and protects against regression. In Thrivehaven, it powers the Streak Freeze Shield on rest days.',
     hint: 'Seek where icy shields freeze daily habit streaks to protect rest days.',
     placements: [
-      { id: 'isa_freeze', label: 'Streak freeze shield badge', page: '/quests' },
+      { id: 'isa_freeze', label: 'Streak freeze shield badge', page: '/quests?tab=recovery' },
     ],
   },
   {
@@ -348,7 +348,7 @@ export const ALL_RUNES: RuneDefinition[] = [
     hint: 'Seek where the royal treasury gathers the golden fruits of kingdom labor.',
     placements: [
       { id: 'jera_taxes', label: 'Collect taxes header button', page: '/kingdom' },
-      { id: 'jera_sell', label: 'Sell resources tab', page: '/market' },
+      { id: 'jera_sell', label: 'Sell resources tab', page: '/market?tab=sell' },
     ],
   },
   {
@@ -378,7 +378,7 @@ export const ALL_RUNES: RuneDefinition[] = [
     description: 'The cosmic casting vessel from which destiny is drawn. In Thrivehaven, it unlocks the Cards of Fate and mystery card packs in the Mystic Bazaar.',
     hint: 'Seek where the cards of fate reveal mystical card packs and hidden fortune.',
     placements: [
-      { id: 'perthro_mystic', label: 'Mystic bazaar tab', page: '/market' },
+      { id: 'perthro_mystic', label: 'Mystic bazaar tab', page: '/market?tab=mystic-shop' },
     ],
   },
   {
@@ -393,7 +393,7 @@ export const ALL_RUNES: RuneDefinition[] = [
     description: 'The guardian spirit (fylgja) whose antlers ward off harm. In Thrivehaven, it blesses your Guardian Pets (Ember Drake, Sage Owl, Spirit Sprite).',
     hint: 'Seek where companion guardian pets are nurtured with daily treats.',
     placements: [
-      { id: 'algiz_guardian', label: 'Guardian pet companion card', page: '/kingdom' },
+      { id: 'algiz_guardian', label: 'Guardian pets tab', page: '/character?tab=pets' },
     ],
   },
   {
@@ -408,7 +408,7 @@ export const ALL_RUNES: RuneDefinition[] = [
     description: 'The blazing sun of triumph, vital health, and glory. In Thrivehaven, it crowns the House Cup season champions and powers the 7 virtue hourglasses.',
     hint: 'Seek where the 7 virtue hourglasses compete for House Cup glory.',
     placements: [
-      { id: 'sowilo_housecup', label: 'House cup championship tab', page: '/social' },
+      { id: 'sowilo_housecup', label: 'House cup championship tab', page: '/social?tab=house-cup' },
     ],
   },
 
@@ -425,8 +425,8 @@ export const ALL_RUNES: RuneDefinition[] = [
     description: 'The spear of Tyr, god of upright justice who gave his right hand for the safety of the world. In Thrivehaven, it steels the barracks and lifetime milestones.',
     hint: 'Seek where martial honor prepares the garrison and tests lifetime discipline.',
     placements: [
-      { id: 'tiwaz_barracks', label: 'Barracks drawer tab', page: '/kingdom' },
-      { id: 'tiwaz_milestones', label: 'Milestones tab', page: '/quests' },
+      { id: 'tiwaz_barracks', label: 'Barracks drawer tab', page: '/kingdom?tab=barracks' },
+      { id: 'tiwaz_milestones', label: 'Milestones tab', page: '/quests?tab=milestones' },
     ],
   },
   {
@@ -471,7 +471,7 @@ export const ALL_RUNES: RuneDefinition[] = [
     description: 'The shared intellect, social cooperation, and collective mind of humanity. In Thrivehaven, it supports the loyal citizens who staff your realm.',
     hint: 'Seek where the townsfolk and citizens of the realm are gathered.',
     placements: [
-      { id: 'mannaz_citizens', label: 'Citizens drawer tab', page: '/kingdom' },
+      { id: 'mannaz_citizens', label: 'Citizens drawer tab', page: '/kingdom?tab=citizens' },
     ],
   },
   {
@@ -516,8 +516,8 @@ export const ALL_RUNES: RuneDefinition[] = [
     description: 'The radiant daylight that banishes shadow and reveals truth. In Thrivehaven, it heralds each morning with a clean, uncompleted slate of daily quests.',
     hint: 'Seek where each morning brings a fresh awakening of daily quests.',
     placements: [
-      { id: 'dagaz_quests', label: 'Daily quests tab', page: '/quests' },
-      { id: 'dagaz_momentum', label: 'Daily momentum legend', page: '/daily-hub' },
+      { id: 'dagaz_quests', label: 'Daily quests tab', page: '/quests?tab=quests' },
+      { id: 'dagaz_momentum', label: 'Daily momentum legend', page: '/quests' },
     ],
   },
   {
@@ -532,7 +532,7 @@ export const ALL_RUNES: RuneDefinition[] = [
     description: 'The ancestral estate, sacred boundaries, and sovereign home. In Thrivehaven, it anchors your personal sandbox building grid.',
     hint: 'Seek where the sovereign boundaries of your realm are shaped upon the grid.',
     placements: [
-      { id: 'othala_realm', label: 'Realm grid drawer tab', page: '/kingdom' },
+      { id: 'othala_realm', label: 'Realm grid drawer tab', page: '/kingdom?tab=thrivehaven' },
     ],
   },
 ];

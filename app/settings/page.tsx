@@ -52,6 +52,15 @@ export default function SettingsPage() {
   const [isGithubConnected, setIsGithubConnected] = useState(false)
   const [activeTab, setActiveTab] = useState("profile")
   const [dayNightEnabled, setDayNightEnabled] = useState(true)
+
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      const tabParam = new URLSearchParams(window.location.search).get('tab');
+      if (tabParam && ['profile', 'gameplay', 'appearance', 'account'].includes(tabParam)) {
+        setActiveTab(tabParam);
+      }
+    }
+  }, []);
   const [showCompanionNecrion, setShowCompanionNecrion] = useState(true)
   const [showGuardianPartner, setShowGuardianPartner] = useState(true)
   const [muteGoldToasts, setMuteGoldToasts] = useState(false)

@@ -286,9 +286,17 @@ export function AlliesDashboard() {
   const { toast } = useToast();
   
   // Tab state (handling initial tab from query param)
-  const initialTab = searchParams?.get('tab') === 'add' ? 'add' : 
-                   searchParams?.get('tab') === 'requests' ? 'requests' : 'allies';
+  const subtabParam = searchParams?.get('subtab') || searchParams?.get('tab');
+  const initialTab = subtabParam === 'add' ? 'add' :
+                   subtabParam === 'requests' ? 'requests' : 'allies';
   const [activeTab, setActiveTab] = useState(initialTab);
+
+  useEffect(() => {
+    const param = searchParams?.get('subtab') || searchParams?.get('tab');
+    if (param === 'add' || param === 'requests' || param === 'allies') {
+      setActiveTab(param);
+    }
+  }, [searchParams]);
   
   const [friends, setFriends] = useState<Friend[]>([]);
   const [requests, setRequests] = useState<Friend[]>([]);
