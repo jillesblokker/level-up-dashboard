@@ -41,36 +41,36 @@ export function getHappinessTier(score: number): { tier: HappinessTier; title: s
   if (score >= 85) {
     return {
       tier: 'serving',
-      title: 'Serving High Crown',
+      title: 'Serving the crown',
       color: 'text-amber-400 border-amber-400 bg-amber-950/40',
       taxMultiplier: 1.30,
-      description: 'Citizens are overjoyed! Property tax & harvest yield boosted by +30%!'
+      description: 'Citizens are in remarkably fine spirits. Property tax and harvest yields are boosted by 30%.'
     };
   }
   if (score >= 50) {
     return {
       tier: 'loyal',
-      title: 'Loyal Subjects',
+      title: 'Loyal subjects',
       color: 'text-emerald-400 border-emerald-400 bg-emerald-950/40',
       taxMultiplier: 1.15,
-      description: 'Kingdom is thriving peacefully. Harvest yields boosted by +15%.'
+      description: 'The kingdom is humming along peacefully. Harvest yields are boosted by 15%.'
     };
   }
   if (score >= 25) {
     return {
       tier: 'restless',
-      title: 'Restless Populace',
+      title: 'Restless populace',
       color: 'text-orange-400 border-orange-400 bg-orange-950/40',
       taxMultiplier: 1.0,
-      description: 'Citizens are dissatisfied. Standard property harvest yield.'
+      description: 'Citizens are mildly grumbling over tea. Standard property harvest yields apply.'
     };
   }
   return {
     tier: 'revolting',
-    title: 'Revolting Peasants',
+    title: 'Revolting peasants',
     color: 'text-red-500 border-red-500 bg-red-950/40',
     taxMultiplier: 0.50,
-    description: '⚠️ Peasants are rioting! Property harvests and tax reduced by -50%!'
+    description: 'Citizens have downed tools in the square. Property harvests and taxes are reduced by 50%.'
   };
 }
 
@@ -102,19 +102,19 @@ export const STORY_PETITIONS_TEMPLATES: Petition[] = [
     requesterRole: 'Ember Drake',
     requesterAvatar: '🐉',
     requesterImage: '/images/creatures/EmberDrake.webp',
-    description: "Town weavers and alchemists are in court! An Ember Drake got hiccups after eating wild chili peppers and is accidentally flame-roasting the laundry drying across the castle courtyard.",
+    description: "Town weavers and alchemists are in court. An Ember Drake got hiccups after eating wild chili peppers and is accidentally flame-roasting the laundry drying across the castle courtyard.",
     optionA: {
       label: "Feed Ember Drake frost ice cream",
       description: "Buy a tub of magical mint ice cream to soothe the dragon's throat.",
       outcomes: [
         {
-          storyText: "Brain freeze burp! The Ember Drake loved the ice cream so much it got brain freeze, tumbled into a hay cart, and burped a giant rainbow sparkler that singed a royal tapestry! Clean-up bill: 50 Gold.",
+          storyText: "Brain freeze burp: The Ember Drake loved the ice cream so much it got brain freeze, tumbled into a hay cart, and burped a giant rainbow sparkler that singed a royal tapestry. Clean-up bill: 50 gold.",
           goldChange: -50,
           loyaltyChange: -4,
           isFunnyTwist: true
         },
         {
-          storyText: "Steam ironing miracle! The ice cream cured the hiccups instantly! The happy Ember Drake blew warm gentle steam that dried 200 wet shirts in seconds, earning tips from grateful weavers!",
+          storyText: "Steam ironing miracle: The ice cream cured the hiccups instantly. The happy Ember Drake blew warm gentle steam that dried 200 wet shirts in seconds, earning tips from grateful weavers.",
           goldChange: 220,
           loyaltyChange: 12,
           itemReward: 'material-wood',
@@ -127,13 +127,13 @@ export const STORY_PETITIONS_TEMPLATES: Petition[] = [
       description: "Order guards to splash clean well water on the dragon.",
       outcomes: [
         {
-          storyText: "Sauna surprise! The wet Ember Drake sneezed a giant cloud of warm sulfur steam, turning the courtroom into a steamy bathhouse! The town council had to fan themselves with parchment.",
+          storyText: "Sauna surprise: The wet Ember Drake sneezed a giant cloud of warm sulfur steam, turning the courtroom into a steamy bathhouse. The town council had to fan themselves with parchment.",
           goldChange: -40,
           loyaltyChange: -6,
           isFunnyTwist: true
         },
         {
-          storyText: "Aromatic mist! The warm steam drifted into the apothecary garden, reviving rare orchids that herbalists bought for top gold!",
+          storyText: "Aromatic mist: The warm steam drifted into the apothecary garden, reviving rare orchids that herbalists bought for top gold.",
           goldChange: 180,
           loyaltyChange: 10,
           itemReward: 'material-plank',
@@ -148,19 +148,19 @@ export const STORY_PETITIONS_TEMPLATES: Petition[] = [
     requesterRole: 'Sage Owl',
     requesterAvatar: '🦉',
     requesterImage: '/images/creatures/SageOwl.webp',
-    description: "Town scholars and guards are arguing in your courtroom! A wild Sage Owl swooped into the library archives, snatched the King's secret diary, and roosted high atop the castle flagpole.",
+    description: "Town scholars and guards are arguing in your courtroom. A wild Sage Owl swooped into the library archives, snatched the King's secret diary, and roosted high atop the castle flagpole.",
     optionA: {
       label: "Offer Sage Owl golden seeds",
       description: "Send a quiet handler to entice the wise bird down with roasted pumpkin seeds.",
       outcomes: [
         {
-          storyText: "Moat splash! The Sage Owl traded the diary for seeds, but accidentally dropped the book into the moat where a giant carp nibbled the cover! Restoration bill: 45 Gold.",
+          storyText: "Moat splash: The Sage Owl traded the diary for seeds, but accidentally dropped the book into the moat where a giant carp nibbled the cover. Restoration bill: 45 gold.",
           goldChange: -45,
           loyaltyChange: -3,
           isFunnyTwist: true
         },
         {
-          storyText: "Ancient blueprint bonus! The Sage Owl returned the diary along with an ancient blueprint scroll it found tucked beneath the tower rafters!",
+          storyText: "Ancient blueprint bonus: The Sage Owl returned the diary along with an ancient blueprint scroll it found tucked beneath the tower rafters.",
           goldChange: 260,
           loyaltyChange: 14,
           itemReward: 'material-crystal',
@@ -173,13 +173,13 @@ export const STORY_PETITIONS_TEMPLATES: Petition[] = [
       description: "Send an agile scout to retrieve the diary quietly.",
       outcomes: [
         {
-          storyText: "Flagpole snag! The scout's trousers caught on the banner finial, leaving him dangling upside down while the Sage Owl hooted softly at the crowd!",
+          storyText: "Flagpole snag: The scout's trousers caught on the banner finial, leaving him dangling upside down while the Sage Owl hooted softly at the crowd.",
           goldChange: -35,
           loyaltyChange: -5,
           isFunnyTwist: true
         },
         {
-          storyText: "Graceful retrieval! The scout retrieved the diary safely and found a clutch of shiny copper badges in the owl's nest!",
+          storyText: "Graceful retrieval: The scout retrieved the diary safely and found a clutch of shiny copper badges in the owl's nest.",
           goldChange: 150,
           loyaltyChange: 9,
           isFunnyTwist: false
@@ -193,19 +193,19 @@ export const STORY_PETITIONS_TEMPLATES: Petition[] = [
     requesterRole: 'Spirit Sprite',
     requesterAvatar: '🧚',
     requesterImage: '/images/creatures/SpiritSprite.webp',
-    description: "Town tanners and shepherds brought a bright blue duck to court! A mischievous Spirit Sprite dumped glowing dye into the river, turning the sheep, ducks, and town bridges neon blue.",
+    description: "Town tanners and shepherds brought a bright blue duck to court. A mischievous Spirit Sprite dumped glowing dye into the river, turning the sheep, ducks, and town bridges neon blue.",
     optionA: {
       label: "Embrace neon blue wool fashion",
       description: "Declare bright neon blue as the realm's new official festival color.",
       outcomes: [
         {
-          storyText: "Pink milk surprise! The Spirit Sprite thought you loved the color joke and turned the town milk supply rosy pink the next morning! Refreshment fees: 60 Gold.",
+          storyText: "Pink milk surprise: The Spirit Sprite thought you loved the color joke and turned the town milk supply rosy pink the next morning. Refreshment fees: 60 gold.",
           goldChange: -60,
           loyaltyChange: -5,
           isFunnyTwist: true
         },
         {
-          storyText: "Trade trend boom! Neon blue wool became a luxury fashion craze across neighboring ports, bringing great wealth to local spinners!",
+          storyText: "Trade trend boom: Neon blue wool became a luxury fashion craze across neighboring ports, bringing great wealth to local spinners.",
           goldChange: 310,
           loyaltyChange: 16,
           isFunnyTwist: false
@@ -217,13 +217,13 @@ export const STORY_PETITIONS_TEMPLATES: Petition[] = [
       description: "Ask alchemists to lay glowing net traps along the riverbank.",
       outcomes: [
         {
-          storyText: "Net tangle! The trap caught a wandering merchant's boots instead, tipping a cart of cabbages into the cobblestone ditch!",
+          storyText: "Net tangle: The trap caught a wandering merchant's boots instead, tipping a cart of cabbages into the cobblestone ditch.",
           goldChange: -50,
           loyaltyChange: -8,
           isFunnyTwist: true
         },
         {
-          storyText: "Evening streetlights! The Spirit Sprite made peace and offered to illuminate the dark alleyways with friendly fairy fire every evening!",
+          storyText: "Evening streetlights: The Spirit Sprite made peace and offered to illuminate the dark alleyways with friendly fairy fire every evening.",
           goldChange: 190,
           loyaltyChange: 12,
           isFunnyTwist: false
@@ -237,19 +237,19 @@ export const STORY_PETITIONS_TEMPLATES: Petition[] = [
     requesterRole: 'Titan Wyrm',
     requesterAvatar: '🐲',
     requesterImage: '/images/titans/astral_wyrm.webp',
-    description: "Blacksmiths and gate sentries report that a juvenile Titan Wyrm curled outside the city gates with a giant toothache, groaning so deeply that castle chandeliers are rattling!",
+    description: "Blacksmiths and gate sentries report that a juvenile Titan Wyrm curled outside the city gates with a giant toothache, groaning so deeply that castle chandeliers are rattling.",
     optionA: {
       label: "Extract tooth with forge tongs",
       description: "Dispatch royal smiths with giant iron pliers to pull the aching fang.",
       outcomes: [
         {
-          storyText: "Tail wag tumble! The tooth popped out cleanly, but the relieved Wyrm wagged its tail like a happy puppy, knocking over the stone toll sign! Repair bill: 75 Gold.",
+          storyText: "Tail wag tumble: The tooth popped out cleanly, but the relieved Wyrm wagged its tail like a happy puppy, knocking over the stone toll sign. Repair bill: 75 gold.",
           goldChange: -75,
           loyaltyChange: -4,
           isFunnyTwist: true
         },
         {
-          storyText: "Wyrm gift reward! Grateful for the relief, the Titan Wyrm coughed up a chest of sunken pirate silver and pledged to watch over the gates!",
+          storyText: "Wyrm gift reward: Grateful for the relief, the Titan Wyrm coughed up a chest of sunken pirate silver and pledged to watch over the gates.",
           goldChange: 380,
           loyaltyChange: 20,
           itemReward: 'material-steel',
@@ -262,13 +262,13 @@ export const STORY_PETITIONS_TEMPLATES: Petition[] = [
       description: "Send town bakers with crates of honey-glazed buns to soothe the gum.",
       outcomes: [
         {
-          storyText: "Sticky snout! The sweet buns stuck the Wyrm's jaws shut temporarily. It sneezed in surprise, scattering flour over the guardhouse!",
+          storyText: "Sticky snout: The sweet buns stuck the Wyrm's jaws shut temporarily. It sneezed in surprise, scattering flour over the guardhouse.",
           goldChange: -65,
           loyaltyChange: -6,
           isFunnyTwist: true
         },
         {
-          storyText: "Peaceful slumber! The tooth worked loose painlessly in the soft dough, and the gentle beast curled up to sleep soundly outside the walls.",
+          storyText: "Peaceful slumber: The tooth worked loose painlessly in the soft dough, and the gentle beast curled up to sleep soundly outside the walls.",
           goldChange: 210,
           loyaltyChange: 11,
           isFunnyTwist: false
@@ -282,19 +282,19 @@ export const STORY_PETITIONS_TEMPLATES: Petition[] = [
     requesterRole: 'Greeny minotaur',
     requesterAvatar: '🐮',
     requesterImage: '/images/Mythics/Mythic1green.webp',
-    description: "A friendly Greeny minotaur opened an outdoor maze coffee terrace near the city wall, but patrons keep wandering in circles for hours! Three concerned citizens are petitioning your court.",
+    description: "A friendly Greeny minotaur opened an outdoor maze coffee terrace near the city wall, but patrons keep wandering in circles for hours. Three concerned citizens are petitioning your court.",
     optionA: {
       label: "Hire scout citizens as guides",
       description: "Pay experienced scouts to escort beverage drinkers safely through the hedges.",
       outcomes: [
         {
-          storyText: "Yarn rescue party! The scouts got turned around too! A search party had to be led out with a giant spool of colorful yarn! Cost: 55 Gold.",
+          storyText: "Yarn rescue party: The scouts got turned around too. A search party had to be led out with a giant spool of colorful yarn. Cost: 55 gold.",
           goldChange: -55,
           loyaltyChange: -4,
           isFunnyTwist: true
         },
         {
-          storyText: "Terrace tourism boom! The scouts turned the cafe into a beloved guided garden adventure, drawing visitors from across the realm!",
+          storyText: "Terrace tourism boom: The scouts turned the cafe into a beloved guided garden adventure, drawing visitors from across the realm.",
           goldChange: 290,
           loyaltyChange: 15,
           isFunnyTwist: false
@@ -306,13 +306,13 @@ export const STORY_PETITIONS_TEMPLATES: Petition[] = [
       description: "Help the Minotaur prune clear walking corridors.",
       outcomes: [
         {
-          storyText: "Royal topiary! The Minotaur sculpted the hedges into funny topiary portraits of your Majesty, delighting town visitors with laughter!",
+          storyText: "Royal topiary: The Minotaur sculpted the hedges into funny topiary portraits of your Majesty, delighting town visitors with laughter.",
           goldChange: 170,
           loyaltyChange: 14,
           isFunnyTwist: false
         },
         {
-          storyText: "Water pipe snip! An accidental hedge clipper clipped a fountain conduit, turning the seating area into a shallow duck pond!",
+          storyText: "Water pipe snip: An accidental hedge clipper clipped a fountain conduit, turning the seating area into a shallow duck pond.",
           goldChange: -70,
           loyaltyChange: -7,
           isFunnyTwist: true
@@ -332,13 +332,13 @@ export const STORY_PETITIONS_TEMPLATES: Petition[] = [
       description: "Commission the glassworks to forge a polished four-foot lens.",
       outcomes: [
         {
-          storyText: "Sunbeam scare! The big lens caught the bright afternoon sun and singed the lawn gazebo curtains! Repair cost: 80 Gold.",
+          storyText: "Sunbeam scare: The big lens caught the bright afternoon sun and singed the lawn gazebo curtains. Repair cost: 80 gold.",
           goldChange: -80,
           loyaltyChange: -5,
           isFunnyTwist: true
         },
         {
-          storyText: "Tears of joy! The Cyclops put on the monocle, read his favorite poetry with tears of happiness, and gifted a pouch of iron ingots to the forge!",
+          storyText: "Tears of joy: The Cyclops put on the monocle, read his favorite poetry with tears of happiness, and gifted a pouch of iron ingots to the forge.",
           goldChange: 260,
           loyaltyChange: 14,
           itemReward: 'material-steel',
@@ -351,13 +351,13 @@ export const STORY_PETITIONS_TEMPLATES: Petition[] = [
       description: "Present a dashing leather eye patch as a fun disguise.",
       outcomes: [
         {
-          storyText: "Pond tumble! With an eye patch over his single eye, the Cyclops stepped blindly into the duck pond, splashing water all over the terrace!",
+          storyText: "Pond tumble: With an eye patch over his single eye, the Cyclops stepped blindly into the duck pond, splashing water all over the terrace.",
           goldChange: -45,
           loyaltyChange: -6,
           isFunnyTwist: true
         },
         {
-          storyText: "Harbor sentinel! The Cyclops loved his brave pirate look, took up a post as harbor gatekeeper, and kept stray river monsters away!",
+          storyText: "Harbor sentinel: The Cyclops loved his brave pirate look, took up a post as harbor gatekeeper, and kept stray river monsters away.",
           goldChange: 210,
           loyaltyChange: 12,
           isFunnyTwist: false
@@ -377,13 +377,13 @@ export const STORY_PETITIONS_TEMPLATES: Petition[] = [
       description: "Turn the fountain display into an official public spectacle with grandstands.",
       outcomes: [
         {
-          storyText: "Massive splash wave! Dolphio did an extra-high twist and drenched the front row of dignitaries head to toe! Drying bills: 50 Gold.",
+          storyText: "Massive splash wave: Dolphio did an extra-high twist and drenched the front row of dignitaries head to toe. Drying bills: 50 gold.",
           goldChange: -50,
           loyaltyChange: -3,
           isFunnyTwist: true
         },
         {
-          storyText: "Festival cheer! Thousands cheered as Dolphio performed synchronized fountain jumps, bringing record merchant trade to the avenue!",
+          storyText: "Festival cheer: Thousands cheered as Dolphio performed synchronized fountain jumps, bringing record merchant trade to the avenue.",
           goldChange: 270,
           loyaltyChange: 15,
           isFunnyTwist: false
@@ -395,13 +395,13 @@ export const STORY_PETITIONS_TEMPLATES: Petition[] = [
       description: "Direct Dolphio to the calm coastal waters where ships arrive.",
       outcomes: [
         {
-          storyText: "Anchor rope tangle! Dolphio played tag with the dock ropes, entangling an incoming fishing skiff until divers untangled it!",
+          storyText: "Anchor rope tangle: Dolphio played tag with the dock ropes, entangling an incoming fishing skiff until divers untangled it.",
           goldChange: -40,
           loyaltyChange: -4,
           isFunnyTwist: true
         },
         {
-          storyText: "Safe harbor pilot! Dolphio guided trade caravels smoothly through the fog, earning praise from grateful sea captains!",
+          storyText: "Safe harbor pilot: Dolphio guided trade caravels smoothly through the fog, earning praise from grateful sea captains.",
           goldChange: 230,
           loyaltyChange: 13,
           isFunnyTwist: false
@@ -415,19 +415,19 @@ export const STORY_PETITIONS_TEMPLATES: Petition[] = [
     requesterRole: 'Leaf',
     requesterAvatar: '🌱',
     requesterImage: '/images/creatures/Leaf.webp',
-    description: "Leaf planted magical honeysuckle seeds along the southern gate. Overnight, lush blooming vines grew so fast they wrapped around the gate hinges and locked the wooden latch!",
+    description: "Leaf planted magical honeysuckle seeds along the southern gate. Overnight, lush blooming vines grew so fast they wrapped around the gate hinges and locked the wooden latch.",
     optionA: {
       label: "Harvest flowers for apothecary",
       description: "Have herbalists carefully snip the blossoms to brew soothing health teas.",
       outcomes: [
         {
-          storyText: "Bee parade! The sweet aroma attracted friendly bumblebees that hovered over the bakery, sending patrons running indoors with their honey cakes!",
+          storyText: "Bee parade: The sweet aroma attracted friendly bumblebees that hovered over the bakery, sending patrons running indoors with their honey cakes.",
           goldChange: -40,
           loyaltyChange: -3,
           isFunnyTwist: true
         },
         {
-          storyText: "Healing tea reserve! The fragrant honeysuckle produced barrels of restorative flower tonic that filled the kingdom dispensary!",
+          storyText: "Healing tea reserve: The fragrant honeysuckle produced barrels of restorative flower tonic that filled the kingdom dispensary.",
           goldChange: 250,
           loyaltyChange: 15,
           itemReward: 'material-wood',
@@ -440,13 +440,13 @@ export const STORY_PETITIONS_TEMPLATES: Petition[] = [
       description: "Train the leafy vines into an ornamental greeting arch over the gate.",
       outcomes: [
         {
-          storyText: "Gate creak! The vines were so thick the wooden gate groaned every time it opened, sounding like an old trombone at sunrise!",
+          storyText: "Gate creak: The vines were so thick the wooden gate groaned every time it opened, sounding like an old trombone at sunrise.",
           goldChange: -30,
           loyaltyChange: -4,
           isFunnyTwist: true
         },
         {
-          storyText: "Living floral landmark! Travelers marveled at the green blossoming entryway, praising the kingdom's natural beauty far and wide!",
+          storyText: "Living floral landmark: Travelers marveled at the green blossoming entryway, praising the kingdom's natural beauty far and wide.",
           goldChange: 220,
           loyaltyChange: 13,
           isFunnyTwist: false
@@ -460,19 +460,19 @@ export const STORY_PETITIONS_TEMPLATES: Petition[] = [
     requesterRole: 'Turtoisy',
     requesterAvatar: '🐢',
     requesterImage: '/images/creatures/Turtoisy.webp',
-    description: "An ancient Turtoisy is crossing the main cobblestone avenue at 0.01 mph. A lineup of 40 merchant carts and 2 stubborn citizens are stuck behind him, complaining loudly to your throne!",
+    description: "An ancient Turtoisy is crossing the main cobblestone avenue at 0.01 mph. A lineup of 40 merchant carts and 2 stubborn citizens are stuck behind him, complaining loudly to your throne.",
     optionA: {
       label: "Feed Turtoisy haste potion",
       description: "Administer a mild alchemy speed elixir to help Turtoisy walk a little faster.",
       outcomes: [
         {
-          storyText: "Rocket Turtoisy! The elixir made Turtoisy zoom at 50 mph! He rocketed down the cobblestones, skidded through the bakery door, and landed softly inside a rhubarb pie!",
+          storyText: "Rocket Turtoisy: The elixir made Turtoisy zoom at 50 mph. He rocketed down the cobblestones, skidded through the bakery door, and landed softly inside a rhubarb pie.",
           goldChange: -75,
           loyaltyChange: -5,
           isFunnyTwist: true
         },
         {
-          storyText: "Temporal crop dust! Turtoisy walked at a brisk gentle pace, leaving behind glowing temporal sparkles that doubled nearby garden growth!",
+          storyText: "Temporal crop dust: Turtoisy walked at a brisk gentle pace, leaving behind glowing temporal sparkles that doubled nearby garden growth.",
           goldChange: 220,
           loyaltyChange: 12,
           isFunnyTwist: false
@@ -484,13 +484,13 @@ export const STORY_PETITIONS_TEMPLATES: Petition[] = [
       description: "Construct a gentle wooden bridge over Turtoisy so carts can pass freely.",
       outcomes: [
         {
-          storyText: "Carriage rollback! The ramp was a bit steep; a merchant wagon rolled backward into a melon stand! Clean-up cost: 55 Gold.",
+          storyText: "Carriage rollback: The ramp was a bit steep; a merchant wagon rolled backward into a melon stand. Clean-up cost: 55 gold.",
           goldChange: -55,
           loyaltyChange: -6,
           isFunnyTwist: true
         },
         {
-          storyText: "Turtoisy bridge landmark! The wooden arch worked wonderfully, and citizens praised the thoughtful solution as a town monument!",
+          storyText: "Turtoisy bridge landmark: The wooden arch worked wonderfully, and citizens praised the thoughtful solution as a town monument.",
           goldChange: 170,
           loyaltyChange: 10,
           isFunnyTwist: false
@@ -510,13 +510,13 @@ export const STORY_PETITIONS_TEMPLATES: Petition[] = [
       description: "Assign the gentle stone giant to official kingdom botanical duty.",
       outcomes: [
         {
-          storyText: "Hornet scuffle! Rockie accidentally stepped on a hidden wild hornet nest while planting shrubs. Hornets chased him into the fountain!",
+          storyText: "Hornet scuffle: Rockie accidentally stepped on a hidden wild hornet nest while planting shrubs. Hornets chased him into the fountain.",
           goldChange: -45,
           loyaltyChange: -4,
           isFunnyTwist: true
         },
         {
-          storyText: "Botanical paradise! Rockie built the most charming stone-lined daisy garden in the realm, delighting all walking citizens!",
+          storyText: "Botanical paradise: Rockie built the most charming stone-lined daisy garden in the realm, delighting all walking citizens.",
           goldChange: 280,
           loyaltyChange: 17,
           isFunnyTwist: false
@@ -528,13 +528,13 @@ export const STORY_PETITIONS_TEMPLATES: Petition[] = [
       description: "Invite Rockie to guard the dungeon while proudly wearing his flowers.",
       outcomes: [
         {
-          storyText: "Squeaky pebbles! Rockie tucked daisies into his stone joints, causing tiny pebble clicks every time he took a step during night watch!",
+          storyText: "Squeaky pebbles: Rockie tucked daisies into his stone joints, causing tiny pebble clicks every time he took a step during night watch.",
           goldChange: -30,
           loyaltyChange: -4,
           isFunnyTwist: true
         },
         {
-          storyText: "Daisy armor patrol! Rockie returned to watch duty with bright pink daisies tucked in his rocky helm, spreading smiles across the ramparts!",
+          storyText: "Daisy armor patrol: Rockie returned to watch duty with bright pink daisies tucked in his rocky helm, spreading smiles across the ramparts.",
           goldChange: 160,
           loyaltyChange: 9,
           isFunnyTwist: false
@@ -548,19 +548,19 @@ export const STORY_PETITIONS_TEMPLATES: Petition[] = [
     requesterRole: 'Valerion',
     requesterAvatar: '🐉',
     requesterImage: '/images/creatures/Valerion.webp',
-    description: "Valerion the Sewer master arrived in court carrying brass pipe wrenches. Subterranean conduit steam valves are whistling in three-part harmony, keeping rampart sentries awake all night!",
+    description: "Valerion the Sewer master arrived in court carrying brass pipe wrenches. Subterranean conduit steam valves are whistling in three-part harmony, keeping rampart sentries awake all night.",
     optionA: {
       label: "Install acoustic pressure dampers",
       description: "Order royal plumbers to fit lead baffles onto the whistling exhaust valves.",
       outcomes: [
         {
-          storyText: "Kazoo chorus! The dampers vibrated at high resonance, making the castle gutters sound like an army of kazoos at sunrise! Tuning bill: 40 Gold.",
+          storyText: "Kazoo chorus: The dampers vibrated at high resonance, making the castle gutters sound like an army of kazoos at sunrise. Tuning bill: 40 gold.",
           goldChange: -40,
           loyaltyChange: -3,
           isFunnyTwist: true
         },
         {
-          storyText: "Hydraulic serenity! Valerion calibrated the steam pressure into a soft subterranean hum that puts tired guards straight to restful sleep!",
+          storyText: "Hydraulic serenity: Valerion calibrated the steam pressure into a soft subterranean hum that puts tired guards straight to restful sleep.",
           goldChange: 240,
           loyaltyChange: 14,
           itemReward: 'material-steel',
@@ -573,13 +573,13 @@ export const STORY_PETITIONS_TEMPLATES: Petition[] = [
       description: "Open the aqueduct catacombs for a novelty musical performance.",
       outcomes: [
         {
-          storyText: "Wine cork pop! The acoustic crescendo vibrated the cellar racks, popping three casks of aged royal berry cider into the puddles!",
+          storyText: "Wine cork pop: The acoustic crescendo vibrated the cellar racks, popping three casks of aged royal berry cider into the puddles.",
           goldChange: -50,
           loyaltyChange: -5,
           isFunnyTwist: true
         },
         {
-          storyText: "Subterranean acoustic gala! Nobles and bards praised the resonant cistern acoustics, donating generously to kingdom plumbing funds!",
+          storyText: "Subterranean acoustic gala: Nobles and bards praised the resonant cistern acoustics, donating generously to kingdom plumbing funds.",
           goldChange: 300,
           loyaltyChange: 16,
           isFunnyTwist: false
@@ -593,19 +593,19 @@ export const STORY_PETITIONS_TEMPLATES: Petition[] = [
     requesterRole: 'Happy Penguin',
     requesterAvatar: '🐧',
     requesterImage: '/images/Animals/penguin.webp',
-    description: "Penguino paved a slick ice toboggan slide down the castle ramparts and is charging passing citizens two fresh herring per belly-slide! Castle guards and fishmongers are petitioning your court.",
+    description: "Penguino paved a slick ice toboggan slide down the castle ramparts and is charging passing citizens two fresh herring per belly-slide. Castle guards and fishmongers are petitioning your court.",
     optionA: {
       label: "Sanction official royal slide races",
       description: "Incorporate the rampart slide into a kingdom winter sports attraction.",
       outcomes: [
         {
-          storyText: "Snowdrift spill! An over-enthusiastic knight slid at 40 mph directly into the royal cabbage wagon! Veggie replacement fees: 55 Gold.",
+          storyText: "Snowdrift spill: An over-enthusiastic knight slid at 40 mph directly into the royal cabbage wagon. Veggie replacement fees: 55 gold.",
           goldChange: -55,
           loyaltyChange: -4,
           isFunnyTwist: true
         },
         {
-          storyText: "Winter tourism boom! Citizens and wandering squires flock to ride Penguino's championship ice chute, sharing fish and cheering daily!",
+          storyText: "Winter tourism boom: Citizens and wandering squires flock to ride Penguino's championship ice chute, sharing fish and cheering daily.",
           goldChange: 270,
           loyaltyChange: 15,
           isFunnyTwist: false
@@ -617,13 +617,13 @@ export const STORY_PETITIONS_TEMPLATES: Petition[] = [
       description: "Clear the ramparts so guards can patrol safely without slipping.",
       outcomes: [
         {
-          storyText: "Snowball barrage! Penguino and his frosty pals launched a retaliatory snowball barrage from the parapets, knocking off the captain's helmet!",
+          storyText: "Snowball barrage: Penguino and his frosty pals launched a retaliatory snowball barrage from the parapets, knocking off the captain's helmet.",
           goldChange: -35,
           loyaltyChange: -6,
           isFunnyTwist: true
         },
         {
-          storyText: "Peaceful ramparts! Penguino accepted a warm fleece scarf instead and waddled cheerfully to practice belly-sliding on the frozen moat!",
+          storyText: "Peaceful ramparts: Penguino accepted a warm fleece scarf instead and waddled cheerfully to practice belly-sliding on the frozen moat.",
           goldChange: 190,
           loyaltyChange: 11,
           isFunnyTwist: false
@@ -637,19 +637,19 @@ export const STORY_PETITIONS_TEMPLATES: Petition[] = [
     requesterRole: 'Buldour',
     requesterAvatar: '🧱',
     requesterImage: '/images/creatures/Buldour.webp',
-    description: "Buldour the Fortress builder discovered that a cornerstone in the east watchtower shifted by two inches. He demands permission to dismantle all three stories to relevel the mortar foundation!",
+    description: "Buldour the Fortress builder discovered that a cornerstone in the east watchtower shifted by two inches. He demands permission to dismantle all three stories to relevel the mortar foundation.",
     optionA: {
       label: "Authorize complete tower teardown",
       description: "Let Buldour rebuild the tower with granite perfection from the bedrock up.",
       outcomes: [
         {
-          storyText: "Rainy tent camp! A sudden autumn thunderstorm soaked the dismounted ramparts while the sentries huddled under canvas tents! Tarpaulin costs: 60 Gold.",
+          storyText: "Rainy tent camp: A sudden autumn thunderstorm soaked the dismounted ramparts while the sentries huddled under canvas tents. Tarpaulin costs: 60 gold.",
           goldChange: -60,
           loyaltyChange: -4,
           isFunnyTwist: true
         },
         {
-          storyText: "Impenetrable granite bastion! Buldour rebuilt the east watchtower so squarely that architects from neighboring empires arrived to marvel at the masonry!",
+          storyText: "Impenetrable granite bastion: Buldour rebuilt the east watchtower so squarely that architects from neighboring empires arrived to marvel at the masonry.",
           goldChange: 320,
           loyaltyChange: 18,
           itemReward: 'material-steel',
@@ -662,13 +662,13 @@ export const STORY_PETITIONS_TEMPLATES: Petition[] = [
       description: "Reinforce the foundation without tearing down the upper crenellations.",
       outcomes: [
         {
-          storyText: "Doorway squeeze! The steel brace was bolted so tight it warped the heavy oak armory door, requiring grease and mallet work to unstick!",
+          storyText: "Doorway squeeze: The steel brace was bolted so tight it warped the heavy oak armory door, requiring grease and mallet work to unstick.",
           goldChange: -40,
           loyaltyChange: -3,
           isFunnyTwist: true
         },
         {
-          storyText: "Rock-solid reinforcement! The steel buttress stabilized the tower foundation instantly, saving the treasury hundreds of construction hours!",
+          storyText: "Rock-solid reinforcement: The steel buttress stabilized the tower foundation instantly, saving the treasury hundreds of construction hours.",
           goldChange: 210,
           loyaltyChange: 13,
           isFunnyTwist: false
@@ -682,19 +682,19 @@ export const STORY_PETITIONS_TEMPLATES: Petition[] = [
     requesterRole: 'Barnaby',
     requesterAvatar: '📚',
     requesterImage: '/images/creatures/000.webp',
-    description: "Barnaby the Library archivist reports that ancient arcane grimoires in the high tower broke their silencing wax seals and are gossiping loudly during quiet study hours!",
+    description: "Barnaby the Library archivist reports that ancient arcane grimoires in the high tower broke their silencing wax seals and are gossiping loudly during quiet study hours.",
     optionA: {
       label: "Cast tranquil silencing wards",
       description: "Enchant the shelves with soothing herbal mist and silencing runes.",
       outcomes: [
         {
-          storyText: "Librarian slumber! The herbal mist was so soothing that Barnaby fell sound asleep on his research desk for two days! Late ledger fines: 35 Gold.",
+          storyText: "Librarian slumber: The herbal mist was so soothing that Barnaby fell sound asleep on his research desk for two days. Late ledger fines: 35 gold.",
           goldChange: -35,
           loyaltyChange: -3,
           isFunnyTwist: true
         },
         {
-          storyText: "Serene sanctuary! The quiet wards restored solemn tranquility to the library archives, allowing scholars to transcribe double the daily scrolls!",
+          storyText: "Serene sanctuary: The quiet wards restored solemn tranquility to the library archives, allowing scholars to transcribe double the daily scrolls.",
           goldChange: 260,
           loyaltyChange: 15,
           itemReward: 'material-crystal',
@@ -707,13 +707,13 @@ export const STORY_PETITIONS_TEMPLATES: Petition[] = [
       description: "Dispatch scribes to write down everything the chatty grimoires are whispering.",
       outcomes: [
         {
-          storyText: "Royal turnip scandal! The book only whispered a three-century-old rumor about a chancellor burning cabbage soup! Scribe parchment bill: 30 Gold.",
+          storyText: "Royal turnip scandal: The book only whispered a three-century-old rumor about a chancellor burning cabbage soup. Scribe parchment bill: 30 gold.",
           goldChange: -30,
           loyaltyChange: -2,
           isFunnyTwist: true
         },
         {
-          storyText: "Ancient dungeon secret! The chattering grimoire revealed the forgotten location of a hidden dungeon keep treasure vault!",
+          storyText: "Ancient dungeon secret: The chattering grimoire revealed the forgotten location of a hidden dungeon keep treasure vault.",
           goldChange: 340,
           loyaltyChange: 18,
           isFunnyTwist: false
@@ -727,19 +727,19 @@ export const STORY_PETITIONS_TEMPLATES: Petition[] = [
       requesterRole: 'Baker Pippin',
       requesterAvatar: '🥖',
       requesterImage: '/images/creatures/001.webp',
-      description: "Pippin accidentally tipped a vial of ether yeast into his dough trough. Now a warm, crusty bread golem is lumbering happily down the street handing out hot buns!",
+      description: "Pippin accidentally tipped a vial of ether yeast into his dough trough. Now a warm, crusty bread golem is lumbering happily down the street handing out hot buns.",
       optionA: {
         label: "Bake it in the royal kiln",
         description: "Lure the runaway loaf into the palace ovens to make the kingdom's largest celebratory feast.",
         outcomes: [
           {
-            storyText: "Giant golden crust! The kingdom enjoyed freshly buttered bread for a week, boosting civilian morale to all-time highs!",
+            storyText: "Giant golden crust: The kingdom enjoyed freshly buttered bread for a week, boosting civilian morale to all-time highs.",
             goldChange: 180,
             loyaltyChange: 12,
             isFunnyTwist: false
           },
           {
-            storyText: "Crumb calamity! The golem exploded into a shower of warm garlic bread crumbs, coating the royal guards' armor in melted butter! Cleanup costs: 25 gold.",
+            storyText: "Crumb calamity: The golem exploded into a shower of warm garlic bread crumbs, coating the royal guards' armor in melted butter. Cleanup costs: 25 gold.",
             goldChange: -25,
             loyaltyChange: -2,
             isFunnyTwist: true
@@ -751,14 +751,14 @@ export const STORY_PETITIONS_TEMPLATES: Petition[] = [
         description: "Name the bread golem Loafy and commission an apron for it to knead morning dough.",
         outcomes: [
           {
-            storyText: "Best baker in the realm! Loafy kneads twenty batches a minute without breaking a sweat, doubling the baker's guild revenue!",
+            storyText: "Best baker in the realm: Loafy kneads twenty batches a minute without breaking a sweat, doubling the baker's guild revenue.",
             goldChange: 280,
             loyaltyChange: 14,
             itemReward: 'material-wood',
             isFunnyTwist: false
           },
           {
-            storyText: "Hungry birds attack! Pigeons and sparrows from three valleys swooped down to peck at Loafy, causing a feathered riot in the bakery! Guard overtime: 30 gold.",
+            storyText: "Hungry birds attack: Pigeons and sparrows from three valleys swooped down to peck at Loafy, causing a feathered riot in the bakery. Guard overtime: 30 gold.",
             goldChange: -30,
             loyaltyChange: -3,
             isFunnyTwist: true
@@ -778,14 +778,14 @@ export const STORY_PETITIONS_TEMPLATES: Petition[] = [
         description: "Retrain the flock with glittering silver stones to break their obsession with floral love notes.",
         outcomes: [
           {
-            storyText: "Eagle-eyed scouts! The ravens returned to their military posts with razor precision, spotting a hidden ether crystal deposit on the border!",
+            storyText: "Eagle-eyed scouts: The ravens returned to their military posts with razor precision, spotting a hidden ether crystal deposit on the border.",
             goldChange: 240,
             loyaltyChange: 10,
             itemReward: 'material-crystal',
             isFunnyTwist: false
           },
           {
-            storyText: "Kleptomaniac flock! Instead of scouting, the ravens swiped three teaspoons from the tavern and the captain's ceremonial whistle! Replacement: 20 gold.",
+            storyText: "Kleptomaniac flock: Instead of scouting, the ravens swiped three teaspoons from the tavern and the captain's ceremonial whistle. Replacement: 20 gold.",
             goldChange: -20,
             loyaltyChange: -1,
             isFunnyTwist: true
@@ -797,13 +797,13 @@ export const STORY_PETITIONS_TEMPLATES: Petition[] = [
         description: "Let the ravens fly their love letters and charge citizens a postage fee for anonymous romantic deliveries.",
         outcomes: [
           {
-            storyText: "Courtly romance! Three knight weddings were arranged within a fortnight, filling the royal treasury with celebration permits!",
+            storyText: "Courtly romance: Three knight weddings were arranged within a fortnight, filling the royal treasury with celebration permits.",
             goldChange: 310,
             loyaltyChange: 15,
             isFunnyTwist: false
           },
           {
-            storyText: "Awkward mixup! The blacksmith received a passionate poem meant for the town florist, resulting in three hours of heated guild hall confusion! Peace offering: 35 gold.",
+            storyText: "Awkward mixup: The blacksmith received a passionate poem meant for the town florist, resulting in three hours of heated guild hall confusion. Peace offering: 35 gold.",
             goldChange: -35,
             loyaltyChange: -2,
             isFunnyTwist: true
@@ -817,19 +817,19 @@ export const STORY_PETITIONS_TEMPLATES: Petition[] = [
       requesterRole: 'Cobbler Tobias',
       requesterAvatar: '👞',
       requesterImage: '/images/creatures/003.webp',
-      description: "Tobias enchanted seven pairs of leather boots with swiftness runes, but the magic went haywire. The wearers cannot stop tap-dancing across the cobblestones!",
+      description: "Tobias enchanted seven pairs of leather boots with swiftness runes, but the magic went haywire. The wearers cannot stop tap-dancing across the cobblestones.",
       optionA: {
         label: "Host an impromptu town square jig",
         description: "Bring out fiddlers and turn the mishap into an impromptu festival of rhythm and stamina.",
         outcomes: [
           {
-            storyText: "Joyous celebration! Villagers danced until sunset, raising community spirits and attracting coin-spending traveling traders!",
+            storyText: "Joyous celebration: Villagers danced until sunset, raising community spirits and attracting coin-spending traveling traders.",
             goldChange: 220,
             loyaltyChange: 14,
             isFunnyTwist: false
           },
           {
-            storyText: "Exhausted cobblers! The dancers wore right through the leather into the stone paving! Cobbler repair subsidization: 30 gold.",
+            storyText: "Exhausted cobblers: The dancers wore right through the leather into the stone paving. Cobbler repair subsidization: 30 gold.",
             goldChange: -30,
             loyaltyChange: -2,
             isFunnyTwist: true
@@ -841,14 +841,14 @@ export const STORY_PETITIONS_TEMPLATES: Petition[] = [
         description: "Submerge the frantic footwear in brine vats infused with dispelling sea salt.",
         outcomes: [
           {
-            storyText: "Enchantment calmed! The swiftness magic stabilized, yielding seven pairs of masterwork boots that double walking speed!",
+            storyText: "Enchantment calmed: The swiftness magic stabilized, yielding seven pairs of masterwork boots that double walking speed.",
             goldChange: 190,
             loyaltyChange: 11,
             itemReward: 'material-iron',
             isFunnyTwist: false
           },
           {
-            storyText: "Salty pickles! Tobias accidentally mixed pickling vinegar with the salt, making the guild square smell of pickled cabbage for three days! Air fresheners: 25 gold.",
+            storyText: "Salty pickles: Tobias accidentally mixed pickling vinegar with the salt, making the guild square smell of pickled cabbage for three days. Air fresheners: 25 gold.",
             goldChange: -25,
             loyaltyChange: -1,
             isFunnyTwist: true
@@ -868,7 +868,7 @@ export const STORY_PETITIONS_TEMPLATES: Petition[] = [
         description: "Mount magnifying lenses and mirrors to channel the starlight into the academy research ward.",
         outcomes: [
           {
-            storyText: "Cosmic breakthrough! Selene decoded astral resonance patterns that unlock new alchemy recipes and grant XP!",
+            storyText: "Cosmic breakthrough: Selene decoded astral resonance patterns that unlock new alchemy recipes and grant XP.",
             goldChange: 150,
             loyaltyChange: 12,
             xpReward: 40,
@@ -876,7 +876,7 @@ export const STORY_PETITIONS_TEMPLATES: Petition[] = [
             isFunnyTwist: false
           },
           {
-            storyText: "Blinding flash! An astronomer adjusted the lens backward, temporarily scorching a hole in the observatory ceiling curtain! Repairs: 35 gold.",
+            storyText: "Blinding flash: An astronomer adjusted the lens backward, temporarily scorching a hole in the observatory ceiling curtain. Repairs: 35 gold.",
             goldChange: -35,
             loyaltyChange: -2,
             isFunnyTwist: true
@@ -888,14 +888,14 @@ export const STORY_PETITIONS_TEMPLATES: Petition[] = [
         description: "Carefully chip the starstone into protective amulets for the town gate guards.",
         outcomes: [
           {
-            storyText: "Radiant armor! Gate guards now glow with a warm aura that discourages dungeon shadows from approaching the walls!",
+            storyText: "Radiant armor: Gate guards now glow with a warm aura that discourages dungeon shadows from approaching the walls.",
             goldChange: 260,
             loyaltyChange: 16,
             raidBossDamage: 25,
             isFunnyTwist: false
           },
           {
-            storyText: "Magnetic mishap! The fragments proved magnetic, pulling the kitchen cookware of five houses directly toward the town gate! Detangling fee: 20 gold.",
+            storyText: "Magnetic mishap: The fragments proved magnetic, pulling the kitchen cookware of five houses directly toward the town gate. Detangling fee: 20 gold.",
             goldChange: -20,
             loyaltyChange: -1,
             isFunnyTwist: true
@@ -915,13 +915,13 @@ export const STORY_PETITIONS_TEMPLATES: Petition[] = [
         description: "Organize the town choir to perform the ballad formally at the midday bell.",
         outcomes: [
           {
-            storyText: "Harmonious unity! The unified anthem inspired citizen cooperation and pride across all twelve settlement districts!",
+            storyText: "Harmonious unity: The unified anthem inspired citizen cooperation and pride across all twelve settlement districts.",
             goldChange: 230,
             loyaltyChange: 15,
             isFunnyTwist: false
           },
           {
-            storyText: "Earworm quarantine! The town crier lost his voice from singing the chorus eighty times in one morning! Lozenges: 15 gold.",
+            storyText: "Earworm quarantine: The town crier lost his voice from singing the chorus eighty times in one morning. Lozenges: 15 gold.",
             goldChange: -15,
             loyaltyChange: 0,
             isFunnyTwist: true
@@ -933,13 +933,13 @@ export const STORY_PETITIONS_TEMPLATES: Petition[] = [
         description: "Have Finnegan strum a soothing lullaby to purge the frantic tune from everyone's head.",
         outcomes: [
           {
-            storyText: "Restful tranquility! Citizens enjoyed their deepest night of restorative sleep in months, boosting morning productivity!",
+            storyText: "Restful tranquility: Citizens enjoyed their deepest night of restorative sleep in months, boosting morning productivity.",
             goldChange: 200,
             loyaltyChange: 11,
             isFunnyTwist: false
           },
           {
-            storyText: "Midday nap wave! Half the market fell asleep right onto their display stands, allowing stray cats to sample the smoked cheese! Cheese refund: 30 gold.",
+            storyText: "Midday nap wave: Half the market fell asleep right onto their display stands, allowing stray cats to sample the smoked cheese. Cheese refund: 30 gold.",
             goldChange: -30,
             loyaltyChange: -3,
             isFunnyTwist: true
@@ -959,13 +959,13 @@ export const STORY_PETITIONS_TEMPLATES: Petition[] = [
         description: "Set up a fragrant landing platter of seasoned trout at the base of the tower.",
         outcomes: [
           {
-            storyText: "Fluffy rescue! The young gryphon glided down safely into Orson's arms and adopted the royal courtyard as its playground!",
+            storyText: "Fluffy rescue: The young gryphon glided down safely into Orson's arms and adopted the royal courtyard as its playground.",
             goldChange: 180,
             loyaltyChange: 13,
             isFunnyTwist: false
           },
           {
-            storyText: "Seagull invasion! The scent of smoked trout lured sixty coastal gulls who made off with the fish and the town banner! Banner cleaning: 25 gold.",
+            storyText: "Seagull invasion: The scent of smoked trout lured sixty coastal gulls who made off with the fish and the town banner. Banner cleaning: 25 gold.",
             goldChange: -25,
             loyaltyChange: -2,
             isFunnyTwist: true
@@ -977,14 +977,14 @@ export const STORY_PETITIONS_TEMPLATES: Petition[] = [
         description: "Let the gryphon stay atop the spire and install a nesting platform so it acts as an aerial lookout.",
         outcomes: [
           {
-            storyText: "Sky guardian! The young gryphon screeches whenever storm clouds or dungeon wyrms approach the valley, keeping citizens safe!",
+            storyText: "Sky guardian: The young gryphon screeches whenever storm clouds or dungeon wyrms approach the valley, keeping citizens safe.",
             goldChange: 270,
             loyaltyChange: 16,
             raidBossDamage: 20,
             isFunnyTwist: false
           },
           {
-            storyText: "Shiny nest hoard! The gryphon decorated its new nest with seven brass door knockers and the jeweler's magnifying lens! Return compensation: 40 gold.",
+            storyText: "Shiny nest hoard: The gryphon decorated its new nest with seven brass door knockers and the jeweler's magnifying lens. Return compensation: 40 gold.",
             goldChange: -40,
             loyaltyChange: -3,
             isFunnyTwist: true
@@ -1004,14 +1004,14 @@ export const STORY_PETITIONS_TEMPLATES: Petition[] = [
         description: "Channel the focused light into the town forge to smelt ore using zero charcoal.",
         outcomes: [
           {
-            storyText: "Eco-friendly smelting! The radiant forge burned hot and clean, doubling metal ingot production without spending fuel gold!",
+            storyText: "Eco-friendly smelting: The radiant forge burned hot and clean, doubling metal ingot production without spending fuel gold.",
             goldChange: 290,
             loyaltyChange: 14,
             itemReward: 'material-iron',
             isFunnyTwist: false
           },
           {
-            storyText: "Singed laundry! A rogue rainbow beam reflected off a copper pot and burned a hole through Lord Pemberton's velvet trousers! Tailor bill: 35 gold.",
+            storyText: "Singed laundry: A rogue rainbow beam reflected off a copper pot and burned a hole through Lord Pemberton's velvet trousers. Tailor bill: 35 gold.",
             goldChange: -35,
             loyaltyChange: -2,
             isFunnyTwist: true
@@ -1023,14 +1023,14 @@ export const STORY_PETITIONS_TEMPLATES: Petition[] = [
         description: "Coat the panes in translucent beeswax to diffuse the light into gentle, soothing ambient hues.",
         outcomes: [
           {
-            storyText: "Botanical paradise! The soft pastel glow tripled the growth rate of delicate apothecary orchids and healing herbs!",
+            storyText: "Botanical paradise: The soft pastel glow tripled the growth rate of delicate apothecary orchids and healing herbs.",
             goldChange: 210,
             loyaltyChange: 12,
             itemReward: 'material-herbs',
             isFunnyTwist: false
           },
           {
-            storyText: "Melting wax drips! The beeswax softened in the afternoon heat, dripping onto three visiting botanists' sun hats! Dry cleaning: 20 gold.",
+            storyText: "Melting wax drips: The beeswax softened in the afternoon heat, dripping onto three visiting botanists' sun hats. Dry cleaning: 20 gold.",
             goldChange: -20,
             loyaltyChange: -1,
             isFunnyTwist: true
@@ -1050,14 +1050,14 @@ export const STORY_PETITIONS_TEMPLATES: Petition[] = [
         description: "Schedule the town militia target drills precisely during the three o'clock chronomantic chime.",
         outcomes: [
           {
-            storyText: "Bullseye every time! Recruits learned arrow trajectories in crisp slow-motion, dramatically elevating defensive readiness!",
+            storyText: "Bullseye every time: Recruits learned arrow trajectories in crisp slow-motion, dramatically elevating defensive readiness.",
             goldChange: 250,
             loyaltyChange: 15,
             raidBossDamage: 25,
             isFunnyTwist: false
           },
           {
-            storyText: "Spilled stew! The palace chef tried to ladle soup during the temporal chime, splashing gravy across six slow-moving guards! Uniform washing: 25 gold.",
+            storyText: "Spilled stew: The palace chef tried to ladle soup during the temporal chime, splashing gravy across six slow-moving guards. Uniform washing: 25 gold.",
             goldChange: -25,
             loyaltyChange: -2,
             isFunnyTwist: true
@@ -1069,13 +1069,13 @@ export const STORY_PETITIONS_TEMPLATES: Petition[] = [
         description: "Pack the temporal cog with neutralizing grease to keep time flowing at a steady, reliable pace.",
         outcomes: [
           {
-            storyText: "Precision rhythm! The clock now chimes with flawless musical cadence, keeping all city workshops running like clockwork!",
+            storyText: "Precision rhythm: The clock now chimes with flawless musical cadence, keeping all city workshops running like clockwork.",
             goldChange: 195,
             loyaltyChange: 10,
             isFunnyTwist: false
           },
           {
-            storyText: "Greasy gears! Ferris dropped the oil canister down the spiral steps, leaving the bell tower stairs slippery as butter! Sand cleanup: 20 gold.",
+            storyText: "Greasy gears: Ferris dropped the oil canister down the spiral steps, leaving the bell tower stairs slippery as butter. Sand cleanup: 20 gold.",
             goldChange: -20,
             loyaltyChange: -1,
             isFunnyTwist: true
@@ -1095,14 +1095,14 @@ export const STORY_PETITIONS_TEMPLATES: Petition[] = [
         description: "Escort the magical fish to the deep waterfall pool and return it to its ancestral waters.",
         outcomes: [
           {
-            storyText: "Blessing of the waters! The river fish guided fisherman boats to abundant schools of silver trout all season long!",
+            storyText: "Blessing of the waters: The river fish guided fisherman boats to abundant schools of silver trout all season long.",
             goldChange: 260,
             loyaltyChange: 16,
             itemReward: 'material-water',
             isFunnyTwist: false
           },
           {
-            storyText: "Fishy riddle! Before swimming off, the trout left a three-hour riddle that had the harbor council arguing through the lunch hour! Council dinner tab: 25 gold.",
+            storyText: "Fishy riddle: Before swimming off, the trout left a three-hour riddle that had the harbor council arguing through the lunch hour. Council dinner tab: 25 gold.",
             goldChange: -25,
             loyaltyChange: -1,
             isFunnyTwist: true
@@ -1114,13 +1114,13 @@ export const STORY_PETITIONS_TEMPLATES: Petition[] = [
         description: "Place the salmon in a comfortable fountain and ask it about sunken treasures beneath the river mud.",
         outcomes: [
           {
-            storyText: "Sunken chest discovered! The trout pointed out a mossy iron chest containing ancient gold coins lost during the old kingdom wars!",
+            storyText: "Sunken chest discovered: The trout pointed out a mossy iron chest containing ancient gold coins lost during the old kingdom wars.",
             goldChange: 350,
             loyaltyChange: 18,
             isFunnyTwist: false
           },
           {
-            storyText: "Endless complaints! The fish criticized the palace fountain's pebble arrangement and demanded imported mountain spring water! Catering bill: 30 gold.",
+            storyText: "Endless complaints: The fish criticized the palace fountain's pebble arrangement and demanded imported mountain spring water. Catering bill: 30 gold.",
             goldChange: -30,
             loyaltyChange: -2,
             isFunnyTwist: true
@@ -1140,13 +1140,13 @@ export const STORY_PETITIONS_TEMPLATES: Petition[] = [
         description: "Equip city watchmen with soft glowing capes to navigate narrow alleys without lantern smoke.",
         outcomes: [
           {
-            storyText: "Alley guardians! The luminescent cloaks deterred prowlers completely, ensuring peaceful and safe nights across the realm!",
+            storyText: "Alley guardians: The luminescent cloaks deterred prowlers completely, ensuring peaceful and safe nights across the realm.",
             goldChange: 270,
             loyaltyChange: 15,
             isFunnyTwist: false
           },
           {
-            storyText: "Moth party! Every wild moth within five leagues flocked to the glowing guards, turning night patrol into a fluttery carnival! Swatter purchases: 20 gold.",
+            storyText: "Moth party: Every wild moth within five leagues flocked to the glowing guards, turning night patrol into a fluttery carnival. Swatter purchases: 20 gold.",
             goldChange: -20,
             loyaltyChange: -1,
             isFunnyTwist: true
@@ -1158,13 +1158,13 @@ export const STORY_PETITIONS_TEMPLATES: Petition[] = [
         description: "Launch a high-society fashion line for nobles and traveling dignitaries visiting the court.",
         outcomes: [
           {
-            storyText: "Fashion sensation! Visiting ambassadors bought every bolt of luminescent silk at triple price, enriching the royal textile guild!",
+            storyText: "Fashion sensation: Visiting ambassadors bought every bolt of luminescent silk at triple price, enriching the royal textile guild.",
             goldChange: 380,
             loyaltyChange: 14,
             isFunnyTwist: false
           },
           {
-            storyText: "Static shock! The fabric built up minor static sparks on dry carpets, giving the visiting high duke a surprise jolt to the nose! Diplomatic wine gift: 45 gold.",
+            storyText: "Static shock: The fabric built up minor static sparks on dry carpets, giving the visiting high duke a surprise jolt to the nose. Diplomatic wine gift: 45 gold.",
             goldChange: -45,
             loyaltyChange: -3,
             isFunnyTwist: true
@@ -1178,20 +1178,20 @@ export const STORY_PETITIONS_TEMPLATES: Petition[] = [
       requesterRole: 'Traveling Chef Remy',
       requesterAvatar: '🍲',
       requesterImage: '/images/creatures/011.webp',
-      description: "Chef Remy brewed a massive cauldron of five-alarm dragon pepper stew for the annual autumn fair. One spoonful grants temporary cold resistance, but the steam is melting candles!",
+      description: "Chef Remy brewed a massive cauldron of five-alarm dragon pepper stew for the annual autumn fair. One spoonful grants temporary cold resistance, but the steam is melting candles.",
       optionA: {
         label: "Serve it to the mountain garrison",
         description: "Send barrels of the spicy stew to the icy mountain watchtower to keep soldiers toasty through the frost.",
         outcomes: [
           {
-            storyText: "Fire in the snow! The garrison stayed warm and motivated through a three-day blizzard without burning extra firewood!",
+            storyText: "Fire in the snow: The garrison stayed warm and motivated through a three-day blizzard without burning extra firewood.",
             goldChange: 230,
             loyaltyChange: 13,
             itemReward: 'material-iron',
             isFunnyTwist: false
           },
           {
-            storyText: "Hiccup outbreak! The whole garrison caught spicy chili hiccups simultaneously, misfiring one celebratory firework into the snowdrift! Firework cost: 20 gold.",
+            storyText: "Hiccup outbreak: The whole garrison caught spicy chili hiccups simultaneously, misfiring one celebratory firework into the snowdrift. Firework cost: 20 gold.",
             goldChange: -20,
             loyaltyChange: -1,
             isFunnyTwist: true
@@ -1203,13 +1203,13 @@ export const STORY_PETITIONS_TEMPLATES: Petition[] = [
         description: "Charge spectators admission to watch the toughest knights attempt to finish a full bowl.",
         outcomes: [
           {
-            storyText: "Riotous applause! Villagers cheered as the blacksmith swallowed three bowls in a row, raising substantial fair admission coin!",
+            storyText: "Riotous applause: Villagers cheered as the blacksmith swallowed three bowls in a row, raising substantial fair admission coin.",
             goldChange: 320,
             loyaltyChange: 15,
             isFunnyTwist: false
           },
           {
-            storyText: "Milk shortage! Contestants drank the royal dairy completely dry of whole milk to soothe their burning tongues! Dairy replenishment: 35 gold.",
+            storyText: "Milk shortage: Contestants drank the royal dairy completely dry of whole milk to soothe their burning tongues. Dairy replenishment: 35 gold.",
             goldChange: -35,
             loyaltyChange: -2,
             isFunnyTwist: true
@@ -1223,13 +1223,13 @@ export const STORY_PETITIONS_TEMPLATES: Petition[] = [
       requesterRole: 'Master Scribe Aldous',
       requesterAvatar: '📜',
       requesterImage: '/images/creatures/008.webp',
-      description: "Aldous created parchment infused with crushed starlight crystals from the scriptorium. The scrolls glow in the dark, but the ink occasionally floats into glowing letters above the desk!",
+      description: "Aldous created parchment infused with crushed starlight crystals from the scriptorium. The scrolls glow in the dark, but the ink occasionally floats into glowing letters above the desk.",
       optionA: {
         label: "Archive royal history scrolls",
         description: "Transcribe the realm's great chronicles onto the luminous parchment for posterity.",
         outcomes: [
           {
-            storyText: "Enlightened archive! Scholars across the realm flocked to read the glowing chronicles, donating rare research to the grand library.",
+            storyText: "Enlightened archive: Scholars across the realm flocked to read the glowing chronicles, donating rare research to the grand library.",
             goldChange: 240,
             loyaltyChange: 12,
             xpReward: 40,
@@ -1237,7 +1237,7 @@ export const STORY_PETITIONS_TEMPLATES: Petition[] = [
             isFunnyTwist: false
           },
           {
-            storyText: "Floating vowels! A sudden gust caused the floating ink words to hover across the castle courtyard, forming comical poems in the night sky.",
+            storyText: "Floating vowels: A sudden gust caused the floating ink words to hover across the castle courtyard, forming comical poems in the night sky.",
             goldChange: -15,
             loyaltyChange: 4,
             xpReward: 15,
@@ -1251,7 +1251,7 @@ export const STORY_PETITIONS_TEMPLATES: Petition[] = [
         description: "Auction night-navigation maps to merchants and airship captains.",
         outcomes: [
           {
-            storyText: "Gold rush! Airship captains paid top gold for maps they could read in pitch-black cloud cover!",
+            storyText: "Gold rush: Airship captains paid top gold for maps they could read in pitch-black cloud cover.",
             goldChange: 350,
             loyaltyChange: 8,
             xpReward: 35,
@@ -1259,7 +1259,7 @@ export const STORY_PETITIONS_TEMPLATES: Petition[] = [
             isFunnyTwist: false
           },
           {
-            storyText: "Moth gathering! The luminous maps attracted giant glowing moths to the bazaar, causing merchants to drop their coin pouches in surprise!",
+            storyText: "Moth gathering: The luminous maps attracted giant glowing moths to the bazaar, causing merchants to drop their coin pouches in surprise.",
             goldChange: 80,
             loyaltyChange: -1,
             xpReward: 10,
@@ -1281,7 +1281,7 @@ export const STORY_PETITIONS_TEMPLATES: Petition[] = [
         description: "Deploy the eagle mews to spot approaching bandit caravans or wyrm tracks.",
         outcomes: [
           {
-            storyText: "Vigilant skies! The falconers spotted an ambushing pack of goblin scouts before they reached the outer farmlands, securing valuable loot.",
+            storyText: "Vigilant skies: The falconers spotted an ambushing pack of goblin scouts before they reached the outer farmlands, securing valuable loot.",
             goldChange: 210,
             loyaltyChange: 14,
             xpReward: 35,
@@ -1290,7 +1290,7 @@ export const STORY_PETITIONS_TEMPLATES: Petition[] = [
             isFunnyTwist: false
           },
           {
-            storyText: "Crown snatcher! The eager eagle mistook the town mayor's velvet hat for a giant vole and carried it atop the highest parapet.",
+            storyText: "Crown snatcher: The eager eagle mistook the town mayor's velvet hat for a giant vole and carried it atop the highest parapet.",
             goldChange: -25,
             loyaltyChange: 2,
             xpReward: 15,
@@ -1304,7 +1304,7 @@ export const STORY_PETITIONS_TEMPLATES: Petition[] = [
         description: "Use swift raptor messengers to coordinate harvest collections across distant districts.",
         outcomes: [
           {
-            storyText: "Swift transit! Messages arrived in record time, improving kingdom logistical efficiency and tax yields.",
+            storyText: "Swift transit: Messages arrived in record time, improving kingdom logistical efficiency and tax yields.",
             goldChange: 280,
             loyaltyChange: 10,
             xpReward: 35,
@@ -1312,7 +1312,7 @@ export const STORY_PETITIONS_TEMPLATES: Petition[] = [
             isFunnyTwist: false
           },
           {
-            storyText: "Snack diversion! One hungry raptor stopped at the fishmonger's cart along the way, snacking on two prize trout before finishing delivery.",
+            storyText: "Snack diversion: One hungry raptor stopped at the fishmonger's cart along the way, snacking on two prize trout before finishing delivery.",
             goldChange: -30,
             loyaltyChange: -1,
             xpReward: 10,
@@ -1334,7 +1334,7 @@ export const STORY_PETITIONS_TEMPLATES: Petition[] = [
         description: "Distribute fresh warm loaves to every peasant cottage across the kingdom.",
         outcomes: [
           {
-            storyText: "Feast of abundance! The delightful scent of fresh sourdough filled the kingdom, sparking immense gratitude and subject loyalty.",
+            storyText: "Feast of abundance: The delightful scent of fresh sourdough filled the kingdom, sparking immense gratitude and subject loyalty.",
             goldChange: 50,
             loyaltyChange: 22,
             xpReward: 40,
@@ -1343,7 +1343,7 @@ export const STORY_PETITIONS_TEMPLATES: Petition[] = [
             isFunnyTwist: false
           },
           {
-            storyText: "Dough volcano! The bakers over-proofed the yeast in the grand ovens, resulting in a single gigantic dough dome that blocked the bakery door!",
+            storyText: "Dough volcano: The bakers over-proofed the yeast in the grand ovens, resulting in a single gigantic dough dome that blocked the bakery door.",
             goldChange: -40,
             loyaltyChange: 5,
             xpReward: 15,
@@ -1357,7 +1357,7 @@ export const STORY_PETITIONS_TEMPLATES: Petition[] = [
         description: "Sell surplus sacks of grain at high seasonal prices to foreign merchants.",
         outcomes: [
           {
-            storyText: "Golden returns! The grain caravans returned laden with silver and gold coins from eager buyers.",
+            storyText: "Golden returns: The grain caravans returned laden with silver and gold coins from eager buyers.",
             goldChange: 420,
             loyaltyChange: 6,
             xpReward: 35,
@@ -1365,7 +1365,7 @@ export const STORY_PETITIONS_TEMPLATES: Petition[] = [
             isFunnyTwist: false
           },
           {
-            storyText: "Field mice celebration! Surplus grains left on the dock attracted dancing meadow mice that amused harbor workers all afternoon.",
+            storyText: "Field mice celebration: Surplus grains left on the dock attracted dancing meadow mice that amused harbor workers all afternoon.",
             goldChange: 110,
             loyaltyChange: 2,
             xpReward: 10,
@@ -1387,7 +1387,7 @@ export const STORY_PETITIONS_TEMPLATES: Petition[] = [
         description: "Test the artillery against the fortified outer wall of the monster dungeon.",
         outcomes: [
           {
-            storyText: "Direct impact! The boulder smashed the dungeon keep's reinforced gateway, weakening the monster defenses and uncovering ancient gold.",
+            storyText: "Direct impact: The boulder smashed the dungeon keep's reinforced gateway, weakening the monster defenses and uncovering ancient gold.",
             goldChange: 260,
             loyaltyChange: 15,
             xpReward: 45,
@@ -1395,7 +1395,7 @@ export const STORY_PETITIONS_TEMPLATES: Petition[] = [
             isFunnyTwist: false
           },
           {
-            storyText: "Watermelon test! Lacking stone, Roderick loaded a prize giant watermelon that splattered gloriously across the training yard dummies.",
+            storyText: "Watermelon test: Lacking stone, Roderick loaded a prize giant watermelon that splattered gloriously across the training yard dummies.",
             goldChange: -20,
             loyaltyChange: 8,
             xpReward: 15,
@@ -1409,7 +1409,7 @@ export const STORY_PETITIONS_TEMPLATES: Petition[] = [
         description: "Modify the counterweight mechanism to slingshot ether cargo glider probes across the harbor.",
         outcomes: [
           {
-            storyText: "Soaring success! Fast-launch gliders sped up harbor transport by hours, boosting trade turnover.",
+            storyText: "Soaring success: Fast-launch gliders sped up harbor transport by hours, boosting trade turnover.",
             goldChange: 340,
             loyaltyChange: 10,
             xpReward: 35,
@@ -1417,7 +1417,7 @@ export const STORY_PETITIONS_TEMPLATES: Petition[] = [
             isFunnyTwist: false
           },
           {
-            storyText: "Over-cranked spring! The launcher fired a crate of wool so high it drifted onto the castle roof garden like a fluffy cloud.",
+            storyText: "Over-cranked spring: The launcher fired a crate of wool so high it drifted onto the castle roof garden like a fluffy cloud.",
             goldChange: -35,
             loyaltyChange: 3,
             xpReward: 10,
@@ -1439,7 +1439,7 @@ export const STORY_PETITIONS_TEMPLATES: Petition[] = [
         description: "Let Pip entertain commoners and tavern-goers for an evening of roaring laughter.",
         outcomes: [
           {
-            storyText: "Roars of mirth! The crowd doubled over in laughter, boosting town morale and throwing hundreds of copper pennies onto the stage.",
+            storyText: "Roars of mirth: The crowd doubled over in laughter, boosting town morale and throwing hundreds of copper pennies onto the stage.",
             goldChange: 180,
             loyaltyChange: 20,
             xpReward: 35,
@@ -1447,7 +1447,7 @@ export const STORY_PETITIONS_TEMPLATES: Petition[] = [
             isFunnyTwist: false
           },
           {
-            storyText: "Juggling juggle! In the climax of the dance, Pip juggled five turnip balls and accidentally bonked the town guard captain on his polished helmet!",
+            storyText: "Juggling juggle: In the climax of the dance, Pip juggled five turnip balls and accidentally bonked the town guard captain on his polished helmet.",
             goldChange: -15,
             loyaltyChange: 10,
             xpReward: 15,
@@ -1461,7 +1461,7 @@ export const STORY_PETITIONS_TEMPLATES: Petition[] = [
         description: "Offer Pip a handsome tip to write a flattering ode to Duke Bartholomew instead.",
         outcomes: [
           {
-            storyText: "Polite peace! The visiting duke was deeply flattered by the poetic ode and signed a lucrative mutual trade treaty.",
+            storyText: "Polite peace: The visiting duke was deeply flattered by the poetic ode and signed a lucrative mutual trade treaty.",
             goldChange: 310,
             loyaltyChange: 5,
             xpReward: 30,
@@ -1469,7 +1469,7 @@ export const STORY_PETITIONS_TEMPLATES: Petition[] = [
             isFunnyTwist: false
           },
           {
-            storyText: "Rhyme disaster! Pip attempted to rhyme 'Bartholomew' with 'Kangaroo', baffling the duke's royal entourage into awkward silence.",
+            storyText: "Rhyme disaster: Pip attempted to rhyme 'Bartholomew' with 'Kangaroo', baffling the duke's royal entourage into awkward silence.",
             goldChange: -40,
             loyaltyChange: -2,
             xpReward: 10,
@@ -1491,7 +1491,7 @@ export const STORY_PETITIONS_TEMPLATES: Petition[] = [
         description: "Harvest the blossoms for high-tier health and stamina potions at the apotheca.",
         outcomes: [
           {
-            storyText: "Elixir mastery! The concoctions provided unmatched clarity and recovery to dungeon crawl adventurers.",
+            storyText: "Elixir mastery: The concoctions provided unmatched clarity and recovery to dungeon crawl adventurers.",
             goldChange: 220,
             loyaltyChange: 12,
             xpReward: 40,
@@ -1500,7 +1500,7 @@ export const STORY_PETITIONS_TEMPLATES: Petition[] = [
             isFunnyTwist: false
           },
           {
-            storyText: "Sleepy vapors! The brewing steam was so soothing that half the apothecary fell into a blissful 12-hour nap.",
+            storyText: "Sleepy vapors: The brewing steam was so soothing that half the apothecary fell into a blissful 12-hour nap.",
             goldChange: -20,
             loyaltyChange: 4,
             xpReward: 15,
@@ -1514,7 +1514,7 @@ export const STORY_PETITIONS_TEMPLATES: Petition[] = [
         description: "Preserve the magical plants so citizens can stroll through the soothing, singing garden.",
         outcomes: [
           {
-            storyText: "Sanctuary of peace! Stressed citizens found deep tranquility walking among the singing silver blossoms.",
+            storyText: "Sanctuary of peace: Stressed citizens found deep tranquility walking among the singing silver blossoms.",
             goldChange: 120,
             loyaltyChange: 24,
             xpReward: 35,
@@ -1522,7 +1522,7 @@ export const STORY_PETITIONS_TEMPLATES: Petition[] = [
             isFunnyTwist: false
           },
           {
-            storyText: "Botanical sneeze! The singing flowers released fragrant pollen that made visitors harmoniously sneeze in a four-part rhythm!",
+            storyText: "Botanical sneeze: The singing flowers released fragrant pollen that made visitors harmoniously sneeze in a four-part rhythm.",
             goldChange: 30,
             loyaltyChange: 8,
             xpReward: 10,
@@ -1544,7 +1544,7 @@ export const STORY_PETITIONS_TEMPLATES: Petition[] = [
         description: "Inspect the manifest and collect customary harbor docking duties.",
         outcomes: [
           {
-            storyText: "Valuable cargo! The ghostly sailors proved to be friendly wandering corsairs who paid their import taxes in rare foreign bullion.",
+            storyText: "Valuable cargo: The ghostly sailors proved to be friendly wandering corsairs who paid their import taxes in rare foreign bullion.",
             goldChange: 380,
             loyaltyChange: 10,
             xpReward: 40,
@@ -1552,7 +1552,7 @@ export const STORY_PETITIONS_TEMPLATES: Petition[] = [
             isFunnyTwist: false
           },
           {
-            storyText: "Foggy prank! As guards stepped on deck, the crew dissolved into mist and left behind a barrel of salted cod and a pirate songbook.",
+            storyText: "Foggy prank: As guards stepped on deck, the crew dissolved into mist and left behind a barrel of salted cod and a pirate songbook.",
             goldChange: -30,
             loyaltyChange: 3,
             xpReward: 15,
@@ -1566,7 +1566,7 @@ export const STORY_PETITIONS_TEMPLATES: Petition[] = [
         description: "Send fresh supplies in exchange for their exotic silk bolts and sea maps.",
         outcomes: [
           {
-            storyText: "Fair exchange! The grateful sailors gifted the crown enchanted water-repellent silk worth a fortune.",
+            storyText: "Fair exchange: The grateful sailors gifted the crown enchanted water-repellent silk worth a fortune.",
             goldChange: 290,
             loyaltyChange: 16,
             xpReward: 35,
@@ -1574,7 +1574,7 @@ export const STORY_PETITIONS_TEMPLATES: Petition[] = [
             isFunnyTwist: false
           },
           {
-            storyText: "Barnacle blessing! In return for apples, the ghostly captain enchanted the harbor dock, making timber immune to sea rot forever!",
+            storyText: "Barnacle blessing: In return for apples, the ghostly captain enchanted the harbor dock, making timber immune to sea rot forever.",
             goldChange: 150,
             loyaltyChange: 12,
             xpReward: 20,
@@ -1596,7 +1596,7 @@ export const STORY_PETITIONS_TEMPLATES: Petition[] = [
         description: "Outfit the castle guard with unbreakable Damascus steel broadswords.",
         outcomes: [
           {
-            storyText: "Invincible garrison! The knights marched with razor precision, intimidating bandit marauders and boosting security.",
+            storyText: "Invincible garrison: The knights marched with razor precision, intimidating bandit marauders and boosting security.",
             goldChange: 160,
             loyaltyChange: 18,
             xpReward: 45,
@@ -1605,7 +1605,7 @@ export const STORY_PETITIONS_TEMPLATES: Petition[] = [
             isFunnyTwist: false
           },
           {
-            storyText: "Spark shower! Thorgar's apprentice struck the anvil so hard that a shower of sparks lit every torch in the armory all at once.",
+            storyText: "Spark shower: Thorgar's apprentice struck the anvil so hard that a shower of sparks lit every torch in the armory all at once.",
             goldChange: -20,
             loyaltyChange: 6,
             xpReward: 15,
@@ -1619,7 +1619,7 @@ export const STORY_PETITIONS_TEMPLATES: Petition[] = [
         description: "Sell the first batch of Damascus swords to wealthy visiting nobles at high prestige markups.",
         outcomes: [
           {
-            storyText: "Treasury windfall! Wealthy lords competed in a heated bidding war, filling kingdom coffers with gold bars.",
+            storyText: "Treasury windfall: Wealthy lords competed in a heated bidding war, filling kingdom coffers with gold bars.",
             goldChange: 480,
             loyaltyChange: 5,
             xpReward: 35,
@@ -1627,7 +1627,7 @@ export const STORY_PETITIONS_TEMPLATES: Petition[] = [
             isFunnyTwist: false
           },
           {
-            storyText: "Haircut accident! A noble inspecting a blade accidentally sliced off his own handlebar mustache due to its razor sharpness!",
+            storyText: "Haircut accident: A noble inspecting a blade accidentally sliced off his own handlebar mustache due to its razor sharpness.",
             goldChange: 90,
             loyaltyChange: -2,
             xpReward: 10,
@@ -1649,7 +1649,7 @@ export const STORY_PETITIONS_TEMPLATES: Petition[] = [
         description: "Open the taps at the tavern for a kingdom-wide toast to prosperity.",
         outcomes: [
           {
-            storyText: "Golden jubilation! Townsfolk danced in the street until dawn, singing praise for the generous crown.",
+            storyText: "Golden jubilation: Townsfolk danced in the street until dawn, singing praise for the generous crown.",
             goldChange: 80,
             loyaltyChange: 25,
             xpReward: 35,
@@ -1658,7 +1658,7 @@ export const STORY_PETITIONS_TEMPLATES: Petition[] = [
             isFunnyTwist: false
           },
           {
-            storyText: "Singing guards! Even the sternest watchtowers couldn't resist singing merry sea shanties in four-part harmony all night.",
+            storyText: "Singing guards: Even the sternest watchtowers couldn't resist singing merry sea shanties in four-part harmony all night.",
             goldChange: -15,
             loyaltyChange: 14,
             xpReward: 15,
@@ -1672,7 +1672,7 @@ export const STORY_PETITIONS_TEMPLATES: Petition[] = [
         description: "Seal the spiced mead into ceramic jugs to export to distant desert emporiums.",
         outcomes: [
           {
-            storyText: "Exotic trade profits! Desert sultans purchased every cask for three times its weight in silver!",
+            storyText: "Exotic trade profits: Desert sultans purchased every cask for three times its weight in silver.",
             goldChange: 390,
             loyaltyChange: 7,
             xpReward: 35,
@@ -1680,7 +1680,7 @@ export const STORY_PETITIONS_TEMPLATES: Petition[] = [
             isFunnyTwist: false
           },
           {
-            storyText: "Cork pop! Warm air pressure caused three mead corks to launch simultaneously into the harbor, splashing surprised pelicans!",
+            storyText: "Cork pop: Warm air pressure caused three mead corks to launch simultaneously into the harbor, splashing surprised pelicans.",
             goldChange: 45,
             loyaltyChange: 1,
             xpReward: 10,
@@ -1702,7 +1702,7 @@ export const STORY_PETITIONS_TEMPLATES: Petition[] = [
         description: "Mobilize heroic champions to slay the wyrm and claim its crystallized scales.",
         outcomes: [
           {
-            storyText: "Wyrm vanquished! The strike party claimed valuable titan scales and ancient lost kingdom loot from the beast's lair.",
+            storyText: "Wyrm vanquished: The strike party claimed valuable titan scales and ancient lost kingdom loot from the beast's lair.",
             goldChange: 320,
             loyaltyChange: 16,
             xpReward: 50,
@@ -1711,7 +1711,7 @@ export const STORY_PETITIONS_TEMPLATES: Petition[] = [
             isFunnyTwist: false
           },
           {
-            storyText: "Toasted eyebrows! The young wyrm sneezed a smoke ring that singed Vane's feather cap before fleeing into the deep caves.",
+            storyText: "Toasted eyebrows: The young wyrm sneezed a smoke ring that singed Vane's feather cap before fleeing into the deep caves.",
             goldChange: -25,
             loyaltyChange: 4,
             xpReward: 20,
@@ -1725,7 +1725,7 @@ export const STORY_PETITIONS_TEMPLATES: Petition[] = [
         description: "Use sheep treats to guide the fire wyrm into an enclosed forge chimney to provide perpetual smelting heat.",
         outcomes: [
           {
-            storyText: "Perpetual furnace! The satisfied wyrm gladly breathes clean flame into the smelter in exchange for daily roast sausages.",
+            storyText: "Perpetual furnace: The satisfied wyrm gladly breathes clean flame into the smelter in exchange for daily roast sausages.",
             goldChange: 260,
             loyaltyChange: 14,
             xpReward: 40,
@@ -1733,7 +1733,7 @@ export const STORY_PETITIONS_TEMPLATES: Petition[] = [
             isFunnyTwist: false
           },
           {
-            storyText: "Barbecue feast! The wyrm's first forge test accidentally roasted 100 links of sausage all at once, feeding the entire foundry crew.",
+            storyText: "Barbecue feast: The wyrm's first forge test accidentally roasted 100 links of sausage all at once, feeding the entire foundry crew.",
             goldChange: -10,
             loyaltyChange: 10,
             xpReward: 15,
@@ -1945,7 +1945,7 @@ export function resolvePetition(
   } else {
     rolledOutcome = {
       storyText: choice === 'A'
-        ? "The court declared your royal decree across the square! Citizens celebrated with cheers and spiced cider."
+        ? "The court announced your royal decree across the square. Citizens raised mugs of spiced cider in quiet approval."
         : "A quiet decree was sealed into law. The town council nodded solemnly in agreement.",
       goldChange: choice === 'A' ? 140 : -35,
       loyaltyChange: choice === 'A' ? 8 : -3,

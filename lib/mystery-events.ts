@@ -4,7 +4,7 @@ import { addToInventory } from "@/lib/inventory-manager"
 import { createEventNotification } from "@/lib/notifications"
 import { gainGold } from "@/lib/gold-manager"
 import { gainExperience } from "@/lib/experience-manager"
-import { MysteryEvent, MysteryEventType, MysteryEventOutcome, MysteryEventReward, InventoryItem } from '@/types/core-interfaces'
+import { MysteryEvent, MysteryEventOutcome } from '@/types/core-interfaces'
 
 import { RIDDLE_DATA } from "@/lib/riddle-data"
 
@@ -54,31 +54,44 @@ const treasureEvents: MysteryEvent[] = [
   {
     id: 'ancient-chest',
     type: 'treasure',
-    title: 'Ancient Chest',
-    description: 'You stumble upon an ancient chest covered in mysterious runes.',
+    title: 'Sunspire lockbox',
+    description: 'Wedged beneath a mossy oak root sits a brass-bound Sunspire courier chest, stamped with Queen Valandriel’s crest and a faded tag reading "Urgent: do not misplace."',
     choices: [
-      'Open the chest carefully',
-      'Leave it alone'
+      'Unlatch the brass clasp',
+      'Leave it to the roots'
     ],
     outcomes: {
-      'Open the chest carefully': {
-        message: 'You successfully open the chest and find valuable treasures!',
+      'Unlatch the brass clasp': {
+        message: 'The latch gives way with a polite click, revealing neatly wrapped frontier cargo.',
         reward: (() => {
           const roll = getRandomInt(1, 3);
           if (roll === 1) {
-            return { type: 'gold', amount: getRandomInt(30, 50), message: 'You found a pile of ancient gold coins!' };
+            return { type: 'gold', amount: getRandomInt(30, 50), message: 'Inside lies a leather pouch of stamped Sunspire coins.' };
           } else if (roll === 2) {
-            return { type: 'experience', amount: getRandomInt(20, 40), message: 'You gained wisdom from deciphering the runes!' };
+            return { type: 'experience', amount: getRandomInt(20, 40), message: 'You find Archmage Turtoisy’s margin notes tucked beside the seal, worth a quiet moment of study.' };
           } else {
-            return { type: 'item', item: [{ id: 'ancient-artifact', name: 'Ancient Artifact', description: 'A mysterious artifact from the chest.', quantity: 1, type: 'artifact', category: 'artifact', emoji: '🏺', stats: {}, image: '/images/items/materials/lockbox-ancient.webp' }], message: 'You found an ancient artifact!' };
+            return {
+              type: 'item',
+              item: [{
+                id: 'ancient-artifact',
+                name: 'Sunspire lockbox',
+                description: 'A brass-bound courier relic recovered from the outer meadows of Valoreth.',
+                quantity: 1,
+                type: 'artifact',
+                category: 'artifact',
+                stats: {},
+                image: '/images/items/materials/lockbox-ancient.webp'
+              }],
+              message: 'You recover a well-preserved Sunspire lockbox for your vault.'
+            };
           }
         })()
       },
-      'Leave it alone': {
-        message: 'You decide to leave the chest untouched.',
+      'Leave it to the roots': {
+        message: 'You leave the brass chest undisturbed under the moss.',
         reward: {
           type: 'nothing',
-          message: 'Perhaps it was for the best...'
+          message: 'Whoever mislaid it clearly was not in much of a hurry.'
         }
       }
     }
@@ -86,26 +99,26 @@ const treasureEvents: MysteryEvent[] = [
   {
     id: 'mysterious-shrine',
     type: 'blessing',
-    title: 'Mysterious Shrine',
-    description: 'You discover an ancient shrine emanating a soft glow.',
+    title: "Turtoisy's roadside cairn",
+    description: 'A tidy stack of river stones sits beside the path, etched with Archmage Turtoisy’s neat handwriting: "Pause here for three calm breaths before rushing into tomorrow."',
     choices: [
-      'Pray at the shrine',
-      'Walk away'
+      'Pause and read the inscription',
+      'Keep walking'
     ],
     outcomes: {
-      'Pray at the shrine': {
-        message: 'As you pray, you feel enlightened by ancient wisdom!',
+      'Pause and read the inscription': {
+        message: 'Three unhurried breaths later, the road ahead looks noticeably clearer.',
         reward: {
           type: 'experience',
           amount: getRandomInt(30, 50),
-          message: 'The ancient knowledge flows through you!'
+          message: 'Quiet reflection leaves you sharper for the rest of the day.'
         }
       },
-      'Walk away': {
-        message: 'You decide not to disturb the shrine.',
+      'Keep walking': {
+        message: 'You nod politely at the stone stack and continue down the lane.',
         reward: {
           type: 'nothing',
-          message: 'The shrine continues its silent vigil.'
+          message: 'The cairn remains patiently waiting for the next hurried traveller.'
         }
       }
     }
@@ -113,32 +126,31 @@ const treasureEvents: MysteryEvent[] = [
   {
     id: 'ancient-ruins',
     type: 'treasure',
-    title: 'Ancient Ruins',
-    description: 'You stumble upon ancient ruins...',
-    choices: ['Explore the ruins', 'Leave'],
+    title: "Necrion's sunken cellar",
+    description: 'Half-buried in clover is a weathered stone doorway from King Necrion’s old frontier storeroom. Faint chalk tallies still line the lintel.',
+    choices: ['Inspect the dusty shelves', 'Leave the door shut'],
     outcomes: {
-      'Explore the ruins': {
-        message: 'You find an ancient artifact!',
+      'Inspect the dusty shelves': {
+        message: 'Behind a stack of remarkably ambitious old calendars, you spot a forgotten curio.',
         reward: {
           type: 'item',
           item: [{
             id: 'ancient-artifact',
-            name: 'Ancient Artifact',
-            description: 'A mysterious artifact from the ruins.',
+            name: 'Valoreth cellar relic',
+            description: 'An odd stone keepsake salvaged from King Necrion’s old frontier storeroom.',
             quantity: 1,
             type: 'artifact',
             category: 'artifact',
-            emoji: '🏺',
             stats: {},
             image: '/images/items/materials/curio-skull.webp'
           }]
         }
       },
-      'Leave': {
-        message: 'You decide to leave the ruins untouched.',
+      'Leave the door shut': {
+        message: 'You pull the mossy latch closed and step back into the sunlight.',
         reward: {
           type: 'nothing',
-          message: 'Sometimes discretion is the better part of valor.'
+          message: 'Old royal paperwork is best left sleeping.'
         }
       }
     }
@@ -149,31 +161,31 @@ const scrollEvents: MysteryEvent[] = [
   {
     id: 'ancient-library',
     type: 'treasure',
-    title: 'Ancient Library',
-    description: 'You find a hidden collection of ancient scrolls.',
+    title: 'Forgotten archive satchel',
+    description: 'A waxed leather satchel rests against a milepost, stuffed with rolled field notes from the Royal Library.',
     choices: [
-      'Study the scrolls',
-      'Leave them be'
+      'Unroll the dry scrolls',
+      'Leave the satchel alone'
     ],
     outcomes: {
-      'Study the scrolls': {
-        message: 'You carefully examine the scrolls and find valuable knowledge!',
+      'Unroll the dry scrolls': {
+        message: 'One neatly tied parchment turns out to be a genuine Valoreth guild treatise.',
         reward: {
           type: 'scroll',
-          message: 'You discovered an ancient scroll of wisdom! 📜',
+          message: 'You recover a Valoreth guild scroll for your pack.',
           scroll: {
             id: 'scroll-' + getRandomInt(1, 5),
-            name: 'Ancient Scroll',
-            content: 'This scroll contains ancient wisdom...',
+            name: 'Valoreth guild scroll',
+            content: 'Carefully inked field notes from the Royal Library of Castle Valoreth.',
             category: 'knowledge'
           }
         }
       },
-      'Leave them be': {
-        message: 'You leave the scrolls untouched.',
+      'Leave the satchel alone': {
+        message: 'You fasten the buckle and leave the satchel dry beneath the hedge.',
         reward: {
           type: 'nothing',
-          message: 'The knowledge remains hidden.'
+          message: 'Sage Owl will probably remember where he left it by Thursday.'
         }
       }
     }
@@ -184,35 +196,34 @@ const artifactEvents: MysteryEvent[] = [
   {
     id: 'mysterious-pedestal',
     type: 'treasure',
-    title: 'Mysterious Pedestal',
-    description: 'You find a mysterious artifact on a pedestal...',
+    title: "Surveyor's crystal plinth",
+    description: 'On a weathered granite plinth sits a faintly humming crystal left behind by Valoreth’s early cartographers.',
     choices: [
-      'Take the artifact',
-      'Leave it alone'
+      'Collect the crystal curio',
+      'Leave it on the plinth'
     ],
     outcomes: {
-      'Take the artifact': {
-        message: 'You carefully retrieve the mysterious artifact!',
+      'Collect the crystal curio': {
+        message: 'The crystal feels pleasantly warm and slides neatly into your satchel.',
         reward: {
           type: 'item',
           item: [{
             id: `artifact-${getRandomInt(1, 5)}`,
-            name: 'Mysterious Artifact',
-            description: 'An ancient artifact of unknown origin.',
+            name: 'Frontier crystal curio',
+            description: 'A humming surveyor crystal recovered from an old Valoreth boundary plinth.',
             quantity: 1,
             type: 'artifact',
             category: 'artifact',
-            emoji: '🔮',
             stats: {},
             image: '/images/items/materials/material-crystal.webp'
           }]
         }
       },
-      'Leave it alone': {
-        message: 'You decide not to disturb the artifact.',
+      'Leave it on the plinth': {
+        message: 'You leave the crystal humming quietly on its stone perch.',
         reward: {
           type: 'nothing',
-          message: 'The artifact remains on its pedestal.'
+          message: 'It continues keeping modest company with the grass.'
         }
       }
     }
@@ -222,22 +233,22 @@ const artifactEvents: MysteryEvent[] = [
 const riddleEvents: MysteryEvent[] = RIDDLE_DATA.map(riddle => ({
   id: riddle.id,
   type: 'riddle',
-  title: 'Ancient Riddle',
-  description: `A mysterious voice echoes: "${riddle.question}"`,
+  title: 'Wayside riddle',
+  description: `A carved stone owl on the milepost clears its throat politely: "${riddle.question}"`,
   choices: shuffleArray(riddle.options),
   outcomes: riddle.options.reduce((acc, option) => {
     const isCorrect = option === riddle.correctAnswer;
     acc[option] = {
       message: isCorrect
-        ? `Correct! The answer is "${riddle.correctAnswer}". You are rewarded for your wisdom!`
-        : `Incorrect. The answer was "${riddle.correctAnswer}".`,
+        ? `Spot on. "${riddle.correctAnswer}" earns an approving nod from the stone owl and a clink of coins from its base.`
+        : `Not quite. The stone owl murmurs that the answer was "${riddle.correctAnswer}" and closes its eyes again.`,
       reward: isCorrect ? {
         type: 'gold',
         amount: getRandomInt(75, 150),
-        message: 'You gained gold, experience, and alchemical essences for your wisdom!'
+        message: 'A tidy pouch of gold tumbles from the hollow beneath the milepost.'
       } : {
         type: 'nothing',
-        message: 'Better luck next time...'
+        message: 'There is always the next milepost.'
       }
     };
     return acc;
@@ -263,44 +274,44 @@ async function triggerRecipeDiscovery(userId: string) {
     if (!prefRes.ok) return;
     const prefData = await prefRes.json();
     if (!prefData || !prefData.success) return;
-    
+
     const prefUnlocked = prefData.preferences?.unlocked_recipes;
-    const currentUnlocked: string[] = Array.isArray(prefUnlocked) 
-      ? prefUnlocked 
+    const currentUnlocked: string[] = Array.isArray(prefUnlocked)
+      ? prefUnlocked
       : ["potion-focus", "potion-dread"];
-      
+
     const allRecipes = ["potion-aegis", "potion-midas", "potion-sage", "potion-ironheart", "potion-mercury"];
     const undiscovered = allRecipes.filter(id => !currentUnlocked.includes(id));
     if (undiscovered.length === 0) return;
-    
+
     const newRecipeId = undiscovered[Math.floor(Math.random() * undiscovered.length)]!;
     const nextUnlocked = [...currentUnlocked, newRecipeId];
-    
+
     await fetch("/api/user-preferences", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ key: "unlocked_recipes", value: nextUnlocked })
     });
-    
-    const recipeNames: Record<string, { name: string; emoji: string }> = {
-      "potion-aegis": { name: "Aegis Draught", emoji: "🛡️" },
-      "potion-midas": { name: "Midas Draught", emoji: "🍯" },
-      "potion-sage": { name: "Sage Brew", emoji: "🍵" },
-      "potion-ironheart": { name: "Ironheart Tonic", emoji: "🧪" },
-      "potion-mercury": { name: "Mercury Elixir", emoji: "🔮" }
+
+    const recipeNames: Record<string, { name: string }> = {
+      "potion-aegis": { name: "Aegis draught" },
+      "potion-midas": { name: "Midas draught" },
+      "potion-sage": { name: "Sage brew" },
+      "potion-ironheart": { name: "Ironheart tonic" },
+      "potion-mercury": { name: "Mercury elixir" }
     };
-    
-    const recipeInfo = recipeNames[newRecipeId] || { name: "Unknown Elixir", emoji: "🧪" };
-    
+
+    const recipeInfo = recipeNames[newRecipeId] || { name: "Apotheca elixir" };
+
     toast({
-      title: "📖 Recipe Discovered!",
-      description: `You discovered the formula for the ${recipeInfo.emoji} ${recipeInfo.name}! Check your Alchemist Cauldron ledger.`,
+      title: "Recipe discovered",
+      description: `You uncovered the formula for ${recipeInfo.name}. Check your cauldron ledger.`,
       duration: 5000
     });
-    
+
     createEventNotification(
-      "📖 Recipe Discovered!", 
-      `While exploring, you discovered the formula for the ${recipeInfo.emoji} ${recipeInfo.name}! It is now available in your Alchemist Cauldron.`
+      "Recipe discovered",
+      `While exploring the frontier, you uncovered the formula for ${recipeInfo.name}. It is now available in your cauldron ledger.`
     );
   } catch (err) {
     console.error("Error triggering recipe discovery:", err);
@@ -311,8 +322,8 @@ export const handleEventOutcome = (event: MysteryEvent, choice: string, userId?:
   const outcome = event.outcomes[choice];
   if (!outcome) {
     toast({
-      title: "Incorrect",
-      description: "That wasn't the right answer. Try again!",
+      title: "Not quite",
+      description: "That did not match the riddle. Try another option.",
       variant: "destructive",
       duration: 3000
     });
@@ -343,13 +354,11 @@ export const handleEventOutcome = (event: MysteryEvent, choice: string, userId?:
 
   if (reward.type === 'gold' && reward.amount) {
     goldGained = reward.amount;
-    // Use the proper gainGold function
     gainGold(reward.amount, 'mystery-events');
-    createEventNotification('🔮 Treasure Discovered!', `You found a hidden treasure chest containing ${reward.amount} gold!`);
+    createEventNotification('Frontier find', `You recovered ${reward.amount} gold while exploring your Realm.`);
   }
 
   if (reward.type === 'item' && reward.item && reward.item.length > 0) {
-    // Always give experience for finding items
     experienceGained = 25;
     gainExperience(experienceGained, 'mystery-events', 'general');
 
@@ -359,17 +368,16 @@ export const handleEventOutcome = (event: MysteryEvent, choice: string, userId?:
     const firstItem = reward.item[0];
     if (firstItem) {
       toast({
-        title: "Item Found!",
-        description: `You found ${firstItem.name} and gained ${experienceGained} XP!`,
+        title: "Relic found",
+        description: `Recovered ${firstItem.name} and gained ${experienceGained} exp.`,
         duration: 3000
       });
 
-      createEventNotification('🔮 Mystical Discovery!', `You found a mysterious artifact and gained ${experienceGained} experience through ancient knowledge!`);
+      createEventNotification('Frontier relic', `You recovered ${firstItem.name} and gained ${experienceGained} exp.`);
     }
   }
 
   if (reward.type === 'scroll' && reward.scroll) {
-    // Always give experience for finding scrolls
     experienceGained = 25;
     gainExperience(experienceGained, 'mystery-events', 'general');
 
@@ -381,33 +389,31 @@ export const handleEventOutcome = (event: MysteryEvent, choice: string, userId?:
         id: reward.scroll.id,
         quantity: 1,
         category: reward.scroll.category,
-        emoji: '📜',
         stats: {},
         image: `/images/items/scroll/${reward.scroll.id}.webp`
       });
     }
 
     toast({
-      title: "Scroll Discovered!",
-      description: `You found ${reward.scroll.name} and gained ${experienceGained} XP!`,
+      title: "Scroll discovered",
+      description: `Found ${reward.scroll.name} and gained ${experienceGained} exp.`,
       duration: 3000
     });
 
-    createEventNotification('📜 Scroll Discovered!', `You found the ancient scroll "${reward.scroll.name}" and gained ${experienceGained} experience from its wisdom!`);
+    createEventNotification('Scroll discovered', `You recovered "${reward.scroll.name}" and gained ${experienceGained} exp.`);
   }
 
   if (reward.type === 'experience' && reward.amount) {
     experienceGained = reward.amount;
-    // Use the proper gainExperience function
     gainExperience(reward.amount, 'mystery-events', 'general');
-    createEventNotification('🏛️ Ancient Shrine!', `You prayed at the sacred shrine and gained ${reward.amount} experience through divine blessing!`);
+    createEventNotification('Wayside reflection', `A quiet pause at Turtoisy's cairn granted ${reward.amount} exp.`);
   }
 
   // Show combined reward message if multiple rewards
   if (goldGained > 0 && experienceGained > 0) {
     toast({
-      title: "Rewards Gained!",
-      description: `+${goldGained} Gold\n+${experienceGained} XP`,
+      title: "Rewards gained",
+      description: `+${goldGained} gold, +${experienceGained} exp`,
       duration: 4000
     });
   }
@@ -429,32 +435,32 @@ export const getAllScrolls = (): ScrollItem[] => {
 const scrolls: ScrollItem[] = [
   {
     id: 'scroll-1',
-    name: 'Battle Techniques',
-    content: 'Ancient combat maneuvers and strategies.',
+    name: 'Battle techniques',
+    content: 'Field diagrams from Castle Valoreth’s sparring yard, annotated with coffee rings.',
     category: 'might'
   },
   {
     id: 'scroll-2',
-    name: 'Mystical Knowledge',
-    content: 'Forgotten magical theories and practices.',
+    name: 'Mystical knowledge',
+    content: 'Archmage Turtoisy’s notes on why steady Ether always outlasts frantic spells.',
     category: 'knowledge'
   },
   {
     id: 'scroll-3',
-    name: 'Explorer\'s Guide',
-    content: 'Maps and notes from an ancient explorer.',
+    name: "Explorer's guide",
+    content: 'Weathered frontier sketches marking dry footpaths and dependable tea stops.',
     category: 'exploration'
   },
   {
     id: 'scroll-4',
-    name: 'Trade Secrets',
-    content: 'Valuable trading techniques and routes.',
+    name: 'Trade secrets',
+    content: 'Caravan ledger entries explaining how to bargain politely at Amberfield Market.',
     category: 'social'
   },
   {
     id: 'scroll-5',
-    name: 'Crafting Mastery',
-    content: 'Advanced crafting methods and recipes.',
+    name: 'Crafting mastery',
+    content: 'Buldour’s stone-and-timber notes on building roofs that survive rainy Tuesdays.',
     category: 'crafting'
   }
 ];
@@ -463,4 +469,4 @@ const scrolls: ScrollItem[] = [
 export const hasRequiredItems = (event: MysteryEvent, inventory: { id: string }[]): boolean => {
   if (!event.requiredItems) return true;
   return event.requiredItems.every(itemId => inventory.some(item => item.id === itemId));
-}; 
+};
