@@ -61,10 +61,12 @@ import { getPrestigeData } from '@/lib/level-utils'
 import {
   DRAGON_BREEDS,
   DragonBreedId,
+  HATCH_TARGET_DAYS,
+  getHatcheryStage,
   getActiveGuardianPetId,
   setActiveGuardianPetId,
 } from '@/lib/dragon-hatchery'
-import { WhelpSprite } from '@/components/dragon-hatchery-visual'
+import { EggStageSprite, WhelpSprite } from '@/components/dragon-hatchery-visual'
 
 
 // Character progression types
@@ -165,6 +167,7 @@ export default function CharacterPage() {
   const [activePotionPerks, setActivePotionPerks] = useState<{ name: string, effect: string, expiresAt: string }[]>([])
   const [activeTab, setActiveTab] = useState("titles")
   const [hatchedDragons, setHatchedDragons] = useState<DragonBreedId[]>([])
+  const [hatcheryProgress, setHatcheryProgress] = useState<{ activeBreed: DragonBreedId; nurtureDays: number; hatched: boolean } | null>(null)
   const [activeGuardianPetId, setActiveGuardianPetIdState] = useState<string>(() => getActiveGuardianPetId() || 'ember-drake')
 
   useEffect(() => {
@@ -194,12 +197,58 @@ export default function CharacterPage() {
       try {
         const stored = (await getUserPreference('thrivehaven_pet_affections')) as Record<string, number> | null;
         const gPref = (await getUserPreference('habit_guardian_state')) as any;
-        const hatcheryPref = (await getUserPreference('dragon_hatchery_state')) as any;
-        if (hatcheryPref && Array.isArray(hatcheryPref.hatchedBreeds)) {
-          setHatchedDragons(hatcheryPref.hatchedBreeds.filter((b: any) => typeof b === 'string' && b in DRAGON_BREEDS));
+
+        // Fetch authoritative hatchery state from /api/dragon-hatchery first, with user-preferences fallback
+        let resolvedHatched: DragonBreedId[] = [];
+        try {
+          const hatchRes = await fetchWithAuth('/api/dragon-hatchery');
+          if (hatchRes.ok) {
+            const hJson = await hatchRes.json();
+            const hData = hJson?.data || hJson;
+            if (hData) {
+              const fromList: DragonBreedId[] = Array.isArray(hData.hatchedBreeds)
+                ? hData.hatchedBreeds.filter((b: any) => typeof b === 'string' && b in DRAGON_BREEDS)
+                : [];
+              if (hData.hatched && typeof hData.activeBreed === 'string' && hData.activeBreed in DRAGON_BREEDS && !fromList.includes(hData.activeBreed as DragonBreedId)) {
+                fromList.push(hData.activeBreed as DragonBreedId);
+              }
+              resolvedHatched = fromList;
+              if (typeof hData.activeBreed === 'string' && hData.activeBreed in DRAGON_BREEDS) {
+                setHatcheryProgress({
+                  activeBreed: hData.activeBreed as DragonBreedId,
+                  nurtureDays: Number(hData.nurtureDays) || 0,
+                  hatched: Boolean(hData.hatched),
+                });
+              }
+            }
+          }
+        } catch {}
+
+        if (resolvedHatched.length === 0) {
+          let hatcheryPref = (await getUserPreference('dragon_hatchery_state')) as any;
+          if (typeof hatcheryPref === 'string') {
+            try { hatcheryPref = JSON.parse(hatcheryPref); } catch {}
+          }
+          if (hatcheryPref) {
+            const fromPref: DragonBreedId[] = Array.isArray(hatcheryPref.hatchedBreeds)
+              ? hatcheryPref.hatchedBreeds.filter((b: any) => typeof b === 'string' && b in DRAGON_BREEDS)
+              : [];
+            if (hatcheryPref.hatched && typeof hatcheryPref.activeBreed === 'string' && hatcheryPref.activeBreed in DRAGON_BREEDS && !fromPref.includes(hatcheryPref.activeBreed as DragonBreedId)) {
+              fromPref.push(hatcheryPref.activeBreed as DragonBreedId);
+            }
+            resolvedHatched = fromPref;
+            if (typeof hatcheryPref.activeBreed === 'string' && hatcheryPref.activeBreed in DRAGON_BREEDS) {
+              setHatcheryProgress((prev) => prev || {
+                activeBreed: hatcheryPref.activeBreed as DragonBreedId,
+                nurtureDays: Number(hatcheryPref.nurtureDays) || 0,
+                hatched: Boolean(hatcheryPref.hatched),
+              });
+            }
+          }
         }
-        const guardianStatePref: any = await getUserPreference('habit_guardian_state');
-        const savedPetId = guardianStatePref?.selectedId || guardianStatePref?.companionId;
+        setHatchedDragons(resolvedHatched);
+
+        const savedPetId = gPref?.selectedId || gPref?.companionId;
         if (typeof savedPetId === 'string' && savedPetId) {
           setActiveGuardianPetIdState(savedPetId);
           setActiveGuardianPetId(savedPetId);
@@ -1826,22 +1875,6 @@ export default function CharacterPage() {
                       { id: 'sage-owl', name: 'Sage Owl', type: 'water', focus: 'Knowledge & Wisdom', yield: '+10% essence yield', skill: 'Arcane gust (+35 team heal)', image: '/images/creatures/SageOwl.webp', borderColor: 'border-blue-500/50', glowColor: 'shadow-[0_0_20px_rgba(59,130,246,0.3)]', badgeBg: 'bg-blue-950/80 text-blue-300 border-blue-500/40', breedId: null as DragonBreedId | null },
                       { id: 'spirit-sprite', name: 'Spirit Sprite', type: 'verdant', focus: 'Vitality & Wellness', yield: '+10% exp yield', skill: 'Floral blessing (+40 def shield)', image: '/images/creatures/SpiritSprite.webp', borderColor: 'border-emerald-500/50', glowColor: 'shadow-[0_0_20px_rgba(16,185,129,0.3)]', badgeBg: 'bg-emerald-950/80 text-emerald-300 border-emerald-500/40', breedId: null as DragonBreedId | null },
                       { id: 'grove-fox', name: 'Grove Fox', type: 'nature', focus: 'Exploration & Castle', yield: '+10% speed & luck', skill: 'Swift pounce (+30 crit strike)', image: '/images/creatures/GroveFox.webp?v=2', borderColor: 'border-amber-500/50', glowColor: 'shadow-[0_0_20px_rgba(245,158,11,0.3)]', badgeBg: 'bg-amber-950/80 text-amber-300 border-amber-500/40', breedId: null as DragonBreedId | null },
-                      ...hatchedDragons.map((bId) => {
-                        const b = DRAGON_BREEDS[bId];
-                        return {
-                          id: b.companionId,
-                          name: b.whelpName,
-                          type: b.element,
-                          focus: b.title,
-                          yield: b.bonusText,
-                          skill: `${b.skillName} (Hatchery dragon)`,
-                          image: '/images/creatures/whelp-base.webp',
-                          borderColor: b.borderClass,
-                          glowColor: 'shadow-[0_0_20px_rgba(245,158,11,0.2)]',
-                          badgeBg: b.badgeClass,
-                          breedId: bId as DragonBreedId | null,
-                        };
-                      })
                     ].map((pet) => (
                       <Card key={pet.id} className={cn("medieval-card bg-zinc-950 flex flex-col justify-between p-4 space-y-3 transition-all duration-300 hover:scale-[1.02]", pet.borderColor, pet.glowColor)}>
                         <div className="space-y-3">
@@ -1962,6 +1995,178 @@ export default function CharacterPage() {
                         })()}
                       </Card>
                     ))}
+                  </div>
+
+                  {/* Hatchery Dragons Row (all 4 breeds: hatched companions + unhatched egg slots) */}
+                  <div className="space-y-4 pt-2">
+                    <SwordStaffSectionHeader title={`Hatchery dragons (${hatchedDragons.length}/4)`} />
+                    <div className="grid gap-6 grid-cols-1 md:grid-cols-2 lg:grid-cols-4">
+                      {(['sapphire', 'emerald', 'ember', 'astral'] as DragonBreedId[]).map((bId) => {
+                        const b = DRAGON_BREEDS[bId];
+                        const isHatched = hatchedDragons.includes(bId);
+                        const isIncubating = !isHatched && hatcheryProgress?.activeBreed === bId && (hatcheryProgress.nurtureDays > 0);
+                        const eggStage = isIncubating
+                          ? getHatcheryStage(hatcheryProgress?.nurtureDays || 0, false)
+                          : 1;
+                        const affection = petAffections[b.companionId] ?? 60;
+                        const isMax = affection >= 100;
+                        const isActive = activeGuardianPetId === b.companionId;
+
+                        if (!isHatched) {
+                          return (
+                            <Card
+                              key={b.companionId}
+                              className="medieval-card bg-zinc-950/80 border-dashed border-amber-900/40 flex flex-col justify-between p-4 space-y-3"
+                            >
+                              <div className="space-y-3">
+                                <div className="flex justify-between items-center">
+                                  <h4 className="font-serif font-bold text-base text-zinc-400 truncate">
+                                    {b.whelpName}
+                                  </h4>
+                                  <Badge variant="outline" className="text-[9px] font-mono px-2 py-0.5 capitalize tracking-wide bg-zinc-900 text-zinc-400 border-zinc-700">
+                                    {isIncubating ? `${hatcheryProgress?.nurtureDays || 0}/${HATCH_TARGET_DAYS}d` : 'Unhatched'}
+                                  </Badge>
+                                </div>
+
+                                <div className="relative w-full aspect-square rounded-xl overflow-hidden border border-dashed border-amber-900/35 bg-zinc-950 flex items-center justify-center p-4">
+                                  <div className={cn("w-full h-full flex items-center justify-center", isIncubating ? "opacity-85" : "opacity-35 grayscale")}>
+                                    <EggStageSprite breedId={bId} stage={eggStage} />
+                                  </div>
+                                  <div className="absolute bottom-2 left-2 right-2 bg-zinc-950/90 rounded-lg p-1.5 border border-zinc-800 text-center">
+                                    <span className="text-[10px] text-zinc-400 font-mono">
+                                      {isIncubating ? `Incubating (${hatcheryProgress?.nurtureDays || 0}/${HATCH_TARGET_DAYS} days)` : `Focus: ${b.focusLabel}`}
+                                    </span>
+                                  </div>
+                                </div>
+
+                                <div className="p-2.5 rounded-xl bg-zinc-900/60 border border-zinc-800/80 space-y-1 text-xs">
+                                  <p className="text-zinc-400 text-[11px]">Passive: <span className="text-zinc-300">{b.bonusText}</span></p>
+                                  <p className="text-zinc-500 font-mono text-[10px] leading-tight">Striker: {b.skillName}</p>
+                                </div>
+                              </div>
+
+                              <Link href="/daily-hub" className="w-full pt-2 border-t border-zinc-800/60">
+                                <Button
+                                  size="sm"
+                                  variant="outline"
+                                  className="w-full font-serif text-xs h-8 rounded-lg border-amber-800/40 text-amber-300/80 hover:bg-amber-950/40 hover:text-amber-200"
+                                >
+                                  {isIncubating ? 'Continue nurturing' : 'Hatch in sanctuary'}
+                                </Button>
+                              </Link>
+                            </Card>
+                          );
+                        }
+
+                        return (
+                          <Card
+                            key={b.companionId}
+                            className={cn(
+                              "medieval-card bg-zinc-950 flex flex-col justify-between p-4 space-y-3 transition-all duration-300 hover:scale-[1.02]",
+                              b.borderClass,
+                              "shadow-[0_0_20px_rgba(245,158,11,0.2)]"
+                            )}
+                          >
+                            <div className="space-y-3">
+                              <div className="flex justify-between items-center">
+                                <h4 className="font-serif font-bold text-base text-amber-200 truncate">
+                                  {b.whelpName}
+                                </h4>
+                                <Badge variant="outline" className={cn("text-[9px] font-mono px-2 py-0.5 capitalize tracking-wide", b.badgeClass)}>
+                                  {b.element}
+                                </Badge>
+                              </div>
+
+                              <div className="relative w-full aspect-square rounded-xl overflow-hidden border border-amber-900/40 bg-gradient-to-b from-zinc-900 via-zinc-950 to-amber-950/30 group">
+                                <div className="w-full h-full p-3 transition-transform duration-500 group-hover:scale-105">
+                                  <WhelpSprite breedId={bId} />
+                                </div>
+                                <div className="absolute bottom-2 left-2 right-2 bg-zinc-950/90 backdrop-blur-md rounded-lg p-1.5 border border-amber-500/30 text-center">
+                                  <span className="text-[10px] text-amber-300 font-mono font-bold">Focus: {b.focusLabel}</span>
+                                </div>
+                              </div>
+
+                              <div className="p-2.5 rounded-xl bg-zinc-900/90 border border-zinc-800 space-y-1.5 text-xs">
+                                <p className="text-zinc-200 font-bold text-[11px]">Passive: <span className="text-amber-400">{b.bonusText}</span></p>
+                                <p className="text-zinc-400 font-mono text-[10px] leading-tight">Striker: {b.skillName}</p>
+                              </div>
+                            </div>
+
+                            <div className="space-y-2 pt-2 border-t border-zinc-800/80">
+                              <div className="space-y-1">
+                                <div className="flex justify-between text-[10px] font-mono text-zinc-400">
+                                  <span>Affection level</span>
+                                  <span className={cn("font-bold", isMax ? "text-emerald-400" : "text-amber-300")}>
+                                    {affection}% {isMax ? "(max)" : ""}
+                                  </span>
+                                </div>
+                                <div className="w-full bg-zinc-900 h-1.5 rounded-full overflow-hidden border border-amber-900/30">
+                                  <div
+                                    className={cn(
+                                      "h-full transition-all duration-500",
+                                      isMax
+                                        ? "bg-gradient-to-r from-emerald-500 to-emerald-400"
+                                        : "bg-gradient-to-r from-amber-600 to-amber-400"
+                                    )}
+                                    style={{ width: `${affection}%` }}
+                                  />
+                                </div>
+                              </div>
+
+                              <Button
+                                size="sm"
+                                variant={isActive ? "outline" : "default"}
+                                disabled={isActive}
+                                onClick={async () => {
+                                  setActiveGuardianPetIdState(b.companionId);
+                                  setActiveGuardianPetId(b.companionId);
+                                  try {
+                                    const existing: any = await getUserPreference('habit_guardian_state') || {};
+                                    await setUserPreference('habit_guardian_state', {
+                                      ...existing,
+                                      selectedId: b.companionId,
+                                      companionId: b.companionId,
+                                    });
+                                  } catch {}
+                                  toast({
+                                    title: `${b.whelpName} equipped`,
+                                    description: `Active passive: ${b.bonusText}. Ready as your Dungeon striker.`,
+                                  });
+                                }}
+                                className={cn(
+                                  "w-full font-bold text-xs h-8 rounded-lg transition-all font-serif",
+                                  isActive
+                                    ? "bg-emerald-950/50 border-emerald-500/40 text-emerald-300 cursor-default"
+                                    : "bg-amber-600 hover:bg-amber-500 text-zinc-950"
+                                )}
+                              >
+                                {isActive ? "Active companion" : "Set as active pet"}
+                              </Button>
+
+                              <Button
+                                size="sm"
+                                disabled={isMax || totalTreatCount <= 0}
+                                onClick={() => handleFeedPet({ id: b.companionId, name: b.whelpName })}
+                                className={cn(
+                                  "w-full font-bold text-xs h-8 rounded-lg shadow-md transition-all font-serif",
+                                  isMax
+                                    ? "bg-zinc-800 text-zinc-400 cursor-not-allowed border border-zinc-700 hover:bg-zinc-800"
+                                    : totalTreatCount <= 0
+                                    ? "bg-zinc-900 border border-amber-900/40 text-amber-300/70 hover:bg-zinc-800"
+                                    : ""
+                                )}
+                              >
+                                {isMax
+                                  ? "Fully fed (100%)"
+                                  : totalTreatCount <= 0
+                                  ? "No treats owned"
+                                  : `Feed botanical treat (${totalTreatCount})`}
+                              </Button>
+                            </div>
+                          </Card>
+                        );
+                      })}
+                    </div>
                   </div>
                 </div>
               </TabsContent>
