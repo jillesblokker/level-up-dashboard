@@ -1994,7 +1994,7 @@ export function KingdomClient() {
                     if (exp?.active && exp?.endTime && exp.endTime <= Date.now()) {
                       return <span className="w-1.5 h-1.5 rounded-full bg-amber-400 shrink-0" aria-label="Airship voyage ready" />;
                     }
-                  } catch {}
+                  } catch { }
                   return null;
                 })()}
               </TabsTrigger>
