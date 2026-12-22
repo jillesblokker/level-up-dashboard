@@ -11,10 +11,13 @@ export interface AchievementProgressSnapshot {
   forestPlaced: number;
   icePlaced: number;
   citiesPlaced: number;
+  forestCleared: number;
+  mountainCleared: number;
   friendsCount: number;
   sentQuestsCount: number;
   level: number;
   gold: number;
+  totalGoldEarned: number;
 }
 
 export async function GET() {
@@ -32,22 +35,24 @@ export async function GET() {
       friendsRes,
       sentQuestsRes,
       statsRes,
+      prefsRes,
+      goldTxRes,
     ] = await Promise.all([
       supabaseServer
         .from('quest_completion')
         .select('*', { count: 'exact', head: true })
         .eq('user_id', userId)
-        .eq('completed', true),
+        .or('completed.is.null,completed.eq.true'),
       supabaseServer
         .from('milestone_completion')
         .select('*', { count: 'exact', head: true })
         .eq('user_id', userId)
-        .eq('completed', true),
+        .or('completed.is.null,completed.eq.true'),
       supabaseServer
         .from('challenge_completion')
         .select('*', { count: 'exact', head: true })
         .eq('user_id', userId)
-        .eq('completed', true),
+        .or('completed.is.null,completed.eq.true'),
       supabaseServer
         .from('realm_tiles')
         .select('tile_type')
@@ -67,6 +72,16 @@ export async function GET() {
         .select('level, gold')
         .eq('user_id', userId)
         .maybeSingle(),
+      supabaseServer
+        .from('user_preferences')
+        .select('preference_key, preference_value')
+        .eq('user_id', userId)
+        .in('preference_key', ['stats_destroy_forest', 'stats_destroy_mountain']),
+      supabaseServer
+        .from('gold_transactions')
+        .select('amount')
+        .eq('user_id', userId)
+        .gt('amount', 0),
     ]);
 
     const counts: Record<string, number> = {};
@@ -109,6 +124,20 @@ export async function GET() {
       (counts['81'] || 0) +
       (counts['abbey'] || 0);
 
+    let forestCleared = 0;
+    let mountainCleared = 0;
+    for (const pref of prefsRes.data || []) {
+      if (pref.preference_key === 'stats_destroy_forest') {
+        forestCleared = Number(pref.preference_value) || 0;
+      } else if (pref.preference_key === 'stats_destroy_mountain') {
+        mountainCleared = Number(pref.preference_value) || 0;
+      }
+    }
+
+    const walletGold = statsRes.data?.gold || 0;
+    const txGoldSum = (goldTxRes.data || []).reduce((sum, row: any) => sum + (Number(row.amount) || 0), 0);
+    const totalGoldEarned = Math.max(walletGold, txGoldSum);
+
     const snapshot: AchievementProgressSnapshot = {
       completedQuests: questsRes.count || 0,
       completedMilestones: milestonesRes.count || 0,
@@ -117,10 +146,13 @@ export async function GET() {
       forestPlaced,
       icePlaced,
       citiesPlaced,
+      forestCleared,
+      mountainCleared,
       friendsCount: friendsRes.count || 0,
       sentQuestsCount: sentQuestsRes.count || 0,
       level: statsRes.data?.level || 1,
-      gold: statsRes.data?.gold || 0,
+      gold: walletGold,
+      totalGoldEarned,
     };
 
     return NextResponse.json({ success: true, data: snapshot });

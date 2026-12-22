@@ -54,7 +54,7 @@ const monsterData = {
     achievementDesc: 'Face the ancient winged beast. Watch its movements closely and strike true.',
   },
   goblin: {
-    name: 'Goblino',
+    name: 'Orci',
     image: '/images/achievements/202.webp',
     description: 'A mischievous shadow creature feeding on broken streaks.',
     difficulty: 'Easy',
@@ -72,7 +72,7 @@ const monsterData = {
     achievementDesc: 'A mountain of muscle blocks your path. Mimic its brute force to bring it down.',
   },
   wizard: {
-    name: 'Sorceror',
+    name: 'Sorcero',
     image: '/images/achievements/204.webp',
     description: 'A powerful wizard with dark magic.',
     difficulty: 'Hard',

@@ -198,16 +198,38 @@ export async function POST(request: Request) {
 
             logger.debug(`[ACHIEVEMENTS][CATCH-UP] Tile type counts:`, tileTypeCounts);
 
-            // Tile type mappings:
-            // 1 = grass, 2 = forest, 3 = mountain, 4 = water, 5 = lava, 6 = snow/ice
-            const waterCount = (tileTypeCounts['4'] || 0) + (tileTypeCounts['water'] || 0) + (tileTypeCounts['oasis'] || 0) + (tileTypeCounts['coral_reef'] || 0);
-            const forestCount = (tileTypeCounts['2'] || 0) + (tileTypeCounts['forest'] || 0) + (tileTypeCounts['tree'] || 0) + (tileTypeCounts['jungle'] || 0);
-            const iceCount = (tileTypeCounts['6'] || 0) + (tileTypeCounts['ice'] || 0) + (tileTypeCounts['snow'] || 0);
+            // Numeric tile mappings from lib/grid-loader.ts:
+            // 2 = grass, 3 = forest, 4 = water, 5 = city, 6 = town, 10 = snow, 14 = ice,
+            // 48 = jungle, 52 = farmland, 54 = oasis, 55 = coral_reef, 74 = settlement, 75 = megapolis, 81 = abbey
+            const waterCount =
+                (tileTypeCounts['4'] || 0) +
+                (tileTypeCounts['water'] || 0) +
+                (tileTypeCounts['54'] || 0) +
+                (tileTypeCounts['oasis'] || 0) +
+                (tileTypeCounts['55'] || 0) +
+                (tileTypeCounts['coral_reef'] || 0);
+            const forestCount =
+                (tileTypeCounts['3'] || 0) +
+                (tileTypeCounts['forest'] || 0) +
+                (tileTypeCounts['48'] || 0) +
+                (tileTypeCounts['jungle'] || 0) +
+                (tileTypeCounts['52'] || 0) +
+                (tileTypeCounts['farmland'] || 0);
+            const iceCount =
+                (tileTypeCounts['14'] || 0) +
+                (tileTypeCounts['ice'] || 0) +
+                (tileTypeCounts['10'] || 0) +
+                (tileTypeCounts['snow'] || 0);
             const cityCount =
+                (tileTypeCounts['5'] || 0) +
                 (tileTypeCounts['city'] || 0) +
+                (tileTypeCounts['6'] || 0) +
                 (tileTypeCounts['town'] || 0) +
+                (tileTypeCounts['74'] || 0) +
                 (tileTypeCounts['settlement'] || 0) +
+                (tileTypeCounts['75'] || 0) +
                 (tileTypeCounts['megapolis'] || 0) +
+                (tileTypeCounts['81'] || 0) +
                 (tileTypeCounts['abbey'] || 0);
 
             // Water creatures (Dolphio line)
@@ -229,6 +251,28 @@ export async function POST(request: Request) {
             if (cityCount >= 1) await unlockAchievement('016', null, 'Sparky', 'A crackling spark spirit drawn to the hum of new settlements.', 100, 50);
             if (cityCount >= 5) await unlockAchievement('017', null, 'Boulty', 'A swift storm creature drawn to growing city networks.', 200, 100);
             if (cityCount >= 10) await unlockAchievement('018', null, 'Voulty', 'The high-voltage guardian of thriving city networks.', 500, 250);
+        }
+
+        // Cross-device tile destruction creatures (Flamio 001-003, Rockie 010-012)
+        const { data: destroyPrefs } = await supabaseServer
+            .from('user_preferences')
+            .select('preference_key, preference_value')
+            .eq('user_id', userId)
+            .in('preference_key', ['stats_destroy_forest', 'stats_destroy_mountain']);
+
+        if (destroyPrefs && destroyPrefs.length > 0) {
+            let forestCleared = 0;
+            let mountainCleared = 0;
+            for (const p of destroyPrefs) {
+                if (p.preference_key === 'stats_destroy_forest') forestCleared = Number(p.preference_value) || 0;
+                if (p.preference_key === 'stats_destroy_mountain') mountainCleared = Number(p.preference_value) || 0;
+            }
+            if (forestCleared >= 1) await unlockAchievement('001', null, 'Flamio', 'A fiery creature awakened by clearing woodland.', 100, 50);
+            if (forestCleared >= 5) await unlockAchievement('002', null, 'Embera', 'A bolder fire spirit drawn to cleared groves.', 200, 100);
+            if (forestCleared >= 10) await unlockAchievement('003', null, 'Vulcana', 'The elder flame spirit, master of cleared timberlands.', 500, 250);
+            if (mountainCleared >= 1) await unlockAchievement('010', null, 'Rockie', 'A small rock creature unearthed when quarrying mountain rock.', 100, 50);
+            if (mountainCleared >= 5) await unlockAchievement('011', null, 'Buldour', 'A heavy granite spirit shaped by persistent quarrying.', 200, 100);
+            if (mountainCleared >= 10) await unlockAchievement('012', null, 'Montano', 'The ancient mountain titan, master of carved peaks.', 500, 250);
         }
 
         // ============================================
@@ -318,7 +362,7 @@ export async function POST(request: Request) {
             .from('quest_completion')
             .select('*', { count: 'exact', head: true })
             .eq('user_id', userId)
-            .eq('completed', true);
+            .or('completed.is.null,completed.eq.true');
 
         if (questCompleteError) {
             logger.error('[ACHIEVEMENTS][CATCH-UP] Error counting completed quests:', questCompleteError);
@@ -347,14 +391,19 @@ export async function POST(request: Request) {
             if (completedQuestCount && completedQuestCount >= 1000) {
                 await unlockAchievement('103', null, 'Valerion', 'The legendary dragon lord awakened by 1,000 completed quests.', 1000, 500);
             }
+        }
 
-            // Milestone Turtle Creatures (104-106)
-            const { count: completedMilestoneCount } = await supabaseServer
-                .from('milestone_completion')
-                .select('*', { count: 'exact', head: true })
-                .eq('user_id', userId)
-                .eq('completed', true);
+        // Milestone Turtle Creatures (104-106) — independent from quest query
+        const { count: completedMilestoneCount, error: milestoneError } = await supabaseServer
+            .from('milestone_completion')
+            .select('*', { count: 'exact', head: true })
+            .eq('user_id', userId)
+            .or('completed.is.null,completed.eq.true');
 
+        if (milestoneError) {
+            logger.error('[ACHIEVEMENTS][CATCH-UP] Error counting milestones:', milestoneError);
+            errors.push(`Milestone completion count error: ${milestoneError.message}`);
+        } else {
             if (completedMilestoneCount && completedMilestoneCount >= 1) {
                 await unlockAchievement('104', null, 'Shello', 'A calm turtle honoring your first completed lifetime milestone.', 250, 150);
             }
@@ -396,14 +445,22 @@ export async function POST(request: Request) {
                 await unlockAchievement('306', null, 'Legendary Champion', 'Few reach such heights. Reach level 25.', 750, 400);
             }
 
-            // Gold Achievements (310-312) - based on current gold (could also track total earned)
-            if (gold >= 1000) {
+            // Gold Achievements (310-312) — use lifetime gold earned (with wallet balance fallback)
+            const { data: goldTxRows } = await supabaseServer
+                .from('gold_transactions')
+                .select('amount')
+                .eq('user_id', userId)
+                .gt('amount', 0);
+            const txGoldSum = (goldTxRows || []).reduce((sum: number, row: any) => sum + (Number(row.amount) || 0), 0);
+            const totalGoldEarned = Math.max(gold, txGoldSum);
+
+            if (totalGoldEarned >= 1000) {
                 await unlockAchievement('310', null, 'Coin Collector', 'A growing treasury. Accumulate 1,000 gold total.', 100, 100);
             }
-            if (gold >= 5000) {
+            if (totalGoldEarned >= 5000) {
                 await unlockAchievement('311', null, 'Wealthy Merchant', 'Your coffers overflow. Accumulate 5,000 gold total.', 250, 250);
             }
-            if (gold >= 10000) {
+            if (totalGoldEarned >= 10000) {
                 await unlockAchievement('312', null, 'Golden Sovereign', 'A fortune fit for royalty. Accumulate 10,000 gold total.', 500, 500);
             }
         }
@@ -417,7 +474,7 @@ export async function POST(request: Request) {
             .from('challenge_completion')
             .select('*', { count: 'exact', head: true })
             .eq('user_id', userId)
-            .eq('completed', true);
+            .or('completed.is.null,completed.eq.true');
 
         if (challengeError) {
             logger.error('[ACHIEVEMENTS][CATCH-UP] Error counting challenges:', challengeError);

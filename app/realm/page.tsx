@@ -1605,6 +1605,11 @@ function RealmPageContent() {
         const newVal = current + 1;
         localStorage.setItem(key, newVal.toString());
 
+        // Persist tile-clear counters to cloud so cross-device catch-up & progress stay accurate
+        if (action === 'destroy' && (counterKey === 'forest' || counterKey === 'mountain')) {
+            setUserPreference(key, newVal);
+        }
+
         // Helper to unlock both locally and on server (guarded so >= thresholds never double-fire)
         const unlock = (creatureId: string, name: string, description: string) => {
             if (useCreatureStore.getState().isCreatureDiscovered(creatureId)) return;
@@ -1843,14 +1848,6 @@ function RealmPageContent() {
                     gainExperience(100, 'winter-forage');
                     toast({ title: TEXT_CONTENT.realm.toasts.winterForage.title, description: TEXT_CONTENT.realm.toasts.winterForage.desc, className: "bg-blue-900 border-blue-500 text-blue-100" });
                 }
-            }
-
-            if (originalTile.type === 'mountain') {
-                unlockAchievement({
-                    achievementId: '201',
-                    achievementName: 'Mountain Destroyer',
-                    description: 'Prove your power by destroying a mountain tile'
-                });
             }
         } catch (err) {
             setGrid(prev => {

@@ -36,6 +36,7 @@ export interface CollectorCardProps {
   progressTarget?: number | undefined;
   progressLabel?: string | undefined;
   progressSecondaryLabel?: string | undefined;
+  alwaysShowProgress?: boolean | undefined;
   xpReward?: number | undefined;
   goldReward?: number | undefined;
   stats?: CollectorCardStats | undefined;
@@ -108,6 +109,7 @@ export function CollectorCard({
   progressTarget,
   progressLabel,
   progressSecondaryLabel,
+  alwaysShowProgress = false,
   xpReward,
   goldReward,
   stats,
@@ -360,7 +362,7 @@ export function CollectorCard({
                         ? solutionText
                         : (discoveryHint || conditionText || description)}
                     </p>
-                    {solutionRevealed &&
+                    {(solutionRevealed || alwaysShowProgress) &&
                       typeof progressCurrent === "number" &&
                       typeof progressTarget === "number" &&
                       progressTarget > 0 && (

@@ -85,9 +85,16 @@ export default function Page() {
   const [unlockedRunesCount, setUnlockedRunesCount] = useState<number>(0);
   const [claimedMythicSets, setClaimedMythicSets] = useState<string[]>([])
   const [revealedHintIds, setRevealedHintIds] = useState<string[]>([]);
-  const [liveProgress, setLiveProgress] = useState<CreatureProgressInput>({
+  const [liveProgress, setLiveProgress] = useState<CreatureProgressInput & {
+    completedChallenges: number;
+    friendsCount: number;
+    sentQuestsCount: number;
+    level: number;
+    totalGoldEarned: number;
+  }>({
     completedQuests: 0,
     completedMilestones: 0,
+    completedChallenges: 0,
     waterPlaced: 0,
     forestPlaced: 0,
     icePlaced: 0,
@@ -95,6 +102,10 @@ export default function Page() {
     forestCleared: 0,
     mountainCleared: 0,
     runesCollected: 0,
+    friendsCount: 0,
+    sentQuestsCount: 0,
+    level: 1,
+    totalGoldEarned: 0,
   });
 
   useEffect(() => {
@@ -108,9 +119,10 @@ export default function Page() {
 
     const loadProgress = async () => {
       const tiersProgress = getInscribedTiersProgress();
-      const baseLocal: CreatureProgressInput = {
+      const baseLocal = {
         completedQuests: 0,
         completedMilestones: 0,
+        completedChallenges: 0,
         waterPlaced: readLocalCount('stats_place_water'),
         forestPlaced: readLocalCount('stats_place_forest_grass') || readLocalCount('stats_place_forest'),
         icePlaced: readLocalCount('stats_place_ice'),
@@ -120,6 +132,10 @@ export default function Page() {
         runesCollected: getCollectedRuneIds().length,
         totalRunes: ALL_RUNES.length,
         wordTiersCompleted: tiersProgress.completedCount,
+        friendsCount: 0,
+        sentQuestsCount: 0,
+        level: 1,
+        totalGoldEarned: 0,
       };
       setLiveProgress(baseLocal);
 
@@ -134,21 +150,50 @@ export default function Page() {
         setLiveProgress({
           completedQuests: Number(data.completedQuests) || 0,
           completedMilestones: Number(data.completedMilestones) || 0,
+          completedChallenges: Number(data.completedChallenges) || 0,
           waterPlaced: Math.max(baseLocal.waterPlaced, Number(data.waterPlaced) || 0),
           forestPlaced: Math.max(baseLocal.forestPlaced, Number(data.forestPlaced) || 0),
           icePlaced: Math.max(baseLocal.icePlaced, Number(data.icePlaced) || 0),
           citiesPlaced: Math.max(baseLocal.citiesPlaced, Number(data.citiesPlaced) || 0),
-          forestCleared: baseLocal.forestCleared,
-          mountainCleared: baseLocal.mountainCleared,
+          forestCleared: Math.max(baseLocal.forestCleared, Number(data.forestCleared) || 0),
+          mountainCleared: Math.max(baseLocal.mountainCleared, Number(data.mountainCleared) || 0),
           runesCollected: getCollectedRuneIds().length,
           totalRunes: ALL_RUNES.length,
           wordTiersCompleted: refreshedTiers.completedCount,
+          friendsCount: Number(data.friendsCount) || 0,
+          sentQuestsCount: Number(data.sentQuestsCount) || 0,
+          level: Number(data.level) || 1,
+          totalGoldEarned: Number(data.totalGoldEarned) || Number(data.gold) || 0,
         });
       } catch {}
     };
 
     loadProgress();
   }, [user?.id, unlockedRunesCount]);
+
+  const getNumericAchievementProgress = (id: string): { current: number; target: number; label: string } | undefined => {
+    switch (id) {
+      case '107': return { current: Math.min(liveProgress.friendsCount, 1), target: 1, label: 'friends added' };
+      case '108': return { current: Math.min(liveProgress.friendsCount, 5), target: 5, label: 'friends added' };
+      case '109': return { current: Math.min(liveProgress.friendsCount, 10), target: 10, label: 'friends added' };
+      case '110': return { current: Math.min(liveProgress.sentQuestsCount, 1), target: 1, label: 'quests sent' };
+      case '111': return { current: Math.min(liveProgress.sentQuestsCount, 5), target: 5, label: 'quests sent' };
+      case '112': return { current: Math.min(liveProgress.sentQuestsCount, 10), target: 10, label: 'quests sent' };
+      case '301': return { current: Math.min(liveProgress.completedQuests, 10), target: 10, label: 'quests completed' };
+      case '302': return { current: Math.min(liveProgress.completedQuests, 25), target: 25, label: 'quests completed' };
+      case '303': return { current: Math.min(liveProgress.completedQuests, 50), target: 50, label: 'quests completed' };
+      case '304': return { current: Math.min(liveProgress.level, 5), target: 5, label: 'level reached' };
+      case '305': return { current: Math.min(liveProgress.level, 10), target: 10, label: 'level reached' };
+      case '306': return { current: Math.min(liveProgress.level, 25), target: 25, label: 'level reached' };
+      case '307': return { current: Math.min(liveProgress.completedChallenges, 5), target: 5, label: 'challenges completed' };
+      case '308': return { current: Math.min(liveProgress.completedChallenges, 15), target: 15, label: 'challenges completed' };
+      case '309': return { current: Math.min(liveProgress.completedChallenges, 30), target: 30, label: 'challenges completed' };
+      case '310': return { current: Math.min(liveProgress.totalGoldEarned, 1000), target: 1000, label: 'gold earned' };
+      case '311': return { current: Math.min(liveProgress.totalGoldEarned, 5000), target: 5000, label: 'gold earned' };
+      case '312': return { current: Math.min(liveProgress.totalGoldEarned, 10000), target: 10000, label: 'gold earned' };
+      default: return undefined;
+    }
+  };
 
   const getMythicSetRewardGold = (cardNumber: number) => {
     if (cardNumber >= 9) return 1500;
@@ -1047,16 +1092,17 @@ export default function Page() {
         const token = await getToken();
         const headers: Record<string, string> = token ? { Authorization: `Bearer ${token}` } : {};
 
-        // Run catch-up, fetch achievements, and fetch mythic cards IN PARALLEL — halves load time
-        const [catchUpResponse, achievementsResponse, mythicsResponse] = await Promise.all([
+        // Run catch-up first if needed, then fetch achievements so newly unlocked cards appear immediately
+        const [catchUpResponse, mythicsResponse] = await Promise.all([
           fetch('/api/achievements/catch-up', { method: 'POST', headers }).catch(() => null),
-          fetch(`/api/achievements?userId=${userId}`, { headers }),
           fetch('/api/packs/mythics', { headers }).catch(() => null),
         ]);
 
         if (catchUpResponse && !catchUpResponse.ok) {
           logger.warn('[Achievements Page] Catch-up failed:', catchUpResponse.status);
         }
+
+        const achievementsResponse = await fetch(`/api/achievements?userId=${userId}`, { headers });
 
         if (mythicsResponse && mythicsResponse.ok) {
           const mythicData = await mythicsResponse.json();
@@ -1532,6 +1578,7 @@ export default function Page() {
                     const unlocked = isUnlocked(achievement.id);
                     const isFlipped = flippedCardId === achievement.id;
                     const cardImg = achievement.image_url ? achievement.image_url.replace(/\.png$/i, '.webp') : '/images/placeholders/undiscovered.webp';
+                    const numProg = getNumericAchievementProgress(achievement.id);
 
                     return (
                       <CollectorCard
@@ -1548,6 +1595,10 @@ export default function Page() {
                         description={achievement.description}
                         xpReward={achievement.xp_reward}
                         goldReward={achievement.gold_reward}
+                        progressCurrent={numProg?.current}
+                        progressTarget={numProg?.target}
+                        progressLabel={numProg?.label}
+                        alwaysShowProgress={Boolean(numProg)}
                         categoryIcon={<Users className="w-5 h-5 text-zinc-500" />}
                         onFlip={() => handleToggleFlip(achievement.id)}
                         onInspect={() =>
@@ -1673,6 +1724,7 @@ export default function Page() {
                   const unlocked = isUnlocked(achievement.id);
                   const isFlipped = flippedCardId === achievement.id;
                   const cardImg = achievement.image_url ? achievement.image_url.replace(/\.png$/i, '.webp') : '/images/placeholders/undiscovered.webp';
+                  const numProg = getNumericAchievementProgress(achievement.id);
 
                   return (
                     <CollectorCard
@@ -1689,6 +1741,10 @@ export default function Page() {
                       description={achievement.description}
                       xpReward={achievement.xp_reward}
                       goldReward={achievement.gold_reward}
+                      progressCurrent={numProg?.current}
+                      progressTarget={numProg?.target}
+                      progressLabel={numProg?.label}
+                      alwaysShowProgress={Boolean(numProg)}
                       categoryIcon={<Trophy className="w-5 h-5 text-zinc-500" />}
                       onFlip={() => handleToggleFlip(achievement.id)}
                       onInspect={() =>
