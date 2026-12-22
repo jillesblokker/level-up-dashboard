@@ -251,7 +251,11 @@ export async function POST(request: Request) {
                 'pegasus': { id: '205', name: 'Pegasus Tamer', desc: 'A majestic creature of the clouds. Follow its graceful flight to earn its trust.' },
                 'peggie': { id: '205', name: 'Pegasus Tamer', desc: 'A majestic creature of the clouds.' },
                 'fairy': { id: '206', name: 'Fairy Friend', desc: 'Small and swift, dancing in the light. Keep up with the fae\'s rhythm.' },
-                'fairiel': { id: '206', name: 'Fairy Friend', desc: 'Small and swift, dancing in the light.' }
+                'fairiel': { id: '206', name: 'Fairy Friend', desc: 'Small and swift, dancing in the light.' },
+                'sapper': { id: '207', name: 'Sapper defuser', desc: 'Keep your cool while fuses hiss. Match the goblin sapper\'s frantic rhythm.' },
+                'golem': { id: '208', name: 'Golem breaker', desc: 'Heavy granite footsteps shake the path. Read the stone golem\'s strikes and counter true.' },
+                'wraith': { id: '209', name: 'Wraith banisher', desc: 'It flickers between lantern shadows. Hold steady to banish the shadow wraith.' },
+                'frostdrake': { id: '210', name: 'Frost drake slayer', desc: 'Biting winter winds surround its lair. Stay sharp against the frost drake.' }
             };
 
             for (const monsterType of defeatedTypes) {

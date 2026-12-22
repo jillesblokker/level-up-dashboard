@@ -90,6 +90,10 @@ const getMonsterImageUrl = (monsterType: string) => {
     case 'wizard': return '/images/Monsters/Sorceror.webp';
     case 'pegasus': return '/images/Monsters/Peggie.webp';
     case 'fairy': return '/images/Monsters/Fairiel.webp';
+    case 'sapper': return '/images/Monsters/GoblinSapper.webp';
+    case 'golem': return '/images/Monsters/StoneGolem.webp';
+    case 'wraith': return '/images/Monsters/ShadowWraith.webp';
+    case 'frostdrake': return '/images/Monsters/FrostDrake.webp';
     default: return '/images/Monsters/Dragoni.webp';
   }
 };

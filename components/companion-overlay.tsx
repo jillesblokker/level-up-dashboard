@@ -67,7 +67,11 @@ const CRYPTIC_ACHIEVEMENT_HINTS: Record<string, CompanionHintItem> = {
   '203': { text: "A mountain of muscle blocks your descent in the dungeon. Outsmart brute force.", href: "/dungeon", ctaLabel: "Enter dungeon" },
   '204': { text: "Arcane patterns swirl in the dungeon depths. Break the spell to advance.", href: "/dungeon", ctaLabel: "Enter dungeon" },
   '205': { text: "A creature of the clouds waits below. Follow its rhythm to earn its trust.", href: "/dungeon", ctaLabel: "Enter dungeon" },
-  '206': { text: "Small and swift, the fae dances out of reach in the dungeon. Keep your timing.", href: "/dungeon", ctaLabel: "Enter dungeon" }
+  '206': { text: "Small and swift, the fae dances out of reach in the dungeon. Keep your timing.", href: "/dungeon", ctaLabel: "Enter dungeon" },
+  '207': { text: "Build enough frontier roads on your Realm and a noisy Goblin sapper may turn up.", href: "/realm", ctaLabel: "Open realm" },
+  '208': { text: "Raise enough mountain peaks on your Realm to wake a roaming Stone golem.", href: "/realm", ctaLabel: "Open realm" },
+  '209': { text: "Broad waterways on your Realm sometimes draw a drifting Shadow wraith.", href: "/realm", ctaLabel: "Open realm" },
+  '210': { text: "Expand your frozen Realm tiles and a Frost drake may descend onto the map.", href: "/realm", ctaLabel: "Open realm" }
 }
 
 const HINTS_BY_ROUTE: Record<string, CompanionHintItem[]> = {

@@ -309,11 +309,65 @@ export default function Page() {
               }
             ];
 
-            // Merge unique definitions
+            // Merge unique alliance definitions
             const existingIds = new Set(data.map(a => a.id));
             const toAdd = allianceAchievements.filter(a => !existingIds.has(a.id));
             data = [...data, ...toAdd];
           }
+
+          // Ensure dungeon monster achievements (207-210) are always present
+          const dungeonMonsterAchievements: AchievementDefinition[] = [
+            {
+              id: '207',
+              name: 'Sapper defuser',
+              description: 'Keep your cool while fuses hiss. Match the goblin sapper\'s frantic rhythm.',
+              category: 'combat',
+              difficulty: 'medium',
+              xp_reward: 100,
+              gold_reward: 100,
+              image_url: '/images/achievements/207.webp',
+              is_hidden: false,
+              unlock_condition: 'Defeat Goblin sapper on the Realm map'
+            },
+            {
+              id: '208',
+              name: 'Golem breaker',
+              description: 'Heavy granite footsteps shake the path. Read the stone golem\'s strikes and counter true.',
+              category: 'combat',
+              difficulty: 'hard',
+              xp_reward: 100,
+              gold_reward: 100,
+              image_url: '/images/achievements/208.webp',
+              is_hidden: false,
+              unlock_condition: 'Defeat Stone golem on the Realm map'
+            },
+            {
+              id: '209',
+              name: 'Wraith banisher',
+              description: 'It flickers between lantern shadows. Hold steady to banish the shadow wraith.',
+              category: 'combat',
+              difficulty: 'hard',
+              xp_reward: 100,
+              gold_reward: 100,
+              image_url: '/images/achievements/209.webp',
+              is_hidden: false,
+              unlock_condition: 'Defeat Shadow wraith on the Realm map'
+            },
+            {
+              id: '210',
+              name: 'Frost drake slayer',
+              description: 'Biting winter winds surround its lair. Stay sharp against the frost drake.',
+              category: 'combat',
+              difficulty: 'hard',
+              xp_reward: 100,
+              gold_reward: 100,
+              image_url: '/images/achievements/210.webp',
+              is_hidden: false,
+              unlock_condition: 'Defeat Frost drake on the Realm map'
+            }
+          ];
+          const existingAfterAlliance = new Set(data.map(a => a.id));
+          data = [...data, ...dungeonMonsterAchievements.filter(a => !existingAfterAlliance.has(a.id))];
 
           // Deduplicate all achievements by ID just in case
           const uniqueData = Array.from(new Map(data.map(item => [item.id, item])).values());
@@ -396,6 +450,54 @@ export default function Page() {
               image_url: '/images/achievements/206.webp',
               is_hidden: false,
               unlock_condition: 'Complete Simon Says battle against Fairy'
+            },
+            {
+              id: '207',
+              name: 'Sapper defuser',
+              description: 'Keep your cool while fuses hiss. Match the goblin sapper\'s frantic rhythm.',
+              category: 'combat',
+              difficulty: 'medium',
+              xp_reward: 100,
+              gold_reward: 100,
+              image_url: '/images/achievements/207.webp',
+              is_hidden: false,
+              unlock_condition: 'Defeat Goblin sapper on the Realm map'
+            },
+            {
+              id: '208',
+              name: 'Golem breaker',
+              description: 'Heavy granite footsteps shake the path. Read the stone golem\'s strikes and counter true.',
+              category: 'combat',
+              difficulty: 'hard',
+              xp_reward: 100,
+              gold_reward: 100,
+              image_url: '/images/achievements/208.webp',
+              is_hidden: false,
+              unlock_condition: 'Defeat Stone golem on the Realm map'
+            },
+            {
+              id: '209',
+              name: 'Wraith banisher',
+              description: 'It flickers between lantern shadows. Hold steady to banish the shadow wraith.',
+              category: 'combat',
+              difficulty: 'hard',
+              xp_reward: 100,
+              gold_reward: 100,
+              image_url: '/images/achievements/209.webp',
+              is_hidden: false,
+              unlock_condition: 'Defeat Shadow wraith on the Realm map'
+            },
+            {
+              id: '210',
+              name: 'Frost drake slayer',
+              description: 'Biting winter winds surround its lair. Stay sharp against the frost drake.',
+              category: 'combat',
+              difficulty: 'hard',
+              xp_reward: 100,
+              gold_reward: 100,
+              image_url: '/images/achievements/210.webp',
+              is_hidden: false,
+              unlock_condition: 'Defeat Frost drake on the Realm map'
             },
             // Ally achievements (107-111)
             {
@@ -645,6 +747,54 @@ export default function Page() {
             image_url: '/images/achievements/206.webp',
             is_hidden: false,
             unlock_condition: 'Complete Simon Says battle against Fairy'
+          },
+          {
+            id: '207',
+            name: 'Sapper defuser',
+            description: 'Defeat Goblin sapper in a Simon Says battle',
+            category: 'combat',
+            difficulty: 'medium',
+            xp_reward: 100,
+            gold_reward: 100,
+            image_url: '/images/achievements/207.webp',
+            is_hidden: false,
+            unlock_condition: 'Defeat Goblin sapper on the Realm map'
+          },
+          {
+            id: '208',
+            name: 'Golem breaker',
+            description: 'Defeat Stone golem in a Simon Says battle',
+            category: 'combat',
+            difficulty: 'hard',
+            xp_reward: 100,
+            gold_reward: 100,
+            image_url: '/images/achievements/208.webp',
+            is_hidden: false,
+            unlock_condition: 'Defeat Stone golem on the Realm map'
+          },
+          {
+            id: '209',
+            name: 'Wraith banisher',
+            description: 'Defeat Shadow wraith in a Simon Says battle',
+            category: 'combat',
+            difficulty: 'hard',
+            xp_reward: 100,
+            gold_reward: 100,
+            image_url: '/images/achievements/209.webp',
+            is_hidden: false,
+            unlock_condition: 'Defeat Shadow wraith on the Realm map'
+          },
+          {
+            id: '210',
+            name: 'Frost drake slayer',
+            description: 'Defeat Frost drake in a Simon Says battle',
+            category: 'combat',
+            difficulty: 'hard',
+            xp_reward: 100,
+            gold_reward: 100,
+            image_url: '/images/achievements/210.webp',
+            is_hidden: false,
+            unlock_condition: 'Defeat Frost drake on the Realm map'
           },
           // Progress Achievements (301-312)
           {
@@ -907,7 +1057,7 @@ export default function Page() {
   const unlockedAllianceCount = allianceAchievementsList.filter(a => isUnlocked(a.id)).length;
   const allianceProgress = totalAlliance > 0 ? (unlockedAllianceCount / totalAlliance) * 100 : 0;
 
-  const combatAchievements = achievementDefinitions.filter(a => { const id = parseInt(a.id); return id >= 201 && id <= 206; });
+  const combatAchievements = achievementDefinitions.filter(a => { const id = parseInt(a.id); return id >= 201 && id <= 210; });
   const totalCombat = combatAchievements.length;
   const unlockedCombatCount = combatAchievements.filter(a => isUnlocked(a.id)).length;
   const combatProgress = totalCombat > 0 ? (unlockedCombatCount / totalCombat) * 100 : 0;
@@ -1352,7 +1502,7 @@ export default function Page() {
                 {achievementDefinitions
                   .filter(achievement => {
                     const achievementId = parseInt(achievement.id);
-                    return achievementId >= 201 && achievementId <= 206;
+                    return achievementId >= 201 && achievementId <= 210;
                   })
                   .map((achievement, idx) => {
                     if (!achievement) return null;
@@ -1365,7 +1515,11 @@ export default function Page() {
                       '203': 'Trollie',
                       '204': 'Sorcero',
                       '205': 'Peggie',
-                      '206': 'Fairiel'
+                      '206': 'Fairiel',
+                      '207': 'Goblin sapper',
+                      '208': 'Stone golem',
+                      '209': 'Shadow wraith',
+                      '210': 'Frost drake'
                     };
 
                     const monsterName = monsterNames[achievement.id] || achievement.name;

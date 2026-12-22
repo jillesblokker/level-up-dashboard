@@ -93,6 +93,22 @@ export const achievementMessages: Record<string, AchievementMessage> = {
     title: "Fairiel's favor",
     description: "You charmed the woodland sprite Fairiel and departed with 100 gold and 100 XP."
   },
+  '207': {
+    title: "Goblin sapper defused",
+    description: "You outpaced the goblin sapper before its powder keg could pop, earning 100 gold and 100 XP."
+  },
+  '208': {
+    title: "Stone golem toppled",
+    description: "You brought down the rune-carved stone golem on the frontier path, claiming 100 gold and 100 XP."
+  },
+  '209': {
+    title: "Shadow wraith banished",
+    description: "You dispersed the drifting shadow wraith back into the mist and earned 100 gold and 100 XP."
+  },
+  '210': {
+    title: "Frost drake bested",
+    description: "You weathered the frost drake's icy gale and claimed 100 gold and 100 XP."
+  },
 
   // Special Achievements
   '000': {

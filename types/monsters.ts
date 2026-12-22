@@ -1,4 +1,14 @@
-export type MonsterType = 'dragon' | 'goblin' | 'troll' | 'wizard' | 'pegasus' | 'fairy';
+export type MonsterType =
+    | 'dragon'
+    | 'goblin'
+    | 'troll'
+    | 'wizard'
+    | 'pegasus'
+    | 'fairy'
+    | 'sapper'
+    | 'golem'
+    | 'wraith'
+    | 'frostdrake';
 
 export interface MonsterSpawn {
     id: string;

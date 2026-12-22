@@ -8,54 +8,29 @@ export type { MonsterType } from '@/types/monsters';
 export type SpawnResult = SpawnCheckResult;
 
 // Monster spawn conditions based on tile placement
-const monsterSpawnConditions = {
-  'desert': {
-    count: 3,
-    monsterType: 'dragon' as MonsterType,
-    achievementId: '201'
-  },
-  'swamp': {
-    count: 2,
-    monsterType: 'goblin' as MonsterType,
-    achievementId: '202'
-  },
-  'mountain': {
-    count: 5,
-    monsterType: 'troll' as MonsterType,
-    achievementId: '203'
-  },
-  'ice': {
-    count: 4,
-    monsterType: 'wizard' as MonsterType,
-    achievementId: '204'
-  },
-  'snow': {
-    count: 3,
-    monsterType: 'pegasus' as MonsterType,
-    achievementId: '205'
-  },
-  'forest': {
-    count: 6,
-    monsterType: 'fairy' as MonsterType,
-    achievementId: '206'
-  }
-};
+const monsterSpawnConditions: Array<{
+  tileType: string;
+  count: number;
+  monsterType: MonsterType;
+  achievementId: string;
+}> = [
+  { tileType: 'desert', count: 3, monsterType: 'dragon', achievementId: '201' },
+  { tileType: 'swamp', count: 2, monsterType: 'goblin', achievementId: '202' },
+  { tileType: 'mountain', count: 5, monsterType: 'troll', achievementId: '203' },
+  { tileType: 'ice', count: 4, monsterType: 'wizard', achievementId: '204' },
+  { tileType: 'snow', count: 3, monsterType: 'pegasus', achievementId: '205' },
+  { tileType: 'forest', count: 6, monsterType: 'fairy', achievementId: '206' },
+  // Dungeon monsters that also roam the Realm frontier
+  { tileType: 'road', count: 5, monsterType: 'sapper', achievementId: '207' },
+  { tileType: 'mountain', count: 8, monsterType: 'golem', achievementId: '208' },
+  { tileType: 'water', count: 6, monsterType: 'wraith', achievementId: '209' },
+  { tileType: 'ice', count: 7, monsterType: 'frostdrake', achievementId: '210' },
+];
 
 export function checkMonsterSpawn(grid: Tile[][], placedTileType: string, existingMonsters: MonsterSpawn[] = []): SpawnResult {
-  const condition = monsterSpawnConditions[placedTileType as keyof typeof monsterSpawnConditions];
+  const matchingConditions = monsterSpawnConditions.filter((c) => c.tileType === placedTileType);
 
-  if (!condition) {
-    return { shouldSpawn: false };
-  }
-
-  // Check if a monster of this type already exists in the ACTIVE monsters list
-  // (We check BOTH the grid logic AND the authoritative monsters list from DB)
-  const monsterAlreadyExists = existingMonsters.some(m =>
-    m.monster_type === condition.monsterType && !m.defeated
-  );
-
-  // If monster already exists, don't spawn another one
-  if (monsterAlreadyExists) {
+  if (matchingConditions.length === 0) {
     return { shouldSpawn: false };
   }
 
@@ -72,9 +47,22 @@ export function checkMonsterSpawn(grid: Tile[][], placedTileType: string, existi
     }
   }
 
-  // Check if we just reached the spawn threshold
-  // NOTE: Logic assumes we only spawn ONE per threshold.
-  if (tileCount === condition.count) {
+  // Find the first eligible monster condition not already active or previously defeated
+  const eligibleCondition = matchingConditions.find((condition) => {
+    const alreadyActive = existingMonsters.some(
+      (m) => m.monster_type === condition.monsterType && !m.defeated
+    );
+    if (alreadyActive) return false;
+    const alreadyDefeated = existingMonsters.some(
+      (m) => m.monster_type === condition.monsterType && m.defeated
+    );
+    if (alreadyDefeated) {
+      return tileCount === condition.count;
+    }
+    return tileCount >= condition.count;
+  });
+
+  if (eligibleCondition) {
     // Find a random position for the monster (preferably on grass)
     const grassPositions: { x: number; y: number }[] = [];
     for (let y = 0; y < grid.length; y++) {
@@ -98,7 +86,7 @@ export function checkMonsterSpawn(grid: Tile[][], placedTileType: string, existi
         return {
           shouldSpawn: true,
           position: randomPosition,
-          monsterType: condition.monsterType
+          monsterType: eligibleCondition.monsterType
         };
       }
     }
@@ -129,7 +117,11 @@ export function getMonsterAchievementId(monsterType: MonsterType): string {
     'troll': '203',
     'wizard': '204',
     'pegasus': '205',
-    'fairy': '206'
+    'fairy': '206',
+    'sapper': '207',
+    'golem': '208',
+    'wraith': '209',
+    'frostdrake': '210'
   };
 
   return monsterToAchievement[monsterType] || '';

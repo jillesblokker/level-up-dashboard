@@ -18,11 +18,12 @@ import { getUserPreference, setUserPreference } from "@/lib/user-preferences-man
 import { fetchWithAuth } from "@/lib/fetchWithAuth"
 import { recordDungeonBattleWin } from "@/lib/tile-quest-service"
 import { unwrapApiResponse } from "@/lib/api-response-unwrapper"
+import type { MonsterType } from "@/types/monsters"
 
 interface MonsterBattleProps {
   isOpen: boolean
   onClose: () => void
-  monsterType: 'dragon' | 'goblin' | 'troll' | 'wizard' | 'pegasus' | 'fairy'
+  monsterType: MonsterType
   onBattleComplete: (won: boolean, goldEarned: number, xpEarned: number) => void
 }
 
@@ -96,6 +97,42 @@ const monsterData = {
     achievementId: '206',
     achievementTitle: 'Fairy friend',
     achievementDesc: 'Small and swift, dancing in the light. Keep up with the fae\'s rhythm.',
+  },
+  sapper: {
+    name: 'Goblin sapper',
+    image: '/images/achievements/207.webp',
+    description: 'A reckless tunnel bomber hauling fizzing black-powder kegs.',
+    difficulty: 'Medium',
+    achievementId: '207',
+    achievementTitle: 'Sapper defuser',
+    achievementDesc: 'Keep your cool while fuses hiss. Match its frantic rhythm to disarm the threat.',
+  },
+  golem: {
+    name: 'Stone golem',
+    image: '/images/achievements/208.webp',
+    description: 'An ancient rune-carved colossus awakened from the deep quarry.',
+    difficulty: 'Hard',
+    achievementId: '208',
+    achievementTitle: 'Golem breaker',
+    achievementDesc: 'Heavy granite footsteps shake the path. Read its ponderous strikes and counter true.',
+  },
+  wraith: {
+    name: 'Shadow wraith',
+    image: '/images/achievements/209.webp',
+    description: 'A drifting spectre escaped from King Necrion\'s forgotten vaults.',
+    difficulty: 'Hard',
+    achievementId: '209',
+    achievementTitle: 'Wraith banisher',
+    achievementDesc: 'It flickers between lantern shadows. Hold the sequence steady to banish the chill.',
+  },
+  frostdrake: {
+    name: 'Frost drake',
+    image: '/images/achievements/210.webp',
+    description: 'A glacial winged drake breathing sleet across the frozen frontier.',
+    difficulty: 'Hard',
+    achievementId: '210',
+    achievementTitle: 'Frost drake slayer',
+    achievementDesc: 'Biting winter winds surround its lair. Stay sharp through every strike to prevail.',
   }
 }
 

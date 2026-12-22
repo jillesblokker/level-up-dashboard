@@ -1074,8 +1074,24 @@ export const TEXT_CONTENT = {
                 description: "After a mystical Simon Says battle, you have tamed the Mystical Pegasus Peggie and earned {earnedGold} gold and {earnedXP} XP for your enchanting victory!"
             },
             '206': {
-                title: "🧚 Fairy Friend!",
-                description: "After a delightful Simon Says battle, you have befriended the Enchanted Fairy Fairiel and earned {earnedGold} gold and {earnedXP} XP for your charming victory!"
+                title: "Fairy friend",
+                description: "After a delightful battle, you have befriended Fairiel and earned {earnedGold} gold and {earnedXP} XP."
+            },
+            '207': {
+                title: "Sapper defuser",
+                description: "You outmatched the Goblin sapper before its fuse ran out and earned {earnedGold} gold and {earnedXP} XP."
+            },
+            '208': {
+                title: "Golem breaker",
+                description: "You cracked the Stone golem's ancient guard and earned {earnedGold} gold and {earnedXP} XP."
+            },
+            '209': {
+                title: "Wraith banisher",
+                description: "You banished the Shadow wraith from the frontier and earned {earnedGold} gold and {earnedXP} XP."
+            },
+            '210': {
+                title: "Frost drake slayer",
+                description: "You stood firm against the Frost drake's winter storm and earned {earnedGold} gold and {earnedXP} XP."
             }
         },
         ui: {

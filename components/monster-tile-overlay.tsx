@@ -21,7 +21,11 @@ export function MonsterTileOverlay({ tile, size = 32, className = '' }: MonsterT
     troll: '/images/Monsters/Trollie.webp',
     wizard: '/images/Monsters/Sorceror.webp',
     pegasus: '/images/Monsters/Peggie.webp',
-    fairy: '/images/Monsters/Fairiel.webp'
+    fairy: '/images/Monsters/Fairiel.webp',
+    sapper: '/images/Monsters/GoblinSapper.webp',
+    golem: '/images/Monsters/StoneGolem.webp',
+    wraith: '/images/Monsters/ShadowWraith.webp',
+    frostdrake: '/images/Monsters/FrostDrake.webp'
   }
 
   const imageSrc = monsterImages[monsterType as keyof typeof monsterImages]
