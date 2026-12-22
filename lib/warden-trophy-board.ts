@@ -64,7 +64,7 @@ export const VALORETH_VAULTS: ValorethVaultDefinition[] = [
     name: "Drakon's chimney deep",
     subtitle: 'Beneath the north forge',
     bossName: 'Cinder wyrm',
-    bossImage: '/images/monsters/Dragoni.webp',
+    bossImage: '/images/Monsters/Dragoni.webp',
     accentClass: 'border-amber-600/50 from-amber-950/35 to-zinc-950/95',
     scavengerReagent: {
       id: 'material-steel',
@@ -80,7 +80,7 @@ export const VALORETH_VAULTS: ValorethVaultDefinition[] = [
     name: "Necrion's sunken ledger",
     subtitle: 'Old archive sub-cellar',
     bossName: 'Shadow wraith',
-    bossImage: '/images/monsters/ShadowWraith.webp',
+    bossImage: '/images/Monsters/ShadowWraith.webp',
     accentClass: 'border-violet-500/45 from-violet-950/35 to-zinc-950/95',
     scavengerReagent: {
       id: 'material-crystal',
@@ -96,7 +96,7 @@ export const VALORETH_VAULTS: ValorethVaultDefinition[] = [
     name: "Valerion's pipeworks",
     subtitle: 'Lower aqueduct cistern',
     bossName: 'Frost drake',
-    bossImage: '/images/monsters/FrostDrake.webp',
+    bossImage: '/images/Monsters/FrostDrake.webp',
     accentClass: 'border-sky-500/45 from-sky-950/35 to-zinc-950/95',
     scavengerReagent: {
       id: 'material-abyssal-pearl',
@@ -112,7 +112,7 @@ export const VALORETH_VAULTS: ValorethVaultDefinition[] = [
     name: 'Sunspire sluiceway',
     subtitle: 'Sealed eastern passage',
     bossName: 'Stone colossus',
-    bossImage: '/images/monsters/StoneGolem.webp',
+    bossImage: '/images/Monsters/StoneGolem.webp',
     accentClass: 'border-emerald-500/45 from-emerald-950/35 to-zinc-950/95',
     scavengerReagent: {
       id: 'material-silver',
@@ -128,7 +128,7 @@ export const VALORETH_VAULTS: ValorethVaultDefinition[] = [
     name: 'The old mint cellar',
     subtitle: 'Under the royal courtyard',
     bossName: 'Hollow sorcerer',
-    bossImage: '/images/monsters/Sorceror.webp',
+    bossImage: '/images/Monsters/Sorceror.webp',
     accentClass: 'border-yellow-500/45 from-yellow-950/35 to-zinc-950/95',
     scavengerReagent: {
       id: 'material-deeproot',
