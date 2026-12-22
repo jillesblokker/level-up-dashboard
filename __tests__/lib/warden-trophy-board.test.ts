@@ -8,35 +8,33 @@ import {
   buildScavengerSweepResult,
 } from '@/lib/warden-trophy-board';
 
-describe("Warden's Trophy Board & Scavenger Sweep", () => {
-  it('defines 5 Valoreth vaults with valid on-disk artwork and zero em dashes', () => {
+describe('Conquered Dungeons Boss Showcase', () => {
+  it('defines 5 Valoreth dungeons with valid boss & reagent artwork on disk and zero em dashes', () => {
     expect(VALORETH_VAULTS.length).toBe(5);
     const publicDir = path.join(process.cwd(), 'public');
 
     for (const vault of VALORETH_VAULTS) {
       expect(vault.name).not.toContain('—');
-      expect(fs.existsSync(path.join(publicDir, vault.wardenImage.replace(/^\//, '')))).toBe(true);
+      expect(vault.bossName).not.toContain('—');
+      expect(fs.existsSync(path.join(publicDir, vault.bossImage.replace(/^\//, '')))).toBe(true);
       expect(fs.existsSync(path.join(publicDir, vault.scavengerReagent.image.replace(/^\//, '')))).toBe(true);
-      for (const note of vault.fieldNotes) {
-        expect(note).not.toContain('—');
-      }
     }
   });
 
-  it('computes Bronze, Silver, and Gold vault mastery seals accurately', () => {
+  it('groups runs by dungeon, sorts conquered bosses first, and assigns trophy tiers', () => {
     const runs = [
-      { id: 'run-a-1', dungeon_id: 'same-vault', gold_earned: 100 },
-      { id: 'run-a-2', dungeon_id: 'same-vault', gold_earned: 250 },
-      { id: 'run-a-3', dungeon_id: 'same-vault', gold_earned: 180 },
+      { id: 'run-a-1', dungeon_id: 'same-vault', completed_at: '2026-12-20T10:00:00Z', gold_earned: 100, xp_earned: 50 },
+      { id: 'run-a-2', dungeon_id: 'same-vault', completed_at: '2026-12-21T10:00:00Z', gold_earned: 250, xp_earned: 120 },
+      { id: 'run-a-3', dungeon_id: 'same-vault', completed_at: '2026-12-22T10:00:00Z', gold_earned: 180, xp_earned: 90 },
     ];
     const targetVault = resolveVaultForRun(runs[0]!);
-    const masteries = computeVaultMasteries(runs);
-    const entry = masteries.find((m) => m.vault.id === targetVault.id);
+    const conquests = computeVaultMasteries(runs);
 
-    expect(entry?.clears).toBe(3);
-    expect(entry?.tier).toBe('silver');
-    expect(entry?.bestGold).toBe(250);
-    expect(entry?.nextTierClears).toBe(5);
+    expect(conquests[0]?.vault.id).toBe(targetVault.id);
+    expect(conquests[0]?.clears).toBe(3);
+    expect(conquests[0]?.tier).toBe('silver');
+    expect(conquests[0]?.bestGold).toBe(250);
+    expect(conquests[0]?.bestXp).toBe(120);
   });
 
   it('resolves painted .webp loot thumbnails with no raw emojis', () => {
@@ -52,7 +50,7 @@ describe("Warden's Trophy Board & Scavenger Sweep", () => {
     expect(fallback.image).toBe('/images/items/materials/material-crystal.webp');
   });
 
-  it('builds a deterministic daily Scavenger Sweep haul with gold and themed reagent', () => {
+  it('builds a deterministic daily spoils claim with gold and themed reagent', () => {
     const vault = VALORETH_VAULTS[0]!;
     const sweep = buildScavengerSweepResult(vault, 'user-1', '2026-12-22');
     expect(sweep.gold).toBeGreaterThanOrEqual(35);

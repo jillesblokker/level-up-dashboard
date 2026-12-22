@@ -4,10 +4,9 @@ export interface ValorethVaultDefinition {
   id: string;
   name: string;
   subtitle: string;
-  wardenName: string;
-  wardenImage: string;
+  bossName: string;
+  bossImage: string;
   accentClass: string;
-  fieldNotes: string[];
   scavengerReagent: {
     id: string;
     name: string;
@@ -20,12 +19,27 @@ export interface ValorethVaultDefinition {
 
 export type VaultCrestTier = 'none' | 'bronze' | 'silver' | 'gold';
 
-export interface VaultMasterySummary {
+export interface DungeonConquestSummary {
   vault: ValorethVaultDefinition;
   clears: number;
   tier: VaultCrestTier;
   bestGold: number;
-  nextTierClears: number | null;
+  bestXp: number;
+  lastClearedAt: string | null;
+  runs: Array<{
+    id: string;
+    dungeon_id?: string;
+    completed_at: string;
+    gold_earned: number;
+    xp_earned: number;
+    loot_obtained?: Array<{
+      type?: string;
+      itemId?: string;
+      name?: string;
+      quantity?: number;
+      image?: string;
+    }>;
+  }>;
 }
 
 export interface ResolvedLootVisual {
@@ -37,6 +51,7 @@ export interface ResolvedLootVisual {
 
 export interface ScavengerSweepResult {
   vaultName: string;
+  bossName: string;
   gold: number;
   reagent: ValorethVaultDefinition['scavengerReagent'];
   note: string;
@@ -48,105 +63,80 @@ export const VALORETH_VAULTS: ValorethVaultDefinition[] = [
     id: 'drakons-chimney',
     name: "Drakon's chimney deep",
     subtitle: 'Beneath the north forge',
-    wardenName: 'Drakon',
-    wardenImage: '/images/creatures/Drakon.webp',
-    accentClass: 'border-amber-600/45 from-amber-950/35 to-zinc-950/90',
-    fieldNotes: [
-      'Drakon sneezed once in his sleep; two vault goblins promptly resigned.',
-      'Still warm from the forge flue overhead. Somebody left a neatly stacked pile of iron tongs.',
-      'Buldour checked the ceiling joists afterwards and declared them acceptably un-singed.',
-    ],
+    bossName: 'Cinder wyrm',
+    bossImage: '/images/monsters/Dragoni.webp',
+    accentClass: 'border-amber-600/50 from-amber-950/35 to-zinc-950/95',
     scavengerReagent: {
       id: 'material-steel',
       name: 'Steel ingot',
       image: '/images/items/materials/material-steel.webp',
       type: 'material',
       rarity: 'uncommon',
-      description: 'Sturdy forge-tempered steel recovered below Drakon’s chimney.',
+      description: 'Forge-tempered steel claimed from the cinder wyrm’s hoard.',
     },
   },
   {
     id: 'necrions-ledger',
     name: "Necrion's sunken ledger",
     subtitle: 'Old archive sub-cellar',
-    wardenName: 'Necrion',
-    wardenImage: '/images/creatures/Necrion.webp',
-    accentClass: 'border-violet-500/40 from-violet-950/30 to-zinc-950/90',
-    fieldNotes: [
-      'Found three hundred unfinished habit schedules from the third century, all dated Monday.',
-      'Shadow dust cleared cleanly once the corridor lanterns were relit.',
-      'Sage Owl asked us to bring back any overdue library slips we spotted along the way.',
-    ],
+    bossName: 'Shadow wraith',
+    bossImage: '/images/monsters/ShadowWraith.webp',
+    accentClass: 'border-violet-500/45 from-violet-950/35 to-zinc-950/95',
     scavengerReagent: {
       id: 'material-crystal',
       name: 'Arcane crystal',
       image: '/images/items/materials/material-crystal.webp',
       type: 'material',
       rarity: 'rare',
-      description: 'A humming crystal shard swept from King Necrion’s old archive vault.',
+      description: 'A glowing crystal left behind when the shadow wraith fell.',
     },
   },
   {
     id: 'valerions-pipeworks',
     name: "Valerion's pipeworks",
     subtitle: 'Lower aqueduct cistern',
-    wardenName: 'Valerion',
-    wardenImage: '/images/creatures/Valerion.webp',
-    accentClass: 'border-sky-500/40 from-sky-950/30 to-zinc-950/90',
-    fieldNotes: [
-      'Valerion inspected every brass valve afterward and rated the plumbing "broadly satisfactory."',
-      'Cleared a stubborn moss clog and recovered a pouch of dry trade coins.',
-      'Flippur offered unsolicited swimming commentary from the upper sluice.',
-    ],
+    bossName: 'Frost drake',
+    bossImage: '/images/monsters/FrostDrake.webp',
+    accentClass: 'border-sky-500/45 from-sky-950/35 to-zinc-950/95',
     scavengerReagent: {
       id: 'material-abyssal-pearl',
       name: 'Abyssal pearl',
       image: '/images/items/materials/material-abyssal-pearl.webp',
       type: 'material',
       rarity: 'rare',
-      description: 'A cool luminescent pearl retrieved from the deep cistern bends.',
+      description: 'A cold luminescent pearl from the frost drake’s flooded lair.',
     },
   },
   {
     id: 'sunspire-sluice',
     name: 'Sunspire sluiceway',
     subtitle: 'Sealed eastern passage',
-    wardenName: 'Buldour',
-    wardenImage: '/images/creatures/Buldour.webp',
-    accentClass: 'border-emerald-500/40 from-emerald-950/30 to-zinc-950/90',
-    fieldNotes: [
-      'Queen Valandriel’s old wax seals gave way without much argument.',
-      'Recovered a tidy crate of Sunspire caravan supplies tucked behind the masonry.',
-      'Rockie insisted on pausing to rescue a fern growing between the flagstones.',
-    ],
+    bossName: 'Stone colossus',
+    bossImage: '/images/monsters/StoneGolem.webp',
+    accentClass: 'border-emerald-500/45 from-emerald-950/35 to-zinc-950/95',
     scavengerReagent: {
       id: 'material-silver',
       name: 'Silver bar',
       image: '/images/items/materials/material-silver.webp',
       type: 'material',
       rarity: 'rare',
-      description: 'Cleanly stamped silver salvaged from a forgotten Sunspire crate.',
+      description: 'Stamped Sunspire silver taken from the fallen colossus’s vault.',
     },
   },
   {
     id: 'old-mint-cellar',
     name: 'The old mint cellar',
     subtitle: 'Under the royal courtyard',
-    wardenName: 'Turtoisy',
-    wardenImage: '/images/creatures/Turtoisy.webp',
-    accentClass: 'border-yellow-500/40 from-yellow-950/30 to-zinc-950/90',
-    fieldNotes: [
-      'Archmage Turtoisy claims the kettle downstairs still makes better tea than the main kitchen.',
-      'Swept out the cobwebs and turned up a forgotten tray of freshly struck coins.',
-      'Steady footsteps and calm nerves kept every trap firmly asleep.',
-    ],
+    bossName: 'Hollow sorcerer',
+    bossImage: '/images/monsters/Sorceror.webp',
+    accentClass: 'border-yellow-500/45 from-yellow-950/35 to-zinc-950/95',
     scavengerReagent: {
       id: 'material-deeproot',
       name: 'Deeproot herb',
       image: '/images/items/materials/material-deeproot.webp',
       type: 'material',
       rarity: 'uncommon',
-      description: 'A fragrant botanical root prized in the Grand Apotheca.',
+      description: 'Rare botanical root recovered from the old mint’s alchemy stores.',
     },
   },
 ];
@@ -161,7 +151,7 @@ function hashString(str: string): number {
 }
 
 /**
- * Maps any historical dungeon run deterministically onto one of Valoreth's 5 authentic vaults.
+ * Maps any historical dungeon run deterministically onto one of Valoreth's 5 dungeons.
  */
 export function resolveVaultForRun(run: { id?: string; dungeon_id?: string }): ValorethVaultDefinition {
   const key =
@@ -173,53 +163,64 @@ export function resolveVaultForRun(run: { id?: string; dungeon_id?: string }): V
 }
 
 /**
- * Picks a deterministic dry Valoreth field note for a given dungeon run.
- */
-export function getFieldNoteForRun(run: { id?: string; dungeon_id?: string }, vault: ValorethVaultDefinition): string {
-  const seed = `${run.id || ''}:${vault.id}`;
-  const idx = hashString(seed) % vault.fieldNotes.length;
-  return vault.fieldNotes[idx]!;
-}
-
-/**
- * Computes Vault Mastery Crests (Bronze 1+, Silver 3+, Gold 5+) across all recorded runs.
+ * Groups all historical dungeon runs into 5 Dungeon Conquest Trophy Cards
+ * (conquered dungeons first, sorted by most clears).
  */
 export function computeVaultMasteries(
-  runs: Array<{ id?: string; dungeon_id?: string; gold_earned?: number }>
-): VaultMasterySummary[] {
-  const counts = new Map<string, { clears: number; bestGold: number }>();
+  runs: Array<{
+    id: string;
+    dungeon_id?: string;
+    completed_at: string;
+    gold_earned: number;
+    xp_earned: number;
+    loot_obtained?: Array<{
+      type?: string;
+      itemId?: string;
+      name?: string;
+      quantity?: number;
+      image?: string;
+    }>;
+  }>
+): DungeonConquestSummary[] {
+  const grouped = new Map<string, typeof runs>();
 
   for (const run of runs) {
     const vault = resolveVaultForRun(run);
-    const prev = counts.get(vault.id) || { clears: 0, bestGold: 0 };
-    counts.set(vault.id, {
-      clears: prev.clears + 1,
-      bestGold: Math.max(prev.bestGold, Number(run.gold_earned) || 0),
-    });
+    const list = grouped.get(vault.id) || [];
+    list.push(run);
+    grouped.set(vault.id, list);
   }
 
-  return VALORETH_VAULTS.map((vault) => {
-    const stats = counts.get(vault.id) || { clears: 0, bestGold: 0 };
+  const summaries: DungeonConquestSummary[] = VALORETH_VAULTS.map((vault) => {
+    const vaultRuns = (grouped.get(vault.id) || []).slice().sort((a, b) => {
+      return (Date.parse(b.completed_at) || 0) - (Date.parse(a.completed_at) || 0);
+    });
+    const clears = vaultRuns.length;
     let tier: VaultCrestTier = 'none';
-    let nextTierClears: number | null = 1;
-    if (stats.clears >= 5) {
-      tier = 'gold';
-      nextTierClears = null;
-    } else if (stats.clears >= 3) {
-      tier = 'silver';
-      nextTierClears = 5;
-    } else if (stats.clears >= 1) {
-      tier = 'bronze';
-      nextTierClears = 3;
+    if (clears >= 5) tier = 'gold';
+    else if (clears >= 3) tier = 'silver';
+    else if (clears >= 1) tier = 'bronze';
+
+    let bestGold = 0;
+    let bestXp = 0;
+    for (const r of vaultRuns) {
+      if ((r.gold_earned || 0) > bestGold) bestGold = r.gold_earned || 0;
+      if ((r.xp_earned || 0) > bestXp) bestXp = r.xp_earned || 0;
     }
+
     return {
       vault,
-      clears: stats.clears,
+      clears,
       tier,
-      bestGold: stats.bestGold,
-      nextTierClears,
+      bestGold,
+      bestXp,
+      lastClearedAt: vaultRuns[0]?.completed_at || null,
+      runs: vaultRuns,
     };
   });
+
+  // Show conquered dungeons first (most clears at top), then unconquered silhouettes
+  return summaries.sort((a, b) => b.clears - a.clears);
 }
 
 /**
@@ -254,7 +255,6 @@ export function resolveLootVisual(
     };
   }
 
-  // Painted .webp fallbacks by item flavor (never raw OS emojis)
   let fallbackImage = '/images/items/materials/lockbox-ancient.webp';
   if (lower.includes('crystal') || lower.includes('gem') || lower.includes('mana')) {
     fallbackImage = '/images/items/materials/material-crystal.webp';
@@ -302,7 +302,7 @@ export function markScavengerSweepClaimedToday(dateKey: string = getLocalDateKey
 }
 
 /**
- * Computes a deterministic daily Scavenger Sweep haul for a cleared vault.
+ * Computes a deterministic daily spoils tribute from a conquered boss's lair.
  */
 export function buildScavengerSweepResult(
   vault: ValorethVaultDefinition,
@@ -311,16 +311,12 @@ export function buildScavengerSweepResult(
 ): ScavengerSweepResult {
   const roll = hashString(`${userId}:${dateKey}:${vault.id}`);
   const gold = 35 + (roll % 31); // 35..65 gold
-  const notes = [
-    `Your citizen swept ${vault.name} without waking anything large and returned with ${gold} gold and 1 ${vault.scavengerReagent.name.toLowerCase()}.`,
-    `Buldour’s scout checked the loose flagstones of ${vault.name}, turning up ${gold} gold and 1 ${vault.scavengerReagent.name.toLowerCase()}.`,
-    `A brisk lantern sweep through ${vault.name} yielded ${gold} gold and 1 ${vault.scavengerReagent.name.toLowerCase()} for your stores.`,
-  ];
   return {
     vaultName: vault.name,
+    bossName: vault.bossName,
     gold,
     reagent: vault.scavengerReagent,
-    note: notes[roll % notes.length]!,
+    note: `Claimed +${gold} gold and 1 ${vault.scavengerReagent.name.toLowerCase()} from ${vault.name}.`,
     dateKey,
   };
 }
