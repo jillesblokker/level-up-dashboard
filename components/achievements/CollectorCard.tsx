@@ -35,6 +35,7 @@ export interface CollectorCardProps {
   progressCurrent?: number | undefined;
   progressTarget?: number | undefined;
   progressLabel?: string | undefined;
+  progressSecondaryLabel?: string | undefined;
   xpReward?: number | undefined;
   goldReward?: number | undefined;
   stats?: CollectorCardStats | undefined;
@@ -106,6 +107,7 @@ export function CollectorCard({
   progressCurrent,
   progressTarget,
   progressLabel,
+  progressSecondaryLabel,
   xpReward,
   goldReward,
   stats,
@@ -375,6 +377,11 @@ export function CollectorCard({
                               }}
                             />
                           </div>
+                          {progressSecondaryLabel && (
+                            <div className="text-[10px] font-mono text-zinc-400">
+                              {progressSecondaryLabel}
+                            </div>
+                          )}
                         </div>
                       )}
                   </>

@@ -33,7 +33,7 @@ export const CREATURE_DISCOVERY_HINTS: Record<string, CreatureDiscoveryHint> = {
   '017': { id: '017', name: 'Boulty', hint: 'As towns and spires multiply across the frontier, the air begins to crackle.', solution: 'Place 5 cities, towns, or settlements in your realm.', revealCost: 250, lore: 'A swift storm creature drawn to growing city networks.' },
   '018': { id: '018', name: 'Voulty', hint: 'Weave a grand network of thriving cities until thunder finds a voice.', solution: 'Place 10 cities, towns, or settlements in your realm.', revealCost: 500, lore: 'The high-voltage guardian of thriving city networks.' },
   // Special
-  '019': { id: '019', name: 'Crypto', hint: 'Seek out the hidden runes scattered across Valoreth and carve them into the codex.', solution: 'Collect all 8 hidden runes in the Codex of runes.', revealCost: 500, lore: 'A rare, elusive companion awakened by mastering the Codex of runes.' },
+  '019': { id: '019', name: 'Crypto', hint: 'Seek out the hidden runes scattered across Valoreth and carve them into the codex.', solution: 'Inscribe all 8 word tiers in the Codex of runes (using the 24 hidden runes).', revealCost: 500, lore: 'A rare, elusive companion awakened by mastering the Codex of runes.' },
   // Dragon creatures (quest milestones)
   '101': { id: '101', name: 'Drakon', hint: 'Many small promises kept will stir a sleeping hatchling.', solution: 'Complete 100 daily quests.', revealCost: 250, lore: 'A young dragon awakened by steady daily persistence.' },
   '102': { id: '102', name: 'Fireon', hint: 'Seasons of unbroken daily steps wake a louder pair of wings.', solution: 'Complete 500 daily quests.', revealCost: 500, lore: 'A mighty dragon drawn to months of unbroken dedication.' },
@@ -54,12 +54,15 @@ export interface CreatureProgressInput {
   forestCleared: number;
   mountainCleared: number;
   runesCollected: number;
+  totalRunes?: number | undefined;
+  wordTiersCompleted?: number | undefined;
 }
 
 export interface CreatureDiscoveryProgress {
   current: number;
   target: number;
   label: string;
+  secondaryLabel?: string | undefined;
 }
 
 export function getCreatureDiscoveryProgress(
@@ -103,8 +106,16 @@ export function getCreatureDiscoveryProgress(
       return { current: Math.min(progress.citiesPlaced, 5), target: 5, label: 'settlements built' };
     case '018':
       return { current: Math.min(progress.citiesPlaced, 10), target: 10, label: 'settlements built' };
-    case '019':
-      return { current: Math.min(progress.runesCollected, 8), target: 8, label: 'runes collected' };
+    case '019': {
+      const runeTotal = progress.totalRunes || 24;
+      const tiersDone = progress.wordTiersCompleted ?? 0;
+      return {
+        current: Math.min(progress.runesCollected, runeTotal),
+        target: runeTotal,
+        label: 'runes found',
+        secondaryLabel: `${Math.min(tiersDone, 8)} / 8 word tiers inscribed`,
+      };
+    }
     case '101':
       return { current: Math.min(progress.completedQuests, 100), target: 100, label: 'quests completed' };
     case '102':

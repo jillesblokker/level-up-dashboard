@@ -33,6 +33,7 @@ import {
   hasCollectedAnyRune,
   getCollectedRuneIds,
   ALL_RUNES,
+  getInscribedTiersProgress,
   RUNE_COLLECTED_EVENT,
   syncRunesFromCloud,
 } from '@/lib/runes-service'
@@ -106,6 +107,7 @@ export default function Page() {
     };
 
     const loadProgress = async () => {
+      const tiersProgress = getInscribedTiersProgress();
       const baseLocal: CreatureProgressInput = {
         completedQuests: 0,
         completedMilestones: 0,
@@ -116,6 +118,8 @@ export default function Page() {
         forestCleared: readLocalCount('stats_destroy_forest'),
         mountainCleared: readLocalCount('stats_destroy_mountain'),
         runesCollected: getCollectedRuneIds().length,
+        totalRunes: ALL_RUNES.length,
+        wordTiersCompleted: tiersProgress.completedCount,
       };
       setLiveProgress(baseLocal);
 
@@ -126,6 +130,7 @@ export default function Page() {
         const raw = await res.json();
         const data = unwrapApiResponse(raw) as any;
         if (!data || typeof data !== 'object') return;
+        const refreshedTiers = getInscribedTiersProgress();
         setLiveProgress({
           completedQuests: Number(data.completedQuests) || 0,
           completedMilestones: Number(data.completedMilestones) || 0,
@@ -136,6 +141,8 @@ export default function Page() {
           forestCleared: baseLocal.forestCleared,
           mountainCleared: baseLocal.mountainCleared,
           runesCollected: getCollectedRuneIds().length,
+          totalRunes: ALL_RUNES.length,
+          wordTiersCompleted: refreshedTiers.completedCount,
         });
       } catch {}
     };
@@ -1334,6 +1341,7 @@ export default function Page() {
                       progressCurrent={progressInfo?.current}
                       progressTarget={progressInfo?.target}
                       progressLabel={progressInfo?.label}
+                      progressSecondaryLabel={progressInfo?.secondaryLabel}
                       onRevealSolution={
                         discovery
                           ? () => handleRevealCreatureHint(creature.id, discovery.revealCost)

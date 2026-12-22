@@ -34,17 +34,17 @@ export async function GET() {
       statsRes,
     ] = await Promise.all([
       supabaseServer
-        .from('quests')
+        .from('quest_completion')
         .select('*', { count: 'exact', head: true })
         .eq('user_id', userId)
         .eq('completed', true),
       supabaseServer
-        .from('milestones')
+        .from('milestone_completion')
         .select('*', { count: 'exact', head: true })
         .eq('user_id', userId)
         .eq('completed', true),
       supabaseServer
-        .from('challenges')
+        .from('challenge_completion')
         .select('*', { count: 'exact', head: true })
         .eq('user_id', userId)
         .eq('completed', true),

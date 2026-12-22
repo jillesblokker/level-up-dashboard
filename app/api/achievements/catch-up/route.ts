@@ -315,7 +315,7 @@ export async function POST(request: Request) {
         logger.debug('[ACHIEVEMENTS][CATCH-UP] Checking completed quests...');
 
         const { count: completedQuestCount, error: questCompleteError } = await supabaseServer
-            .from('quests')
+            .from('quest_completion')
             .select('*', { count: 'exact', head: true })
             .eq('user_id', userId)
             .eq('completed', true);
@@ -350,7 +350,7 @@ export async function POST(request: Request) {
 
             // Milestone Turtle Creatures (104-106)
             const { count: completedMilestoneCount } = await supabaseServer
-                .from('milestones')
+                .from('milestone_completion')
                 .select('*', { count: 'exact', head: true })
                 .eq('user_id', userId)
                 .eq('completed', true);
@@ -414,7 +414,7 @@ export async function POST(request: Request) {
         logger.debug('[ACHIEVEMENTS][CATCH-UP] Checking completed challenges...');
 
         const { count: completedChallengeCount, error: challengeError } = await supabaseServer
-            .from('challenges')
+            .from('challenge_completion')
             .select('*', { count: 'exact', head: true })
             .eq('user_id', userId)
             .eq('completed', true);
