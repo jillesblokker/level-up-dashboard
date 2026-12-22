@@ -6,6 +6,8 @@ import { RotateCw, Trash2, ArrowRightLeft, LocateFixed } from "lucide-react";
 import { CreatureLayer } from '@/components/creature-layer';
 import { MonsterSpawn } from "@/types/monsters";
 import type { WanderingEncounter } from "@/lib/realm-wandering-encounters";
+import type { RealmTaleCreatureSpawn } from "@/lib/realm-tale-encounters";
+import { BookOpen } from "lucide-react";
 import { AnimatedCharacterSprite } from "./AnimatedCharacterSprite";
 
 interface MapGridProps {
@@ -33,6 +35,8 @@ interface MapGridProps {
   onMonsterClick?: (monster: MonsterSpawn) => void;
   wanderingEncounters?: WanderingEncounter[];
   onWanderingEncounterClick?: (encounter: WanderingEncounter) => void;
+  taleSpawns?: RealmTaleCreatureSpawn[];
+  onTaleSpawnClick?: (spawn: RealmTaleCreatureSpawn) => void;
   onCenterHero?: () => void;
 }
 
@@ -289,6 +293,8 @@ export function MapGrid({
   onMonsterClick,
   wanderingEncounters = [],
   onWanderingEncounterClick,
+  taleSpawns = [],
+  onTaleSpawnClick,
   onTileMove,
   onTileRotate,
   onTileDelete,
@@ -610,6 +616,44 @@ export function MapGrid({
             />
           </div>
         )}
+
+        {/* World-Triggered Creature Tale Spawns */}
+        {taleSpawns && taleSpawns.map(spawn => (
+          <div
+            key={`tale-${spawn.story.id}`}
+            className="absolute z-25 cursor-pointer hover:scale-110 transition-transform"
+            style={{
+              left: `${spawn.x * tileSize}px`,
+              top: `${spawn.y * tileSize}px`,
+              width: `${tileSize}px`,
+              height: `${tileSize}px`,
+            }}
+            onClick={(e) => {
+              e.stopPropagation();
+              onTaleSpawnClick?.(spawn);
+            }}
+            role="button"
+            title={`${spawn.creatureName} has a tale to share`}
+            aria-label={`Meet ${spawn.creatureName}`}
+          >
+            <div className="relative w-full h-full flex items-center justify-center p-1">
+              <div className="absolute inset-1.5 rounded-full bg-amber-300/20 blur-md pointer-events-none" />
+              <div className="relative w-full h-full">
+                <Image
+                  src={spawn.creatureImage}
+                  alt={spawn.creatureName}
+                  fill
+                  unoptimized
+                  sizes={`${tileSize}px`}
+                  className="object-contain drop-shadow-[0_4px_8px_rgba(0,0,0,0.9)]"
+                />
+              </div>
+              <div className="absolute -top-0.5 -right-0.5 w-5 h-5 rounded-full bg-amber-950 border border-amber-400/80 flex items-center justify-center shadow-md pointer-events-none">
+                <BookOpen className="w-2.5 h-2.5 text-amber-300" />
+              </div>
+            </div>
+          </div>
+        ))}
 
         {/* Daily Wandering Encounter Markers */}
         {wanderingEncounters && wanderingEncounters.map(encounter => (

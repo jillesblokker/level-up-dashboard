@@ -28,6 +28,12 @@ import {
     type WanderingEncounter,
     type EncounterChoice,
 } from '@/lib/realm-wandering-encounters'
+import { generateRealmTaleSpawns } from '@/lib/realm-tale-encounters'
+import {
+    getCompletedStories,
+    syncCompletedStoriesFromCloud,
+    type StoryAdventure,
+} from '@/lib/storybook-manager'
 import { gainExperience } from '@/lib/experience-manager'
 import { useCreatureStore } from '@/stores/creatureStore'
 import { useCitizensStore } from '@/stores/citizensStore'
@@ -44,6 +50,7 @@ const RealmEventModal = dynamic(() => import('@/components/realm-event-modal').t
 const AbbeyModal = dynamic(() => import('@/components/kingdom/abbey-modal').then(m => m.AbbeyModal), { ssr: false });
 const TravelingBardWidget = dynamic(() => import('@/components/traveling-bard-modal').then(m => m.TravelingBardWidget), { ssr: false });
 const KingdomSummaryModal = dynamic(() => import('@/components/kingdom-summary-modal').then(m => m.KingdomSummaryModal), { ssr: false });
+const StorybookModal = dynamic(() => import('@/components/storybook/storybook-modal').then(m => m.StorybookModal), { ssr: false });
 import { getUserScopedItem, setUserScopedItem } from '@/lib/user-scoped-storage';
 import { getCharacterStats, updateCharacterStats, fetchFreshCharacterStats, addToCharacterStat } from '@/lib/character-stats-service';
 import { addToInventory } from '@/lib/inventory-manager';
@@ -377,6 +384,38 @@ function RealmPageContent() {
         () => dailyEncounters.filter((enc) => !claimedEncounterIds.includes(enc.id)),
         [dailyEncounters, claimedEncounterIds]
     );
+
+    // World-Triggered Creature Tales (walking into creatures on the Realm discovers Tales)
+    const [completedTaleIds, setCompletedTaleIds] = useState<string[]>([]);
+    const [activeRealmTale, setActiveRealmTale] = useState<StoryAdventure | null>(null);
+
+    useEffect(() => {
+        const refreshTales = () => {
+            setCompletedTaleIds(getCompletedStories().map((r) => r.storyId));
+        };
+        refreshTales();
+        syncCompletedStoriesFromCloud()
+            .then((records) => setCompletedTaleIds(records.map((r) => r.storyId)))
+            .catch(() => {});
+        window.addEventListener('thrivehaven_story_completed', refreshTales);
+        return () => window.removeEventListener('thrivehaven_story_completed', refreshTales);
+    }, []);
+
+    const realmTaleSpawns = React.useMemo(() => {
+        if (!userId || !grid || grid.length === 0 || isVisiting) return [];
+        const avoid = unclaimedEncounters.map((e) => ({ x: e.x, y: e.y }));
+        return generateRealmTaleSpawns(grid, userId, completedTaleIds, todayEncounterDate, avoid);
+    }, [grid, userId, isVisiting, completedTaleIds, todayEncounterDate, unclaimedEncounters]);
+
+    useEffect(() => {
+        if (!characterPosition || activeRealmTale || activeWanderingEncounter || isVisiting) return;
+        const match = realmTaleSpawns.find(
+            (s) => s.x === characterPosition.x && s.y === characterPosition.y
+        );
+        if (match) {
+            setActiveRealmTale(match.story);
+        }
+    }, [characterPosition, realmTaleSpawns, activeRealmTale, activeWanderingEncounter, isVisiting]);
 
     // Trigger wandering encounter automatically when hero walks onto its tile
     useEffect(() => {
@@ -2868,6 +2907,11 @@ function RealmPageContent() {
                             setEncounterOutcome(null);
                             setActiveWanderingEncounter(enc);
                         }}
+                        taleSpawns={isVisiting ? [] : realmTaleSpawns}
+                        onTaleSpawnClick={(spawn) => {
+                            setCharacterPosition(spawn.x, spawn.y);
+                            setActiveRealmTale(spawn.story);
+                        }}
                         onTileMove={handleMoveTile}
                         onTileRotate={handleRotateTile}
                         onTileDelete={handleDestroyTile}
@@ -4047,6 +4091,16 @@ function RealmPageContent() {
                     rewards={realmSummaryRewards}
           title="Realm Tax Receipt "
                     description="Taxes and resources harvested from cities, towns, abbeys, and settlements across your sandbox realm."
+                />
+
+                {/* World-Triggered Creature Tale Modal */}
+                <StorybookModal
+                    isOpen={Boolean(activeRealmTale)}
+                    onClose={() => setActiveRealmTale(null)}
+                    story={activeRealmTale}
+                    onCompleted={(rec) => {
+                        setCompletedTaleIds((prev) => Array.from(new Set([...prev, rec.storyId])));
+                    }}
                 />
 
                 {/* Daily Wandering Encounter Modal */}
