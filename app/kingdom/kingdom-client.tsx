@@ -81,6 +81,7 @@ const KingdomGridWithTimers = dynamic(() => import("@/components/kingdom-grid-wi
 const KingdomPropertiesInventory = dynamic(() => import("@/components/kingdom-properties-inventory").then(m => m.KingdomPropertiesInventory), { ssr: false });
 const KingdomTileGrid = dynamic(() => import("@/components/kingdom-tile-grid").then(m => m.KingdomTileGrid), { ssr: false });
 const KingdomGuide = dynamic(() => import("@/components/kingdom/kingdom-guide").then(m => m.KingdomGuide), { ssr: false });
+import { KingdomInteractiveScene } from "@/components/kingdom/KingdomInteractiveScene";
 const PackOpeningModal = dynamic(() => import("@/components/pack-opening-modal").then(m => m.PackOpeningModal), { ssr: false });
 const KingdomBonusesBlock = dynamic(() => import("@/components/kingdom/kingdom-bonuses-block").then(m => m.KingdomBonusesBlock), { ssr: false });
 import { comprehensiveItems } from "@/app/lib/comprehensive-items";
@@ -1839,62 +1840,6 @@ export function KingdomClient() {
 
 
 
-      <HeaderSection
-        title={isVisiting ? `${allyProfile?.display_name || 'Friend'}'s Kingdom` : "Kingdom"}
-        subtitle={isVisiting ? `${allyProfile ? getCurrentTitle(allyProfile.level).name : 'Squire'} • Level ${allyProfile?.level || 1}` : `${getCurrentTitle(playerLevel).name} • Level ${playerLevel} — The walled heart of Thrivehaven, where steady daily work turns timber and stone into a lasting fortress.`}
-        imageSrc={coverImage || "/images/headers/kingdom-header.webp"}
-        canEdit={!!user?.id && !isVisiting}
-        ctaButton={
-          isVisiting ? (
-            <Button
-              onClick={handleLeaveTravelerGift}
-              disabled={visitorGiftSent}
-              className="bg-amber-700 hover:bg-amber-600 text-amber-50 shadow-lg px-5 py-2.5 rounded-xl font-serif font-bold text-xs sm:text-sm"
-            >
-              {visitorGiftSent ? "Traveler's gift left" : "Leave traveler's gift (+25g · +5 Honor)"}
-            </Button>
-          ) : collectableTaxesCount > 0 ? (
-            <Button
-              onClick={() => {
-                setCollectableTaxesCount(0);
-                if (typeof window !== 'undefined') {
-                  try {
-                    localStorage.setItem('kingdom_collectable_taxes_count', '0');
-                  } catch { }
-                  window.dispatchEvent(new CustomEvent('kingdom-taxes-count-update', { detail: { count: 0 } }));
-                  window.dispatchEvent(new Event('collect-all-kingdom-taxes'));
-                }
-              }}
-              className="btn-rpg-emerald shadow-lg shadow-emerald-950/50 animate-in fade-in zoom-in duration-300 flex items-center gap-1.5 px-6 py-3 rounded-xl font-serif font-bold text-sm"
-            >
-              <span>💰 Collect taxes ({collectableTaxesCount})</span>
-              <CollectibleRune
-                id="jera_taxes"
-                runeId="jera"
-                symbol="ᛃ"
-                name="Jera"
-                meaning="Harvest, rewards earned from continuous daily work"
-                className="text-amber-200 ml-1"
-              />
-            </Button>
-          ) : undefined
-        }
-        onImageUpload={async (file) => {
-          const reader = new FileReader();
-          reader.onload = async (event: ProgressEvent<FileReader>) => {
-            const result = event.target?.result as string;
-            setCoverImage(result);
-            if (user?.id) {
-              await setUserPreference('kingdom-header-image', result);
-            }
-          };
-          reader.readAsDataURL(file);
-        }}
-        className=""
-        shouldRevealImage={true}
-        guideComponent={<KingdomGuide />}
-      />
-
       <AlertDialog open={modalOpen} onOpenChange={setModalOpen}>
         <AlertDialogContent>
           <AlertDialogHeader>
@@ -1905,16 +1850,79 @@ export function KingdomClient() {
         </AlertDialogContent>
       </AlertDialog>
 
-      {/* Main Content with Tabs */}
-      <div className="container mx-auto p-4 sm:p-6 space-y-6 pb-28 sm:pb-16 pb-safe" aria-label="kingdom-main-content">
+      {/* Main Content with Interactive Panorama & Tabs */}
+      <div className="container mx-auto p-4 max-w-7xl space-y-6 pb-28 sm:pb-16 pb-safe" aria-label="kingdom-main-content">
 
-        {/* Narrative Rebuilding Banner Carousel (Hidden on Mobile) */}
-        <div className="hidden sm:flex bg-gradient-to-r from-amber-950/40 via-zinc-950/80 to-amber-950/40 border border-amber-500/20 p-3.5 rounded-2xl items-center gap-3 text-xs text-amber-200 shadow-lg">
-          <span className="text-xl shrink-0">🏰</span>
-          <p className="leading-relaxed">
-            <span className="font-bold text-amber-400">Rebuilding the realm:</span> Complete daily habits to generate power, train champions, and restore your kingdom!
-          </p>
+        {/* Compact Kingdom Header + Tax CTA + KingdomGuide */}
+        <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+          <div className="flex items-center gap-2.5 flex-wrap">
+            <h1 className="text-2xl sm:text-3xl font-serif font-bold text-amber-300 tracking-tight">
+              {isVisiting ? `${allyProfile?.display_name || 'Friend'}'s Kingdom` : 'Kingdom'}
+            </h1>
+            <span className="text-xs font-mono text-amber-400/80 bg-amber-950/50 border border-amber-800/40 px-2.5 py-0.5 rounded-full">
+              {isVisiting
+                ? `${allyProfile ? getCurrentTitle(allyProfile.level).name : 'Squire'} · Lvl ${allyProfile?.level || 1}`
+                : `${getCurrentTitle(playerLevel).name} · Lvl ${playerLevel}`}
+            </span>
+          </div>
+
+          <div className="flex items-center gap-2 flex-wrap">
+            {isVisiting ? (
+              <Button
+                onClick={handleLeaveTravelerGift}
+                disabled={visitorGiftSent}
+                className="bg-amber-700 hover:bg-amber-600 text-amber-50 shadow-lg px-4 py-2 rounded-xl font-serif font-bold text-xs sm:text-sm h-9"
+              >
+                {visitorGiftSent ? "Traveler's gift left" : "Leave traveler's gift (+25g · +5 Honor)"}
+              </Button>
+            ) : collectableTaxesCount > 0 ? (
+              <div className="flex items-center gap-1.5">
+                <Button
+                  onClick={() => {
+                    setCollectableTaxesCount(0);
+                    if (typeof window !== 'undefined') {
+                      try {
+                        localStorage.setItem('kingdom_collectable_taxes_count', '0');
+                      } catch { }
+                      window.dispatchEvent(new CustomEvent('kingdom-taxes-count-update', { detail: { count: 0 } }));
+                      window.dispatchEvent(new Event('collect-all-kingdom-taxes'));
+                    }
+                  }}
+                  className="btn-rpg-emerald shadow-lg shadow-emerald-950/50 animate-in fade-in zoom-in duration-300 flex items-center gap-1.5 px-4 py-2 rounded-xl font-serif font-bold text-xs sm:text-sm h-9"
+                >
+                  <span>Collect taxes ({collectableTaxesCount})</span>
+                </Button>
+                <CollectibleRune
+                  id="jera_taxes"
+                  runeId="jera"
+                  symbol="ᛃ"
+                  name="Jera"
+                  meaning="Harvest, rewards earned from continuous daily work"
+                  className="text-amber-300"
+                />
+              </div>
+            ) : null}
+            <KingdomGuide />
+          </div>
         </div>
+
+        {/* Full-width interactive Castle Valoreth Panorama with 6 district orbs */}
+        <KingdomInteractiveScene
+          activeTab={kingdomTab}
+          onSelectTab={setKingdomTab}
+          citizensNeedAttention={useCitizensStore.getState().citizens.some((c) => isHarvestReady(c) || isCitizenHungry(c))}
+          airshipReady={(() => {
+            if (typeof window === 'undefined') return false;
+            try {
+              const raw = localStorage.getItem('active_expeditions');
+              if (!raw) return false;
+              const exp = JSON.parse(raw);
+              return Boolean(exp?.active && exp?.endTime && exp.endTime <= Date.now());
+            } catch {
+              return false;
+            }
+          })()}
+        />
 
         <Tabs value={kingdomTab} onValueChange={setKingdomTab} className="w-full">
           <div className="flex w-full mb-6 items-center justify-between gap-3 overflow-x-auto snap-x snap-mandatory py-1 custom-scrollbar mobile-scroll-hide">
