@@ -12,6 +12,7 @@ import { Users, UserPlus, Mail, Shield, Sword, Swords, Scroll, Trophy, Target, S
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { FellowshipTableCard } from "@/components/social/FellowshipTableCard"
+import { TavernInteractiveScene } from "@/components/social/TavernInteractiveScene"
 import { Progress } from "@/components/ui/progress"
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
@@ -461,45 +462,54 @@ export default function AlliesPage() {
 
     return (
         <div className="min-h-screen thrivehaven-page-bg text-zinc-100 pb-28 md:pb-12">
-            <HeaderSection
-                title={TEXT_CONTENT.social.header.title}
-                subtitle={TEXT_CONTENT.social.header.subtitle}
-                imageSrc={coverImage || "/images/headers/allies-header.webp"}
-                canEdit={!!user?.id}
-                onImageUpload={handleImageUpload}
-                defaultBgColor="bg-amber-900"
-                shouldRevealImage={true}
-                guideComponent={
-                    <PageGuide
-                        title={TEXT_CONTENT.social.header.guide.title}
-                        subtitle={TEXT_CONTENT.social.header.guide.subtitle}
-                        sections={[
-                            {
-                                title: "Fellowships",
-                                icon: Shield,
-                                content: TEXT_CONTENT.social.header.guide.sections.alliances
-                            },
-                            {
-                                title: "Sending quests",
-                                icon: Scroll,
-                                content: TEXT_CONTENT.social.header.guide.sections.sendingQuests
-                            },
-                            {
-                                title: "Leaderboards",
-                                icon: Trophy,
-                                content: TEXT_CONTENT.social.header.guide.sections.leaderboards
-                            },
-                            {
-                                title: "Chronicles",
-                                icon: Book,
-                                content: TEXT_CONTENT.social.header.guide.sections.chronicles
-                            }
-                        ]}
-                    />
-                }
-            />
-
             <div className="container mx-auto p-4 max-w-7xl space-y-6">
+                {/* Compact Tavern Header + PageGuide */}
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
+                    <div>
+                        <h1 className="text-2xl sm:text-3xl font-serif font-bold text-amber-300 tracking-tight">
+                            {TEXT_CONTENT.social.header.title}
+                        </h1>
+                        <p className="text-xs sm:text-sm text-zinc-400 font-serif mt-0.5">
+                            {TEXT_CONTENT.social.header.subtitle}
+                        </p>
+                    </div>
+                    <div className="shrink-0 self-start sm:self-center">
+                        <PageGuide
+                            title={TEXT_CONTENT.social.header.guide.title}
+                            subtitle={TEXT_CONTENT.social.header.guide.subtitle}
+                            sections={[
+                                {
+                                    title: "Fellowships",
+                                    icon: Shield,
+                                    content: TEXT_CONTENT.social.header.guide.sections.alliances
+                                },
+                                {
+                                    title: "Sending quests",
+                                    icon: Scroll,
+                                    content: TEXT_CONTENT.social.header.guide.sections.sendingQuests
+                                },
+                                {
+                                    title: "Leaderboards",
+                                    icon: Trophy,
+                                    content: TEXT_CONTENT.social.header.guide.sections.leaderboards
+                                },
+                                {
+                                    title: "Chronicles",
+                                    icon: Book,
+                                    content: TEXT_CONTENT.social.header.guide.sections.chronicles
+                                }
+                            ]}
+                        />
+                    </div>
+                </div>
+
+                {/* Full-width interactive tavern scene with glowing amber orb hotspots */}
+                <TavernInteractiveScene
+                    activeTab={activeTab}
+                    onSelectTab={setActiveTab}
+                    friendsCount={friends.length}
+                />
+
                 <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
                     <TabsList
                         className="flex h-12 bg-zinc-950/90 border border-amber-900/30 p-1.5 rounded-2xl mb-8 w-full md:w-auto overflow-x-auto overflow-y-hidden justify-start no-scrollbar gap-2"
