@@ -2,6 +2,7 @@
 
 import Link from "next/link"
 import { useState, useEffect, useMemo, useRef } from "react"
+import { motion, AnimatePresence } from "framer-motion"
 import { hapticLight } from "@/lib/haptics"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Progress } from "@/components/ui/progress"
@@ -46,6 +47,7 @@ export function ChroniclesCard({ currentLevel, hideChronicleLink = false }: Chro
     const [showFiller, setShowFiller] = useState<boolean>(true)
     const [imageErrorMap, setImageErrorMap] = useState<Record<string, boolean>>({})
     const [currentFeatIndex, setCurrentFeatIndex] = useState<number>(0)
+    const [turnDirection, setTurnDirection] = useState<1 | -1>(1)
     const touchStartRef = useRef<{ x: number; y: number } | null>(null)
 
     useEffect(() => {
@@ -129,6 +131,7 @@ export function ChroniclesCard({ currentLevel, hideChronicleLink = false }: Chro
     const canGoPrev = currentChapterIndex > 0
     const handlePrev = () => {
         if (canGoPrev) {
+            setTurnDirection(-1)
             setViewedChapterId(CHRONICLES_DATA[currentChapterIndex - 1]!.id.toString())
         }
     }
@@ -137,6 +140,7 @@ export function ChroniclesCard({ currentLevel, hideChronicleLink = false }: Chro
     const canGoNext = nextChapterData ? currentLevel >= nextChapterData.levelRequirement : false
     const handleNext = () => {
         if (canGoNext && nextChapterData) {
+            setTurnDirection(1)
             setViewedChapterId(nextChapterData.id.toString())
         }
     }
@@ -342,7 +346,26 @@ export function ChroniclesCard({ currentLevel, hideChronicleLink = false }: Chro
                                 className="hidden md:block pointer-events-none absolute inset-y-3 left-1/2 -translate-x-1/2 w-px bg-[#6b4423]/40 z-20"
                             />
 
-                            <div className="grid grid-cols-1 md:grid-cols-2 relative z-10">
+                            <div className="relative z-10" style={{ perspective: '1600px' }}>
+                                <AnimatePresence mode="wait" initial={false} custom={turnDirection}>
+                                    <motion.div
+                                        key={`chapter-spread-${viewedChapter.id}`}
+                                        custom={turnDirection}
+                                        initial={{
+                                            opacity: 0.25,
+                                            rotateY: turnDirection > 0 ? 14 : -14,
+                                            x: turnDirection > 0 ? 18 : -18,
+                                        }}
+                                        animate={{ opacity: 1, rotateY: 0, x: 0 }}
+                                        exit={{
+                                            opacity: 0.15,
+                                            rotateY: turnDirection > 0 ? -14 : 14,
+                                            x: turnDirection > 0 ? -18 : 18,
+                                        }}
+                                        transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+                                        style={{ transformStyle: 'preserve-3d', transformOrigin: 'center center' }}
+                                        className="grid grid-cols-1 md:grid-cols-2"
+                                    >
                                 {/* LEFT PAGE */}
                                 <div className="p-5 sm:p-7 md:p-9 md:pr-11 flex flex-col justify-between">
                                     <div className="space-y-4">
@@ -503,6 +526,8 @@ export function ChroniclesCard({ currentLevel, hideChronicleLink = false }: Chro
                                         </span>
                                     </div>
                                 </div>
+                                    </motion.div>
+                                </AnimatePresence>
                             </div>
                         </div>
                     </div>

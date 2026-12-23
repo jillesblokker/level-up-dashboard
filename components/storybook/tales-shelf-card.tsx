@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useMemo, useRef } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
 import { hapticLight } from '@/lib/haptics';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -66,6 +67,7 @@ export function TalesShelfCard({ className }: { className?: string } = {}) {
   const [pageIndex, setPageIndex] = useState<number>(0);
   const [rumorOffset, setRumorOffset] = useState<number>(0);
   const [isDesktopSpread, setIsDesktopSpread] = useState<boolean>(false);
+  const [turnDirection, setTurnDirection] = useState<1 | -1>(1);
   const touchStartRef = useRef<{ x: number; y: number } | null>(null);
 
   useEffect(() => {
@@ -176,7 +178,8 @@ export function TalesShelfCard({ className }: { className?: string } = {}) {
     featuredUndiscovered.rumorHint ||
     `Rumor has it ${featuredUndiscovered.characters[0]?.name || 'a wandering friend'} is waiting somewhere out in your Realm with a story to share.`;
 
-  const goToEntry = (idx: number) => {
+  const goToEntry = (idx: number, dir: 1 | -1 = 1) => {
+    setTurnDirection(dir);
     setCurrentEntryIndex(idx);
     setPageIndex(0);
   };
@@ -184,17 +187,18 @@ export function TalesShelfCard({ className }: { className?: string } = {}) {
   const handlePrevEntry = () => {
     if (bookEntries.length <= 1) return;
     const prevIdx = safeEntryIndex > 0 ? safeEntryIndex - 1 : bookEntries.length - 1;
-    goToEntry(prevIdx);
+    goToEntry(prevIdx, -1);
   };
 
   const handleNextEntry = () => {
     if (bookEntries.length <= 1) return;
     const nextIdx = safeEntryIndex < bookEntries.length - 1 ? safeEntryIndex + 1 : 0;
-    goToEntry(nextIdx);
+    goToEntry(nextIdx, 1);
   };
 
   const handlePrevPage = () => {
     if (isDiscovered && spreadStart > 0) {
+      setTurnDirection(-1);
       setPageIndex(Math.max(0, spreadStart - pageStep));
     } else {
       handlePrevEntry();
@@ -203,6 +207,7 @@ export function TalesShelfCard({ className }: { className?: string } = {}) {
 
   const handleNextPage = () => {
     if (isDiscovered && spreadStart + pageStep < bookPages.length) {
+      setTurnDirection(1);
       setPageIndex(spreadStart + pageStep);
     } else {
       handleNextEntry();
@@ -328,8 +333,31 @@ export function TalesShelfCard({ className }: { className?: string } = {}) {
             className="hidden md:block pointer-events-none absolute inset-y-3 left-1/2 -translate-x-1/2 w-px bg-[#6b4423]/40 z-20"
           />
 
-          {/* Main Book Spread Content */}
-          <div className="relative z-10 flex-1 grid grid-cols-1 md:grid-cols-2">
+          {/* Main Book Spread Content with 3D Page-Turn Animation */}
+          <div className="relative z-10 flex-1 flex flex-col" style={{ perspective: '1600px' }}>
+            <AnimatePresence mode="wait" initial={false} custom={turnDirection}>
+              <motion.div
+                key={`spread-${currentEntry.id}-${spreadStart}`}
+                custom={turnDirection}
+                initial={{
+                  opacity: 0.25,
+                  rotateY: turnDirection > 0 ? 14 : -14,
+                  x: turnDirection > 0 ? 18 : -18,
+                }}
+                animate={{
+                  opacity: 1,
+                  rotateY: 0,
+                  x: 0,
+                }}
+                exit={{
+                  opacity: 0.15,
+                  rotateY: turnDirection > 0 ? -14 : 14,
+                  x: turnDirection > 0 ? -18 : 18,
+                }}
+                transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+                style={{ transformStyle: 'preserve-3d', transformOrigin: 'center center' }}
+                className="flex-1 grid grid-cols-1 md:grid-cols-2"
+              >
             {currentEntry.kind === 'unwritten' ? (
               <>
                 {/* LEFT PAGE: Title + Sepia Sketch */}
@@ -605,59 +633,37 @@ export function TalesShelfCard({ className }: { className?: string } = {}) {
                         )}
                       </div>
 
-                      {/* Subtle individual page number on desktop */}
-                      <div className={cn('hidden md:flex pt-2', isRightSlot ? 'justify-end' : 'justify-start')}>
-                        <span className="text-[11px] font-serif italic" style={{ color: '#7a5a36', textShadow: 'none' }}>
-                          {pageNumber}
-                        </span>
-                      </div>
+                      {/* Individual corner page number removed here since footer now holds each page's label cleanly */}
                     </div>
                   );
                 })}
               </>
             )}
+              </motion.div>
+            </AnimatePresence>
           </div>
 
-          {/* Classic Book Footer Pinned to Bottom */}
-          <div className="relative z-10 px-5 pb-4 sm:px-8 sm:pb-5 md:px-9 pt-3 border-t border-[#b58b4c]/30 flex flex-wrap items-center justify-between gap-2">
-            {bookEntries.length > 1 || (isDiscovered && spreadStart > 0) ? (
-              <button
-                type="button"
-                onClick={handlePrevPage}
-                className="inline-flex items-center gap-1 text-xs font-serif font-semibold hover:underline cursor-pointer opacity-80 hover:opacity-100"
-                style={{ color: '#5c3310', textShadow: 'none' }}
-              >
-                <ChevronLeft className="w-3.5 h-3.5" />
-                {isDiscovered && spreadStart > 0 ? 'Previous page' : 'Previous tale'}
-              </button>
-            ) : (
-              <span className="w-16" />
-            )}
+          {/* Book Footer: Split across Left & Right pages on desktop so nothing sits on the center spine */}
+          <div className="relative z-10 border-t border-[#b58b4c]/30">
+            {/* Mobile (< md): single clean bar */}
+            <div className="flex md:hidden px-5 py-3.5 items-center justify-between gap-2">
+              {bookEntries.length > 1 || (isDiscovered && spreadStart > 0) ? (
+                <button
+                  type="button"
+                  onClick={handlePrevPage}
+                  className="inline-flex items-center gap-1 text-xs font-serif font-semibold hover:underline cursor-pointer opacity-80 hover:opacity-100"
+                  style={{ color: '#5c3310', textShadow: 'none' }}
+                >
+                  <ChevronLeft className="w-3.5 h-3.5" />
+                  {isDiscovered && spreadStart > 0 ? 'Previous' : 'Prev tale'}
+                </button>
+              ) : (
+                <span className="w-12" />
+              )}
 
-            <span
-              className="text-xs font-serif italic"
-              style={{ color: '#6b4c2a', textShadow: 'none' }}
-            >
-              {isDiscovered
-                ? isDesktopSpread && rightPage
-                  ? `Pages ${spreadStart + 1}–${spreadStart + 2} of ${bookPages.length}`
-                  : `Page ${spreadStart + 1} of ${bookPages.length}`
-                : 'Unwritten page'}
-            </span>
-
-            <div className="flex items-center gap-3">
-              {currentEntry.kind === 'discovered' &&
-                (leftPage?.kind === 'outcome' || rightPage?.kind === 'outcome') && (
-                  <button
-                    type="button"
-                    onClick={() => setActiveStory(currentEntry.story)}
-                    className="inline-flex items-center gap-1 text-xs font-serif font-semibold hover:underline cursor-pointer opacity-80 hover:opacity-100"
-                    style={{ color: '#5c3310', textShadow: 'none' }}
-                  >
-                    <RotateCcw className="w-3.5 h-3.5" />
-                    Replay
-                  </button>
-                )}
+              <span className="text-xs font-serif italic" style={{ color: '#6b4c2a', textShadow: 'none' }}>
+                {isDiscovered ? `Page ${spreadStart + 1} of ${bookPages.length}` : 'Unwritten page'}
+              </span>
 
               {bookEntries.length > 1 || (isDiscovered && spreadStart + pageStep < bookPages.length) ? (
                 <button
@@ -666,12 +672,73 @@ export function TalesShelfCard({ className }: { className?: string } = {}) {
                   className="inline-flex items-center gap-1 text-xs font-serif font-semibold hover:underline cursor-pointer opacity-80 hover:opacity-100"
                   style={{ color: '#5c3310', textShadow: 'none' }}
                 >
-                  {isDiscovered && spreadStart + pageStep < bookPages.length ? 'Next page' : 'Next tale'}
+                  {isDiscovered && spreadStart + pageStep < bookPages.length ? 'Next' : 'Next tale'}
                   <ChevronRight className="w-3.5 h-3.5" />
                 </button>
               ) : (
-                <span className="w-16" />
+                <span className="w-12" />
               )}
+            </div>
+
+            {/* Desktop (>= md): Left page footer | Spine | Right page footer */}
+            <div className="hidden md:grid grid-cols-2">
+              <div className="px-9 pr-11 py-3.5 flex items-center justify-between gap-2">
+                {bookEntries.length > 1 || (isDiscovered && spreadStart > 0) ? (
+                  <button
+                    type="button"
+                    onClick={handlePrevPage}
+                    className="inline-flex items-center gap-1 text-xs font-serif font-semibold hover:underline cursor-pointer opacity-80 hover:opacity-100"
+                    style={{ color: '#5c3310', textShadow: 'none' }}
+                  >
+                    <ChevronLeft className="w-3.5 h-3.5" />
+                    {isDiscovered && spreadStart > 0 ? 'Previous page' : 'Previous tale'}
+                  </button>
+                ) : (
+                  <span />
+                )}
+                <span className="text-xs font-serif italic" style={{ color: '#6b4c2a', textShadow: 'none' }}>
+                  {isDiscovered ? `Page ${spreadStart + 1} of ${bookPages.length}` : 'Unwritten'}
+                </span>
+              </div>
+
+              <div className="px-9 pl-11 py-3.5 flex items-center justify-between gap-2">
+                <span className="text-xs font-serif italic" style={{ color: '#6b4c2a', textShadow: 'none' }}>
+                  {isDiscovered
+                    ? rightPage
+                      ? `Page ${spreadStart + 2} of ${bookPages.length}`
+                      : 'End of tale'
+                    : 'Rumor'}
+                </span>
+
+                <div className="flex items-center gap-3">
+                  {currentEntry.kind === 'discovered' &&
+                    (leftPage?.kind === 'outcome' || rightPage?.kind === 'outcome') && (
+                      <button
+                        type="button"
+                        onClick={() => setActiveStory(currentEntry.story)}
+                        className="inline-flex items-center gap-1 text-xs font-serif font-semibold hover:underline cursor-pointer opacity-80 hover:opacity-100"
+                        style={{ color: '#5c3310', textShadow: 'none' }}
+                      >
+                        <RotateCcw className="w-3.5 h-3.5" />
+                        Replay
+                      </button>
+                    )}
+
+                  {bookEntries.length > 1 || (isDiscovered && spreadStart + pageStep < bookPages.length) ? (
+                    <button
+                      type="button"
+                      onClick={handleNextPage}
+                      className="inline-flex items-center gap-1 text-xs font-serif font-semibold hover:underline cursor-pointer opacity-80 hover:opacity-100"
+                      style={{ color: '#5c3310', textShadow: 'none' }}
+                    >
+                      {isDiscovered && spreadStart + pageStep < bookPages.length ? 'Next page' : 'Next tale'}
+                      <ChevronRight className="w-3.5 h-3.5" />
+                    </button>
+                  ) : (
+                    <span />
+                  )}
+                </div>
+              </div>
             </div>
           </div>
         </div>
