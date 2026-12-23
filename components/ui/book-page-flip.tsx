@@ -39,7 +39,8 @@ interface ActiveFlip {
   nextMobile: React.ReactNode;
 }
 
-const FLIP_DURATION_S = 0.56;
+const FLIP_DURATION_S = 1.05;
+const FLIP_EASE: [number, number, number, number] = [0.42, 0.0, 0.28, 1.0];
 
 export function BookSpreadShell({
   flipKey,
@@ -85,7 +86,7 @@ export function BookSpreadShell({
 
       const timer = setTimeout(() => {
         setActiveFlip((curr) => (curr && curr.id === flipId ? null : curr));
-      }, Math.round(FLIP_DURATION_S * 1000) + 40);
+      }, Math.round(FLIP_DURATION_S * 1000) + 60);
 
       prevStateRef.current = { flipKey, leftPage, rightPage, mobilePage: resolvedMobilePage };
       return () => clearTimeout(timer);
@@ -208,8 +209,8 @@ export function BookSpreadShell({
             {/* Dynamic cast shadow sweeping underneath the turning leaf */}
             <motion.div
               initial={{ opacity: 0 }}
-              animate={{ opacity: [0, 0.35, 0] }}
-              transition={{ duration: FLIP_DURATION_S, ease: 'easeInOut' }}
+              animate={{ opacity: [0, 0.42, 0] }}
+              transition={{ duration: FLIP_DURATION_S, times: [0, 0.5, 1], ease: 'easeInOut' }}
               className={cn(
                 'absolute inset-y-0 w-1/2',
                 activeFlip.direction === 1 ? 'right-0' : 'left-0'
@@ -217,8 +218,8 @@ export function BookSpreadShell({
               style={{
                 background:
                   activeFlip.direction === 1
-                    ? 'linear-gradient(90deg, rgba(46,27,9,0.42) 0%, rgba(46,27,9,0.08) 45%, transparent 100%)'
-                    : 'linear-gradient(270deg, rgba(46,27,9,0.42) 0%, rgba(46,27,9,0.08) 45%, transparent 100%)',
+                    ? 'linear-gradient(90deg, rgba(46,27,9,0.45) 0%, rgba(46,27,9,0.10) 48%, transparent 100%)'
+                    : 'linear-gradient(270deg, rgba(46,27,9,0.45) 0%, rgba(46,27,9,0.10) 48%, transparent 100%)',
               }}
             />
 
@@ -226,10 +227,11 @@ export function BookSpreadShell({
             <motion.div
               initial={{ rotateY: 0 }}
               animate={{ rotateY: activeFlip.direction === 1 ? -180 : 180 }}
-              transition={{ duration: FLIP_DURATION_S, ease: [0.32, 0.04, 0.2, 1] }}
+              transition={{ duration: FLIP_DURATION_S, ease: FLIP_EASE }}
               style={{
                 transformStyle: 'preserve-3d',
                 transformOrigin: activeFlip.direction === 1 ? '0% 50%' : '100% 50%',
+                willChange: 'transform',
               }}
               className={cn(
                 'absolute inset-y-0 w-1/2',
@@ -239,20 +241,20 @@ export function BookSpreadShell({
               {/* Front Face of turning leaf (departing page) */}
               <div
                 style={{ backfaceVisibility: 'hidden', WebkitBackfaceVisibility: 'hidden' }}
-                className="absolute inset-0 bg-gradient-to-br from-[#fdfbf7] via-[#f7f0e3] to-[#ebdcb9] overflow-hidden shadow-[0_8px_28px_rgba(45,26,8,0.28)]"
+                className="absolute inset-0 bg-gradient-to-br from-[#fdfbf7] via-[#f7f0e3] to-[#ebdcb9] overflow-hidden shadow-[0_12px_32px_rgba(45,26,8,0.32)]"
               >
                 {activeFlip.direction === 1 ? activeFlip.prevRight : activeFlip.prevLeft}
                 {/* Moving paper-curl specular sheen */}
                 <motion.div
                   initial={{ opacity: 0 }}
-                  animate={{ opacity: [0, 0.45, 0.15] }}
-                  transition={{ duration: FLIP_DURATION_S * 0.5 }}
+                  animate={{ opacity: [0, 0.48, 0.12] }}
+                  transition={{ duration: FLIP_DURATION_S * 0.55, ease: 'easeInOut' }}
                   className="absolute inset-0"
                   style={{
                     background:
                       activeFlip.direction === 1
-                        ? 'linear-gradient(90deg, rgba(92,59,20,0.22) 0%, rgba(255,252,244,0.35) 35%, rgba(92,59,20,0.12) 100%)'
-                        : 'linear-gradient(270deg, rgba(92,59,20,0.22) 0%, rgba(255,252,244,0.35) 35%, rgba(92,59,20,0.12) 100%)',
+                        ? 'linear-gradient(90deg, rgba(92,59,20,0.24) 0%, rgba(255,252,244,0.38) 38%, rgba(92,59,20,0.14) 100%)'
+                        : 'linear-gradient(270deg, rgba(92,59,20,0.24) 0%, rgba(255,252,244,0.38) 38%, rgba(92,59,20,0.14) 100%)',
                   }}
                 />
               </div>
@@ -264,13 +266,13 @@ export function BookSpreadShell({
                   WebkitBackfaceVisibility: 'hidden',
                   transform: 'rotateY(180deg)',
                 }}
-                className="absolute inset-0 bg-gradient-to-br from-[#fdfbf7] via-[#f7f0e3] to-[#ebdcb9] overflow-hidden shadow-[0_8px_28px_rgba(45,26,8,0.28)]"
+                className="absolute inset-0 bg-gradient-to-br from-[#fdfbf7] via-[#f7f0e3] to-[#ebdcb9] overflow-hidden shadow-[0_12px_32px_rgba(45,26,8,0.32)]"
               >
                 {activeFlip.direction === 1 ? activeFlip.nextLeft : activeFlip.nextRight}
                 <motion.div
-                  initial={{ opacity: 0.4 }}
-                  animate={{ opacity: [0.4, 0.18, 0] }}
-                  transition={{ duration: FLIP_DURATION_S }}
+                  initial={{ opacity: 0.42 }}
+                  animate={{ opacity: [0.42, 0.2, 0] }}
+                  transition={{ duration: FLIP_DURATION_S, ease: 'easeOut' }}
                   className="absolute inset-0"
                   style={{
                     background:
@@ -295,17 +297,18 @@ export function BookSpreadShell({
             <motion.div
               initial={{
                 rotateY: activeFlip.direction === 1 ? 0 : -110,
-                opacity: activeFlip.direction === 1 ? 1 : 0.6,
+                opacity: activeFlip.direction === 1 ? 1 : 0.65,
               }}
               animate={{
                 rotateY: activeFlip.direction === 1 ? -115 : 0,
-                opacity: activeFlip.direction === 1 ? 0.15 : 1,
+                opacity: activeFlip.direction === 1 ? 0.12 : 1,
               }}
-              transition={{ duration: FLIP_DURATION_S * 0.85, ease: [0.32, 0.04, 0.2, 1] }}
+              transition={{ duration: FLIP_DURATION_S * 0.9, ease: FLIP_EASE }}
               style={{
                 transformOrigin: '0% 50%',
                 backfaceVisibility: 'hidden',
                 WebkitBackfaceVisibility: 'hidden',
+                willChange: 'transform',
               }}
               className="absolute inset-0 bg-gradient-to-br from-[#fdfbf7] via-[#f7f0e3] to-[#ebdcb9] shadow-[12px_0_28px_rgba(45,26,8,0.35)] overflow-hidden"
             >
