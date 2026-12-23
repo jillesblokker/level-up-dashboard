@@ -169,6 +169,27 @@ export function ChroniclesCard({ currentLevel, hideChronicleLink = false }: Chro
         return viewedChapter.description.split('\n\n').filter(p => p.trim().length > 0)
     }, [viewedChapter])
 
+    // Split chapter prose into balanced left-page and right-page chunks for desktop 2-page book spread
+    const { leftPageParagraphs, rightPageParagraphs } = useMemo(() => {
+        if (paragraphs.length > 1) {
+            const mid = Math.ceil(paragraphs.length / 2)
+            return {
+                leftPageParagraphs: paragraphs.slice(0, mid),
+                rightPageParagraphs: paragraphs.slice(mid),
+            }
+        }
+        const single = paragraphs[0] || ''
+        const sentences = single.match(/[^.!?]+[.!?]+(?:\s+|$)/g) || [single]
+        if (sentences.length <= 1) {
+            return { leftPageParagraphs: paragraphs, rightPageParagraphs: [] as string[] }
+        }
+        const mid = Math.ceil(sentences.length / 2)
+        return {
+            leftPageParagraphs: [sentences.slice(0, mid).join('').trim()],
+            rightPageParagraphs: [sentences.slice(mid).join('').trim()],
+        }
+    }, [paragraphs])
+
     const nextChapter = getNextChapter(currentLevel)
     let progress = 100
     let levelsRemaining = 0
@@ -299,139 +320,190 @@ export function ChroniclesCard({ currentLevel, hideChronicleLink = false }: Chro
                             </Button>
                         </div>
 
-                        {/* Lore Text Area - Weathered Parchment Layout */}
+                        {/* Open 2-Page Book Spread on Desktop, Single Parchment Page on Mobile */}
                         <div
                             onTouchStart={handleTouchStart}
                             onTouchEnd={handleTouchEnd}
-                            className="relative bg-gradient-to-br from-[#fdfbf7] via-[#f7f0e3] to-[#ebdcb9] text-[#050302] rounded-2xl p-5 md:p-8 shadow-[inset_0_0_20px_rgba(92,59,20,0.2),0_4px_12px_rgba(0,0,0,0.25)] border-2 border-[#b58b4c]/30 flex flex-col overflow-visible w-full parchment-container touch-pan-y"
+                            className="relative bg-gradient-to-br from-[#fdfbf7] via-[#f7f0e3] to-[#ebdcb9] text-[#050302] rounded-2xl shadow-[inset_0_0_24px_rgba(92,59,20,0.22),0_10px_28px_rgba(0,0,0,0.35)] border-2 border-[#b58b4c]/45 overflow-hidden w-full parchment-container touch-pan-y"
                         >
-                            {/* Burned edge shadow layer */}
-                            <div className="absolute inset-0 pointer-events-none border border-amber-950/10 rounded-2xl" />
-                            
-                            <div className="md:columns-2 md:gap-8 pr-1">
-                                {paragraphs.map((p, i) => {
-                                    if (i === 0 && p.length > 0) {
-                                        const firstChar = p.charAt(0);
-                                        const restOfText = p.slice(1);
-                                        return (
-                                            <p 
-                                                className="font-serif leading-relaxed text-base md:text-lg mb-4 animate-in fade-in slide-in-from-bottom-4 duration-500 text-justify font-medium" 
-                                                style={{ color: '#050302', textShadow: 'none' }}
-                                                key={i}
-                                            >
-                                                <span className="chronicle-dropcap float-left text-4xl md:text-5xl font-extrabold font-serif text-white mr-3.5 mt-0.5 select-none border-2 border-amber-500/80 rounded-xl px-3 py-1 bg-gradient-to-br from-amber-950 via-amber-900 to-zinc-950 shadow-[0_4px_12px_rgba(0,0,0,0.6)] leading-none uppercase">
-                                                    {firstChar}
-                                                </span>
-                                                {restOfText}
-                                            </p>
-                                        );
-                                    }
-                                    return (
-                                        <p 
-                                            className="font-serif leading-relaxed text-base md:text-lg mb-4 animate-in fade-in slide-in-from-bottom-4 duration-500 text-justify font-medium" 
-                                            style={{ color: '#050302', textShadow: 'none' }}
-                                            key={i}
-                                        >
-                                            {p}
-                                        </p>
-                                    );
-                                })}
-                            </div>
+                            {/* Outer parchment edge shadow */}
+                            <div className="absolute inset-0 pointer-events-none border border-amber-950/10 rounded-2xl z-10" />
 
-                            {showFiller && (
-                                <div className="mt-6 border-t border-[#b58b4c]/40 pt-4 space-y-3" style={{ textShadow: 'none' }}>
-                                    <div className="flex items-center justify-between">
-                                        <h4 
-                                            className="font-serif font-black text-xs md:text-sm uppercase tracking-widest text-[#050302] flex items-center gap-1.5"
-                                            style={{ textShadow: 'none' }}
-                                        >
-                                            📜 Thrivehaven Records
-                                        </h4>
+                            {/* Realistic Center Book Spine Crease (Desktop 2-page spread only) */}
+                            <div
+                                aria-hidden="true"
+                                className="hidden md:block pointer-events-none absolute inset-y-0 left-1/2 -translate-x-1/2 w-14 z-20"
+                                style={{
+                                    background: 'linear-gradient(90deg, rgba(92,59,20,0) 0%, rgba(92,59,20,0.12) 38%, rgba(56,33,10,0.32) 50%, rgba(92,59,20,0.12) 62%, rgba(92,59,20,0) 100%)',
+                                }}
+                            />
+                            <div
+                                aria-hidden="true"
+                                className="hidden md:block pointer-events-none absolute inset-y-3 left-1/2 -translate-x-1/2 w-px bg-[#6b4423]/40 z-20"
+                            />
 
-                                        {/* Carousel Navigation */}
-                                        <div className="flex items-center gap-2">
-                                            <span className="text-[10px] font-mono font-bold text-[#3b0d02]">
-                                                FEAT {((currentFeatIndex % displayFeats.length) + 1)} / {displayFeats.length}
+                            <div className="grid grid-cols-1 md:grid-cols-2 relative z-10">
+                                {/* LEFT PAGE */}
+                                <div className="p-5 sm:p-7 md:p-9 md:pr-11 flex flex-col justify-between">
+                                    <div className="space-y-4">
+                                        <div className="hidden md:flex items-center justify-between border-b border-[#b58b4c]/30 pb-2 mb-2">
+                                            <span className="text-[11px] font-serif italic" style={{ color: '#6b4c2a', textShadow: 'none' }}>
+                                                Chapter {viewedChapter.id}
                                             </span>
-                                            <Button
-                                                variant="outline"
-                                                size="icon"
-                                                onClick={() => setCurrentFeatIndex(prev => (prev - 1 + displayFeats.length) % displayFeats.length)}
-                                                className="h-7 w-7 rounded-lg border-[#b58b4c]/40 bg-[#fffdfb] hover:bg-[#f5e6c8] text-[#3b0d02]"
-                                            >
-                                                <ChevronLeft className="w-4 h-4" />
-                                            </Button>
-                                            <Button
-                                                variant="outline"
-                                                size="icon"
-                                                onClick={() => setCurrentFeatIndex(prev => (prev + 1) % displayFeats.length)}
-                                                className="h-7 w-7 rounded-lg border-[#b58b4c]/40 bg-[#fffdfb] hover:bg-[#f5e6c8] text-[#3b0d02]"
-                                            >
-                                                <ChevronRight className="w-4 h-4" />
-                                            </Button>
+                                            <span className="text-[11px] font-serif italic" style={{ color: '#6b4c2a', textShadow: 'none' }}>
+                                                {viewedChapter.title}
+                                            </span>
                                         </div>
+                                        {leftPageParagraphs.map((p, i) => {
+                                            if (i === 0 && p.length > 0) {
+                                                const firstChar = p.charAt(0);
+                                                const restOfText = p.slice(1);
+                                                return (
+                                                    <p
+                                                        className="font-serif leading-relaxed text-base md:text-[17px] text-justify font-medium"
+                                                        style={{ color: '#050302', textShadow: 'none' }}
+                                                        key={`left-${i}`}
+                                                    >
+                                                        <span className="chronicle-dropcap float-left text-4xl md:text-5xl font-extrabold font-serif text-white mr-3.5 mt-0.5 select-none border-2 border-amber-500/80 rounded-xl px-3 py-1 bg-gradient-to-br from-amber-950 via-amber-900 to-zinc-950 shadow-[0_4px_12px_rgba(0,0,0,0.6)] leading-none uppercase">
+                                                            {firstChar}
+                                                        </span>
+                                                        {restOfText}
+                                                    </p>
+                                                );
+                                            }
+                                            return (
+                                                <p
+                                                    className="font-serif leading-relaxed text-base md:text-[17px] text-justify font-medium"
+                                                    style={{ color: '#050302', textShadow: 'none' }}
+                                                    key={`left-${i}`}
+                                                >
+                                                    {p}
+                                                </p>
+                                            );
+                                        })}
                                     </div>
-
-                                    {/* Active Carousel Card */}
-                                    {activeFeat && (
-                                        <div 
-                                            className="space-y-3 bg-[#fffdfb] p-4 md:p-5 rounded-2xl border border-[#b58b4c]/40 shadow-[0_2px_6px_rgba(0,0,0,0.06)] transition-all duration-300"
-                                            style={{ textShadow: 'none' }}
-                                        >
-                                            <div 
-                                                className="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 text-xs md:text-sm font-serif border-b border-[#b58b4c]/30 pb-2"
-                                                style={{ textShadow: 'none', opacity: 1 }}
-                                            >
-                                                <span className="tracking-wide font-black" style={{ color: '#000000', textShadow: 'none', opacity: 1 }}>
-                                                    Feat {((currentFeatIndex % displayFeats.length) + 1)}: <span className="font-extrabold capitalize" style={{ color: '#3b0d02', textShadow: 'none', opacity: 1 }}>{activeFeat.category}</span>
-                                                </span>
-                                                <span className="text-xs font-serif italic font-bold" style={{ color: '#050302', textShadow: 'none', opacity: 1 }}>
-                                                    {(() => {
-                                                        if (!activeFeat.date) return '';
-                                                        const date = new Date(activeFeat.date);
-                                                        if (isNaN(date.getTime())) return activeFeat.date;
-                                                        const day = date.getDate();
-                                                        const daySuffix = (d: number) => {
-                                                            if (d > 3 && d < 21) return 'th';
-                                                            switch (d % 10) {
-                                                                case 1: return 'st';
-                                                                case 2: return 'nd';
-                                                                case 3: return 'rd';
-                                                                default: return 'th';
-                                                            }
-                                                        };
-                                                        const months = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
-                                                        return `On the ${day}${daySuffix(day)} of ${months[date.getMonth()]} in the year ${date.getFullYear()}`;
-                                                    })()}
-                                                </span>
-                                            </div>
-
-                                            <div 
-                                                className="font-serif text-xs md:text-sm leading-relaxed text-justify pt-1 font-medium"
-                                                style={{ color: '#000000', textShadow: 'none', opacity: 1 }}
-                                            >
-                                                <p style={{ color: '#000000', textShadow: 'none', opacity: 1 }}>{activeFeat.content}</p>
-                                            </div>
-
-                                            {/* Dots Indicator */}
-                                            <div className="flex items-center justify-center gap-1.5 pt-2">
-                                                {displayFeats.map((_, idx) => (
-                                                    <button
-                                                        key={idx}
-                                                        onClick={() => setCurrentFeatIndex(idx)}
-                                                        className={cn(
-                                                            "h-1.5 rounded-full transition-all cursor-pointer",
-                                                            (currentFeatIndex % displayFeats.length) === idx
-                                                                ? "w-4 bg-[#802409]"
-                                                                : "w-1.5 bg-[#b58b4c]/40 hover:bg-[#b58b4c]"
-                                                        )}
-                                                    />
-                                                ))}
-                                            </div>
-                                        </div>
-                                    )}
+                                    <div className="hidden md:flex justify-start pt-6 mt-auto">
+                                        <span className="text-[11px] font-serif italic" style={{ color: '#7a5a36', textShadow: 'none' }}>
+                                            {viewedChapter.id * 2 - 1}
+                                        </span>
+                                    </div>
                                 </div>
-                            )}
+
+                                {/* RIGHT PAGE */}
+                                <div className="px-5 pb-5 sm:px-7 sm:pb-7 md:p-9 md:pl-11 flex flex-col justify-between">
+                                    <div className="space-y-4">
+                                        {rightPageParagraphs.map((p, i) => (
+                                            <p
+                                                className="font-serif leading-relaxed text-base md:text-[17px] text-justify font-medium"
+                                                style={{ color: '#050302', textShadow: 'none' }}
+                                                key={`right-${i}`}
+                                            >
+                                                {p}
+                                            </p>
+                                        ))}
+
+                                        {showFiller && (
+                                            <div className={cn("border-t border-[#b58b4c]/40 pt-4 space-y-3", rightPageParagraphs.length > 0 && "mt-5")} style={{ textShadow: 'none' }}>
+                                                <div className="flex items-center justify-between gap-2">
+                                                    <h4
+                                                        className="font-serif font-black text-xs md:text-sm uppercase tracking-widest text-[#050302] flex items-center gap-1.5"
+                                                        style={{ textShadow: 'none' }}
+                                                    >
+                                                        Thrivehaven records
+                                                    </h4>
+
+                                                    {/* Carousel Navigation */}
+                                                    <div className="flex items-center gap-1.5 shrink-0">
+                                                        <span className="text-[10px] font-mono font-bold text-[#3b0d02]">
+                                                            {((currentFeatIndex % displayFeats.length) + 1)} / {displayFeats.length}
+                                                        </span>
+                                                        <Button
+                                                            variant="outline"
+                                                            size="icon"
+                                                            onClick={() => setCurrentFeatIndex(prev => (prev - 1 + displayFeats.length) % displayFeats.length)}
+                                                            className="h-7 w-7 rounded-lg border-[#b58b4c]/40 bg-[#fffdfb] hover:bg-[#f5e6c8] text-[#3b0d02]"
+                                                        >
+                                                            <ChevronLeft className="w-4 h-4" />
+                                                        </Button>
+                                                        <Button
+                                                            variant="outline"
+                                                            size="icon"
+                                                            onClick={() => setCurrentFeatIndex(prev => (prev + 1) % displayFeats.length)}
+                                                            className="h-7 w-7 rounded-lg border-[#b58b4c]/40 bg-[#fffdfb] hover:bg-[#f5e6c8] text-[#3b0d02]"
+                                                        >
+                                                            <ChevronRight className="w-4 h-4" />
+                                                        </Button>
+                                                    </div>
+                                                </div>
+
+                                                {/* Active Carousel Card */}
+                                                {activeFeat && (
+                                                    <div
+                                                        className="space-y-3 bg-[#fffdfb] p-4 rounded-2xl border border-[#b58b4c]/40 shadow-[0_2px_6px_rgba(0,0,0,0.06)] transition-all duration-300"
+                                                        style={{ textShadow: 'none' }}
+                                                    >
+                                                        <div
+                                                            className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 text-xs font-serif border-b border-[#b58b4c]/30 pb-2"
+                                                            style={{ textShadow: 'none', opacity: 1 }}
+                                                        >
+                                                            <span className="tracking-wide font-black" style={{ color: '#000000', textShadow: 'none', opacity: 1 }}>
+                                                                Feat {((currentFeatIndex % displayFeats.length) + 1)}: <span className="font-extrabold capitalize" style={{ color: '#3b0d02', textShadow: 'none', opacity: 1 }}>{activeFeat.category}</span>
+                                                            </span>
+                                                            <span className="text-[11px] font-serif italic font-bold" style={{ color: '#050302', textShadow: 'none', opacity: 1 }}>
+                                                                {(() => {
+                                                                    if (!activeFeat.date) return '';
+                                                                    const date = new Date(activeFeat.date);
+                                                                    if (isNaN(date.getTime())) return activeFeat.date;
+                                                                    const day = date.getDate();
+                                                                    const daySuffix = (d: number) => {
+                                                                        if (d > 3 && d < 21) return 'th';
+                                                                        switch (d % 10) {
+                                                                            case 1: return 'st';
+                                                                            case 2: return 'nd';
+                                                                            case 3: return 'rd';
+                                                                            default: return 'th';
+                                                                        }
+                                                                    };
+                                                                    const months = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+                                                                    return `On the ${day}${daySuffix(day)} of ${months[date.getMonth()]} in the year ${date.getFullYear()}`;
+                                                                })()}
+                                                            </span>
+                                                        </div>
+
+                                                        <div
+                                                            className="font-serif text-xs md:text-sm leading-relaxed text-justify pt-1 font-medium"
+                                                            style={{ color: '#000000', textShadow: 'none', opacity: 1 }}
+                                                        >
+                                                            <p style={{ color: '#000000', textShadow: 'none', opacity: 1 }}>{activeFeat.content}</p>
+                                                        </div>
+
+                                                        {/* Dots Indicator */}
+                                                        <div className="flex items-center justify-center flex-wrap gap-1.5 pt-2">
+                                                            {displayFeats.map((_, idx) => (
+                                                                <button
+                                                                    key={idx}
+                                                                    onClick={() => setCurrentFeatIndex(idx)}
+                                                                    className={cn(
+                                                                        "h-1.5 rounded-full transition-all cursor-pointer",
+                                                                        (currentFeatIndex % displayFeats.length) === idx
+                                                                            ? "w-4 bg-[#802409]"
+                                                                            : "w-1.5 bg-[#b58b4c]/40 hover:bg-[#b58b4c]"
+                                                                    )}
+                                                                />
+                                                            ))}
+                                                        </div>
+                                                    </div>
+                                                )}
+                                            </div>
+                                        )}
+                                    </div>
+                                    <div className="hidden md:flex justify-end pt-6 mt-auto">
+                                        <span className="text-[11px] font-serif italic" style={{ color: '#7a5a36', textShadow: 'none' }}>
+                                            {viewedChapter.id * 2}
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>
