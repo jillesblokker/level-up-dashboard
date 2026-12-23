@@ -10,6 +10,7 @@ import { useCreatureStore } from '@/stores/creatureStore'
 import Image from 'next/image'
 import Link from 'next/link'
 import { HeaderSection } from '@/components/HeaderSection'
+import { AchievementsInteractiveScene } from '@/components/achievements/AchievementsInteractiveScene'
 import { PageGuide } from '@/components/page-guide'
 import { Trophy, Users, Sword, Crosshair, Coins, Star, Shield, Zap, Sparkles, CheckCircle2, ArrowRight, X } from 'lucide-react'
 import { CollectorCard } from '@/components/achievements/CollectorCard'
@@ -1206,38 +1207,48 @@ export default function Page() {
   return (
     <>
       <SignedIn>
-        <HeaderSection
-          title={TEXT_CONTENT.achievements.header.title}
-          imageSrc="/images/headers/achievements-header.webp"
-          canEdit={true}
-          shouldRevealImage={true}
-          guideComponent={
-            <PageGuide
-              title={TEXT_CONTENT.achievements.header.guide.title}
-              subtitle={TEXT_CONTENT.achievements.header.guide.subtitle}
-              sections={[
-                {
-                  title: TEXT_CONTENT.achievements.header.guide.sections.collection.title,
-                  icon: Crosshair,
-                  content: TEXT_CONTENT.achievements.header.guide.sections.collection.content
-                },
-                {
-                  title: TEXT_CONTENT.achievements.header.guide.sections.battles.title,
-                  icon: Sword,
-                  content: TEXT_CONTENT.achievements.header.guide.sections.battles.content
-                },
-                {
-                  title: TEXT_CONTENT.achievements.header.guide.sections.social.title,
-                  icon: Users,
-                  content: TEXT_CONTENT.achievements.header.guide.sections.social.content
-                }
-              ]}
-            />
-          }
-        />
-        <main className="container mx-auto p-6" aria-label="achievements-section">
+        <main className="container mx-auto p-4 max-w-7xl space-y-6 pb-28 md:pb-12" aria-label="achievements-section">
+          {/* Compact Achievements Header + PageGuide */}
+          <div className="flex items-center justify-between gap-3 pt-1">
+            <h1 className="text-2xl sm:text-3xl font-serif font-bold text-amber-300 tracking-tight">
+              {TEXT_CONTENT.achievements.header.title}
+            </h1>
+            <div className="shrink-0">
+              <PageGuide
+                title={TEXT_CONTENT.achievements.header.guide.title}
+                subtitle={TEXT_CONTENT.achievements.header.guide.subtitle}
+                sections={[
+                  {
+                    title: TEXT_CONTENT.achievements.header.guide.sections.collection.title,
+                    icon: Crosshair,
+                    content: TEXT_CONTENT.achievements.header.guide.sections.collection.content
+                  },
+                  {
+                    title: TEXT_CONTENT.achievements.header.guide.sections.battles.title,
+                    icon: Sword,
+                    content: TEXT_CONTENT.achievements.header.guide.sections.battles.content
+                  },
+                  {
+                    title: TEXT_CONTENT.achievements.header.guide.sections.social.title,
+                    icon: Users,
+                    content: TEXT_CONTENT.achievements.header.guide.sections.social.content
+                  }
+                ]}
+              />
+            </div>
+          </div>
+
+          {/* Full-width interactive Hall of Deeds scene with glowing amber orbs */}
+          <AchievementsInteractiveScene
+            activeTab={activeTab}
+            onSelectTab={setActiveTab}
+            hasRunes={hasRunes}
+            unlockedRunesCount={unlockedRunesCount}
+            totalRunesCount={ALL_RUNES.length}
+          />
+
           {!hasAnyUnlocked && !showAllUnlocked && (
-            <div className="text-center text-zinc-400 mb-8">{TEXT_CONTENT.achievements.ui.empty}</div>
+            <div className="text-center text-zinc-400 mb-4">{TEXT_CONTENT.achievements.ui.empty}</div>
           )}
 
           {/* Tier Progress Header Bar */}
