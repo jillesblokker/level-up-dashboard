@@ -91,7 +91,7 @@ export function AchievementsInteractiveScene({
   return (
     <div
       className={cn(
-        'relative w-full aspect-[16/9] max-h-[520px] rounded-2xl sm:rounded-3xl border border-amber-800/45 bg-zinc-950 shadow-[0_20px_50px_rgba(0,0,0,0.65)] overflow-hidden',
+        'relative w-full aspect-[16/9] rounded-2xl sm:rounded-3xl border border-amber-800/45 bg-zinc-950 shadow-[0_20px_50px_rgba(0,0,0,0.65)] overflow-hidden',
         className
       )}
     >
