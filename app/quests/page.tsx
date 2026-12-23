@@ -18,6 +18,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Sword, Brain, Crown, Castle, Hammer, Heart, Plus, Trash2, Trophy, Sun, PersonStanding, Pencil, Flame, Star, CheckCircle2, Zap, Scroll, RefreshCw, Shield, Lock } from 'lucide-react'
 import { Switch } from '@/components/ui/switch'
 import { HeaderSection } from '@/components/HeaderSection'
+import { QuestsNoticeBoardScene } from '@/components/quests/QuestsNoticeBoardScene'
 import { fetchWithAuth } from '@/lib/fetchWithAuth'
 import { reconcileQuestList } from '@/lib/quests-persistence'
 import { updateCharacterStats, getCharacterStats, addToCharacterStat } from '@/lib/character-stats-service'
@@ -2919,48 +2920,55 @@ export default function QuestsPage() {
 
 
         <MobileLayoutWrapper className="quests-page-container" enableScroll={true}>
-          <HeaderSection
-            title={TEXT_CONTENT.questBoard.header.title}
-            subtitle={TEXT_CONTENT.questBoard.header.subtitle}
-            imageSrc="/images/headers/quests-header.webp"
-            defaultBgColor="bg-amber-900"
-            shouldRevealImage={true}
-            guideComponent={
-              <PageGuide
-                title={TEXT_CONTENT.questBoard.header.guide.title}
-                subtitle={TEXT_CONTENT.questBoard.header.guide.subtitle}
-                sections={[
-                  {
-                    title: TEXT_CONTENT.questBoard.header.guide.sections.daily.title,
-                    icon: CheckCircle2,
-                    content: TEXT_CONTENT.questBoard.header.guide.sections.daily.content
-                  },
-                  {
-                    title: TEXT_CONTENT.questBoard.header.guide.sections.epic.title,
-                    icon: Zap,
-                    content: TEXT_CONTENT.questBoard.header.guide.sections.epic.content
-                  },
-                  {
-                    title: TEXT_CONTENT.questBoard.header.guide.sections.milestones.title,
-                    icon: Trophy,
-                    content: TEXT_CONTENT.questBoard.header.guide.sections.milestones.content
-                  },
-                  {
-                    title: TEXT_CONTENT.questBoard.header.guide.sections.habits.title,
-                    icon: CheckCircle2,
-                    content: TEXT_CONTENT.questBoard.header.guide.sections.habits.content
-                  },
-                  {
-                    title: (TEXT_CONTENT.questBoard.header.guide.sections as any).categories.title,
-                    icon: Sword,
-                    content: (TEXT_CONTENT.questBoard.header.guide.sections as any).categories.content
-                  }
-                ]}
-              />
-            }
-          />
           <MedievalErrorBoundary componentName="QuestsSubView">
             <MobileContentWrapper>
+              {/* Compact Quests Header + PageGuide */}
+              <div className="flex items-center justify-between gap-3 pt-1 mb-4">
+                <h1 className="text-2xl sm:text-3xl font-serif font-bold text-amber-300 tracking-tight">
+                  {TEXT_CONTENT.questBoard.header.title}
+                </h1>
+                <div className="shrink-0">
+                  <PageGuide
+                    title={TEXT_CONTENT.questBoard.header.guide.title}
+                    subtitle={TEXT_CONTENT.questBoard.header.subtitle || TEXT_CONTENT.questBoard.header.guide.subtitle}
+                    sections={[
+                      {
+                        title: TEXT_CONTENT.questBoard.header.guide.sections.daily.title,
+                        icon: CheckCircle2,
+                        content: TEXT_CONTENT.questBoard.header.guide.sections.daily.content
+                      },
+                      {
+                        title: TEXT_CONTENT.questBoard.header.guide.sections.epic.title,
+                        icon: Zap,
+                        content: TEXT_CONTENT.questBoard.header.guide.sections.epic.content
+                      },
+                      {
+                        title: TEXT_CONTENT.questBoard.header.guide.sections.milestones.title,
+                        icon: Trophy,
+                        content: TEXT_CONTENT.questBoard.header.guide.sections.milestones.content
+                      },
+                      {
+                        title: TEXT_CONTENT.questBoard.header.guide.sections.habits.title,
+                        icon: CheckCircle2,
+                        content: TEXT_CONTENT.questBoard.header.guide.sections.habits.content
+                      },
+                      {
+                        title: (TEXT_CONTENT.questBoard.header.guide.sections as any).categories.title,
+                        icon: Sword,
+                        content: (TEXT_CONTENT.questBoard.header.guide.sections as any).categories.content
+                      }
+                    ]}
+                  />
+                </div>
+              </div>
+
+              {/* Interactive Notice Board with 5 clickable pinned pamphlets */}
+              <QuestsNoticeBoardScene
+                activeTab={forgeTab}
+                onSelectTab={setForgeTab}
+                streakDays={streakData?.streak_days || 0}
+                className="mb-6"
+              />
 
               {/* 2-Column Row ABOVE TAB FILTERS: Activity Rings (Daily Momentum) on Left, Daily Fate (Tarot Card) on Right */}
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-stretch mb-6">
