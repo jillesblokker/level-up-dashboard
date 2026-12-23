@@ -464,19 +464,14 @@ export default function AlliesPage() {
         <div className="min-h-screen thrivehaven-page-bg text-zinc-100 pb-28 md:pb-12">
             <div className="container mx-auto p-4 max-w-7xl space-y-6">
                 {/* Compact Tavern Header + PageGuide */}
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
-                    <div>
-                        <h1 className="text-2xl sm:text-3xl font-serif font-bold text-amber-300 tracking-tight">
-                            {TEXT_CONTENT.social.header.title}
-                        </h1>
-                        <p className="text-xs sm:text-sm text-zinc-400 font-serif mt-0.5">
-                            {TEXT_CONTENT.social.header.subtitle}
-                        </p>
-                    </div>
-                    <div className="shrink-0 self-start sm:self-center">
+                <div className="flex items-center justify-between gap-3 pt-1">
+                    <h1 className="text-2xl sm:text-3xl font-serif font-bold text-amber-300 tracking-tight">
+                        {TEXT_CONTENT.social.header.title}
+                    </h1>
+                    <div className="shrink-0">
                         <PageGuide
                             title={TEXT_CONTENT.social.header.guide.title}
-                            subtitle={TEXT_CONTENT.social.header.guide.subtitle}
+                            subtitle="A warm lantern at the edge of the kingdom, where fellow builders gather to share streaks, friendly dares, and House Cup honors."
                             sections={[
                                 {
                                     title: "Fellowships",
