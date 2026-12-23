@@ -1,7 +1,8 @@
 "use client"
 
 import Link from "next/link"
-import { useState, useEffect, useMemo } from "react"
+import { useState, useEffect, useMemo, useRef } from "react"
+import { hapticLight } from "@/lib/haptics"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Progress } from "@/components/ui/progress"
 import Image from "next/image"
@@ -45,6 +46,7 @@ export function ChroniclesCard({ currentLevel, hideChronicleLink = false }: Chro
     const [showFiller, setShowFiller] = useState<boolean>(true)
     const [imageErrorMap, setImageErrorMap] = useState<Record<string, boolean>>({})
     const [currentFeatIndex, setCurrentFeatIndex] = useState<number>(0)
+    const touchStartRef = useRef<{ x: number; y: number } | null>(null)
 
     useEffect(() => {
         const loadPreferences = async () => {
@@ -139,6 +141,29 @@ export function ChroniclesCard({ currentLevel, hideChronicleLink = false }: Chro
         }
     }
 
+    const handleTouchStart = (e: React.TouchEvent) => {
+        const touch = e.touches[0]
+        if (!touch) return
+        touchStartRef.current = { x: touch.clientX, y: touch.clientY }
+    }
+
+    const handleTouchEnd = (e: React.TouchEvent) => {
+        const start = touchStartRef.current
+        touchStartRef.current = null
+        const touch = e.changedTouches[0]
+        if (!start || !touch) return
+        const dx = touch.clientX - start.x
+        const dy = touch.clientY - start.y
+        if (Math.abs(dx) < 48 || Math.abs(dx) <= Math.abs(dy) * 1.25) return
+        if (dx < 0 && canGoNext) {
+            hapticLight()
+            handleNext()
+        } else if (dx > 0 && canGoPrev) {
+            hapticLight()
+            handlePrev()
+        }
+    }
+
     const viewedChapter = CHRONICLES_DATA[currentChapterIndex] || latestUnlockedChapter
     const paragraphs = useMemo(() => {
         return viewedChapter.description.split('\n\n').filter(p => p.trim().length > 0)
@@ -225,7 +250,7 @@ export function ChroniclesCard({ currentLevel, hideChronicleLink = false }: Chro
             <CardContent className="relative z-10 flex flex-col pt-2 pb-4">
                 <div className="flex flex-col gap-8 pb-4">
                     {/* Top Section: Full Width Natural Height Story Image Banner (No Crop, No Letterboxing) */}
-                    <div className="w-full max-w-4xl mx-auto rounded-2xl overflow-hidden border border-amber-800/40 shadow-2xl relative min-h-[220px] sm:min-h-[280px] bg-gradient-to-b from-[#18130e] via-[#0d0a07] to-black">
+                    <div className="w-full rounded-2xl overflow-hidden border border-amber-800/40 shadow-2xl relative min-h-[220px] sm:min-h-[280px] bg-gradient-to-b from-[#18130e] via-[#0d0a07] to-black">
                         {!imageErrorMap[viewedChapter.id] && (
                             <img 
                                 src={viewedChapter.image || `/images/chronicles/chronicle_image_${viewedChapter.id}.png`} 
@@ -246,7 +271,7 @@ export function ChroniclesCard({ currentLevel, hideChronicleLink = false }: Chro
                     {/* Bottom Section: Text */}
                     <div className="w-full flex flex-col min-w-0 flex-shrink-0">
                         {/* Pagination Controls */}
-                        <div className="flex items-center justify-between mb-6 pb-2 border-b border-amber-800/20 flex-shrink-0 max-w-4xl mx-auto w-full">
+                        <div className="flex items-center justify-between mb-6 pb-2 border-b border-amber-800/20 flex-shrink-0 w-full">
                             <Button
                                 variant="ghost"
                                 size="sm"
@@ -275,7 +300,11 @@ export function ChroniclesCard({ currentLevel, hideChronicleLink = false }: Chro
                         </div>
 
                         {/* Lore Text Area - Weathered Parchment Layout */}
-                        <div className="relative bg-gradient-to-br from-[#fdfbf7] via-[#f7f0e3] to-[#ebdcb9] text-[#050302] rounded-2xl p-5 md:p-8 shadow-[inset_0_0_20px_rgba(92,59,20,0.2),0_4px_12px_rgba(0,0,0,0.25)] border-2 border-[#b58b4c]/30 flex flex-col overflow-visible max-w-4xl mx-auto w-full parchment-container">
+                        <div
+                            onTouchStart={handleTouchStart}
+                            onTouchEnd={handleTouchEnd}
+                            className="relative bg-gradient-to-br from-[#fdfbf7] via-[#f7f0e3] to-[#ebdcb9] text-[#050302] rounded-2xl p-5 md:p-8 shadow-[inset_0_0_20px_rgba(92,59,20,0.2),0_4px_12px_rgba(0,0,0,0.25)] border-2 border-[#b58b4c]/30 flex flex-col overflow-visible w-full parchment-container touch-pan-y"
+                        >
                             {/* Burned edge shadow layer */}
                             <div className="absolute inset-0 pointer-events-none border border-amber-950/10 rounded-2xl" />
                             

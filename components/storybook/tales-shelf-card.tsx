@@ -1,6 +1,7 @@
 'use client';
 
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
+import { hapticLight } from '@/lib/haptics';
 import Image from 'next/image';
 import Link from 'next/link';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
@@ -64,6 +65,7 @@ export function TalesShelfCard({ className }: { className?: string } = {}) {
   const [currentEntryIndex, setCurrentEntryIndex] = useState<number>(0);
   const [pageIndex, setPageIndex] = useState<number>(0);
   const [rumorOffset, setRumorOffset] = useState<number>(0);
+  const touchStartRef = useRef<{ x: number; y: number } | null>(null);
 
   useEffect(() => {
     const refreshRecords = () => {
@@ -194,6 +196,29 @@ export function TalesShelfCard({ className }: { className?: string } = {}) {
     }
   };
 
+  const handleTouchStart = (e: React.TouchEvent) => {
+    const touch = e.touches[0];
+    if (!touch) return;
+    touchStartRef.current = { x: touch.clientX, y: touch.clientY };
+  };
+
+  const handleTouchEnd = (e: React.TouchEvent) => {
+    const start = touchStartRef.current;
+    touchStartRef.current = null;
+    const touch = e.changedTouches[0];
+    if (!start || !touch) return;
+    const dx = touch.clientX - start.x;
+    const dy = touch.clientY - start.y;
+    if (Math.abs(dx) < 48 || Math.abs(dx) <= Math.abs(dy) * 1.25) return;
+    if (dx < 0) {
+      hapticLight();
+      handleNextPage();
+    } else {
+      hapticLight();
+      handlePrevPage();
+    }
+  };
+
   return (
     <Card className={cn("bg-gradient-to-br from-[#120d09] via-zinc-950 to-zinc-950 border-amber-900/40 shadow-xl overflow-hidden font-serif flex flex-col", className)}>
       {/* Leather Book Spine Header */}
@@ -266,9 +291,13 @@ export function TalesShelfCard({ className }: { className?: string } = {}) {
         </div>
       </CardHeader>
 
-      {/* Illuminated Weathered Parchment Leaf (Fills the section height with page numbers pinned at bottom) */}
+      {/* Illuminated Weathered Parchment Leaf (Full width, 2-column spread on desktop, swipeable on mobile) */}
       <CardContent className="p-4 sm:p-6 flex-1 flex flex-col">
-        <div className="relative bg-gradient-to-br from-[#fdfbf7] via-[#f7f0e3] to-[#ebdcb9] text-[#1c140d] rounded-2xl p-5 sm:p-8 md:p-9 shadow-[inset_0_0_24px_rgba(92,59,20,0.22),0_8px_24px_rgba(0,0,0,0.35)] border-2 border-[#b58b4c]/40 max-w-2xl mx-auto w-full flex-1 min-h-[500px] sm:min-h-[560px] flex flex-col justify-between parchment-container overflow-hidden">
+        <div
+          onTouchStart={handleTouchStart}
+          onTouchEnd={handleTouchEnd}
+          className="relative bg-gradient-to-br from-[#fdfbf7] via-[#f7f0e3] to-[#ebdcb9] text-[#1c140d] rounded-2xl p-5 sm:p-8 md:p-9 shadow-[inset_0_0_24px_rgba(92,59,20,0.22),0_8px_24px_rgba(0,0,0,0.35)] border-2 border-[#b58b4c]/40 w-full flex-1 min-h-[480px] sm:min-h-[520px] flex flex-col justify-between parchment-container overflow-hidden touch-pan-y"
+        >
           {/* Subtle aged inner page border */}
           <div className="absolute inset-2.5 pointer-events-none border border-[#b58b4c]/25 rounded-xl" />
 
@@ -317,7 +346,7 @@ export function TalesShelfCard({ className }: { className?: string } = {}) {
                 </div>
 
                 {/* Illuminated Drop-Cap Rumor Hint Inked on the Page */}
-                <div className="space-y-4">
+                <div className="space-y-4 max-w-2xl mx-auto">
                   <DropCapParagraph text={rumorText} />
                   <p
                     className="font-serif text-sm italic text-center"
@@ -407,14 +436,14 @@ export function TalesShelfCard({ className }: { className?: string } = {}) {
                 </div>
 
                 {/* Opening Paragraphs with Illuminated Drop-Cap */}
-                <div className="space-y-4">
+                <div className="md:columns-2 md:gap-8 space-y-4 md:space-y-0">
                   {activePage.paragraphs.map((para, idx) =>
                     idx === 0 ? (
-                      <DropCapParagraph key={`open-${idx}`} text={para} />
+                      <DropCapParagraph key={`open-${idx}`} text={para} className="mb-4 break-inside-avoid" />
                     ) : (
                       <p
                         key={`open-${idx}`}
-                        className="font-serif leading-relaxed text-[15px] sm:text-base md:text-[17px] text-justify font-medium"
+                        className="font-serif leading-relaxed text-[15px] sm:text-base md:text-[17px] text-justify font-medium mb-4 break-inside-avoid"
                         style={{ color: '#1c140d', textShadow: 'none' }}
                       >
                         {para}
@@ -440,11 +469,11 @@ export function TalesShelfCard({ className }: { className?: string } = {}) {
                   </div>
                 </div>
 
-                <div className="space-y-4 pt-1">
+                <div className="md:columns-2 md:gap-8 space-y-4 md:space-y-0 pt-1">
                   {activePage.paragraphs.map((para, idx) => (
                     <p
                       key={`story-${idx}`}
-                      className="font-serif leading-relaxed text-[15px] sm:text-base md:text-[17px] text-justify font-medium"
+                      className="font-serif leading-relaxed text-[15px] sm:text-base md:text-[17px] text-justify font-medium mb-4 break-inside-avoid"
                       style={{ color: '#1c140d', textShadow: 'none' }}
                     >
                       {para}
@@ -491,14 +520,14 @@ export function TalesShelfCard({ className }: { className?: string } = {}) {
                   </p>
                 )}
 
-                <div className="space-y-4">
+                <div className="md:columns-2 md:gap-8 space-y-4 md:space-y-0">
                   {(activePage?.paragraphs || []).map((para, idx) =>
                     idx === 0 ? (
-                      <DropCapParagraph key={`res-${idx}`} text={para} />
+                      <DropCapParagraph key={`res-${idx}`} text={para} className="mb-4 break-inside-avoid" />
                     ) : (
                       <p
                         key={`res-${idx}`}
-                        className="font-serif leading-relaxed text-[15px] sm:text-base md:text-[17px] text-justify font-medium"
+                        className="font-serif leading-relaxed text-[15px] sm:text-base md:text-[17px] text-justify font-medium mb-4 break-inside-avoid"
                         style={{ color: '#1c140d', textShadow: 'none' }}
                       >
                         {para}

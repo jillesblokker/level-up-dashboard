@@ -159,7 +159,8 @@ export default function ChroniclePage() {
                             </Button>
                         </Link>
                         <h1 className="text-2xl sm:text-3xl font-serif font-bold text-amber-300 tracking-tight flex items-center gap-2 truncate">
-                            <span>Tales of the realm</span>
+                            <span className="sm:hidden">Tales</span>
+                            <span className="hidden sm:inline">Tales of the realm</span>
                             <CollectibleRune
                                 id="ansuz_chronicle"
                                 runeId="ansuz"
