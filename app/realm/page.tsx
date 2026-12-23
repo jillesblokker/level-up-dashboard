@@ -63,6 +63,7 @@ import { MonsterSpawn, MonsterType } from '@/types/monsters';
 import { checkMonsterSpawn, spawnMonsterOnTile, getMonsterAchievementId } from '@/lib/monster-spawn-manager';
 import { RealmAnimationWrapper } from '@/components/realm-animation-wrapper';
 import { HeaderSection } from '@/components/HeaderSection';
+import { RealmInteractiveScene, type RealmHotspotAction } from '@/components/realm/RealmInteractiveScene';
 import { PageGuide } from '@/components/page-guide';
 import { LoadingScreen } from '@/components/loading-screen';
 import RealmLoading from './loading';
@@ -2604,71 +2605,95 @@ function RealmPageContent() {
                 </div>
             )}
 
-            <HeaderSection
-                title={isVisiting ? TEXT_CONTENT.realm.header.envoyTitle : TEXT_CONTENT.realm.header.title}
-                subtitle={isVisiting ? TEXT_CONTENT.realm.header.envoySubtitle : TEXT_CONTENT.realm.header.subtitle}
-                imageSrc="/images/headers/realm-header.webp"
-                defaultBgColor="bg-blue-900"
-                shouldRevealImage={true}
-                ctaButton={
-                    !isVisiting && (
-                        <div className="flex items-center gap-2">
-                            <Button
-                                onClick={handleCollectRealmTaxes}
-                                disabled={!isRealmTaxReady}
-                                className={cn(
-                                    "font-serif font-bold text-sm px-5 py-2.5 flex items-center gap-1.5 animate-in fade-in zoom-in duration-300",
-                                    isRealmTaxReady
-                                        ? "btn-rpg-emerald shadow-lg shadow-emerald-950/50"
-                                        : "bg-zinc-900/85 border border-amber-700/35 text-amber-200/70 cursor-not-allowed hover:bg-zinc-900/85"
-                                )}
-                            >
-                                <span>
-                                    {isRealmTaxReady
-                                        ? `Collect realm taxes (${realmSettlementTiles.length || 2})`
-                                        : `Realm taxes ready in ${realmTaxRemainingMinutes}m`}
-                                </span>
-                            </Button>
-                            <CollectibleRune
-                                id="laguz_realm"
-                                runeId="laguz"
-                                symbol="ᛚ"
-                                name="Laguz"
-                                meaning="Living water, creative flow, and intuitive depth"
-                                className="text-amber-200"
-                            />
-                        </div>
-                    )
-                }
-                guideComponent={
-                    <PageGuide
-                        title={TEXT_CONTENT.realm.guide.title}
-                        subtitle={TEXT_CONTENT.realm.guide.subtitle}
-                        sections={[
-                            {
-                                title: TEXT_CONTENT.realm.guide.exploration.title,
-                                icon: Compass,
-                                content: TEXT_CONTENT.realm.guide.exploration.content
-                            },
-                            {
-                                title: TEXT_CONTENT.realm.guide.building.title,
-                                icon: Tent,
-                                content: TEXT_CONTENT.realm.guide.building.content
-                            },
-                            {
-                                title: TEXT_CONTENT.realm.guide.combat.title,
-                                icon: ShieldCheck,
-                                content: TEXT_CONTENT.realm.guide.combat.content
-                            },
-                            {
-                                title: TEXT_CONTENT.realm.guide.towns.title,
-                                icon: Compass,
-                                content: TEXT_CONTENT.realm.guide.towns.content
-                            }
-                        ]}
-                    />
-                }
-            />
+            <div className="container mx-auto px-4 pt-4 pb-3 max-w-7xl space-y-4">
+                {/* Compact Realm Header + Collect Taxes + Laguz Rune + PageGuide */}
+                <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+                    <h1 className="text-2xl sm:text-3xl font-serif font-bold text-amber-300 tracking-tight">
+                        {isVisiting ? TEXT_CONTENT.realm.header.envoyTitle : TEXT_CONTENT.realm.header.title}
+                    </h1>
+                    <div className="flex items-center gap-2 flex-wrap">
+                        {!isVisiting && (
+                            <div className="flex items-center gap-1.5">
+                                <Button
+                                    onClick={handleCollectRealmTaxes}
+                                    disabled={!isRealmTaxReady}
+                                    className={cn(
+                                        "font-serif font-bold text-xs sm:text-sm px-4 py-2 h-9 flex items-center gap-1.5 animate-in fade-in zoom-in duration-300",
+                                        isRealmTaxReady
+                                            ? "btn-rpg-emerald shadow-lg shadow-emerald-950/50"
+                                            : "bg-zinc-900/85 border border-amber-700/35 text-amber-200/70 cursor-not-allowed hover:bg-zinc-900/85"
+                                    )}
+                                >
+                                    <span>
+                                        {isRealmTaxReady
+                                            ? `Collect realm taxes (${realmSettlementTiles.length || 2})`
+                                            : `Realm taxes ready in ${realmTaxRemainingMinutes}m`}
+                                    </span>
+                                </Button>
+                                <CollectibleRune
+                                    id="laguz_realm"
+                                    runeId="laguz"
+                                    symbol="ᛚ"
+                                    name="Laguz"
+                                    meaning="Living water, creative flow, and intuitive depth"
+                                    className="text-amber-300"
+                                />
+                            </div>
+                        )}
+                        <PageGuide
+                            title={TEXT_CONTENT.realm.guide.title}
+                            subtitle={TEXT_CONTENT.realm.header.subtitle || TEXT_CONTENT.realm.guide.subtitle}
+                            sections={[
+                                {
+                                    title: TEXT_CONTENT.realm.guide.exploration.title,
+                                    icon: Compass,
+                                    content: TEXT_CONTENT.realm.guide.exploration.content
+                                },
+                                {
+                                    title: TEXT_CONTENT.realm.guide.building.title,
+                                    icon: Tent,
+                                    content: TEXT_CONTENT.realm.guide.building.content
+                                },
+                                {
+                                    title: TEXT_CONTENT.realm.guide.combat.title,
+                                    icon: ShieldCheck,
+                                    content: TEXT_CONTENT.realm.guide.combat.content
+                                },
+                                {
+                                    title: TEXT_CONTENT.realm.guide.towns.title,
+                                    icon: Compass,
+                                    content: TEXT_CONTENT.realm.guide.towns.content
+                                }
+                            ]}
+                        />
+                    </div>
+                </div>
+
+                {/* Full-width interactive Realm header scene preserving realm-header.webp */}
+                <RealmInteractiveScene
+                    gameMode={gameMode}
+                    inventoryOpen={showInventory}
+                    isVisiting={isVisiting}
+                    expeditionReady={Boolean(activeExpedition && activeExpedition.endTime <= Date.now())}
+                    onAction={(action: RealmHotspotAction) => {
+                        if (action === 'kingdom') {
+                            router.push('/kingdom');
+                        } else if (action === 'explore') {
+                            setGameMode('move');
+                            setShowInventory(false);
+                            realmMapAnchorRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                        } else if (action === 'build') {
+                            setGameMode('build');
+                            setShowInventory(false);
+                            realmMapAnchorRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                        } else if (action === 'tiles') {
+                            setShowInventory(true);
+                        } else if (action === 'expeditions') {
+                            setIsExpeditionModalOpen(true);
+                        }
+                    }}
+                />
+            </div>
             <RealmAnimationWrapper
                 isAnimating={false}
                 onImageReveal={setShouldRevealImage}
