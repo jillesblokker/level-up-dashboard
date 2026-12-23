@@ -56,6 +56,7 @@ import { gainGold } from '@/lib/gold-manager'
 import { FocusPointsModal } from '@/components/focus-points-modal'
 import { SigilCrestEditor } from '@/components/character/sigil-crest'
 import { PaperdollEquipmentGrid, getEquippedGearStats } from '@/components/character/PaperdollEquipmentGrid'
+import { CharacterInteractiveScene } from '@/components/character/CharacterInteractiveScene'
 import { SwordStaffOrbCard, SwordStaffSectionHeader } from '@/components/ui/sword-staff-orb-card'
 import { getUserPreference, setUserPreference } from '@/lib/user-preferences-manager'
 import { AscensionPrestigeCard } from '@/components/character/AscensionPrestigeCard'
@@ -168,7 +169,7 @@ export default function CharacterPage() {
   const [showFocusModal, setShowFocusModal] = useState(false)
   const [showApothecaModal, setShowApothecaModal] = useState(false)
   const [activePotionPerks, setActivePotionPerks] = useState<{ name: string, effect: string, expiresAt: string }[]>([])
-  const [activeTab, setActiveTab] = useState("titles")
+  const [activeTab, setActiveTab] = useState("gear")
   const [hatchedDragons, setHatchedDragons] = useState<DragonBreedId[]>([])
   const [hatcheryProgress, setHatcheryProgress] = useState<{ activeBreed: DragonBreedId; nurtureDays: number; hatched: boolean } | null>(null)
   const [activeGuardianPetId, setActiveGuardianPetIdState] = useState<string>(() => getActiveGuardianPetId() || 'ember-drake')
@@ -193,7 +194,7 @@ export default function CharacterPage() {
     if (typeof window !== 'undefined') {
       const params = new URLSearchParams(window.location.search);
       const tabParam = params.get('tab');
-      if (tabParam && ['titles', 'perks', 'strengths', 'pets'].includes(tabParam)) {
+      if (tabParam && ['gear', 'titles', 'perks', 'strengths', 'pets'].includes(tabParam)) {
         setActiveTab(tabParam);
       }
     }
@@ -981,47 +982,52 @@ export default function CharacterPage() {
 
 
   return (
-    <div className="min-h-screen bg-black overflow-x-hidden w-full max-w-full">
-      <HeaderSection
-        title={TEXT_CONTENT.character.header.title}
-        imageSrc={coverImage}
-        canEdit={true}
-        onImageUpload={handleImageUpload}
-        defaultBgColor="bg-amber-900"
-        shouldRevealImage={true}
-        guideComponent={
-          <PageGuide
-            title={TEXT_CONTENT.character.header.guide.title}
-            subtitle={TEXT_CONTENT.character.header.guide.subtitle}
-            sections={[
-              {
-                title: TEXT_CONTENT.character.header.guide.sections.titles.title,
-                icon: Crown,
-                content: TEXT_CONTENT.character.header.guide.sections.titles.content
-              },
-              {
-                title: TEXT_CONTENT.character.header.guide.sections.perks.title,
-                icon: Heart,
-                content: TEXT_CONTENT.character.header.guide.sections.perks.content
-              },
-              {
-                title: TEXT_CONTENT.character.header.guide.sections.strengths.title,
-                icon: Sword,
-                content: TEXT_CONTENT.character.header.guide.sections.strengths.content
-              },
-              {
-                title: TEXT_CONTENT.character.header.guide.sections.inventory.title,
-                icon: Crown,
-                content: TEXT_CONTENT.character.header.guide.sections.inventory.content
-              }
-            ]}
-          />
-        }
-      />
+    <div className="min-h-screen thrivehaven-page-bg text-zinc-100 overflow-x-hidden w-full max-w-full pb-28 pb-safe md:pb-12">
+      <div className="container mx-auto p-4 max-w-7xl space-y-6">
+        {/* Compact Character Header + PageGuide */}
+        <div className="flex items-center justify-between gap-3 pt-1">
+          <h1 className="text-2xl sm:text-3xl font-serif font-bold text-amber-300 tracking-tight">
+            {TEXT_CONTENT.character.header.title}
+          </h1>
+          <div className="shrink-0">
+            <PageGuide
+              title={TEXT_CONTENT.character.header.guide.title}
+              subtitle={TEXT_CONTENT.character.header.guide.subtitle}
+              sections={[
+                {
+                  title: TEXT_CONTENT.character.header.guide.sections.titles.title,
+                  icon: Crown,
+                  content: TEXT_CONTENT.character.header.guide.sections.titles.content
+                },
+                {
+                  title: TEXT_CONTENT.character.header.guide.sections.perks.title,
+                  icon: Heart,
+                  content: TEXT_CONTENT.character.header.guide.sections.perks.content
+                },
+                {
+                  title: TEXT_CONTENT.character.header.guide.sections.strengths.title,
+                  icon: Sword,
+                  content: TEXT_CONTENT.character.header.guide.sections.strengths.content
+                },
+                {
+                  title: TEXT_CONTENT.character.header.guide.sections.inventory.title,
+                  icon: Crown,
+                  content: TEXT_CONTENT.character.header.guide.sections.inventory.content
+                }
+              ]}
+            />
+          </div>
+        </div>
+
+        {/* Full-width interactive Hero's Chamber scene with 5 glowing yellow orbs */}
+        <CharacterInteractiveScene
+          activeTab={activeTab}
+          onSelectTab={setActiveTab}
+        />
 
       {/* Error Display */}
       {error && (
-        <div className="container mx-auto px-4 sm:px-6 py-4">
+        <div className="py-2">
           <Card className="border-red-600 bg-red-900/20">
             <CardContent className="pt-6">
               <div className="flex items-center gap-2 text-red-400">
@@ -1046,7 +1052,7 @@ export default function CharacterPage() {
 
       {/* Loading Display */}
       {isLoading && !error && (
-        <div className="container mx-auto px-4 sm:px-6 py-4">
+        <div className="py-2">
           <Card>
             <CardContent className="pt-6">
               <div className="flex items-center gap-2">
@@ -1058,8 +1064,36 @@ export default function CharacterPage() {
         </div>
       )}
 
-      {/* Main Content */}
-      <div className="container mx-auto px-3 sm:px-6 pt-6 sm:pt-8 pb-28 pb-safe md:pb-12 max-w-full min-w-0 overflow-hidden">
+      {/* Unified 5-Tab Character Chamber */}
+      <div id="character-vault-tabs" className="w-full min-w-0">
+        <Tabs defaultValue="gear" value={activeTab} onValueChange={setActiveTab} className="w-full min-w-0">
+          <TabsList
+            className="flex h-12 bg-zinc-950/90 border border-amber-900/30 p-1.5 rounded-2xl mb-6 w-full md:w-auto overflow-x-auto overflow-y-hidden justify-start no-scrollbar gap-2"
+            style={{ WebkitOverflowScrolling: 'touch', scrollbarWidth: 'none', msOverflowStyle: 'none', touchAction: 'pan-x' }}
+          >
+            <TabsTrigger value="gear" className="flex items-center gap-2 py-2.5 h-full px-5 rounded-xl text-xs font-bold font-serif transition-all whitespace-nowrap min-h-[40px]">
+              <Shield className="w-4 h-4 text-amber-400" />
+              <span>Gear</span>
+            </TabsTrigger>
+            <TabsTrigger value="titles" className="flex items-center gap-2 py-2.5 h-full px-5 rounded-xl text-xs font-bold font-serif transition-all whitespace-nowrap min-h-[40px]">
+              <Crown className="w-4 h-4 text-amber-400" />
+              <span>{TEXT_CONTENT.character.ui.tabs.titles}</span>
+            </TabsTrigger>
+            <TabsTrigger value="perks" className="flex items-center gap-2 py-2.5 h-full px-5 rounded-xl text-xs font-bold font-serif transition-all whitespace-nowrap min-h-[40px]">
+              <Sparkles className="w-4 h-4 text-amber-400" />
+              <span>{TEXT_CONTENT.character.ui.tabs.perks}</span>
+            </TabsTrigger>
+            <TabsTrigger value="strengths" className="flex items-center gap-2 py-2.5 h-full px-5 rounded-xl text-xs font-bold font-serif transition-all whitespace-nowrap min-h-[40px]">
+              <Sword className="w-4 h-4 text-amber-400" />
+              <span>{TEXT_CONTENT.character.ui.tabs.strengths}</span>
+            </TabsTrigger>
+            <TabsTrigger value="pets" className="flex items-center gap-2 py-2.5 h-full px-5 rounded-xl text-xs font-bold font-serif transition-all whitespace-nowrap min-h-[40px]">
+              <Heart className="w-4 h-4 text-amber-400" />
+              <span>Pets</span>
+            </TabsTrigger>
+          </TabsList>
+
+          <TabsContent value="gear" className="mt-0">
         <div className="grid gap-6 min-w-0 w-full">
           {/* BENTO ROW 1 — Hero Identity & Paperdoll Equipment Grid */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch min-w-0 w-full">
@@ -1568,48 +1602,12 @@ export default function CharacterPage() {
                 </p>
               </div>
 
-              {/* Modals */}
-              <FocusPointsModal
-                isOpen={showFocusModal}
-                onClose={() => setShowFocusModal(false)}
-                currentFocusPoints={characterStats.focus_points || 0}
-                onStatsUpdate={() => {
-                  const stats = getCharacterStats();
-                  setCharacterStats(prev => ({ ...prev, gold: stats.gold, focus_points: stats.focus_points || 0 }));
-                }}
-              />
-
-              <ApothecaModal
-                open={showApothecaModal}
-                onOpenChange={setShowApothecaModal}
-                onComplete={() => {
-                  const stats = getCharacterStats();
-                  setCharacterStats(prev => ({ ...prev, gold: stats.gold, focus_points: stats.focus_points || 0 }));
-                }}
-              />
             </div>
           </div>
+        </div>
+          </TabsContent>
 
-          {/* Responsive Character Vault Tabs */}
-          <div id="character-vault-tabs" className="flex justify-center w-full min-w-0">
-            <Tabs defaultValue="titles" value={activeTab} onValueChange={setActiveTab} className="w-full min-w-0">
-              <div className="w-full mb-6 overflow-x-auto custom-scrollbar mobile-scroll-hide touch-pan-x">
-                <TabsList className="grid grid-cols-4 min-w-[320px] sm:min-w-0 space-x-1 p-1 sm:p-1.5 bg-zinc-950/90 border border-amber-900/40 rounded-2xl w-full max-w-2xl mx-auto shadow-lg">
-                  <TabsTrigger value="titles" className="rounded-xl px-1.5 sm:px-4 py-2 text-[11px] sm:text-xs font-bold tracking-wide truncate">
-                    👑 {TEXT_CONTENT.character.ui.tabs.titles}
-                  </TabsTrigger>
-                  <TabsTrigger value="perks" className="rounded-xl px-1.5 sm:px-4 py-2 text-[11px] sm:text-xs font-bold tracking-wide truncate">
-                    ✨ {TEXT_CONTENT.character.ui.tabs.perks}
-                  </TabsTrigger>
-                  <TabsTrigger value="strengths" className="rounded-xl px-1.5 sm:px-4 py-2 text-[11px] sm:text-xs font-bold tracking-wide truncate">
-                    {TEXT_CONTENT.character.ui.tabs.strengths}
-                  </TabsTrigger>
-                  <TabsTrigger value="pets" className="rounded-xl px-1.5 sm:px-4 py-2 text-[11px] sm:text-xs font-bold text-amber-400 tracking-wide truncate">
-                    🐾 Pets
-                  </TabsTrigger>
-                </TabsList>
-              </div>
-              <TabsContent value="titles" className="mt-6">
+              <TabsContent value="titles" className="mt-0">
                 <div className="max-w-7xl mx-auto w-full">
                   <div className="grid gap-4 grid-cols-1 md:grid-cols-2 lg:grid-cols-3">
                     {titlesList.length > 0 ? (
@@ -2201,10 +2199,26 @@ export default function CharacterPage() {
               </TabsContent>
             </Tabs>
           </div>
-        </div>
+
+          <FocusPointsModal
+            isOpen={showFocusModal}
+            onClose={() => setShowFocusModal(false)}
+            currentFocusPoints={characterStats.focus_points || 0}
+            onStatsUpdate={() => {
+              const stats = getCharacterStats();
+              setCharacterStats(prev => ({ ...prev, gold: stats.gold, focus_points: stats.focus_points || 0 }));
+            }}
+          />
+
+          <ApothecaModal
+            open={showApothecaModal}
+            onOpenChange={setShowApothecaModal}
+            onComplete={() => {
+              const stats = getCharacterStats();
+              setCharacterStats(prev => ({ ...prev, gold: stats.gold, focus_points: stats.focus_points || 0 }));
+            }}
+          />
       </div>
-      {/* Bottom spacing */}
-      <div className="h-8 md:h-12"></div>
     </div>
   )
 }
