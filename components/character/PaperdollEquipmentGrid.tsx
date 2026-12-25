@@ -77,11 +77,20 @@ export const getItemRarityStyles = (rarity: string) => {
   }
 }
 
+export interface AnatomyAnchorHighlight {
+  x: number // percentage inside portrait (0-100)
+  y: number // percentage inside portrait (0-100)
+  label: string
+  bodyPart: string
+  side: 'left' | 'right'
+}
+
 export interface PaperdollEquipmentGridProps {
   avatarImage?: string
   heroName?: string
   onOpenInventory?: () => void
   onStatsCalculated?: (stats: { atk: number; def: number; spd: number; gearScore: number }) => void
+  anatomyAnchor?: AnatomyAnchorHighlight | null | undefined
 }
 
 export function getEquippedGear(): Record<HeroEquipmentSlot, EquippedItem | null> {
@@ -107,7 +116,8 @@ export function PaperdollEquipmentGrid({
   avatarImage = '/images/character/count.webp',
   heroName = 'Count',
   onOpenInventory,
-  onStatsCalculated
+  onStatsCalculated,
+  anatomyAnchor,
 }: PaperdollEquipmentGridProps) {
   const [equipment, setEquipment] = useState<Record<HeroEquipmentSlot, EquippedItem | null>>(getHeroEquipment)
   const [selectedItem, setSelectedItem] = useState<EquippedItem | null>(null)
@@ -199,7 +209,7 @@ export function PaperdollEquipmentGrid({
 
         <div className="relative w-full max-w-sm flex items-center justify-center py-6 sm:py-8 px-1 sm:px-4 min-h-[290px] sm:min-h-[360px]">
           {/* Central Hero Character Avatar Showcase */}
-          <div className="relative w-28 h-28 sm:w-40 sm:h-40 md:w-48 md:h-48 rounded-2xl sm:rounded-3xl border-2 border-amber-500/50 bg-gradient-to-b from-amber-500/10 via-zinc-900/90 to-zinc-950 p-1.5 sm:p-2 shadow-[0_0_35px_rgba(245,158,11,0.2)] flex items-center justify-center overflow-hidden group">
+          <div className="relative w-32 h-32 sm:w-44 sm:h-44 md:w-52 md:h-52 rounded-2xl sm:rounded-3xl border-2 border-amber-500/50 bg-gradient-to-b from-amber-500/10 via-zinc-900/90 to-zinc-950 p-1.5 sm:p-2 shadow-[0_0_35px_rgba(245,158,11,0.2)] flex items-center justify-center overflow-hidden group">
             <Image
               src={avatarImage}
               alt={heroName}
@@ -207,6 +217,37 @@ export function PaperdollEquipmentGrid({
               className="object-contain p-1.5 sm:p-2 filter drop-shadow-[0_0_20px_rgba(245,158,11,0.3)] group-hover:scale-105 transition-transform duration-300"
               unoptimized
             />
+            {anatomyAnchor && (
+              <>
+                <svg
+                  className="pointer-events-none absolute inset-0 w-full h-full z-20"
+                  viewBox="0 0 100 100"
+                  preserveAspectRatio="none"
+                >
+                  <line
+                    x1={anatomyAnchor.side === 'left' ? 0 : 100}
+                    y1={anatomyAnchor.y}
+                    x2={anatomyAnchor.x}
+                    y2={anatomyAnchor.y}
+                    stroke="rgba(251, 191, 36, 0.85)"
+                    strokeWidth="1.4"
+                    strokeDasharray="3 2"
+                  />
+                </svg>
+                <span
+                  style={{ left: `${anatomyAnchor.x}%`, top: `${anatomyAnchor.y}%` }}
+                  className="pointer-events-none absolute -translate-x-1/2 -translate-y-1/2 z-30 flex items-center justify-center"
+                >
+                  <span className="absolute w-6 h-6 rounded-full bg-amber-400/35 animate-ping" />
+                  <span className="relative w-3 h-3 rounded-full bg-amber-300 border-2 border-white shadow-[0_0_14px_rgba(251,191,36,0.95)]" />
+                </span>
+                <div className="pointer-events-none absolute bottom-1.5 inset-x-1.5 z-30 flex justify-center">
+                  <span className="px-2 py-0.5 rounded-full bg-zinc-950/90 border border-amber-400/70 text-[10px] font-medium text-amber-200 shadow-lg truncate max-w-full">
+                    {anatomyAnchor.bodyPart} · {anatomyAnchor.label}
+                  </span>
+                </div>
+              </>
+            )}
           </div>
 
           {/* Left Column (3 Slots): Weapon, Armor, Footwear */}
@@ -280,73 +321,6 @@ export function PaperdollEquipmentGrid({
             tooltipAlign="center"
             onClick={() => equipment.relic && setSelectedItem(equipment.relic)}
           />
-        </div>
-      </div>
-
-      {/* Equipped Gear Overview Horizontal Tray */}
-      <div className="pt-2 w-full min-w-0">
-        <div className="flex items-center justify-between mb-2">
-          <span className="text-xs font-serif font-bold text-amber-300/90">
-            Equipped gear overview
-          </span>
-          <span className="text-[10px] font-mono text-zinc-400">
-            {Object.values(equipment).filter(Boolean).length} / 7 active sockets
-          </span>
-        </div>
-        <div className="flex overflow-x-auto sm:grid sm:grid-cols-4 xl:grid-cols-7 gap-2 pb-1.5 custom-scrollbar mobile-scroll-hide w-full max-w-full touch-pan-x">
-          {SLOT_CONFIGS.map(({ slot, label, icon }) => {
-            const item = equipment[slot]
-            const rarityStyle = item ? getItemRarityStyles(item.rarity) : null
-            return (
-              <div
-                key={slot}
-                onClick={() => item && setSelectedItem(item)}
-                className={`p-2.5 rounded-xl border flex flex-col justify-between gap-1.5 text-xs cursor-pointer transition-all relative overflow-hidden group min-w-[130px] sm:min-w-0 flex-shrink-0 sm:flex-shrink ${
-                  item
-                    ? 'border-zinc-800 bg-zinc-950/80 hover:border-amber-500/50 hover:shadow-[0_0_15px_rgba(245,158,11,0.2)]'
-                    : 'border-zinc-900 bg-zinc-950/40 opacity-60 hover:opacity-80'
-                }`}
-              >
-                <div className="flex items-center gap-2 min-w-0">
-                  {item ? (
-                    <div className={cn("relative w-7 h-7 rounded-lg border shrink-0 overflow-hidden bg-zinc-900 p-0.5", rarityStyle?.border)}>
-                      <Image src={item.image} alt={item.name} fill className="object-contain" unoptimized />
-                    </div>
-                  ) : (
-                    <div className="w-7 h-7 rounded-lg bg-zinc-900/80 border border-zinc-800 flex items-center justify-center text-zinc-500 text-xs shrink-0">
-                      {icon}
-                    </div>
-                  )}
-                  <div className="min-w-0 flex-1">
-                    <span className="text-[9px] text-zinc-400 font-mono capitalize block leading-none truncate">
-                      {slot}
-                    </span>
-                    <span className="font-bold text-zinc-200 block text-[11px] truncate leading-tight mt-0.5" title={item ? item.name : 'Empty'}>
-                      {item ? item.name : `Empty`}
-                    </span>
-                  </div>
-                </div>
-
-                {item && (
-                  <div className="flex items-center justify-between gap-1 pt-1 border-t border-zinc-800/80">
-                    <span className="text-[9px] font-mono font-bold text-amber-300 truncate">
-                      {item.stats.atk ? `+${item.stats.atk} atk` : item.stats.def ? `+${item.stats.def} def` : `+${item.stats.spd} spd`}
-                    </span>
-                    <div className="flex items-center gap-1 shrink-0">
-                      {slot === 'weapon' && (
-                        <Badge variant="outline" className="text-[8px] px-1 py-0 border-amber-500/35 text-amber-200 bg-amber-950/40 shrink-0">
-                          {getWeaponArchetype(item).label}
-                        </Badge>
-                      )}
-                      <Badge variant="outline" className={`text-[8px] capitalize px-1 py-0 shrink-0 ${getRarityBadge(item.rarity)}`}>
-                        {item.rarity}
-                      </Badge>
-                    </div>
-                  </div>
-                )}
-              </div>
-            )
-          })}
         </div>
       </div>
 

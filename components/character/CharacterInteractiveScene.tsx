@@ -2,10 +2,10 @@
 
 import React from 'react';
 import Image from 'next/image';
-import { Crown, PawPrint, Shield, Sparkles, Sword, type LucideIcon } from 'lucide-react';
+import { Crown, PawPrint, Sparkles, Sword, type LucideIcon } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
-export type CharacterTabId = 'gear' | 'titles' | 'perks' | 'strengths' | 'pets';
+export type CharacterTabId = 'gear' | 'titles' | 'perks' | 'pets';
 
 interface CharacterHotspot {
   tabId: CharacterTabId;
@@ -19,10 +19,10 @@ interface CharacterHotspot {
 export const CHARACTER_HOTSPOTS: CharacterHotspot[] = [
   {
     tabId: 'gear',
-    label: 'Gear',
+    label: 'Hero and strengths',
     x: 24,
     y: 63,
-    icon: Shield,
+    icon: Sword,
     tooltipSide: 'top',
   },
   {
@@ -40,14 +40,6 @@ export const CHARACTER_HOTSPOTS: CharacterHotspot[] = [
     y: 49,
     icon: Sparkles,
     tooltipSide: 'bottom',
-  },
-  {
-    tabId: 'strengths',
-    label: 'Strengths',
-    x: 68,
-    y: 50,
-    icon: Sword,
-    tooltipSide: 'top',
   },
   {
     tabId: 'pets',

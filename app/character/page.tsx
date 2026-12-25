@@ -56,10 +56,11 @@ import { gainGold } from '@/lib/gold-manager'
 import { FocusPointsModal } from '@/components/focus-points-modal'
 import { SigilCrestEditor } from '@/components/character/sigil-crest'
 import { PaperdollEquipmentGrid, getEquippedGearStats } from '@/components/character/PaperdollEquipmentGrid'
+import { LivingKingAnatomy } from '@/components/character/LivingKingAnatomy'
 import { CharacterInteractiveScene } from '@/components/character/CharacterInteractiveScene'
-import { SwordStaffOrbCard, SwordStaffSectionHeader } from '@/components/ui/sword-staff-orb-card'
+import { SwordStaffSectionHeader } from '@/components/ui/sword-staff-orb-card'
 import { AttributeMasteryPanel } from '@/components/mastery/AttributeMasteryPanel'
-import { CoreAttributeId, isCoreAttributeId } from '@/lib/mastery-engine'
+import { CoreAttributeId } from '@/lib/mastery-engine'
 import { useMasterySystem } from '@/lib/mastery-service'
 import { getUserPreference, setUserPreference } from '@/lib/user-preferences-manager'
 import { AscensionPrestigeCard } from '@/components/character/AscensionPrestigeCard'
@@ -197,7 +198,9 @@ export default function CharacterPage() {
     if (typeof window !== 'undefined') {
       const params = new URLSearchParams(window.location.search);
       const tabParam = params.get('tab');
-      if (tabParam && ['gear', 'titles', 'perks', 'strengths', 'pets'].includes(tabParam)) {
+      if (tabParam === 'strengths' || tabParam === 'hero') {
+        setActiveTab('gear');
+      } else if (tabParam && ['gear', 'titles', 'perks', 'pets'].includes(tabParam)) {
         setActiveTab(tabParam);
       }
     }
@@ -1069,7 +1072,7 @@ export default function CharacterPage() {
         </div>
       )}
 
-      {/* Unified 5-Tab Character Chamber */}
+      {/* Unified 4-Tab Character Chamber */}
       <div id="character-vault-tabs" className="w-full min-w-0">
         <Tabs defaultValue="gear" value={activeTab} onValueChange={setActiveTab} className="w-full min-w-0">
           <TabsList
@@ -1077,8 +1080,12 @@ export default function CharacterPage() {
             style={{ WebkitOverflowScrolling: 'touch', scrollbarWidth: 'none', msOverflowStyle: 'none', touchAction: 'pan-x' }}
           >
             <TabsTrigger value="gear" className="flex items-center gap-2 py-2.5 h-full px-5 rounded-xl text-xs font-bold font-serif transition-all whitespace-nowrap min-h-[40px]">
-              <Shield className="w-4 h-4 text-amber-400" />
-              <span>Gear</span>
+              <Sword className="w-4 h-4 text-amber-400" />
+              <span>Hero and strengths</span>
+            </TabsTrigger>
+            <TabsTrigger value="pets" className="flex items-center gap-2 py-2.5 h-full px-5 rounded-xl text-xs font-bold font-serif transition-all whitespace-nowrap min-h-[40px]">
+              <Heart className="w-4 h-4 text-amber-400" />
+              <span>Pets</span>
             </TabsTrigger>
             <TabsTrigger value="titles" className="flex items-center gap-2 py-2.5 h-full px-5 rounded-xl text-xs font-bold font-serif transition-all whitespace-nowrap min-h-[40px]">
               <Crown className="w-4 h-4 text-amber-400" />
@@ -1088,24 +1095,75 @@ export default function CharacterPage() {
               <Sparkles className="w-4 h-4 text-amber-400" />
               <span>{TEXT_CONTENT.character.ui.tabs.perks}</span>
             </TabsTrigger>
-            <TabsTrigger value="strengths" className="flex items-center gap-2 py-2.5 h-full px-5 rounded-xl text-xs font-bold font-serif transition-all whitespace-nowrap min-h-[40px]">
-              <Sword className="w-4 h-4 text-amber-400" />
-              <span>{TEXT_CONTENT.character.ui.tabs.strengths}</span>
-            </TabsTrigger>
-            <TabsTrigger value="pets" className="flex items-center gap-2 py-2.5 h-full px-5 rounded-xl text-xs font-bold font-serif transition-all whitespace-nowrap min-h-[40px]">
-              <Heart className="w-4 h-4 text-amber-400" />
-              <span>Pets</span>
-            </TabsTrigger>
           </TabsList>
 
           <TabsContent value="gear" className="mt-0">
         <div className="grid gap-6 min-w-0 w-full">
-          {/* BENTO ROW 1 — Hero Identity & Paperdoll Equipment Grid */}
+          {/* BENTO ROW 1 — Living Anatomy of the King (Equipment + 8 Core Strengths wired to body) */}
+          <LivingKingAnatomy
+            avatarImage={`/images/character/${((characterStats as any).title || 'count').toLowerCase()}.webp`}
+            heroName={(characterStats as any).title || 'Count'}
+            strengths={strengths}
+            selectedAttributeId={selectedMasteryAttr}
+            onSelectAttribute={(attrId) =>
+              setSelectedMasteryAttr((prev) => (prev === attrId ? null : attrId))
+            }
+            getAttributeSummary={masterySystem.getAttributeSummary}
+            onStatsCalculated={setGearStats}
+          />
+
+          {/* Inline Attribute Mastery Detail Panel when a Strength is selected */}
+          {selectedMasteryAttr && (() => {
+            const perkMap: Record<CoreAttributeId, string> = {
+              might: 'Boosts Dungeon ATK and Airship cargo size',
+              knowledge: 'Boosts Dungeon Spell Power and Airship speed',
+              honor: 'Strengthens House Cup standing and ally rewards',
+              castle: 'Strengthens Kingdom buildings and tax momentum',
+              craft: 'Supports Forge crafting and Apotheca brewing',
+              vitality: 'Improves Dungeon endurance and recovery',
+              wellness: 'Builds steady daily focus and streak resilience',
+              exploration: 'Fuels Realm discovery and frontier expeditions',
+            };
+            const activeStrength = strengths.find(
+              (s) => (s.category?.toLowerCase() || '') === selectedMasteryAttr
+            );
+            return (
+              <AttributeMasteryPanel
+                attributeId={selectedMasteryAttr}
+                attributeLevel={activeStrength?.level ?? 1}
+                attributeDescription={
+                  activeStrength?.description ||
+                  'Track real-world measurable progress on a 0-100 scale.'
+                }
+                attributePerk={perkMap[selectedMasteryAttr]}
+                subStats={masterySystem.getSubStatsForAttribute(selectedMasteryAttr)}
+                onBack={() => setSelectedMasteryAttr(null)}
+                onTrainQuests={() =>
+                  router.push(`/quests?category=${encodeURIComponent(selectedMasteryAttr)}`)
+                }
+                onAddSubStat={masterySystem.addSubStat}
+                onEditSubStat={masterySystem.editSubStat}
+                onDeleteSubStat={masterySystem.deleteSubStat}
+                onRecordProgress={masterySystem.recordProgress}
+                onAscend={async (id, input) => {
+                  const ascended = await masterySystem.ascend(id, input);
+                  if (ascended) {
+                    toast({
+                      title: `${ascended.name} ascended to tier ${ascended.currentTier}`,
+                      description: 'Your completed tier trophy is now saved on the Achievements page.',
+                    });
+                  }
+                  return ascended;
+                }}
+              />
+            );
+          })()}
+
+          {/* BENTO ROW 2 — Balanced Hero Identity & Combat Prowess */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch min-w-0 w-full">
-            {/* Bento Tile 1A: Hero Identity & Progression */}
-            <div className="lg:col-span-5 flex flex-col justify-between gap-5 medieval-card p-4 sm:p-6 rounded-2xl shadow-xl min-w-0 overflow-hidden">
+            {/* Left: Hero Identity, Level XP & Compact Prestige */}
+            <div className="lg:col-span-6 flex flex-col justify-between gap-4 medieval-card p-4 sm:p-6 rounded-2xl shadow-xl min-w-0 overflow-hidden">
               <div className="space-y-4">
-                {/* Hero Title, Level & Description */}
                 <div>
                   <div className="flex items-center justify-between gap-2 flex-wrap">
                     <div className="flex items-center gap-2 flex-wrap">
@@ -1157,7 +1215,6 @@ export default function CharacterPage() {
 
                 {/* Dual Progression Tracks: Level XP & Title Ascension */}
                 <div className="space-y-3 p-3.5 bg-zinc-950/70 rounded-xl border border-amber-500/20 shadow-inner">
-                  {/* Track 1: Level Experience */}
                   <div className="space-y-1.5">
                     <div className="flex justify-between items-center text-xs font-mono">
                       <span className="text-zinc-300 font-serif">Level progression</span>
@@ -1175,7 +1232,6 @@ export default function CharacterPage() {
                     <Progress value={calculateLevelProgress(characterStats.experience)} className="h-2" />
                   </div>
 
-                  {/* Track 2: Title Ascension */}
                   <div className="space-y-1.5 pt-2 border-t border-amber-900/30">
                     <div className="flex justify-between items-center text-xs font-mono">
                       <span className="text-zinc-300 font-serif flex items-center gap-1 min-w-0 truncate">
@@ -1194,127 +1250,115 @@ export default function CharacterPage() {
                   </div>
                 </div>
 
-                {/* Level 100 Prestige & Infinite Ascension Card */}
+                {/* Compact Expandable Level 100 Prestige Strip */}
                 <AscensionPrestigeCard level={characterStats.level} experience={characterStats.experience} />
-
-                {/* Hero Combat Rating & Attributes Console */}
-                <div className="p-3.5 bg-zinc-950/80 rounded-xl border border-amber-500/30 space-y-2.5 shadow-inner">
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5">
-                    <div className="flex items-center gap-1.5">
-                      <span className="text-base">🛡️</span>
-                      <span className="text-zinc-200 font-bold text-xs font-serif">Combat prowess</span>
-                    </div>
-                    <Badge variant="outline" className="border-amber-500/40 text-amber-300 bg-amber-950/40 text-[10px] font-mono font-bold self-start sm:self-auto shrink-0">
-                      ⚡ Gear score: {gearStats.gearScore} (sovereign knight)
-                    </Badge>
-                  </div>
-
-                  {/* 3 Unified RPG Attribute Tiles */}
-                  <div className="grid grid-cols-3 gap-2 font-serif text-center">
-                    <div className="p-2 sm:p-2.5 rounded-lg bg-zinc-900/90 border border-red-500/30 flex flex-col items-center justify-center min-w-0">
-                      <span className="text-red-400 text-xs font-bold flex items-center gap-1 truncate">⚔️ Might</span>
-                      <span className="text-red-200 text-base sm:text-lg font-bold font-mono mt-0.5">
-                        {25 + (characterStats.level || 1) * 2 + (gearStats.atk || 0)}
-                      </span>
-                      <div className="text-[10px] text-zinc-400 font-mono flex items-center justify-center gap-1 flex-wrap">
-                        <span>{25 + (characterStats.level || 1) * 2}</span>
-                        <span className="text-red-400/90 font-bold">+{gearStats.atk || 0}</span>
-                      </div>
-                    </div>
-
-                    <div className="p-2 sm:p-2.5 rounded-lg bg-zinc-900/90 border border-blue-500/30 flex flex-col items-center justify-center min-w-0">
-                      <span className="text-blue-400 text-xs font-bold flex items-center gap-1 truncate">🛡️ Defense</span>
-                      <span className="text-blue-200 text-base sm:text-lg font-bold font-mono mt-0.5">
-                        {20 + (characterStats.level || 1) * 2 + (gearStats.def || 0)}
-                      </span>
-                      <div className="text-[10px] text-zinc-400 font-mono flex items-center justify-center gap-1 flex-wrap">
-                        <span>{20 + (characterStats.level || 1) * 2}</span>
-                        <span className="text-blue-400/90 font-bold">+{gearStats.def || 0}</span>
-                      </div>
-                    </div>
-
-                    <div className="p-2 sm:p-2.5 rounded-lg bg-zinc-900/90 border border-emerald-500/30 flex flex-col items-center justify-center min-w-0">
-                      <span className="text-emerald-400 text-xs font-bold flex items-center gap-1 truncate">💨 Speed</span>
-                      <span className="text-emerald-200 text-base sm:text-lg font-bold font-mono mt-0.5">
-                        {15 + (characterStats.level || 1) + (gearStats.spd || 0)}
-                      </span>
-                      <div className="text-[10px] text-zinc-400 font-mono flex items-center justify-center gap-1 flex-wrap">
-                        <span>{15 + (characterStats.level || 1)}</span>
-                        <span className="text-emerald-400/90 font-bold">+{gearStats.spd || 0}</span>
-                      </div>
-                    </div>
-                  </div>
-
-                  {characterStats.level >= 100 && (
-                    <AlertDialog>
-                      <AlertDialogTrigger asChild>
-                        <Button size="sm" variant="destructive" className="w-full h-7 text-xs bg-amber-600 hover:bg-amber-700 text-white border-amber-800 mt-1">
-                          <Sparkles className="w-3 h-3 mr-1" />
-                          Ascend
-                        </Button>
-                      </AlertDialogTrigger>
-                      <AlertDialogContent className="bg-zinc-900 border-amber-700 text-white">
-                        <AlertDialogHeader>
-                          <AlertDialogTitle className="text-amber-500 font-serif text-xl flex items-center gap-2">
-                            <AlertTriangle className="w-5 h-5" />
-                            Perform ascension?
-                          </AlertDialogTitle>
-                          <AlertDialogDescription className="text-zinc-300">
-                            This action will reset your Level to 1 and Experience to 0.
-                            You will keep your items, gold, and titles.
-                            <br /><br />
-                            Ascending grants you a permanent <strong>Ascension Level</strong> which boosts your prestige.
-                          </AlertDialogDescription>
-                        </AlertDialogHeader>
-                        <AlertDialogFooter>
-                          <AlertDialogCancel className="bg-zinc-800 text-white hover:bg-zinc-700 border-zinc-600">Cancel</AlertDialogCancel>
-                          <AlertDialogAction onClick={handleAscension} className="bg-amber-600 text-white hover:bg-amber-700 border-amber-800">
-                            Confirm ascension
-                          </AlertDialogAction>
-                        </AlertDialogFooter>
-                      </AlertDialogContent>
-                    </AlertDialog>
-                  )}
-                </div>
-              </div>
-
-              {/* Essence Inventory Vault */}
-              <div className="pt-4 border-t border-amber-900/30">
-                <h4 className="text-xs font-serif font-bold text-amber-300 normal-case tracking-wide mb-2.5 flex items-center gap-1.5">
-                  <span>🧪</span> Alchemy essences vault
-                </h4>
-                <div className="grid grid-cols-2 gap-2 sm:gap-2.5 text-xs font-serif min-w-0">
-                  <div className="flex items-center gap-1.5 sm:gap-2 p-2 sm:p-2.5 bg-gradient-to-r from-red-950/60 via-[#181124] to-[#0f1526] rounded-xl border border-red-500/40 shadow-inner min-w-0">
-                    <span className="w-6 h-6 sm:w-7 sm:h-7 rounded-full border border-red-400 bg-radial from-rose-500 to-red-950 flex items-center justify-center text-xs shadow-[0_0_10px_rgba(239,68,68,0.5)] shrink-0">🔥</span>
-                    <span className="text-slate-200 font-bold truncate flex-1 min-w-0 text-[11px] sm:text-xs">Ember</span>
-                    <span className="font-bold font-mono text-amber-300 text-xs px-1.5 sm:px-2 py-0.5 rounded bg-zinc-950/80 border border-amber-500/30 shrink-0">{characterStats.ember_essence || 0}</span>
-                  </div>
-                  <div className="flex items-center gap-1.5 sm:gap-2 p-2 sm:p-2.5 bg-gradient-to-r from-cyan-950/60 via-[#111c2e] to-[#0f1526] rounded-xl border border-cyan-500/40 shadow-inner min-w-0">
-                    <span className="w-6 h-6 sm:w-7 sm:h-7 rounded-full border border-cyan-400 bg-radial from-cyan-400 to-cyan-950 flex items-center justify-center text-xs shadow-[0_0_10px_rgba(6,182,212,0.5)] shrink-0">❄️</span>
-                    <span className="text-slate-200 font-bold truncate flex-1 min-w-0 text-[11px] sm:text-xs">Frost</span>
-                    <span className="font-bold font-mono text-cyan-300 text-xs px-1.5 sm:px-2 py-0.5 rounded bg-zinc-950/80 border border-cyan-500/30 shrink-0">{characterStats.frost_essence || 0}</span>
-                  </div>
-                  <div className="flex items-center gap-1.5 sm:gap-2 p-2 sm:p-2.5 bg-gradient-to-r from-blue-950/60 via-[#0d1c33] to-[#0f1526] rounded-xl border border-blue-500/40 shadow-inner min-w-0">
-                    <span className="w-6 h-6 sm:w-7 sm:h-7 rounded-full border border-blue-400 bg-radial from-blue-500 to-blue-950 flex items-center justify-center text-xs shadow-[0_0_10px_rgba(59,130,246,0.5)] shrink-0">💧</span>
-                    <span className="text-slate-200 font-bold truncate flex-1 min-w-0 text-[11px] sm:text-xs">Tide</span>
-                    <span className="font-bold font-mono text-blue-300 text-xs px-1.5 sm:px-2 py-0.5 rounded bg-zinc-950/80 border border-blue-500/30 shrink-0">{characterStats.tide_essence || 0}</span>
-                  </div>
-                  <div className="flex items-center gap-1.5 sm:gap-2 p-2 sm:p-2.5 bg-gradient-to-r from-emerald-950/60 via-[#0b241c] to-[#0f1526] rounded-xl border border-emerald-500/40 shadow-inner min-w-0">
-                    <span className="w-6 h-6 sm:w-7 sm:h-7 rounded-full border border-emerald-400 bg-radial from-emerald-500 to-emerald-950 flex items-center justify-center text-xs shadow-[0_0_10px_rgba(34,197,94,0.5)] shrink-0">🍃</span>
-                    <span className="text-slate-200 font-bold truncate flex-1 min-w-0 text-[11px] sm:text-xs">Verdant</span>
-                    <span className="font-bold font-mono text-emerald-300 text-xs px-1.5 sm:px-2 py-0.5 rounded bg-zinc-950/80 border border-emerald-500/30 shrink-0">{characterStats.verdant_essence || 0}</span>
-                  </div>
-                </div>
               </div>
             </div>
 
-            {/* Bento Tile 1B: Paperdoll Equipment Grid */}
-            <div className="lg:col-span-7 flex flex-col gap-4 medieval-card p-4 sm:p-6 rounded-2xl shadow-xl min-w-0 overflow-hidden">
-              <PaperdollEquipmentGrid
-                avatarImage={`/images/character/${((characterStats as any).title || 'count').toLowerCase()}.webp`}
-                heroName={(characterStats as any).title || 'Count'}
-                onStatsCalculated={setGearStats}
-              />
+            {/* Right: Combat Prowess & Compact Essences Strip */}
+            <div className="lg:col-span-6 flex flex-col justify-between gap-4 medieval-card p-4 sm:p-6 rounded-2xl shadow-xl min-w-0 overflow-hidden">
+              <div className="p-3.5 bg-zinc-950/80 rounded-xl border border-amber-500/30 space-y-3 shadow-inner flex-1 flex flex-col justify-center">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5">
+                  <div className="flex items-center gap-1.5">
+                    <Shield className="w-4 h-4 text-amber-400" />
+                    <span className="text-zinc-200 font-bold text-sm font-serif">Combat prowess</span>
+                  </div>
+                  <Badge variant="outline" className="border-amber-500/40 text-amber-300 bg-amber-950/40 text-[10px] font-mono font-bold self-start sm:self-auto shrink-0">
+                    Gear score: {gearStats.gearScore} (sovereign knight)
+                  </Badge>
+                </div>
+
+                <div className="grid grid-cols-3 gap-2.5 font-serif text-center">
+                  <div className="p-3 rounded-xl bg-zinc-900/90 border border-red-500/30 flex flex-col items-center justify-center min-w-0">
+                    <span className="text-red-400 text-xs font-bold truncate">Might</span>
+                    <span className="text-red-200 text-xl font-bold font-mono mt-0.5">
+                      {25 + (characterStats.level || 1) * 2 + (gearStats.atk || 0)}
+                    </span>
+                    <div className="text-[10px] text-zinc-400 font-mono flex items-center justify-center gap-1">
+                      <span>{25 + (characterStats.level || 1) * 2}</span>
+                      <span className="text-red-400/90 font-bold">+{gearStats.atk || 0}</span>
+                    </div>
+                  </div>
+
+                  <div className="p-3 rounded-xl bg-zinc-900/90 border border-blue-500/30 flex flex-col items-center justify-center min-w-0">
+                    <span className="text-blue-400 text-xs font-bold truncate">Defense</span>
+                    <span className="text-blue-200 text-xl font-bold font-mono mt-0.5">
+                      {20 + (characterStats.level || 1) * 2 + (gearStats.def || 0)}
+                    </span>
+                    <div className="text-[10px] text-zinc-400 font-mono flex items-center justify-center gap-1">
+                      <span>{20 + (characterStats.level || 1) * 2}</span>
+                      <span className="text-blue-400/90 font-bold">+{gearStats.def || 0}</span>
+                    </div>
+                  </div>
+
+                  <div className="p-3 rounded-xl bg-zinc-900/90 border border-emerald-500/30 flex flex-col items-center justify-center min-w-0">
+                    <span className="text-emerald-400 text-xs font-bold truncate">Speed</span>
+                    <span className="text-emerald-200 text-xl font-bold font-mono mt-0.5">
+                      {15 + (characterStats.level || 1) + (gearStats.spd || 0)}
+                    </span>
+                    <div className="text-[10px] text-zinc-400 font-mono flex items-center justify-center gap-1">
+                      <span>{15 + (characterStats.level || 1)}</span>
+                      <span className="text-emerald-400/90 font-bold">+{gearStats.spd || 0}</span>
+                    </div>
+                  </div>
+                </div>
+
+                {characterStats.level >= 100 && (
+                  <AlertDialog>
+                    <AlertDialogTrigger asChild>
+                      <Button size="sm" variant="destructive" className="w-full h-8 text-xs bg-amber-600 hover:bg-amber-700 text-white border-amber-800 mt-1">
+                        <Sparkles className="w-3 h-3 mr-1" />
+                        Ascend
+                      </Button>
+                    </AlertDialogTrigger>
+                    <AlertDialogContent className="bg-zinc-900 border-amber-700 text-white">
+                      <AlertDialogHeader>
+                        <AlertDialogTitle className="text-amber-500 font-serif text-xl flex items-center gap-2">
+                          <AlertTriangle className="w-5 h-5" />
+                          Perform ascension?
+                        </AlertDialogTitle>
+                        <AlertDialogDescription className="text-zinc-300">
+                          This action will reset your Level to 1 and Experience to 0.
+                          You will keep your items, gold, and titles.
+                          <br /><br />
+                          Ascending grants you a permanent <strong>Ascension Level</strong> which boosts your prestige.
+                        </AlertDialogDescription>
+                      </AlertDialogHeader>
+                      <AlertDialogFooter>
+                        <AlertDialogCancel className="bg-zinc-800 text-white hover:bg-zinc-700 border-zinc-600">Cancel</AlertDialogCancel>
+                        <AlertDialogAction onClick={handleAscension} className="bg-amber-600 text-white hover:bg-amber-700 border-amber-800">
+                          Confirm ascension
+                        </AlertDialogAction>
+                      </AlertDialogFooter>
+                    </AlertDialogContent>
+                  </AlertDialog>
+                )}
+              </div>
+
+              {/* Compact 1-row Alchemy Essences strip */}
+              <div className="pt-3 border-t border-amber-900/30 space-y-2">
+                <div className="text-[11px] font-serif font-bold text-amber-300/90">
+                  Alchemy essences
+                </div>
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
+                  <div className="flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-red-950/35 border border-red-500/30">
+                    <span className="text-red-200 text-[11px]">Ember</span>
+                    <span className="font-mono font-bold text-amber-300 text-[11px]">{characterStats.ember_essence || 0}</span>
+                  </div>
+                  <div className="flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-cyan-950/35 border border-cyan-500/30">
+                    <span className="text-cyan-200 text-[11px]">Frost</span>
+                    <span className="font-mono font-bold text-cyan-300 text-[11px]">{characterStats.frost_essence || 0}</span>
+                  </div>
+                  <div className="flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-blue-950/35 border border-blue-500/30">
+                    <span className="text-blue-200 text-[11px]">Tide</span>
+                    <span className="font-mono font-bold text-blue-300 text-[11px]">{characterStats.tide_essence || 0}</span>
+                  </div>
+                  <div className="flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-emerald-950/35 border border-emerald-500/30">
+                    <span className="text-emerald-200 text-[11px]">Verdant</span>
+                    <span className="font-mono font-bold text-emerald-300 text-[11px]">{characterStats.verdant_essence || 0}</span>
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
 
@@ -1831,124 +1875,6 @@ export default function CharacterPage() {
                       </Card>
                     ))}
                   </div>
-                </div>
-              </TabsContent>
-              <TabsContent value="strengths" className="mt-6">
-                <div className="max-w-7xl mx-auto w-full space-y-4">
-                  <SwordStaffSectionHeader title="Hero virtues and masteries" />
-                  {(() => {
-                    const categoryMap: Record<string, { icon: any; category: any; perk: string }> = {
-                      might: { icon: Sword, category: 'orange', perk: 'Boosts Dungeon ATK and Airship cargo size' },
-                      knowledge: { icon: Brain, category: 'blue', perk: 'Boosts Dungeon Spell Power and Airship speed' },
-                      honor: { icon: Crown, category: 'gold', perk: 'Strengthens House Cup standing and ally rewards' },
-                      castle: { icon: CastleIcon, category: 'slate', perk: 'Strengthens Kingdom buildings and tax momentum' },
-                      craft: { icon: Hammer, category: 'slate', perk: 'Supports Forge crafting and Apotheca brewing' },
-                      vitality: { icon: Heart, category: 'red', perk: 'Improves Dungeon endurance and recovery' },
-                      wellness: { icon: Sparkles, category: 'green', perk: 'Builds steady daily focus and streak resilience' },
-                      exploration: { icon: Compass, category: 'purple', perk: 'Fuels Realm discovery and frontier expeditions' },
-                      conquest: { icon: Shield, category: 'cyan', perk: 'Tracks battle readiness across Dungeon floors' },
-                    };
-
-                    if (selectedMasteryAttr) {
-                      const activeStrength = strengths.find(
-                        (s) => (s.category?.toLowerCase() || '') === selectedMasteryAttr
-                      );
-                      const cfg = categoryMap[selectedMasteryAttr] || {
-                        perk: 'Grows with every matching habit you log',
-                      };
-                      return (
-                        <AttributeMasteryPanel
-                          attributeId={selectedMasteryAttr}
-                          attributeLevel={activeStrength?.level ?? 1}
-                          attributeDescription={
-                            activeStrength?.description ||
-                            'Track real-world measurable progress on a 0-100 scale.'
-                          }
-                          attributePerk={cfg.perk}
-                          subStats={masterySystem.getSubStatsForAttribute(selectedMasteryAttr)}
-                          onBack={() => setSelectedMasteryAttr(null)}
-                          onTrainQuests={() =>
-                            router.push(`/quests?category=${encodeURIComponent(selectedMasteryAttr)}`)
-                          }
-                          onAddSubStat={masterySystem.addSubStat}
-                          onEditSubStat={masterySystem.editSubStat}
-                          onDeleteSubStat={masterySystem.deleteSubStat}
-                          onRecordProgress={masterySystem.recordProgress}
-                          onAscend={async (id, input) => {
-                            const ascended = await masterySystem.ascend(id, input);
-                            if (ascended) {
-                              toast({
-                                title: `${ascended.name} ascended to tier ${ascended.currentTier}`,
-                                description: 'Your completed tier trophy is now saved on the Achievements page.',
-                              });
-                            }
-                            return ascended;
-                          }}
-                        />
-                      );
-                    }
-
-                    return (
-                      <div className="grid gap-4 grid-cols-1 md:grid-cols-2">
-                        {strengths.map((strength) => {
-                          const catKey = strength.category?.toLowerCase() || 'might';
-                          const config = categoryMap[catKey] || {
-                            icon: Sparkles,
-                            category: 'gold',
-                            perk: 'Grows with every matching habit you log',
-                          };
-                          const xpNeeded = Math.max(1, strength.experienceToNextLevel || 100);
-                          const progressPct = Math.min(
-                            100,
-                            Math.round(((strength.experience || 0) / xpNeeded) * 100)
-                          );
-                          const supportsMastery = isCoreAttributeId(catKey);
-                          const summary = supportsMastery
-                            ? masterySystem.getAttributeSummary(catKey)
-                            : null;
-                          const masteryChip =
-                            summary && summary.hasSubStats
-                              ? `Tier ${summary.combinedTier} · ${summary.combinedMasteryLevel}/100 (${summary.subStatCount} ${summary.subStatCount === 1 ? 'track' : 'tracks'})`
-                              : undefined;
-
-                          return (
-                            <SwordStaffOrbCard
-                              key={strength.id}
-                              title={`${strength.name} (Lvl ${strength.level})`}
-                              description={strength.description}
-                              bonusText={config.perk}
-                              progressPercent={progressPct}
-                              progressLabel={`${strength.experience || 0} / ${xpNeeded} XP to level ${strength.level + 1}`}
-                              masteryChip={masteryChip}
-                              masteryPercent={
-                                summary && summary.hasSubStats
-                                  ? summary.combinedMasteryLevel
-                                  : undefined
-                              }
-                              actionHint={
-                                supportsMastery
-                                  ? summary?.hasSubStats
-                                    ? 'Open masteries'
-                                    : 'Set up mastery'
-                                  : 'Train quests'
-                              }
-                              icon={config.icon}
-                              category={config.category}
-                              badge={`Lvl ${strength.level}`}
-                              isActive={strength.level >= 5}
-                              onClick={() => {
-                                if (supportsMastery) {
-                                  setSelectedMasteryAttr(catKey);
-                                } else {
-                                  router.push(`/quests?category=${encodeURIComponent(catKey)}`);
-                                }
-                              }}
-                            />
-                          );
-                        })}
-                      </div>
-                    );
-                  })()}
                 </div>
               </TabsContent>
               <TabsContent value="pets" className="mt-6">

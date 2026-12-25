@@ -24,6 +24,7 @@ import { AnimatedNumber } from "@/components/ui/animated-number"
 import { motion } from "framer-motion"
 import { TEXT_CONTENT } from "@/lib/text-content"
 import { MorningFocusCard } from "@/components/daily-hub/MorningFocusCard"
+import { MasteryFocusStrip } from "@/components/daily-hub/MasteryFocusStrip"
 import { getOnboardingState, ONBOARDING_UNLOCK_ALL_KEY } from "@/lib/onboarding-progression"
 import { analyzeWeeklyHabitPatterns, ScribeCompletionRecord } from "@/lib/scribe-pattern-note"
 import { useCitizensStore, isHarvestReady } from "@/stores/citizensStore"
@@ -918,6 +919,7 @@ export function DailyHubClient() {
                 })()}
 
                 {/* BENTO ROW 1 — Expedition command & core momentum */}
+                <MasteryFocusStrip />
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 md:gap-5 items-stretch">
                     {/* Bento Tile 1A: Hero companion & morning focus */}
                     <MorningFocusCard
