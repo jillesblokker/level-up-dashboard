@@ -58,6 +58,9 @@ import { SigilCrestEditor } from '@/components/character/sigil-crest'
 import { PaperdollEquipmentGrid, getEquippedGearStats } from '@/components/character/PaperdollEquipmentGrid'
 import { CharacterInteractiveScene } from '@/components/character/CharacterInteractiveScene'
 import { SwordStaffOrbCard, SwordStaffSectionHeader } from '@/components/ui/sword-staff-orb-card'
+import { AttributeMasteryPanel } from '@/components/mastery/AttributeMasteryPanel'
+import { CoreAttributeId, isCoreAttributeId } from '@/lib/mastery-engine'
+import { useMasterySystem } from '@/lib/mastery-service'
 import { getUserPreference, setUserPreference } from '@/lib/user-preferences-manager'
 import { AscensionPrestigeCard } from '@/components/character/AscensionPrestigeCard'
 import { EquipmentTemperCard } from '@/components/character/EquipmentTemperCard'
@@ -291,6 +294,8 @@ export default function CharacterPage() {
 
   // Realm Inventory for Pet Feeding (Golden Apples & Honeyed Berries)
   const { inventoryAsItems, updateTileQuantity } = useRealmInventory(user?.id, true);
+  const masterySystem = useMasterySystem();
+  const [selectedMasteryAttr, setSelectedMasteryAttr] = useState<CoreAttributeId | null>(null);
   const goldenAppleItem = inventoryAsItems.find(
     (item) => item.id === 'golden_apple' || (item.type as string) === 'golden_apple' || item.id === 'material-apple'
   );
@@ -1831,42 +1836,119 @@ export default function CharacterPage() {
               <TabsContent value="strengths" className="mt-6">
                 <div className="max-w-7xl mx-auto w-full space-y-4">
                   <SwordStaffSectionHeader title="Hero virtues and masteries" />
-                  <div className="grid gap-4 grid-cols-1 md:grid-cols-2">
-                    {strengths.map((strength) => {
-                      const categoryMap: Record<string, { icon: any; category: any; perk: string }> = {
-                        might: { icon: Sword, category: 'orange', perk: 'Boosts Dungeon ATK and Airship cargo size' },
-                        knowledge: { icon: Brain, category: 'blue', perk: 'Boosts Dungeon Spell Power and Airship speed' },
-                        honor: { icon: Crown, category: 'gold', perk: 'Strengthens House Cup standing and ally rewards' },
-                        castle: { icon: CastleIcon, category: 'slate', perk: 'Strengthens Kingdom buildings and tax momentum' },
-                        craft: { icon: Hammer, category: 'slate', perk: 'Supports Forge crafting and Apotheca brewing' },
-                        vitality: { icon: Heart, category: 'red', perk: 'Improves Dungeon endurance and recovery' },
-                        wellness: { icon: Sparkles, category: 'green', perk: 'Builds steady daily focus and streak resilience' },
-                        exploration: { icon: Compass, category: 'purple', perk: 'Fuels Realm discovery and frontier expeditions' },
-                        conquest: { icon: Shield, category: 'cyan', perk: 'Tracks battle readiness across Dungeon floors' },
-                      };
-                      const catKey = strength.category?.toLowerCase() || 'might';
-                      const config = categoryMap[catKey] || { icon: Sparkles, category: 'gold', perk: 'Grows with every matching habit you log' };
-                      const xpNeeded = Math.max(1, strength.experienceToNextLevel || 100);
-                      const progressPct = Math.min(100, Math.round(((strength.experience || 0) / xpNeeded) * 100));
+                  {(() => {
+                    const categoryMap: Record<string, { icon: any; category: any; perk: string }> = {
+                      might: { icon: Sword, category: 'orange', perk: 'Boosts Dungeon ATK and Airship cargo size' },
+                      knowledge: { icon: Brain, category: 'blue', perk: 'Boosts Dungeon Spell Power and Airship speed' },
+                      honor: { icon: Crown, category: 'gold', perk: 'Strengthens House Cup standing and ally rewards' },
+                      castle: { icon: CastleIcon, category: 'slate', perk: 'Strengthens Kingdom buildings and tax momentum' },
+                      craft: { icon: Hammer, category: 'slate', perk: 'Supports Forge crafting and Apotheca brewing' },
+                      vitality: { icon: Heart, category: 'red', perk: 'Improves Dungeon endurance and recovery' },
+                      wellness: { icon: Sparkles, category: 'green', perk: 'Builds steady daily focus and streak resilience' },
+                      exploration: { icon: Compass, category: 'purple', perk: 'Fuels Realm discovery and frontier expeditions' },
+                      conquest: { icon: Shield, category: 'cyan', perk: 'Tracks battle readiness across Dungeon floors' },
+                    };
 
+                    if (selectedMasteryAttr) {
+                      const activeStrength = strengths.find(
+                        (s) => (s.category?.toLowerCase() || '') === selectedMasteryAttr
+                      );
+                      const cfg = categoryMap[selectedMasteryAttr] || {
+                        perk: 'Grows with every matching habit you log',
+                      };
                       return (
-                        <SwordStaffOrbCard
-                          key={strength.id}
-                          title={`${strength.name} (Lvl ${strength.level})`}
-                          description={strength.description}
-                          bonusText={config.perk}
-                          progressPercent={progressPct}
-                          progressLabel={`${strength.experience || 0} / ${xpNeeded} XP to level ${strength.level + 1}`}
-                          actionHint="Train quests"
-                          icon={config.icon}
-                          category={config.category}
-                          badge={`Lvl ${strength.level}`}
-                          isActive={strength.level >= 5}
-                          onClick={() => router.push(`/quests?category=${encodeURIComponent(catKey)}`)}
+                        <AttributeMasteryPanel
+                          attributeId={selectedMasteryAttr}
+                          attributeLevel={activeStrength?.level ?? 1}
+                          attributeDescription={
+                            activeStrength?.description ||
+                            'Track real-world measurable progress on a 0-100 scale.'
+                          }
+                          attributePerk={cfg.perk}
+                          subStats={masterySystem.getSubStatsForAttribute(selectedMasteryAttr)}
+                          onBack={() => setSelectedMasteryAttr(null)}
+                          onTrainQuests={() =>
+                            router.push(`/quests?category=${encodeURIComponent(selectedMasteryAttr)}`)
+                          }
+                          onAddSubStat={masterySystem.addSubStat}
+                          onEditSubStat={masterySystem.editSubStat}
+                          onDeleteSubStat={masterySystem.deleteSubStat}
+                          onRecordProgress={masterySystem.recordProgress}
+                          onAscend={async (id, input) => {
+                            const ascended = await masterySystem.ascend(id, input);
+                            if (ascended) {
+                              toast({
+                                title: `${ascended.name} ascended to tier ${ascended.currentTier}`,
+                                description: 'Your completed tier trophy is now saved on the Achievements page.',
+                              });
+                            }
+                            return ascended;
+                          }}
                         />
                       );
-                    })}
-                  </div>
+                    }
+
+                    return (
+                      <div className="grid gap-4 grid-cols-1 md:grid-cols-2">
+                        {strengths.map((strength) => {
+                          const catKey = strength.category?.toLowerCase() || 'might';
+                          const config = categoryMap[catKey] || {
+                            icon: Sparkles,
+                            category: 'gold',
+                            perk: 'Grows with every matching habit you log',
+                          };
+                          const xpNeeded = Math.max(1, strength.experienceToNextLevel || 100);
+                          const progressPct = Math.min(
+                            100,
+                            Math.round(((strength.experience || 0) / xpNeeded) * 100)
+                          );
+                          const supportsMastery = isCoreAttributeId(catKey);
+                          const summary = supportsMastery
+                            ? masterySystem.getAttributeSummary(catKey)
+                            : null;
+                          const masteryChip =
+                            summary && summary.hasSubStats
+                              ? `Tier ${summary.combinedTier} · ${summary.combinedMasteryLevel}/100 (${summary.subStatCount} ${summary.subStatCount === 1 ? 'track' : 'tracks'})`
+                              : undefined;
+
+                          return (
+                            <SwordStaffOrbCard
+                              key={strength.id}
+                              title={`${strength.name} (Lvl ${strength.level})`}
+                              description={strength.description}
+                              bonusText={config.perk}
+                              progressPercent={progressPct}
+                              progressLabel={`${strength.experience || 0} / ${xpNeeded} XP to level ${strength.level + 1}`}
+                              masteryChip={masteryChip}
+                              masteryPercent={
+                                summary && summary.hasSubStats
+                                  ? summary.combinedMasteryLevel
+                                  : undefined
+                              }
+                              actionHint={
+                                supportsMastery
+                                  ? summary?.hasSubStats
+                                    ? 'Open masteries'
+                                    : 'Set up mastery'
+                                  : 'Train quests'
+                              }
+                              icon={config.icon}
+                              category={config.category}
+                              badge={`Lvl ${strength.level}`}
+                              isActive={strength.level >= 5}
+                              onClick={() => {
+                                if (supportsMastery) {
+                                  setSelectedMasteryAttr(catKey);
+                                } else {
+                                  router.push(`/quests?category=${encodeURIComponent(catKey)}`);
+                                }
+                              }}
+                            />
+                          );
+                        })}
+                      </div>
+                    );
+                  })()}
                 </div>
               </TabsContent>
               <TabsContent value="pets" className="mt-6">

@@ -85,6 +85,10 @@ const Milestones = dynamic(() => import('@/components/milestones').then(m => m.M
 const PetitionsTab = dynamic(() => import('@/components/quests/petitions-tab').then(m => m.PetitionsTab), { ssr: false });
 import { StreakIndicator } from "@/components/streak-indicator"
 import { ResponsiveModal } from "@/components/ui/responsive-modal"
+import { QuestMasteryLinkPicker } from "@/components/mastery/QuestMasteryLinkPicker"
+import { SubStatLogModal } from "@/components/mastery/SubStatLogModal"
+import { SubStat } from "@/lib/mastery-engine"
+import { applyQuestToggleToMastery, useMasterySystem } from "@/lib/mastery-service"
 
 interface Quest {
   id: string;
@@ -297,6 +301,11 @@ export default function QuestsPage() {
   const [challengeStreakData, setChallengeStreakData] = useState<{ streak_days: number; week_streaks: number }>({ streak_days: 0, week_streaks: 0 });
   const [editModalOpen, setEditModalOpen] = useState(false);
   const [editingQuest, setEditingQuest] = useState<Quest | null>(null);
+  const masterySystem = useMasterySystem();
+  const [promptedMastery, setPromptedMastery] = useState<{
+    subStat: SubStat;
+    questId: string;
+  } | null>(null);
   const [editChallengeModalOpen, setEditChallengeModalOpen] = useState(false);
   const [editingChallenge, setEditingChallenge] = useState<any | null>(null);
   const [editMilestoneModalOpen, setEditMilestoneModalOpen] = useState(false);
@@ -1600,6 +1609,23 @@ export default function QuestsPage() {
         description: `Progress for "${questObj.name}" saved locally. Will sync automatically when server recovers.`,
         duration: 4000,
       });
+    }
+
+    // Isolated optional Mastery sync: never interrupts or breaks daily quest completion
+    try {
+      const masteryResult = await applyQuestToggleToMastery(questId, newCompleted);
+      if (masteryResult.type === 'auto_updated' && masteryResult.delta !== 0) {
+        const sign = masteryResult.delta > 0 ? '+' : '';
+        toast({
+          title: `${masteryResult.subStat.name} updated`,
+          description: `${sign}${masteryResult.delta} ${masteryResult.subStat.unit} (${masteryResult.masteryLevel}/100 in tier ${masteryResult.subStat.currentTier})`,
+          duration: 3000,
+        });
+      } else if (masteryResult.type === 'prompt_test') {
+        setPromptedMastery({ subStat: masteryResult.subStat, questId });
+      }
+    } catch {
+      // Intentionally isolated so Mastery never affects daily quests
     }
   };
 
@@ -3476,6 +3502,13 @@ export default function QuestsPage() {
                 />
               </div>
 
+              <QuestMasteryLinkPicker
+                questId={editingQuest.id}
+                subStats={masterySystem.subStats}
+                currentLink={masterySystem.questLinks[editingQuest.id]}
+                onChangeLink={masterySystem.setQuestLink}
+              />
+
               <div className="flex justify-end gap-3 mt-8">
                 <Button
                   type="button"
@@ -3496,6 +3529,27 @@ export default function QuestsPage() {
             </div>
           )}
         </ResponsiveModal>
+
+        {/* Optional dismissible Benchmark Test prompt for linked quests */}
+        <SubStatLogModal
+          open={Boolean(promptedMastery)}
+          onOpenChange={(open) => {
+            if (!open) setPromptedMastery(null);
+          }}
+          subStat={promptedMastery?.subStat ?? null}
+          source="quest_prompt"
+          questId={promptedMastery?.questId}
+          onRecord={async (subStatId, input) => {
+            const res = await masterySystem.recordProgress(subStatId, input);
+            if (res) {
+              toast({
+                title: `${res.updated.name} recorded`,
+                description: `Mastery is now ${res.masteryLevel}/100 in tier ${res.updated.currentTier}.`,
+                duration: 3000,
+              });
+            }
+          }}
+        />
 
         {/* Edit Challenge Modal */}
         <ResponsiveModal

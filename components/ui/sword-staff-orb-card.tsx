@@ -17,6 +17,8 @@ interface SwordStaffOrbCardProps extends React.HTMLAttributes<HTMLDivElement> {
   progressLabel?: string;
   bonusText?: string;
   actionHint?: string;
+  masteryChip?: string | undefined;
+  masteryPercent?: number | undefined;
   onClick?: () => void;
 }
 
@@ -31,6 +33,8 @@ export function SwordStaffOrbCard({
   progressLabel,
   bonusText,
   actionHint,
+  masteryChip,
+  masteryPercent,
   className,
   onClick,
   ...props
@@ -128,6 +132,21 @@ export function SwordStaffOrbCard({
                 </span>
               )}
             </div>
+          </div>
+        )}
+        {masteryChip && (
+          <div className="mt-2 pt-2 border-t border-amber-900/30 flex items-center justify-between gap-2">
+            <span className="text-[11px] font-medium text-emerald-300 truncate">
+              {masteryChip}
+            </span>
+            {typeof masteryPercent === 'number' && (
+              <div className="w-20 h-1.5 rounded-full bg-zinc-900/90 border border-emerald-900/40 overflow-hidden shrink-0">
+                <div
+                  className="h-full rounded-full bg-gradient-to-r from-emerald-500 to-amber-400 transition-all duration-500"
+                  style={{ width: `${Math.max(0, Math.min(100, masteryPercent))}%` }}
+                />
+              </div>
+            )}
           </div>
         )}
       </div>

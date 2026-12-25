@@ -43,6 +43,10 @@ const CodexOfRunesTab = dynamic(
   () => import('@/components/runes/codex-of-runes-tab').then((m) => m.CodexOfRunesTab),
   { ssr: false }
 )
+const MasteryTrophyShelf = dynamic(
+  () => import('@/components/mastery/MasteryTrophyShelf').then((m) => m.MasteryTrophyShelf),
+  { ssr: false }
+)
 
 interface AchievementDefinition {
   id: string;
@@ -1625,6 +1629,7 @@ export default function Page() {
               </div>
             </div>
           )}
+          <MasteryTrophyShelf />
             </TabsContent>
 
             <TabsContent value="monsters">
@@ -1706,6 +1711,7 @@ export default function Page() {
               </div>
             </div>
           )}
+          <MasteryTrophyShelf />
             </TabsContent>
 
             <TabsContent value="progress">
@@ -1771,6 +1777,7 @@ export default function Page() {
               </div>
             </div>
           )}
+          <MasteryTrophyShelf />
             </TabsContent>
             {hasRunes && (
               <TabsContent value="runes">
