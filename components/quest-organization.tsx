@@ -13,6 +13,7 @@ import { Input } from '@/components/ui/input'
 import { DebouncedInput } from '@/components/debounced-input'
 import { Search, Filter, Star, Trophy, Target, TrendingUp, CheckCircle, Check, Pencil, Trash2, Plus, Minus, Copy, Scroll, Dumbbell, Flag, Crown, Lock, Flame } from 'lucide-react'
 import { QuestToggleButton } from '@/components/quest-toggle-button'
+import { QuestWeeklyStrip } from '@/components/quests/QuestWeeklyStrip'
 import { QuestCardSkeleton } from '@/components/skeletons/quest-card-skeleton'
 import { EmptyState } from '@/components/ui/empty-state'
 import { HeraldicShield } from '@/components/ui/heraldic-shield'
@@ -79,6 +80,8 @@ interface QuestOrganizationProps {
   isLoading?: boolean
   bossQuestId?: string | undefined
   onToggleBossQuest?: ((questId: string) => void) | undefined
+  weeklyCompletionMap?: Record<string, Set<string>> | undefined
+  onInspectQuestYear?: ((questId: string) => void) | undefined
 }
 
 const categoryConfig = {
@@ -245,7 +248,9 @@ export function QuestOrganization({
   onlyShowOverviews = false,
   isLoading = false,
   bossQuestId,
-  onToggleBossQuest
+  onToggleBossQuest,
+  weeklyCompletionMap,
+  onInspectQuestYear,
 }: QuestOrganizationProps) {
   const [selectedCategory, setSelectedCategory] = useState<string>('all')
   const [selectedDifficulty, setSelectedDifficulty] = useState<string>('all')
@@ -855,6 +860,19 @@ export function QuestOrganization({
                         </div>
                       </div>
 
+                      {context === 'quests' && (
+                        <QuestWeeklyStrip
+                          completedDates={weeklyCompletionMap?.[String(quest.id)]}
+                          completedToday={quest.completed}
+                          category={quest.category}
+                          onInspectYear={
+                            onInspectQuestYear
+                              ? () => onInspectQuestYear(String(quest.id))
+                              : undefined
+                          }
+                        />
+                      )}
+
                       <h3 className="font-semibold text-white mb-2 line-clamp-2">
                         {quest.name}
                       </h3>
@@ -1064,6 +1082,18 @@ export function QuestOrganization({
                                       />
                                     </div>
                                   </div>
+                                  {context === 'quests' && (
+                                    <QuestWeeklyStrip
+                                      completedDates={weeklyCompletionMap?.[String(quest.id)]}
+                                      completedToday={quest.completed}
+                                      category={quest.category}
+                                      onInspectYear={
+                                        onInspectQuestYear
+                                          ? () => onInspectQuestYear(String(quest.id))
+                                          : undefined
+                                      }
+                                    />
+                                  )}
                                   <h3 className="font-semibold text-zinc-300 mb-1 line-clamp-1 line-through">
                                     {getCleanQuestTitle(quest)}
                                   </h3>

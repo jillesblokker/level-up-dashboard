@@ -15,19 +15,36 @@ export async function GET(request: Request) {
     }
 
     const { searchParams } = new URL(request.url);
+    const rawYear = searchParams.get('year');
+    const parsedYear = rawYear ? Number.parseInt(rawYear, 10) : NaN;
     const rawDays = Number.parseInt(searchParams.get('days') || '7', 10);
-    const days = Number.isFinite(rawDays) ? Math.min(Math.max(rawDays, 1), 90) : 7;
+    const days = Number.isFinite(rawDays) ? Math.min(Math.max(rawDays, 1), 366) : 7;
 
-    const since = new Date();
-    since.setDate(since.getDate() - days);
-    const sinceIso = since.toISOString();
+    let sinceIso: string;
+    let untilIso: string | null = null;
+    if (Number.isFinite(parsedYear) && parsedYear >= 2020 && parsedYear <= 2100) {
+      // Pad by 1 day on both ends so local timezones near Jan 1 / Dec 31 never lose a record
+      sinceIso = new Date(Date.UTC(parsedYear - 1, 11, 31, 0, 0, 0)).toISOString();
+      untilIso = new Date(Date.UTC(parsedYear + 1, 0, 2, 0, 0, 0)).toISOString();
+    } else {
+      const since = new Date();
+      since.setDate(since.getDate() - days);
+      sinceIso = since.toISOString();
+    }
 
-    const { data: completionRows, error: completionError } = await supabaseServer
+    let query = supabaseServer
       .from('quest_completion')
       .select('id, quest_id, completed, completed_at, created_at')
       .eq('user_id', userId)
       .gte('completed_at', sinceIso)
-      .order('completed_at', { ascending: false });
+      .order('completed_at', { ascending: false })
+      .limit(10000);
+
+    if (untilIso) {
+      query = query.lte('completed_at', untilIso);
+    }
+
+    const { data: completionRows, error: completionError } = await query;
 
     if (completionError) {
       logger.error('[Quests History API] Failed to load quest_completion:', completionError);

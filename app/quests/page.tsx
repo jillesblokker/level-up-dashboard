@@ -1,6 +1,6 @@
 "use client"
 
-import React, { useState, useEffect, useRef } from 'react'
+import React, { useState, useEffect, useRef, useMemo } from 'react'
 import dynamic from 'next/dynamic'
 import Image from 'next/image'
 import { useSearchParams } from 'next/navigation'
@@ -15,7 +15,7 @@ import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { cn, renderSafeNode } from '@/lib/utils'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
-import { Sword, Brain, Crown, Castle, Hammer, Heart, Plus, Trash2, Trophy, Sun, PersonStanding, Pencil, Flame, Star, CheckCircle2, Zap, Scroll, RefreshCw, Shield, Lock } from 'lucide-react'
+import { Sword, Brain, Crown, Castle, Hammer, Heart, Plus, Trash2, Trophy, Sun, PersonStanding, Pencil, Flame, Star, CheckCircle2, Zap, Scroll, RefreshCw, Shield, Lock, Calendar, BarChart3, Clock } from 'lucide-react'
 import { Switch } from '@/components/ui/switch'
 import { HeaderSection } from '@/components/HeaderSection'
 import { QuestsNoticeBoardScene } from '@/components/quests/QuestsNoticeBoardScene'
@@ -89,6 +89,22 @@ import { QuestMasteryLinkPicker } from "@/components/mastery/QuestMasteryLinkPic
 import { SubStatLogModal } from "@/components/mastery/SubStatLogModal"
 import { SubStat } from "@/lib/mastery-engine"
 import { applyQuestToggleToMastery, useMasterySystem } from "@/lib/mastery-service"
+import {
+  buildWeeklyMapByQuest,
+  QuestCompletionRecord,
+  QuestTimeSlot,
+  toLocalDateKey,
+} from "@/lib/quest-analytics"
+import { getUserPreference, setUserPreference } from "@/lib/user-preferences-manager"
+import { unwrapApiResponse } from "@/lib/api-response-unwrapper"
+const QuestYearView = dynamic(
+  () => import("@/components/quests/QuestYearView").then((m) => m.QuestYearView),
+  { ssr: false }
+)
+const QuestInsightsView = dynamic(
+  () => import("@/components/quests/QuestInsightsView").then((m) => m.QuestInsightsView),
+  { ssr: false }
+)
 
 interface Quest {
   id: string;
@@ -306,6 +322,95 @@ export default function QuestsPage() {
     subStat: SubStat;
     questId: string;
   } | null>(null);
+  const [questSubView, setQuestSubView] = useState<'today' | 'year' | 'insights'>('today');
+  const [yearViewYear, setYearViewYear] = useState<number>(() => new Date().getFullYear());
+  const [yearSelectedQuestId, setYearSelectedQuestId] = useState<string | 'all'>('all');
+  const [questHistoryCompletions, setQuestHistoryCompletions] = useState<QuestCompletionRecord[]>([]);
+  const [questHistoryLoading, setQuestHistoryLoading] = useState(false);
+  const [loadedHistoryScope, setLoadedHistoryScope] = useState<string>('');
+  const [questTimeSlots, setQuestTimeSlots] = useState<Record<string, QuestTimeSlot>>({});
+
+  // Load optional quest time-of-day tags (user_preferences, zero SQL changes)
+  useEffect(() => {
+    let active = true;
+    getUserPreference('quest_time_slots_v1')
+      .then((raw) => {
+        if (!active || !raw || typeof raw !== 'object' || Array.isArray(raw)) return;
+        setQuestTimeSlots(raw as Record<string, QuestTimeSlot>);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const handleQuestTimeSlotChange = async (questId: string, slot: QuestTimeSlot) => {
+    const next = { ...questTimeSlots };
+    if (slot === 'anytime') {
+      delete next[questId];
+    } else {
+      next[questId] = slot;
+    }
+    setQuestTimeSlots(next);
+    try {
+      await setUserPreference('quest_time_slots_v1', next);
+    } catch {
+      // Ignore preference save error
+    }
+  };
+
+  // Load 7-day history on mount for weekly strips, and full year / 366d when viewing Year or Insights
+  useEffect(() => {
+    if (!user) return;
+    const scope =
+      questSubView === 'year'
+        ? `year:${yearViewYear}`
+        : questSubView === 'insights'
+          ? 'days:366'
+          : 'days:7';
+
+    // Avoid redundant fetches if full-year data for current year is already loaded and user switches back to Today
+    if (
+      scope === 'days:7' &&
+      (loadedHistoryScope === 'days:366' || loadedHistoryScope === `year:${new Date().getFullYear()}`)
+    ) {
+      return;
+    }
+    if (scope === loadedHistoryScope) return;
+
+    let active = true;
+    setQuestHistoryLoading(true);
+    const url =
+      questSubView === 'year'
+        ? `/api/quests/history?year=${yearViewYear}`
+        : questSubView === 'insights'
+          ? '/api/quests/history?days=366'
+          : '/api/quests/history?days=7';
+
+    fetchWithAuth(url)
+      .then((res) => (res.ok ? res.json() : null))
+      .then((raw) => {
+        if (!active || !raw) return;
+        const unwrapped = unwrapApiResponse<{ completions?: QuestCompletionRecord[] }>(raw);
+        if (Array.isArray(unwrapped?.completions)) {
+          setQuestHistoryCompletions(unwrapped.completions);
+          setLoadedHistoryScope(scope);
+        }
+      })
+      .catch(() => {})
+      .finally(() => {
+        if (active) setQuestHistoryLoading(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [user, questSubView, yearViewYear, loadedHistoryScope]);
+
+  const weeklyCompletionMap = useMemo(
+    () => buildWeeklyMapByQuest(questHistoryCompletions),
+    [questHistoryCompletions]
+  );
   const [editChallengeModalOpen, setEditChallengeModalOpen] = useState(false);
   const [editingChallenge, setEditingChallenge] = useState<any | null>(null);
   const [editMilestoneModalOpen, setEditMilestoneModalOpen] = useState(false);
@@ -1611,7 +1716,35 @@ export default function QuestsPage() {
       });
     }
 
-    // Isolated optional Mastery sync: never interrupts or breaks daily quest completion
+    // Isolated optional history & Mastery sync: never interrupts or breaks daily quest completion
+    try {
+      const todayKey = toLocalDateKey(new Date());
+      setQuestHistoryCompletions((prev) => {
+        const qId = String(questId);
+        if (newCompleted) {
+          const already = prev.some(
+            (c) => String(c.quest_id) === qId && toLocalDateKey(c.completed_at || c.completed_date || '') === todayKey
+          );
+          if (already) return prev;
+          return [
+            {
+              quest_id: qId,
+              completed_at: new Date().toISOString(),
+              completed_date: todayKey,
+              title: questObj.name,
+              category: questObj.category,
+            },
+            ...prev,
+          ];
+        }
+        return prev.filter(
+          (c) => !(String(c.quest_id) === qId && toLocalDateKey(c.completed_at || c.completed_date || '') === todayKey)
+        );
+      });
+    } catch {
+      // Isolated
+    }
+
     try {
       const masteryResult = await applyQuestToggleToMastery(questId, newCompleted);
       if (masteryResult.type === 'auto_updated' && masteryResult.delta !== 0) {
@@ -3203,36 +3336,101 @@ export default function QuestsPage() {
                     </div>
                   </div>
 
-                  <QuestOrganization
-                    quests={quests}
-                    onQuestToggle={handleQuestToggle}
-                    onQuestFavorite={handleQuestFavorite}
-                    onQuestEdit={handleEditQuest}
-                    onQuestDelete={handleDeleteQuest}
-                    onAddQuest={() => openQuickAdd()}
-                    showCategoryFilter={true}
-                    context="quests"
-                    hideOverview={true}
-                    hideCategoryOverview={true}
-                    isLoading={loading}
-                    bossQuestId={bossQuestId}
-                    onToggleBossQuest={(id) => setBossQuestId(prev => prev === id ? undefined : id)}
-                  />
-
-                  {/* Collapsible Mastery Ledger Accordion (Bottom of Daily Quests) */}
-                  <details className="group border border-amber-900/30 rounded-2xl bg-zinc-950/80 overflow-hidden shadow-xl mt-8">
-                    <summary className="p-4 flex items-center justify-between font-serif font-bold text-amber-300 text-sm cursor-pointer hover:bg-amber-950/20 transition-colors select-none">
-                      <span className="flex items-center gap-2">
-                        📜 Mastery Ledger & Skill Progression
-                      </span>
-                      <span className="text-xs text-amber-400 font-mono font-normal group-open:hidden">
-                        Expand Ledger ▾
-                      </span>
-                    </summary>
-                    <div className="p-4 border-t border-amber-900/20">
-                      <MasteryLedger />
+                  {/* Compact Today | Year | Insights Switcher inside Daily Quests */}
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div className="inline-flex items-center p-1 rounded-xl bg-[#111728] border border-amber-900/40 self-start">
+                      {(
+                        [
+                          { id: 'today', label: 'Today', icon: CheckCircle2 },
+                          { id: 'year', label: 'Year', icon: Calendar },
+                          { id: 'insights', label: 'Insights', icon: BarChart3 },
+                        ] as const
+                      ).map((viewOpt) => {
+                        const IconComp = viewOpt.icon;
+                        const active = questSubView === viewOpt.id;
+                        return (
+                          <button
+                            key={viewOpt.id}
+                            type="button"
+                            onClick={() => setQuestSubView(viewOpt.id)}
+                            className={cn(
+                              'inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-medium transition-colors',
+                              active
+                                ? 'bg-amber-500 text-slate-950 font-semibold shadow-sm'
+                                : 'text-slate-300 hover:text-amber-200'
+                            )}
+                          >
+                            <IconComp className="w-3.5 h-3.5" />
+                            <span>{viewOpt.label}</span>
+                          </button>
+                        );
+                      })}
                     </div>
-                  </details>
+                  </div>
+
+                  {questSubView === 'year' ? (
+                    <QuestYearView
+                      year={yearViewYear}
+                      onYearChange={setYearViewYear}
+                      quests={quests}
+                      completions={questHistoryCompletions}
+                      milestones={milestones}
+                      selectedQuestId={yearSelectedQuestId}
+                      onSelectQuestId={setYearSelectedQuestId}
+                      loading={questHistoryLoading}
+                    />
+                  ) : questSubView === 'insights' ? (
+                    <QuestInsightsView
+                      quests={quests}
+                      completions={questHistoryCompletions}
+                      timeSlots={questTimeSlots}
+                      loading={questHistoryLoading}
+                      onOpenQuestYear={(qId) => {
+                        setYearSelectedQuestId(qId);
+                        setYearViewYear(new Date().getFullYear());
+                        setQuestSubView('year');
+                      }}
+                    />
+                  ) : (
+                    <>
+                      <QuestOrganization
+                        quests={quests}
+                        onQuestToggle={handleQuestToggle}
+                        onQuestFavorite={handleQuestFavorite}
+                        onQuestEdit={handleEditQuest}
+                        onQuestDelete={handleDeleteQuest}
+                        onAddQuest={() => openQuickAdd()}
+                        showCategoryFilter={true}
+                        context="quests"
+                        hideOverview={true}
+                        hideCategoryOverview={true}
+                        isLoading={loading}
+                        bossQuestId={bossQuestId}
+                        onToggleBossQuest={(id) => setBossQuestId(prev => prev === id ? undefined : id)}
+                        weeklyCompletionMap={weeklyCompletionMap}
+                        onInspectQuestYear={(qId) => {
+                          setYearSelectedQuestId(qId);
+                          setYearViewYear(new Date().getFullYear());
+                          setQuestSubView('year');
+                        }}
+                      />
+
+                      {/* Collapsible Mastery Ledger Accordion (Bottom of Daily Quests) */}
+                      <details className="group border border-amber-900/30 rounded-2xl bg-zinc-950/80 overflow-hidden shadow-xl mt-8">
+                        <summary className="p-4 flex items-center justify-between font-serif font-bold text-amber-300 text-sm cursor-pointer hover:bg-amber-950/20 transition-colors select-none">
+                          <span className="flex items-center gap-2">
+                            📜 Mastery Ledger & Skill Progression
+                          </span>
+                          <span className="text-xs text-amber-400 font-mono font-normal group-open:hidden">
+                            Expand Ledger ▾
+                          </span>
+                        </summary>
+                        <div className="p-4 border-t border-amber-900/20">
+                          <MasteryLedger />
+                        </div>
+                      </details>
+                    </>
+                  )}
 
                   {/* Journey Progress Section */}
                   <div className="space-y-4">
@@ -3500,6 +3698,43 @@ export default function QuestsPage() {
                   onCheckedChange={(checked) => setEditingQuest({ ...editingQuest, is_private: checked, isPrivate: checked })}
                   className="data-[state=checked]:bg-purple-600"
                 />
+              </div>
+
+              <div className="p-4 rounded-xl bg-zinc-950/90 border border-amber-500/20 space-y-2.5">
+                <div className="flex items-center gap-2">
+                  <Clock className="w-4 h-4 text-amber-400" />
+                  <span className="text-sm font-semibold text-amber-200">
+                    Preferred time of day (for insights)
+                  </span>
+                </div>
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                  {(
+                    [
+                      { id: 'anytime', label: 'Anytime' },
+                      { id: 'morning', label: 'Morning' },
+                      { id: 'afternoon', label: 'Afternoon' },
+                      { id: 'evening', label: 'Evening' },
+                    ] as const
+                  ).map((slotOpt) => {
+                    const currentSlot = questTimeSlots[editingQuest.id] || 'anytime';
+                    const active = currentSlot === slotOpt.id;
+                    return (
+                      <button
+                        key={slotOpt.id}
+                        type="button"
+                        onClick={() => handleQuestTimeSlotChange(editingQuest.id, slotOpt.id)}
+                        className={cn(
+                          'px-3 py-2 rounded-lg text-xs font-medium border transition-colors',
+                          active
+                            ? 'bg-amber-500/20 border-amber-400/70 text-amber-100'
+                            : 'bg-zinc-900/80 border-zinc-800 text-zinc-400 hover:border-zinc-600'
+                        )}
+                      >
+                        {slotOpt.label}
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
 
               <QuestMasteryLinkPicker
