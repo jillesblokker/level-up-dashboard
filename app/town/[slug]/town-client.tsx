@@ -12,6 +12,10 @@ import { TEXT_CONTENT } from '@/lib/text-content'
 import { HeaderSection } from "@/components/HeaderSection"
 import { HabitFocusCard } from "@/components/kingdom/habit-focus-card"
 import { getResolvedLocationName } from "@/lib/location-names"
+import {
+  SettlementInteractiveScene,
+  type SettlementHotspot,
+} from "@/components/locations/SettlementInteractiveScene"
 import { getSettlementLore, type SettlementLore } from "@/lib/settlement-lore"
 import { getCharacterStats } from "@/lib/character-stats-service"
 import { SwordLoader } from '@/components/ui/sword-loader'
@@ -178,27 +182,43 @@ export default function TownClient({ slug }: Props) {
     }
   }
 
+  const slugLower = String(slug || '').toLowerCase();
+  const townKind = slugLower.includes('abbey')
+    ? 'abbey'
+    : slugLower.includes('settlement') || slugLower.includes('outpost') || slugLower === 'akercity'
+      ? 'settlement'
+      : 'town';
+
+  const townHotspots: SettlementHotspot[] = (() => {
+    const coords = [
+      { x: 26, y: 58, icon: ShoppingBag },
+      { x: 52, y: 50, icon: Home },
+      { x: 78, y: 58, icon: Swords },
+    ];
+    return townData.locations.map((loc, idx) => {
+      const pos = coords[idx % coords.length] ?? { x: 50, y: 52, icon: Building };
+      return {
+        id: loc.id,
+        label: loc.name,
+        subtitle: loc.description,
+        href: `/town/${slug}/${loc.id}`,
+        icon: pos.icon,
+        x: pos.x,
+        y: pos.y,
+      };
+    });
+  })();
+
   return (
     <div className="flex min-h-screen flex-col bg-black text-white pb-24 md:pb-12">
-      {/* Cover image banner with top-left Back to realm action */}
-      <HeaderSection
+      <SettlementInteractiveScene
+        kind={townKind}
         title={townData.name}
         subtitle={townData.description}
         imageSrc="/images/locations/town.webp"
-        shouldRevealImage={true}
-        className="h-[320px] sm:h-[380px] md:h-[440px]"
-        topLeftAction={
-          <Button
-            onClick={() => router.push('/realm')}
-            variant="outline"
-            size="sm"
-            className="bg-black/65 backdrop-blur-md border border-amber-500/35 text-amber-200 hover:bg-black/85 hover:text-amber-100 text-xs font-serif shadow-lg rounded-xl h-9 px-3 gap-1.5"
-            aria-label="Back to realm"
-          >
-            <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>Back to realm</span>
-          </Button>
-        }
+        hotspots={townHotspots}
+        onBack={() => router.push('/realm')}
+        backLabel="Back to realm"
       />
 
       <main className="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
@@ -255,7 +275,7 @@ export default function TownClient({ slug }: Props) {
           </div>
         </div>
 
-        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3" aria-label="town-locations-grid">
+        <div className="grid md:hidden gap-5 sm:grid-cols-2 lg:grid-cols-3" aria-label="town-locations-grid">
           {townData.locations.map((location) => (
             <Link
               key={location.id}

@@ -3,7 +3,7 @@
 import { useState, useEffect } from "react"
 import { useParams } from "next/navigation"
 import Link from "next/link"
-import { ChevronLeft, ScrollText, TrendingUp, TrendingDown, Minus } from "lucide-react"
+import { ChevronLeft, ScrollText, TrendingUp, TrendingDown, Minus, Sword, Shield, FlaskConical, BookOpen, Sparkles, UtensilsCrossed, ShoppingBag, Flame, Compass, Beer } from "lucide-react"
 import Image from "next/image"
 
 import { Button } from "@/components/ui/button"
@@ -12,8 +12,11 @@ import { getCityData, type CityLocation } from "@/lib/city-data"
 import { getSettlementLore } from "@/lib/settlement-lore"
 import { getCharacterStats } from "@/lib/character-stats-service"
 import { TEXT_CONTENT } from "@/lib/text-content"
-import { HeaderSection } from "@/components/HeaderSection"
 import { HabitFocusCard } from "@/components/kingdom/habit-focus-card"
+import {
+  SettlementInteractiveScene,
+  type SettlementHotspot,
+} from "@/components/locations/SettlementInteractiveScene"
 
 import { FortuneTellerModal } from "@/components/fortune-teller-modal"
 import { TownRiddleModal } from "@/components/minigames/TownRiddleModal"
@@ -64,27 +67,66 @@ export default function CityPage() {
     playerLevel
   )
 
+  // Map every city / megapolis shop to a glowing orb on the interactive 16:9 scene
+  const cityHotspots: SettlementHotspot[] = (() => {
+    if (isMegapolis) {
+      const coords = [
+        { x: 18, y: 58, icon: Sword },
+        { x: 32, y: 46, icon: Shield },
+        { x: 48, y: 60, icon: FlaskConical },
+        { x: 62, y: 44, icon: BookOpen },
+        { x: 76, y: 58, icon: Sparkles },
+        { x: 86, y: 48, icon: UtensilsCrossed },
+      ];
+      return cityData.locations.map((loc, idx) => {
+        const pos = coords[idx % coords.length] ?? { x: 50, y: 50, icon: ShoppingBag };
+        return {
+          id: loc.id,
+          label: loc.name,
+          subtitle: loc.subtitle,
+          href: `/city/${params['cityName']}/${loc.id}`,
+          icon: pos.icon,
+          x: pos.x,
+          y: pos.y,
+        };
+      });
+    }
+
+    const standardCoords: Record<string, { x: number; y: number; icon: any }> = {
+      tavern: { x: 22, y: 56, icon: Beer },
+      marketplace: { x: 44, y: 60, icon: ShoppingBag },
+      'embers-anvil': { x: 66, y: 50, icon: Flame },
+      'royal-stables': { x: 82, y: 60, icon: Compass },
+    };
+
+    return cityData.locations.map((loc, idx) => {
+      const pos = standardCoords[loc.id] ?? {
+        x: 24 + idx * 18,
+        y: 54,
+        icon: ShoppingBag,
+      };
+      return {
+        id: loc.id,
+        label: loc.name,
+        subtitle: loc.subtitle,
+        href: `/city/${params['cityName']}/${loc.id}`,
+        icon: pos.icon,
+        x: pos.x,
+        y: pos.y,
+      };
+    });
+  })();
+
   return (
     <div className="flex min-h-screen flex-col bg-black text-white pb-24 md:pb-12">
-      <HeaderSection
+      <SettlementInteractiveScene
+        kind={isMegapolis ? 'megapolis' : 'city'}
         title={cityData.name}
         subtitle={settlementLore.charterSubtitle}
         imageSrc={cityData.coverImage}
-        shouldRevealImage={true}
-        className="h-[320px] sm:h-[380px] md:h-[440px]"
-        topLeftAction={
-          <Link href="/realm">
-            <Button
-              variant="outline"
-              size="sm"
-              className="bg-black/65 backdrop-blur-md border border-amber-500/35 text-amber-200 hover:bg-black/85 hover:text-amber-100 text-xs font-serif shadow-lg rounded-xl h-9 px-3 gap-1.5"
-              aria-label={TEXT_CONTENT.city.back}
-            >
-              <ChevronLeft className="h-4 w-4" aria-hidden="true" />
-              <span>{TEXT_CONTENT.city.back}</span>
-            </Button>
-          </Link>
-        }
+        hotspots={cityHotspots}
+        backHref="/realm"
+        backLabel={TEXT_CONTENT.city.back}
       />
 
       <main className="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
@@ -138,7 +180,7 @@ export default function CityPage() {
           };
 
           return (
-            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3" aria-label="city-locations-grid">
+            <div className="grid md:hidden gap-5 sm:grid-cols-2 lg:grid-cols-3" aria-label="city-locations-grid">
               {cityData.locations.map((location: CityLocation) => (
                 <Link key={location.id} href={`/city/${params['cityName']}/${location.id}`} aria-label={`Enter ${location.name}`} className="block">
                   <Card className="overflow-hidden bg-black border border-amber-800/20 hover:border-amber-500 transition-colors cursor-pointer" aria-label={`${location.name}-card`}>
