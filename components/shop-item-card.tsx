@@ -93,33 +93,33 @@ export function ShopItemCard({
         style={{ background: `linear-gradient(to right, ${rarityColor}80, ${rarityColor}10)` }}
       />
 
-      {/* Item Image Area */}
-      <div className="relative h-48 bg-zinc-950 border-b border-zinc-800/50 overflow-hidden">
+      {/* Item Image Area: uniform square-framed RPG portrait */}
+      <div className="relative h-44 sm:h-48 w-full bg-zinc-950 border-b border-zinc-800/60 overflow-hidden flex items-center justify-center p-3">
         {/* Radial gradient behind item */}
         <div
-          className="absolute inset-0"
+          className="absolute inset-0 pointer-events-none"
           style={{
-            background: `radial-gradient(circle at center, ${rarityColor}08 0%, transparent 70%)`,
+            background: `radial-gradient(circle at center, ${rarityColor}14 0%, transparent 72%)`,
           }}
         />
 
-        {/* Item image */}
-        <img
-          src={item.image}
-          alt={item.name}
-          className="absolute inset-0 w-full h-full object-contain p-4 drop-shadow-lg
-                     group-hover:scale-110 transition-transform duration-500 ease-out"
-          onError={(e) => {
-            // Fallback to placeholder if image fails
-            (e.target as HTMLImageElement).src = '/images/items/placeholder.webp'
-          }}
-        />
+        {/* Uniform square framed item showcase so every card aligns */}
+        <div className="relative w-36 h-36 sm:w-40 sm:h-40 rounded-xl overflow-hidden border border-amber-900/35 bg-zinc-900/70 shadow-inner">
+          <img
+            src={item.image}
+            alt={item.name}
+            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 ease-out"
+            onError={(e) => {
+              (e.target as HTMLImageElement).src = '/images/items/placeholder.webp'
+            }}
+          />
+        </div>
 
-        {/* Rarity badge */}
+        {/* Rarity badge (sentence case) */}
         <Badge
           className={`
-            absolute top-2.5 right-2.5 text-[9px] font-bold tracking-widest
-            uppercase px-2 py-0.5 border ${RARITY_BADGE_CLASSES[rarity] || 'bg-gray-900 border-gray-700 text-gray-400'}
+            absolute top-2.5 right-2.5 text-[10px] font-semibold capitalize
+            px-2 py-0.5 border shadow-md ${RARITY_BADGE_CLASSES[rarity] || 'bg-gray-900 border-gray-700 text-gray-400'}
           `}
         >
           {rarity}
@@ -153,25 +153,22 @@ export function ShopItemCard({
         )}
       </CardHeader>
 
-      {/* Footer: Price + Buy */}
-      <CardFooter className="p-4 border-t border-zinc-800/30 bg-zinc-950/80 flex items-center justify-between gap-3">
-        <div className="flex items-center gap-1.5">
-          <Coins className="w-4 h-4 text-amber-500" />
-          <span className="font-bold font-serif text-amber-200 text-sm">
-            {(item.cost || 0).toLocaleString()}
-          </span>
-          <span className="text-[10px] text-zinc-500 font-bold uppercase tracking-wider">
-            Gold
-          </span>
+      {/* Footer: Price cleanly above full-width action button (never clips on large prices) */}
+      <CardFooter className="p-4 pt-3 border-t border-zinc-800/40 bg-zinc-950/90 flex flex-col items-stretch gap-2.5">
+        <div className="flex items-center justify-between gap-2">
+          <span className="text-[11px] text-zinc-400">Price</span>
+          <div className="flex items-center gap-1.5 font-mono">
+            <Coins className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+            <span className="font-bold text-amber-200 text-sm tabular-nums">
+              {(item.cost || 0).toLocaleString()}
+            </span>
+            <span className="text-[11px] text-zinc-400 font-sans">gold</span>
+          </div>
         </div>
         <Button
           onClick={() => onPurchase(item)}
           disabled={disabled}
-          className={`
-            btn-rpg-emerald
-            rounded-lg px-4 text-xs font-bold uppercase tracking-wider
-            disabled:opacity-40 disabled:cursor-not-allowed
-          `}
+          className="btn-rpg-emerald w-full h-10 rounded-xl text-xs font-serif font-bold disabled:opacity-40 disabled:cursor-not-allowed"
         >
           {actionLabel}
         </Button>

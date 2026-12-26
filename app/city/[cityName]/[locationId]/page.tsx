@@ -888,7 +888,7 @@ function CityLocationPageInner() {
               <h2 className="text-3xl font-serif text-amber-400 mb-2">Weapons Market</h2>
               <p className="text-zinc-400 max-w-2xl font-serif">Purchase weapons of all tiers and shapes from legendary smiths.</p>
             </div>
-            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
+            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
               {scaledWeapons.map((item) => (
                 <ShopItemCard
                   key={item.id}
@@ -907,7 +907,7 @@ function CityLocationPageInner() {
               <h2 className="text-3xl font-serif text-amber-400 mb-2">Armor Market</h2>
               <p className="text-zinc-400 max-w-2xl font-serif">Protect yourself with the strongest shields and armor available in the realm.</p>
             </div>
-            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
+            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
               {[...scaledShields, ...scaledArmor].map((item) => (
                 <ShopItemCard
                   key={item.id}
@@ -926,7 +926,7 @@ function CityLocationPageInner() {
               <h2 className="text-3xl font-serif text-amber-400 mb-2">Apothecary Shop</h2>
               <p className="text-zinc-400 max-w-2xl font-serif">Stock up on health potions, mana, and buffing brews.</p>
             </div>
-            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
+            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
               {scaledPotions.map((item) => (
                 <ShopItemCard
                   key={item.id}
@@ -945,7 +945,7 @@ function CityLocationPageInner() {
               <h2 className="text-3xl font-serif text-amber-400 mb-2">Arcane Scrolls Shop</h2>
               <p className="text-zinc-400 max-w-2xl font-serif">Obtain scrolls for spells, streak recovery, and magical boosts.</p>
             </div>
-            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
+            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
               {scaledScrolls.map((item) => (
                 <ShopItemCard
                   key={item.id}
@@ -964,7 +964,7 @@ function CityLocationPageInner() {
               <h2 className="text-3xl font-serif text-amber-400 mb-2">Relics & Artifacts</h2>
               <p className="text-zinc-400 max-w-2xl font-serif">Obtain rare items and magical artifacts of lost eras.</p>
             </div>
-            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
+            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
               {scaledArtifacts.map((item) => (
                 <ShopItemCard
                   key={item.id}
@@ -983,7 +983,7 @@ function CityLocationPageInner() {
               <h2 className="text-3xl font-serif text-amber-400 mb-2">Tavern Provisions</h2>
               <p className="text-zinc-400 max-w-2xl font-serif">Stock up on food supplies, rations, and chef ingredients.</p>
             </div>
-            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
+            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
               {scaledFood.map((item) => (
                 <ShopItemCard
                   key={item.id}
@@ -1026,7 +1026,7 @@ function CityLocationPageInner() {
                     <TabsTrigger value="food">Food</TabsTrigger>
                   </TabsList>
                   <TabsContent value="potions" className="mt-0 outline-none">
-                    <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
+                    <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
                       {scaledPotions.map((item) => (
                         <ShopItemCard
                           key={item.id}
@@ -1040,7 +1040,7 @@ function CityLocationPageInner() {
                     </div>
                   </TabsContent>
                   <TabsContent value="scrolls" className="mt-0 outline-none">
-                    <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
+                    <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
                       {scaledScrolls.map((item) => (
                         <ShopItemCard
                           key={item.id}
@@ -1054,7 +1054,7 @@ function CityLocationPageInner() {
                     </div>
                   </TabsContent>
                   <TabsContent value="artifacts" className="mt-0 outline-none">
-                    <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
+                    <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
                       {scaledArtifacts.map((item) => (
                         <ShopItemCard
                           key={item.id}
@@ -1068,7 +1068,7 @@ function CityLocationPageInner() {
                     </div>
                   </TabsContent>
                   <TabsContent value="food" className="mt-0 outline-none">
-                    <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
+                    <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
                       {scaledFood.map((item) => (
                         <ShopItemCard
                           key={item.id}
@@ -1230,7 +1230,7 @@ function CityLocationPageInner() {
               </TabsList>
 
               <TabsContent value="weapons" className="mt-0 outline-none">
-                <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
+                <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
                   {scaledWeapons.map((item) => (
                     <ShopItemCard
                       key={item.id}
@@ -1245,7 +1245,7 @@ function CityLocationPageInner() {
               </TabsContent>
 
               <TabsContent value="shields" className="mt-0 outline-none">
-                <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
+                <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
                   {scaledShields.map((item) => (
                     <ShopItemCard
                       key={item.id}
@@ -1260,7 +1260,7 @@ function CityLocationPageInner() {
               </TabsContent>
 
               <TabsContent value="armor" className="mt-0 outline-none">
-                <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
+                <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
                   {scaledArmor.map((item) => (
                     <ShopItemCard
                       key={item.id}
@@ -1282,7 +1282,7 @@ function CityLocationPageInner() {
               <p className="text-zinc-400 max-w-2xl font-serif">Purchase majestic steeds and mounts to explore the realm. Stables offer mounts that increase your overland movement speed and stats.</p>
             </div>
 
-            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
+            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
               {scaledStables.map((item) => (
                 <ShopItemCard
                   key={item.id}
