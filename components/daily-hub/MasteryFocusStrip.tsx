@@ -10,6 +10,7 @@ import {
 } from '@/lib/mastery-engine';
 import { useMasterySystem } from '@/lib/mastery-service';
 import { SubStatLogModal } from '@/components/mastery/SubStatLogModal';
+import { triggerFestivalBurst } from '@/lib/festival-celebration';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { ArrowRight, ClipboardCheck, Sparkles, Target } from 'lucide-react';
@@ -55,6 +56,11 @@ export function MasteryFocusStrip() {
           const pct = computeMasteryLevel(track.currentValue, track.tierTargetValue);
           const meta = ATTRIBUTE_META[track.parentAttributeId];
           const ready = pct >= 100;
+          const isBenchmarkOverdue =
+            track.trackingMode === 'manual_benchmark' &&
+            !ready &&
+            (!track.lastTestedAt ||
+              Date.now() - new Date(track.lastTestedAt).getTime() > 14 * 24 * 60 * 60 * 1000);
 
           return (
             <div
@@ -66,8 +72,15 @@ export function MasteryFocusStrip() {
             >
               <div className="flex items-start justify-between gap-2">
                 <div className="min-w-0">
-                  <div className="text-xs font-serif font-bold text-amber-100 truncate">
-                    {track.name}
+                  <div className="flex items-center gap-1.5">
+                    <span className="text-xs font-serif font-bold text-amber-100 truncate">
+                      {track.name}
+                    </span>
+                    {isBenchmarkOverdue && (
+                      <span className="text-[9px] px-1.5 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/40 text-amber-300 shrink-0">
+                        Test due
+                      </span>
+                    )}
                   </div>
                   <div className="text-[11px] text-slate-400 font-mono truncate mt-0.5">
                     {meta.label} · T{track.currentTier} · {formatSubStatReadout(track)}
@@ -122,7 +135,17 @@ export function MasteryFocusStrip() {
         }}
         subStat={loggingSubStat}
         onRecord={async (id, input) => {
-          await recordProgress(id, input);
+          const prevPct = loggingSubStat
+            ? computeMasteryLevel(loggingSubStat.currentValue, loggingSubStat.tierTargetValue)
+            : 0;
+          const res = await recordProgress(id, input);
+          if (res) {
+            if (res.masteryLevel >= 100 && prevPct < 100) {
+              triggerFestivalBurst('grand');
+            } else if (res.masteryLevel >= 50 && prevPct < 50) {
+              triggerFestivalBurst('small');
+            }
+          }
         }}
       />
     </div>

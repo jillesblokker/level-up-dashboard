@@ -85,6 +85,11 @@ export function LivingKingAnatomy({
       ? allNodes.find((n) => n.id === selectedAttributeId) ?? null
       : null);
 
+  const highestMasteryTier = allNodes.reduce((max, n) => {
+    const sum = getAttributeSummary(n.id);
+    return sum.hasSubStats ? Math.max(max, sum.highestSubStatTier) : max;
+  }, 1);
+
   const anatomyAnchor: AnatomyAnchorHighlight | null = activeNode
     ? {
         x: activeNode.x,
@@ -224,6 +229,7 @@ export function LivingKingAnatomy({
             heroName={heroName}
             onStatsCalculated={onStatsCalculated}
             anatomyAnchor={anatomyAnchor}
+            highestMasteryTier={highestMasteryTier}
           />
         </div>
 

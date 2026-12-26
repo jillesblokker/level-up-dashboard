@@ -87,8 +87,10 @@ import { StreakIndicator } from "@/components/streak-indicator"
 import { ResponsiveModal } from "@/components/ui/responsive-modal"
 import { QuestMasteryLinkPicker } from "@/components/mastery/QuestMasteryLinkPicker"
 import { SubStatLogModal } from "@/components/mastery/SubStatLogModal"
-import { SubStat } from "@/lib/mastery-engine"
+import { ChampionWagerCard } from "@/components/quests/ChampionWagerCard"
+import { computeMasteryLevel, SubStat } from "@/lib/mastery-engine"
 import { applyQuestToggleToMastery, useMasterySystem } from "@/lib/mastery-service"
+import { triggerFestivalBurst } from "@/lib/festival-celebration"
 import {
   buildWeeklyMapByQuest,
   QuestCompletionRecord,
@@ -411,6 +413,20 @@ export default function QuestsPage() {
     () => buildWeeklyMapByQuest(questHistoryCompletions),
     [questHistoryCompletions]
   );
+
+  const linkedMasteryMap = useMemo(() => {
+    const map: Record<string, { name: string; tier: number; percent: number }> = {};
+    for (const [qId, link] of Object.entries(masterySystem.questLinks)) {
+      const target = masterySystem.subStats.find((s) => s.id === link.subStatId);
+      if (!target) continue;
+      map[qId] = {
+        name: target.name,
+        tier: target.currentTier,
+        percent: computeMasteryLevel(target.currentValue, target.tierTargetValue),
+      };
+    }
+    return map;
+  }, [masterySystem.questLinks, masterySystem.subStats]);
   const [editChallengeModalOpen, setEditChallengeModalOpen] = useState(false);
   const [editingChallenge, setEditingChallenge] = useState<any | null>(null);
   const [editMilestoneModalOpen, setEditMilestoneModalOpen] = useState(false);
@@ -3148,7 +3164,7 @@ export default function QuestsPage() {
 
               {/* UNIFIED HORIZONTAL CAROUSEL TAB BAR */}
               <Tabs value={forgeTab} onValueChange={(val: any) => setForgeTab(val)} className="w-full mb-6">
-                <TabsList className="flex w-full items-center justify-start gap-2 bg-black/90 border border-amber-800/30 rounded-2xl p-1.5 shadow-inner overflow-x-auto overflow-y-hidden no-scrollbar flex-nowrap scroll-smooth">
+                <TabsList className="flex md:hidden w-full items-center justify-start gap-2 bg-black/90 border border-amber-800/30 rounded-2xl p-1.5 shadow-inner overflow-x-auto overflow-y-hidden no-scrollbar flex-nowrap scroll-smooth">
                   <TabsTrigger
                     value="quests"
                     className="flex-shrink-0 whitespace-nowrap rounded-xl text-xs sm:text-sm font-bold font-serif py-2.5 px-4 sm:px-6 flex items-center justify-center gap-1.5 data-[state=active]:bg-gradient-to-r data-[state=active]:from-amber-600/40 data-[state=active]:to-amber-800/50 data-[state=active]:text-amber-300 data-[state=active]:border data-[state=active]:border-amber-500/40 data-[state=active]:shadow-md transition-all tracking-wide"
@@ -3312,33 +3328,14 @@ export default function QuestsPage() {
                       className="border border-red-500/60 bg-red-950/20 text-red-300 hover:bg-red-900/40 hover:text-red-100 hover:border-red-400 px-4 py-3 font-serif font-bold rounded-xl shadow-md text-xs disabled:opacity-50"
                       aria-label="Manually reset today's quests"
                     >
-                      🔄 {TEXT_CONTENT.questBoard.buttons.reset}
+                      <RefreshCw className="w-3.5 h-3.5 mr-1.5" />
+                      {TEXT_CONTENT.questBoard.buttons.reset}
                     </Button>
                   </div>
 
-                  {/* Routine Evolution Guidance Banner */}
-                  <div className="p-3.5 bg-gradient-to-r from-amber-950/30 via-zinc-950 to-amber-950/30 border border-amber-500/20 rounded-xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shadow-inner">
-                    <div className="flex items-center gap-2.5 text-xs text-zinc-300">
-                      <span className="text-base select-none">⚡</span>
-                      <span className="font-serif">
-                        <strong className="text-amber-300 font-bold">Routine evolution:</strong> Click edit on any habit to pivot routines while preserving 100% of your historical completions and streak stats.
-                      </span>
-                    </div>
-                    <div className="shrink-0 flex items-center gap-2 self-end sm:self-center">
-                      <CollectibleRune
-                        id="nauthiz_evolve"
-                        runeId="nauthiz"
-                        symbol="ᚾ"
-                        name="Nauthiz"
-                        meaning="Need, necessity, and habit evolution without breaking streaks"
-                        className="text-amber-400"
-                      />
-                    </div>
-                  </div>
-
                   {/* Compact Today | Year | Insights Switcher inside Daily Quests */}
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                    <div className="inline-flex items-center p-1 rounded-xl bg-[#111728] border border-amber-900/40 self-start">
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <div className="inline-flex items-center p-1 rounded-xl bg-[#111728] border border-amber-900/40">
                       {(
                         [
                           { id: 'today', label: 'Today', icon: CheckCircle2 },
@@ -3366,6 +3363,15 @@ export default function QuestsPage() {
                         );
                       })}
                     </div>
+
+                    <CollectibleRune
+                      id="nauthiz_evolve"
+                      runeId="nauthiz"
+                      symbol="ᚾ"
+                      name="Nauthiz"
+                      meaning="Need, necessity, and habit evolution without breaking streaks"
+                      className="text-amber-400"
+                    />
                   </div>
 
                   {questSubView === 'year' ? (
@@ -3393,6 +3399,19 @@ export default function QuestsPage() {
                     />
                   ) : (
                     <>
+                      {bossQuestId && (() => {
+                        const wagerQuest = quests.find((q) => String(q.id) === String(bossQuestId));
+                        if (!wagerQuest) return null;
+                        return (
+                          <ChampionWagerCard
+                            questId={String(wagerQuest.id)}
+                            questName={wagerQuest.name}
+                            completedDates={weeklyCompletionMap[String(wagerQuest.id)]}
+                            completedToday={wagerQuest.completed}
+                          />
+                        );
+                      })()}
+
                       <QuestOrganization
                         quests={quests}
                         onQuestToggle={handleQuestToggle}
@@ -3408,27 +3427,13 @@ export default function QuestsPage() {
                         bossQuestId={bossQuestId}
                         onToggleBossQuest={(id) => setBossQuestId(prev => prev === id ? undefined : id)}
                         weeklyCompletionMap={weeklyCompletionMap}
+                        linkedMasteryMap={linkedMasteryMap}
                         onInspectQuestYear={(qId) => {
                           setYearSelectedQuestId(qId);
                           setYearViewYear(new Date().getFullYear());
                           setQuestSubView('year');
                         }}
                       />
-
-                      {/* Collapsible Mastery Ledger Accordion (Bottom of Daily Quests) */}
-                      <details className="group border border-amber-900/30 rounded-2xl bg-zinc-950/80 overflow-hidden shadow-xl mt-8">
-                        <summary className="p-4 flex items-center justify-between font-serif font-bold text-amber-300 text-sm cursor-pointer hover:bg-amber-950/20 transition-colors select-none">
-                          <span className="flex items-center gap-2">
-                            📜 Mastery Ledger & Skill Progression
-                          </span>
-                          <span className="text-xs text-amber-400 font-mono font-normal group-open:hidden">
-                            Expand Ledger ▾
-                          </span>
-                        </summary>
-                        <div className="p-4 border-t border-amber-900/20">
-                          <MasteryLedger />
-                        </div>
-                      </details>
                     </>
                   )}
 

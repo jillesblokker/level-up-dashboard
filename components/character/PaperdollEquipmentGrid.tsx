@@ -19,6 +19,7 @@ import {
   type HeroEquipmentSlot
 } from '@/lib/hero-equipment'
 import { getWeaponArchetype } from '@/lib/weapon-archetype'
+import { EquipmentTemperCard } from '@/components/character/EquipmentTemperCard'
 
 export interface EquippedItem {
   id: string
@@ -91,6 +92,7 @@ export interface PaperdollEquipmentGridProps {
   onOpenInventory?: () => void
   onStatsCalculated?: (stats: { atk: number; def: number; spd: number; gearScore: number }) => void
   anatomyAnchor?: AnatomyAnchorHighlight | null | undefined
+  highestMasteryTier?: number | undefined
 }
 
 export function getEquippedGear(): Record<HeroEquipmentSlot, EquippedItem | null> {
@@ -118,9 +120,11 @@ export function PaperdollEquipmentGrid({
   onOpenInventory,
   onStatsCalculated,
   anatomyAnchor,
+  highestMasteryTier = 1,
 }: PaperdollEquipmentGridProps) {
   const [equipment, setEquipment] = useState<Record<HeroEquipmentSlot, EquippedItem | null>>(getHeroEquipment)
   const [selectedItem, setSelectedItem] = useState<EquippedItem | null>(null)
+  const [temperModalOpen, setTemperModalOpen] = useState(false)
 
   React.useEffect(() => {
     setEquipment(getHeroEquipment())
@@ -208,8 +212,22 @@ export function PaperdollEquipmentGrid({
         <div className="absolute inset-0 rounded-2xl bg-radial from-amber-500/10 via-transparent to-transparent blur-3xl pointer-events-none overflow-hidden" />
 
         <div className="relative w-full max-w-sm flex items-center justify-center py-6 sm:py-8 px-1 sm:px-4 min-h-[290px] sm:min-h-[360px]">
-          {/* Central Hero Character Avatar Showcase */}
-          <div className="relative w-32 h-32 sm:w-44 sm:h-44 md:w-52 md:h-52 rounded-2xl sm:rounded-3xl border-2 border-amber-500/50 bg-gradient-to-b from-amber-500/10 via-zinc-900/90 to-zinc-950 p-1.5 sm:p-2 shadow-[0_0_35px_rgba(245,158,11,0.2)] flex items-center justify-center overflow-hidden group">
+          {/* Central Hero Character Avatar Showcase (visually evolves with Mastery Tier) */}
+          <div
+            className={cn(
+              'relative w-32 h-32 sm:w-44 sm:h-44 md:w-52 md:h-52 rounded-2xl sm:rounded-3xl bg-gradient-to-b from-amber-500/10 via-zinc-900/90 to-zinc-950 p-1.5 sm:p-2 flex items-center justify-center overflow-hidden group transition-all duration-500',
+              highestMasteryTier >= 3
+                ? 'border-2 border-amber-300 ring-2 ring-emerald-400/50 shadow-[0_0_45px_rgba(251,191,36,0.45)]'
+                : highestMasteryTier >= 2
+                  ? 'border-2 border-amber-400 ring-2 ring-amber-500/35 shadow-[0_0_40px_rgba(245,158,11,0.35)]'
+                  : 'border-2 border-amber-500/50 shadow-[0_0_35px_rgba(245,158,11,0.2)]'
+            )}
+          >
+            {highestMasteryTier >= 2 && (
+              <span className="pointer-events-none absolute top-1.5 left-1/2 -translate-x-1/2 z-20 px-2 py-0.5 rounded-full bg-zinc-950/90 border border-amber-400/70 text-[9px] font-serif font-bold text-amber-200 shadow">
+                Mastery tier {highestMasteryTier}
+              </span>
+            )}
             <Image
               src={avatarImage}
               alt={heroName}
@@ -398,6 +416,17 @@ export function PaperdollEquipmentGrid({
                 <Button
                   type="button"
                   onClick={() => {
+                    setSelectedItem(null);
+                    setTemperModalOpen(true);
+                  }}
+                  className="w-full text-xs h-9 bg-amber-950/80 hover:bg-amber-900 text-amber-200 border border-amber-500/40 font-serif"
+                >
+                  <Flame className="w-3.5 h-3.5 mr-1.5 text-amber-400" />
+                  Temper at blacksmith
+                </Button>
+                <Button
+                  type="button"
+                  onClick={() => {
                     if (selectedItem?.slot) {
                       unequipItemFromHero(selectedItem.slot);
                       setSelectedItem(null);
@@ -424,6 +453,21 @@ export function PaperdollEquipmentGrid({
               </DialogFooter>
             </DialogContent>
           ); })()}
+      </Dialog>
+
+      {/* Blacksmith Astral Tempering Modal (opened from any gear socket) */}
+      <Dialog open={temperModalOpen} onOpenChange={setTemperModalOpen}>
+        <DialogContent className="max-w-2xl bg-zinc-950 border border-amber-500/40 text-white rounded-2xl p-4 sm:p-6 max-h-[90dvh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle className="font-serif text-amber-300 text-lg">
+              Blacksmith astral tempering
+            </DialogTitle>
+            <DialogDescription className="text-xs text-zinc-400">
+              Enhance your equipped gear sockets with gold and essences.
+            </DialogDescription>
+          </DialogHeader>
+          <EquipmentTemperCard />
+        </DialogContent>
       </Dialog>
     </div>
   )

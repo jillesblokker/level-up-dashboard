@@ -1317,7 +1317,7 @@ export default function Page() {
           })()}
 
           <Tabs value={activeTab} onValueChange={(v) => setActiveTab(v as typeof activeTab)} className="w-full">
-            <TabsList className="w-full mb-8">
+            <TabsList className="w-full mb-8 md:hidden">
               <TabsTrigger value="creatures">
                 <Crosshair className="w-4 h-4" /><span>Creatures</span>
               </TabsTrigger>

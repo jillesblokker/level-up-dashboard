@@ -163,11 +163,19 @@ export async function gainGold(amount: number, source: string, metadata?: any) {
     const achievementId = getAchievementIdFromSource(source);
     const achievementMessage = achievementId ? getAchievementMessage(achievementId) : null;
 
-    // Suppress duplicate toasts when caller handles its own feedback or marks silent
+    // Suppress duplicate, background, autopilot, or startup toasts so opening the app never pops a gold toaster
+    const isStartupWindow =
+      typeof performance !== 'undefined' && performance.now() < 4500;
     const isSilent =
       metadata?.silent === true ||
+      isStartupWindow ||
       source === 'realm-taxes' ||
       source === 'autopilot-harvest' ||
+      source.startsWith('autopilot-') ||
+      source.startsWith('citizen-collect:') ||
+      source.startsWith('passive-') ||
+      source.startsWith('offline-') ||
+      source === 'pet-passive' ||
       source.startsWith('quest-');
 
     if (achievementMessage) {

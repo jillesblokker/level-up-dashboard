@@ -14,6 +14,7 @@ import {
   SubStat,
   SubStatPreset,
 } from '@/lib/mastery-engine';
+import { triggerFestivalBurst } from '@/lib/festival-celebration';
 import { SubStatMasteryCard } from '@/components/mastery/SubStatMasteryCard';
 import { SubStatFormModal } from '@/components/mastery/SubStatFormModal';
 import { SubStatLogModal } from '@/components/mastery/SubStatLogModal';
@@ -292,7 +293,17 @@ export function AttributeMasteryPanel({
         }}
         subStat={loggingSubStat}
         onRecord={async (id, input) => {
-          await onRecordProgress(id, input);
+          const prevPct = loggingSubStat
+            ? computeMasteryLevel(loggingSubStat.currentValue, loggingSubStat.tierTargetValue)
+            : 0;
+          const res = await onRecordProgress(id, input);
+          if (res) {
+            if (res.masteryLevel >= 100 && prevPct < 100) {
+              triggerFestivalBurst('grand');
+            } else if (res.masteryLevel >= 50 && prevPct < 50) {
+              triggerFestivalBurst('small');
+            }
+          }
         }}
       />
 
@@ -303,7 +314,10 @@ export function AttributeMasteryPanel({
         }}
         subStat={ascendingSubStat}
         onAscend={async (id, input) => {
-          await onAscend(id, input);
+          const res = await onAscend(id, input);
+          if (res) {
+            triggerFestivalBurst('grand');
+          }
         }}
       />
     </div>

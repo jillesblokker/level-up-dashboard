@@ -15,6 +15,7 @@ import { Input } from "@/components/ui/input"
 import { Badge } from "@/components/ui/badge"
 import { toast } from "@/components/ui/use-toast"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { MarketInteractiveScene } from "@/components/market/MarketInteractiveScene"
 import { TileType } from "@/types/tiles"
 import { PACK_TYPES, FREE_PACK_TYPES, generatePack } from "@/lib/pack-generator"
 import { TreasureChestVisual } from "@/components/ui/treasure-chest-visual"
@@ -803,8 +804,21 @@ export default function MarketPage() {
           </div>
         </div>
 
+        <MarketInteractiveScene
+          activeTab={apothecaOpen ? 'apotheca' : activeTab}
+          onSelect={(target) => {
+            if (target === 'apotheca') {
+              setApothecaOpen(true);
+            } else {
+              setActiveTab(target);
+              setSearchQuery('');
+            }
+          }}
+          className="mb-6"
+        />
+
         <Tabs value={activeTab} onValueChange={(val) => { setActiveTab(val); setSearchQuery(""); }} className="space-y-6">
-          <TabsList className="mb-8 bg-zinc-950 border border-amber-900/40 p-1 rounded-xl w-full sm:w-auto flex overflow-x-auto no-scrollbar">
+          <TabsList className="mb-8 bg-zinc-950 border border-amber-900/40 p-1 rounded-xl w-full sm:w-auto flex md:hidden overflow-x-auto no-scrollbar">
             <TabsTrigger value="buy" className="rounded-lg text-xs font-bold font-serif py-2.5">
               <ShoppingBag className="w-4 h-4 mr-1.5 text-amber-400" /> Buy materials
               <CollectibleRune

@@ -14,6 +14,7 @@ import { DebouncedInput } from '@/components/debounced-input'
 import { Search, Filter, Star, Trophy, Target, TrendingUp, CheckCircle, Check, Pencil, Trash2, Plus, Minus, Copy, Scroll, Dumbbell, Flag, Crown, Lock, Flame } from 'lucide-react'
 import { QuestToggleButton } from '@/components/quest-toggle-button'
 import { QuestWeeklyStrip } from '@/components/quests/QuestWeeklyStrip'
+import Link from 'next/link'
 import { QuestCardSkeleton } from '@/components/skeletons/quest-card-skeleton'
 import { EmptyState } from '@/components/ui/empty-state'
 import { HeraldicShield } from '@/components/ui/heraldic-shield'
@@ -82,6 +83,7 @@ interface QuestOrganizationProps {
   onToggleBossQuest?: ((questId: string) => void) | undefined
   weeklyCompletionMap?: Record<string, Set<string>> | undefined
   onInspectQuestYear?: ((questId: string) => void) | undefined
+  linkedMasteryMap?: Record<string, { name: string; tier: number; percent: number }> | undefined
 }
 
 const categoryConfig = {
@@ -251,6 +253,7 @@ export function QuestOrganization({
   onToggleBossQuest,
   weeklyCompletionMap,
   onInspectQuestYear,
+  linkedMasteryMap,
 }: QuestOrganizationProps) {
   const [selectedCategory, setSelectedCategory] = useState<string>('all')
   const [selectedDifficulty, setSelectedDifficulty] = useState<string>('all')
@@ -876,6 +879,22 @@ export function QuestOrganization({
                       <h3 className="font-semibold text-white mb-2 line-clamp-2">
                         {quest.name}
                       </h3>
+                      {context === 'quests' && linkedMasteryMap?.[String(quest.id)] && (() => {
+                        const m = linkedMasteryMap[String(quest.id)];
+                        if (!m) return null;
+                        return (
+                          <Link
+                            href="/character?tab=strengths"
+                            onClick={(e) => e.stopPropagation()}
+                            className="inline-flex items-center gap-1.5 mb-2 px-2 py-0.5 rounded-md bg-emerald-950/45 border border-emerald-500/35 text-[10px] text-emerald-200 hover:border-amber-400/60 hover:text-amber-200 transition-colors max-w-full"
+                          >
+                            <Target className="w-3 h-3 text-emerald-400 shrink-0" />
+                            <span className="truncate">
+                              {m.name} · T{m.tier} ({m.percent}/100)
+                            </span>
+                          </Link>
+                        );
+                      })()}
                       <p className="text-sm text-zinc-400 mb-3 line-clamp-2">
                         {quest.description}
                       </p>
