@@ -21,11 +21,11 @@ export interface SettlementHotspot {
 }
 
 const DEFAULT_SCENE_IMAGE: Record<SettlementKind, string> = {
-  settlement: '/images/locations/town.webp',
-  town: '/images/locations/town.webp',
-  abbey: '/images/locations/town.webp',
-  city: '/images/locations/city.webp',
-  megapolis: '/images/locations/city.webp',
+  settlement: '/images/locations/settlement-panorama.webp',
+  town: '/images/locations/town-panorama.webp',
+  abbey: '/images/locations/abbey-panorama.webp',
+  city: '/images/locations/city-panorama.webp',
+  megapolis: '/images/locations/megapolis-panorama.webp',
 };
 
 const KIND_BADGE_LABEL: Record<SettlementKind, string> = {

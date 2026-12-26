@@ -215,7 +215,6 @@ export default function TownClient({ slug }: Props) {
         kind={townKind}
         title={townData.name}
         subtitle={townData.description}
-        imageSrc="/images/locations/town.webp"
         hotspots={townHotspots}
         onBack={() => router.push('/realm')}
         backLabel="Back to realm"

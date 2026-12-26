@@ -123,7 +123,6 @@ export default function CityPage() {
         kind={isMegapolis ? 'megapolis' : 'city'}
         title={cityData.name}
         subtitle={settlementLore.charterSubtitle}
-        imageSrc={cityData.coverImage}
         hotspots={cityHotspots}
         backHref="/realm"
         backLabel={TEXT_CONTENT.city.back}
