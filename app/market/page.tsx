@@ -856,37 +856,6 @@ export default function MarketPage() {
 
           {/* MYSTIC SHOP TAB */}
           <TabsContent value="mystic-shop" className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500">
-            {/* MYSTIC BAZAAR HERO HEADER BANNER */}
-            <div className="relative h-52 md:h-64 rounded-2xl overflow-hidden border border-emerald-500/40 shadow-2xl flex items-end">
-              <Image
-                src="/images/headers/mystic-bazaar-header.jpg"
-                alt="Mystic Bazaar Card Shop"
-                fill
-                priority
-                className="object-cover brightness-90 select-none pointer-events-none"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-black via-black/50 to-transparent" />
-              <div className="p-6 relative z-10 space-y-2">
-                <Badge className="bg-amber-950/90 border border-amber-500/40 text-amber-200 font-semibold text-[10px] tracking-wide mb-1">
-                  Mystic bazaar • Cards of fate
-                </Badge>
-                <h2 className="font-medieval text-2xl sm:text-4xl text-amber-300 tracking-wide drop-shadow-md">
-                  Mystic bazaar
-                </h2>
-                <p className="text-xs sm:text-sm text-zinc-200 max-w-2xl leading-relaxed drop-shadow-sm">
-                  Unlock daily mystic chests, collect mystery cards, and unlock legendary realm blueprint tiles.
-                </p>
-                <div className="flex items-center gap-2 flex-wrap pt-1">
-                  <Badge className="bg-emerald-950/90 border border-emerald-500/40 text-emerald-300 text-[10px] font-mono font-bold px-2.5 py-1 backdrop-blur-sm">
-                    Mystic chests
-                  </Badge>
-                  <Badge className="bg-amber-950/90 border border-amber-500/40 text-amber-300 text-[10px] font-mono font-bold px-2.5 py-1 backdrop-blur-sm">
-                    Card packs
-                  </Badge>
-                </div>
-              </div>
-            </div>
-
             {/* Silkroad-style Royal Mint: Globally serialized #1–10 ultra-rare relics */}
             <RoyalMintCard />
 
@@ -1298,52 +1267,19 @@ export default function MarketPage() {
 
           {/* BUY TAB */}
           <TabsContent value="buy" className="space-y-6">
-            {/* BUY MATERIALS HERO HEADER BANNER */}
-            <div className="relative h-60 md:h-72 rounded-2xl overflow-hidden border border-amber-500/40 shadow-2xl flex items-end">
-              <Image
-                src="/images/headers/market-buy-header.jpg"
-                alt="Royal Material Exchange"
-                fill
-                priority
-                className="object-cover brightness-90 select-none pointer-events-none"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-black via-black/50 to-transparent" />
-              <div className="p-6 relative z-10 space-y-2">
-                <Badge className="bg-amber-950/90 border border-amber-500/40 text-amber-200 font-semibold text-[10px] tracking-wide mb-1">
-                  Royal trade warehouse • Material commerce
-                </Badge>
-                <h2 className="font-medieval text-2xl sm:text-4xl text-amber-300 tracking-wide drop-shadow-md">
-                  Royal material exchange
-                </h2>
-                <p className="text-xs sm:text-sm text-zinc-200 max-w-2xl leading-relaxed italic drop-shadow-sm">
-                  Purchase essential construction timber, quarry stone, refined iron, and magical essences for kingdom realm building.
-                </p>
-                <div className="flex items-center gap-2 flex-wrap pt-1">
-                  <Badge className="bg-amber-950/90 border border-amber-500/50 text-amber-300 text-[10px] font-mono font-bold px-2.5 py-1 backdrop-blur-sm">
-                    🪵 Construction Timber & Planks
-                  </Badge>
-                  <Badge className="bg-amber-950/90 border border-amber-500/50 text-amber-300 text-[10px] font-mono font-bold px-2.5 py-1 backdrop-blur-sm">
-                    ⛏️ Quarry Stone & Refined Iron
-                  </Badge>
-                  <Badge className="bg-emerald-950/90 border border-emerald-500/50 text-emerald-300 text-[10px] font-mono font-bold px-2.5 py-1 backdrop-blur-sm">
-                    ⚡ Instant Delivery to Vault
-                  </Badge>
-                </div>
-              </div>
-            </div>
             {/* Search, Filter & Sort Controls */}
-            <div className="flex flex-col md:flex-row gap-4 bg-zinc-900 p-4 rounded-xl border border-zinc-800/60">
+            <div className="flex flex-col md:flex-row gap-4 bg-zinc-900/90 p-4 rounded-xl border border-amber-900/35 items-stretch md:items-center">
               <div className="flex-1 relative">
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-400" />
                 <Input
                   type="text"
-                  placeholder="Search standard materials..."
+                  placeholder="Search materials..."
                   className="bg-zinc-950 border-zinc-700 focus:border-amber-500 text-white pl-10"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                 />
               </div>
-              <div className="flex flex-col sm:flex-row gap-2.5 sm:gap-3 w-full md:w-auto">
+              <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 sm:gap-3 w-full md:w-auto">
                 <div className="relative w-full sm:w-auto">
                   <select
                     value={filterBy}
@@ -1381,6 +1317,17 @@ export default function MarketPage() {
                 >
                   <Coins className="w-3.5 h-3.5 text-amber-400" /> Liquidate surplus
                 </Button>
+
+                <div className="hidden md:flex items-center">
+                  <CollectibleRune
+                    id="fehu_buy"
+                    runeId="fehu"
+                    symbol="ᚠ"
+                    name="Fehu"
+                    meaning="Wealth, mobile property, and abundance"
+                    className="text-amber-400"
+                  />
+                </div>
               </div>
             </div>
 
@@ -1389,123 +1336,120 @@ export default function MarketPage() {
                 No materials match the selected filters.
               </div>
             ) : (
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-                {filteredAndSortedMaterials.map((material, index) => (
-                  <Card key={material.id} style={{ animationDelay: `${index * 50}ms`, animationFillMode: 'backwards' }} className="bg-zinc-900 border-zinc-800 hover:border-amber-500/50 transition-all duration-300 shadow-lg group h-full flex flex-col animate-in fade-in slide-in-from-bottom-4">
-                    <CardHeader className="pb-3 border-b border-zinc-800 bg-zinc-900 relative overflow-hidden">
-                      <div className="absolute top-0 right-0 p-3 opacity-10 group-hover:opacity-20 transition-opacity">
-                        <Package className="w-16 h-16 text-amber-500" />
-                      </div>
-                      <CardTitle className="flex items-center justify-between z-10">
-                        <div className="flex items-center gap-3">
-                          <div className="relative w-12 h-12 rounded-xl bg-zinc-950 border border-amber-900/40 flex items-center justify-center shrink-0 overflow-hidden shadow-inner">
-                            <Image src={material.image} alt={material.name} width={40} height={40} className="object-contain p-1 drop-shadow" />
-                          </div>
-                          <div className="flex flex-col">
-                            <span className="text-xl font-bold text-amber-100">{material.name}</span>
-                            <span className="text-xs text-zinc-400 font-normal">{material.description}</span>
-                          </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
+                {filteredAndSortedMaterials.map((material, index) => {
+                  const ownedCount = getInventoryQuantity(material.id);
+                  const selectedQty = quantities[material.id] || 0;
+                  const totalCost = selectedQty * material.buyPrice;
+
+                  return (
+                    <Card
+                      key={material.id}
+                      style={{ animationDelay: `${index * 40}ms`, animationFillMode: 'backwards' }}
+                      className="relative overflow-hidden rounded-2xl bg-gradient-to-b from-[#161c2d] via-[#111728] to-[#0b0f1a] border border-amber-800/45 hover:border-amber-400/75 hover:shadow-[0_0_28px_rgba(245,158,11,0.18)] transition-all duration-300 shadow-xl group h-full flex flex-col animate-in fade-in slide-in-from-bottom-4"
+                    >
+                      {/* Top gold filigree hairline */}
+                      <div className="absolute top-0 inset-x-0 h-[1.5px] bg-gradient-to-r from-transparent via-amber-400/60 to-transparent pointer-events-none z-20" />
+
+                      {/* Large RPG Card Artwork Stage */}
+                      <div className="relative h-44 sm:h-48 w-full bg-gradient-to-b from-amber-950/30 via-zinc-950/90 to-[#111728] border-b border-amber-900/35 flex items-center justify-center overflow-hidden p-4">
+                        <div className="pointer-events-none absolute inset-0 bg-radial from-amber-500/15 via-transparent to-transparent opacity-80 group-hover:opacity-100 transition-opacity" />
+
+                        {/* Corner brass ornaments */}
+                        <span className="pointer-events-none absolute top-2 left-2.5 text-[9px] text-amber-500/40 font-serif select-none">◆</span>
+                        <span className="pointer-events-none absolute top-2 right-2.5 text-[9px] text-amber-500/40 font-serif select-none">◆</span>
+
+                        {/* Top-left Owned badge */}
+                        <span className="absolute top-3 left-3 z-10 px-2.5 py-0.5 rounded-full bg-zinc-950/85 border border-zinc-700/80 text-[11px] font-mono text-zinc-200 shadow-md">
+                          Owned: <strong className="text-white">{ownedCount}</strong>
+                        </span>
+
+                        {/* Top-right Unit Price badge */}
+                        <span className="absolute top-3 right-3 z-10 inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-amber-950/90 border border-amber-500/50 text-[11px] font-mono font-bold text-amber-300 shadow-md">
+                          {material.buyPrice}
+                          <Coins className="w-3 h-3 text-amber-400" />
+                        </span>
+
+                        {/* Large centered RPG item artwork */}
+                        <div className="relative w-28 h-28 sm:w-32 sm:h-32 transition-transform duration-300 group-hover:scale-110 group-hover:-translate-y-1">
+                          <Image
+                            src={material.image}
+                            alt={material.name}
+                            fill
+                            sizes="(max-width: 640px) 128px, 144px"
+                            className="object-contain drop-shadow-[0_12px_20px_rgba(0,0,0,0.75)]"
+                          />
                         </div>
-                      </CardTitle>
-                    </CardHeader>
-                    <CardContent className="pt-6 space-y-4 flex-1">
-                      <div className="flex justify-between items-center text-sm text-zinc-400 bg-zinc-950 p-2 rounded-lg">
-                        <span>In Inventory:</span>
-                        <span className="font-mono text-white font-bold">{getInventoryQuantity(material.id)}</span>
                       </div>
 
-                      {/* 1-Tap Quick Quantity Multiplier Pills */}
-                      <div className="space-y-2">
-                        <div className="flex items-center justify-between text-xs font-bold text-zinc-500 tracking-wider">
-                          <span>Quantity</span>
-                          <div className="flex gap-1">
+                      {/* RPG Card Body */}
+                      <CardContent className="p-4 space-y-3.5 flex-1 flex flex-col justify-between">
+                        <div className="space-y-1">
+                          <h3 className="font-serif font-bold text-lg text-amber-100 group-hover:text-amber-200 transition-colors leading-tight">
+                            {material.name}
+                          </h3>
+                          <p className="text-xs text-slate-400 leading-relaxed line-clamp-2">
+                            {material.description}
+                          </p>
+                        </div>
+
+                        {/* 1-Tap Quick Quantity Multiplier Pills + Cost */}
+                        <div className="space-y-2.5 pt-2 border-t border-slate-800/80">
+                          <div className="grid grid-cols-4 gap-1.5">
                             {[1, 5, 10, 50].map((qty) => (
                               <button
                                 key={qty}
                                 type="button"
                                 onClick={() => handleQuantityChange(material.id, String(qty))}
-                                className={`text-[10px] font-mono px-2 py-0.5 rounded border transition-all ${
-                                  (quantities[material.id] || 0) === qty
-                                    ? 'bg-amber-500 text-black font-extrabold border-amber-400 shadow-sm'
-                                    : 'bg-zinc-950 text-zinc-400 border-zinc-800 hover:border-amber-500/40 hover:text-white'
+                                className={`text-[11px] font-mono py-1 rounded-lg border transition-all ${
+                                  selectedQty === qty
+                                    ? 'bg-amber-500 text-slate-950 font-extrabold border-amber-400 shadow-sm'
+                                    : 'bg-zinc-950/90 text-zinc-400 border-zinc-800 hover:border-amber-500/40 hover:text-amber-200'
                                 }`}
                               >
                                 {qty}x
                               </button>
                             ))}
                           </div>
-                        </div>
 
-                        <div className="flex items-end gap-3">
-                          <div className="flex-1">
+                          <div className="flex items-center gap-2.5">
                             <Input
                               type="number"
                               min="0"
-                              placeholder="0"
-                              className="bg-zinc-950 border-zinc-700 focus:border-amber-500 text-lg font-mono text-center"
+                              placeholder="Qty"
+                              className="w-20 h-9 bg-zinc-950 border-zinc-700 focus:border-amber-500 text-sm font-mono text-center text-white"
                               value={quantities[material.id] || ''}
                               onChange={(e) => handleQuantityChange(material.id, e.target.value)}
                             />
-                          </div>
-                          <div className="flex-1 text-right">
-                            <label className="text-[10px] font-bold text-zinc-500 tracking-wider">Total Cost</label>
-                            <div className="text-lg font-bold text-amber-500 font-mono flex items-center justify-end gap-1 h-10">
-                              {(quantities[material.id] || 0) * material.buyPrice} <Coins className="w-4 h-4" />
+                            <div className="flex-1 text-right">
+                              <span className="text-[10px] text-slate-400 block leading-none">Total</span>
+                              <div className="text-base font-bold text-amber-400 font-mono inline-flex items-center gap-1 mt-0.5">
+                                {totalCost.toLocaleString()}
+                                <Coins className="w-3.5 h-3.5" />
+                              </div>
                             </div>
                           </div>
                         </div>
-                      </div>
-                    </CardContent>
-                    <CardFooter className="pt-2">
-                      <Button
-                        className="w-full bg-emerald-600 hover:bg-emerald-500 border border-emerald-400/30 text-white font-serif font-bold text-sm tracking-wide h-12 shadow-lg shadow-emerald-950/40 rounded-xl transition-all disabled:opacity-50 disabled:cursor-not-allowed active:scale-95"
-                        onClick={() => handleBuy(material)}
-                        disabled={goldBalance < (quantities[material.id] || 1) * material.buyPrice || (quantities[material.id] || 1) <= 0 || isProcessing}
-                      >
-                        {isProcessing ? "Processing..." : "Buy"}
-                      </Button>
-                    </CardFooter>
-                  </Card>
-                ))}
+                      </CardContent>
+
+                      <CardFooter className="p-4 pt-0">
+                        <Button
+                          className="w-full bg-emerald-600 hover:bg-emerald-500 border border-emerald-400/35 text-white font-serif font-bold text-sm h-10 shadow-lg shadow-emerald-950/40 rounded-xl transition-all disabled:opacity-50 disabled:cursor-not-allowed active:scale-95"
+                          onClick={() => handleBuy(material)}
+                          disabled={goldBalance < (selectedQty || 1) * material.buyPrice || (selectedQty || 1) <= 0 || isProcessing}
+                        >
+                          {isProcessing ? 'Processing...' : 'Buy'}
+                        </Button>
+                      </CardFooter>
+                    </Card>
+                  );
+                })}
               </div>
             )}
           </TabsContent>
 
           {/* SELL TAB */}
           <TabsContent value="sell" className="space-y-6">
-            {/* SELL RESOURCES HERO HEADER BANNER */}
-            <div className="relative h-60 md:h-72 rounded-2xl overflow-hidden border border-emerald-500/40 shadow-2xl flex items-end">
-              <Image
-                src="/images/headers/market-sell-header.jpg"
-                alt="Royal treasury trade post"
-                fill
-                priority
-                className="object-cover brightness-90 select-none pointer-events-none"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-black via-black/50 to-transparent" />
-              <div className="p-6 relative z-10 space-y-2">
-                <Badge className="bg-emerald-600 text-black font-extrabold text-[9px] tracking-wider mb-1">
-                  💰 Royal harvest treasury • Resource liquidation
-                </Badge>
-                <h2 className="font-medieval text-2xl sm:text-4xl text-amber-300 tracking-wide drop-shadow-md">
-                  Royal treasury trade post
-                </h2>
-                <p className="text-xs sm:text-sm text-zinc-200 max-w-2xl leading-relaxed italic drop-shadow-sm">
-                  Liquidate excess kingdom crops, surplus minerals, and rare monster trophies for instant gold into your treasury.
-                </p>
-                <div className="flex items-center gap-2 flex-wrap pt-1">
-                  <Badge className="bg-emerald-950/90 border border-emerald-500/50 text-emerald-300 text-[10px] font-mono font-bold px-2.5 py-1 backdrop-blur-sm">
-                    🌾 Surplus crops & food goods
-                  </Badge>
-                  <Badge className="bg-amber-950/90 border border-amber-500/50 text-amber-300 text-[10px] font-mono font-bold px-2.5 py-1 backdrop-blur-sm">
-                    💎 Rare minerals & essences
-                  </Badge>
-                  <Badge className="bg-purple-950/90 border border-purple-500/50 text-purple-300 text-[10px] font-mono font-bold px-2.5 py-1 backdrop-blur-sm">
-                    💰 100% guaranteed gold yield
-                  </Badge>
-                </div>
-              </div>
-            </div>
             {/* Search, Filter & Sort Controls */}
             <div className="flex flex-col md:flex-row gap-4 bg-zinc-900 p-4 rounded-xl border border-zinc-800/60">
               <div className="flex-1 relative">
