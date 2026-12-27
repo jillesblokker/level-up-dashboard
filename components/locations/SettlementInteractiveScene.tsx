@@ -42,6 +42,8 @@ interface SettlementInteractiveSceneProps {
   subtitle?: string | undefined;
   imageSrc?: string | undefined;
   hotspots: SettlementHotspot[];
+  highlightedId?: string | null | undefined;
+  onHoverHotspot?: ((id: string | null) => void) | undefined;
   backHref?: string | undefined;
   backLabel?: string | undefined;
   onBack?: (() => void) | undefined;
@@ -54,6 +56,8 @@ export function SettlementInteractiveScene({
   subtitle,
   imageSrc,
   hotspots,
+  highlightedId,
+  onHoverHotspot,
   backHref = '/realm',
   backLabel = 'Back to realm',
   onBack,
@@ -63,15 +67,33 @@ export function SettlementInteractiveScene({
 
   const renderOrbContent = (spot: SettlementHotspot) => {
     const Icon = spot.icon;
+    const isHighlighted = highlightedId === spot.id;
     return (
       <>
-        <span className="pointer-events-none absolute -inset-1.5 sm:-inset-2 rounded-full bg-amber-300/25 blur-sm opacity-80 group-hover:opacity-100 transition-opacity duration-300" />
-        <span className="relative flex items-center justify-center w-8 h-8 sm:w-10 sm:h-10 rounded-full border-2 bg-zinc-950/80 border-amber-300/90 text-amber-300 shadow-[0_0_16px_rgba(251,191,36,0.5)] group-hover:bg-amber-400 group-hover:text-zinc-950 group-hover:border-amber-100 group-hover:scale-110 transition-all duration-300 backdrop-blur-sm">
+        <span
+          className={cn(
+            'pointer-events-none absolute -inset-1.5 sm:-inset-2 rounded-full transition-opacity duration-300',
+            isHighlighted
+              ? 'bg-amber-400/45 blur-md opacity-100'
+              : 'bg-amber-300/25 blur-sm opacity-80 group-hover:opacity-100'
+          )}
+        />
+        <span
+          className={cn(
+            'relative flex items-center justify-center w-8 h-8 sm:w-10 sm:h-10 rounded-full border-2 transition-all duration-300 backdrop-blur-sm',
+            isHighlighted
+              ? 'bg-amber-400 text-zinc-950 border-amber-100 scale-115 shadow-[0_0_24px_rgba(251,191,36,0.9)]'
+              : 'bg-zinc-950/80 border-amber-300/90 text-amber-300 shadow-[0_0_16px_rgba(251,191,36,0.5)] group-hover:bg-amber-400 group-hover:text-zinc-950 group-hover:border-amber-100 group-hover:scale-110'
+          )}
+        >
           <Icon className="w-4 h-4 sm:w-[18px] sm:h-[18px]" />
         </span>
         <span
           className={cn(
-            'pointer-events-none hidden sm:inline-flex flex-col items-center absolute left-1/2 -translate-x-1/2 whitespace-nowrap px-3 py-1 rounded-xl bg-zinc-950/95 border border-amber-400/65 text-[11px] font-serif font-semibold text-amber-100 shadow-xl opacity-0 transition-all duration-200 group-hover:opacity-100 group-focus-visible:opacity-100',
+            'pointer-events-none hidden sm:inline-flex flex-col items-center absolute left-1/2 -translate-x-1/2 whitespace-nowrap px-3 py-1 rounded-xl bg-zinc-950/95 border border-amber-400/65 text-[11px] font-serif font-semibold text-amber-100 shadow-xl transition-all duration-200',
+            isHighlighted
+              ? 'opacity-100'
+              : 'opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100',
             spot.tooltipSide === 'bottom' ? 'top-full mt-2' : 'bottom-full mb-2'
           )}
         >
@@ -141,6 +163,8 @@ export function SettlementInteractiveScene({
                 key={spot.id}
                 href={spot.href}
                 aria-label={`Enter ${spot.label}`}
+                onMouseEnter={() => onHoverHotspot?.(spot.id)}
+                onMouseLeave={() => onHoverHotspot?.(null)}
                 style={{ left: `${spot.x}%`, top: `${spot.y}%` }}
                 className={commonClass}
               >
@@ -155,6 +179,8 @@ export function SettlementInteractiveScene({
               type="button"
               aria-label={`Open ${spot.label}`}
               onClick={spot.onClick}
+              onMouseEnter={() => onHoverHotspot?.(spot.id)}
+              onMouseLeave={() => onHoverHotspot?.(null)}
               style={{ left: `${spot.x}%`, top: `${spot.y}%` }}
               className={commonClass}
             >

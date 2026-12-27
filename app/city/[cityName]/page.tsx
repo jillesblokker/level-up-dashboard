@@ -28,6 +28,7 @@ export default function CityPage() {
   const [riddleOpen, setRiddleOpen] = useState(false)
   const [labyrinthOpen, setLabyrinthOpen] = useState(false)
   const [playerLevel, setPlayerLevel] = useState(1)
+  const [hoveredShopId, setHoveredShopId] = useState<string | null>(null)
 
   useEffect(() => {
     try {
@@ -124,6 +125,8 @@ export default function CityPage() {
         title={cityData.name}
         subtitle={settlementLore.charterSubtitle}
         hotspots={cityHotspots}
+        highlightedId={hoveredShopId}
+        onHoverHotspot={setHoveredShopId}
         backHref="/realm"
         backLabel={TEXT_CONTENT.city.back}
       />
@@ -179,10 +182,24 @@ export default function CityPage() {
           };
 
           return (
-            <div className="grid md:hidden gap-5 sm:grid-cols-2 lg:grid-cols-3" aria-label="city-locations-grid">
+            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3" aria-label="city-locations-grid">
               {cityData.locations.map((location: CityLocation) => (
-                <Link key={location.id} href={`/city/${params['cityName']}/${location.id}`} aria-label={`Enter ${location.name}`} className="block">
-                  <Card className="overflow-hidden bg-black border border-amber-800/20 hover:border-amber-500 transition-colors cursor-pointer" aria-label={`${location.name}-card`}>
+                <Link
+                  key={location.id}
+                  href={`/city/${params['cityName']}/${location.id}`}
+                  aria-label={`Enter ${location.name}`}
+                  className="block"
+                  onMouseEnter={() => setHoveredShopId(location.id)}
+                  onMouseLeave={() => setHoveredShopId(null)}
+                >
+                  <Card
+                    className={`overflow-hidden bg-black border transition-all duration-300 cursor-pointer h-full ${
+                      hoveredShopId === location.id
+                        ? 'border-amber-400 shadow-[0_0_24px_rgba(245,158,11,0.28)] -translate-y-0.5'
+                        : 'border-amber-800/25 hover:border-amber-500'
+                    }`}
+                    aria-label={`${location.name}-card`}
+                  >
                     <div className="relative aspect-[3/2] w-full overflow-hidden bg-zinc-900 border-b border-amber-800/20">
                       <Image
                         src={location.image}

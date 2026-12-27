@@ -70,6 +70,7 @@ export default function TownClient({ slug }: Props) {
   const router = useRouter()
   const [townData, setTownData] = useState<TownData | null>(null)
   const [settlementLore, setSettlementLore] = useState<SettlementLore | null>(null)
+  const [hoveredShopId, setHoveredShopId] = useState<string | null>(null)
   const [isLoading, setIsLoading] = useState(true)
 
   useEffect(() => {
@@ -216,6 +217,8 @@ export default function TownClient({ slug }: Props) {
         title={townData.name}
         subtitle={townData.description}
         hotspots={townHotspots}
+        highlightedId={hoveredShopId}
+        onHoverHotspot={setHoveredShopId}
         onBack={() => router.push('/realm')}
         backLabel="Back to realm"
       />
@@ -274,15 +277,23 @@ export default function TownClient({ slug }: Props) {
           </div>
         </div>
 
-        <div className="grid md:hidden gap-5 sm:grid-cols-2 lg:grid-cols-3" aria-label="town-locations-grid">
+        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3" aria-label="town-locations-grid">
           {townData.locations.map((location) => (
             <Link
               key={location.id}
               href={`/town/${slug}/${location.id}`}
               aria-label={`Enter ${location.name}`}
               className="block"
+              onMouseEnter={() => setHoveredShopId(location.id)}
+              onMouseLeave={() => setHoveredShopId(null)}
             >
-              <Card className="overflow-hidden bg-black border border-amber-800/20 hover:border-amber-500 transition-colors cursor-pointer rounded-lg">
+              <Card
+                className={`overflow-hidden bg-black border transition-all duration-300 cursor-pointer rounded-lg h-full ${
+                  hoveredShopId === location.id
+                    ? 'border-amber-400 shadow-[0_0_24px_rgba(245,158,11,0.28)] -translate-y-0.5'
+                    : 'border-amber-800/25 hover:border-amber-500'
+                }`}
+              >
                 <div className="relative aspect-[3/2] w-full overflow-hidden rounded-t-lg bg-zinc-900">
                   <Image
                     src={location.image}
