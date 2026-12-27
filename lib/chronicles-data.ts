@@ -15,8 +15,8 @@ export interface Chapter {
 export const CHRONICLES_DATA: Chapter[] = [
     {
         id: 1,
-        title: "Act I: The spark on the road",
-        description: "Thrivehaven was not conquered by armies. It simply lost its keys. A heavy grey mist called The Unfinished lay over Castle Valoreth's broken towers, sealing every gate and snuffing out every hearth. Standing on the wet stones below the wall, you almost turned back. Instead, you kept one small real-world promise. At your boots, a bright golden spark of Ether flared against the rain, and the first rusted lock clicked open.\n\nArchmage Turtoisy peered over his spectacles and calmly balanced a copper kettle above the new ember. 'Fascinating,' he murmured. 'Ether ignores grand speeches and listens only to honest effort. Keep one small vow, reclaim one key, clear one stone.' High in the ruined keep, though, a single violet flame blinked awake behind the shattered glass, as if something old had heard the lock turn.",
+        title: "Act I: The spark in the throne hall",
+        description: "Thrivehaven was not conquered by armies. It simply lost its keys. A heavy grey mist called The Unfinished drifted through Castle Valoreth's ruined throne hall, sealing the outer gates and snuffing out every hearth. Though vines climbed the cracked arches, you and the Queen still held the twin thrones side by side. When you kept your first small real-world promise, a bright golden spark of Ether flared beside a rusted iron key on the flagstones.\n\nArchmage Turtoisy peered over his spectacles and calmly balanced a copper kettle above the new ember. 'Fascinating,' he murmured. 'Ether ignores grand speeches and listens only to honest effort. Keep one small vow, reclaim one key, clear one stone.' High in the shadowed upper gallery, though, a single violet flame blinked awake, as if something old had heard the lock turn.",
         levelRequirement: 1,
         image: "/images/chronicles/chronicle_image_1.webp",
         characters: [
