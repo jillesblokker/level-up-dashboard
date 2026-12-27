@@ -55,6 +55,8 @@ const AbbeyModal = dynamic(() => import('@/components/kingdom/abbey-modal').then
 const TravelingBardWidget = dynamic(() => import('@/components/traveling-bard-modal').then(m => m.TravelingBardWidget), { ssr: false });
 const KingdomSummaryModal = dynamic(() => import('@/components/kingdom-summary-modal').then(m => m.KingdomSummaryModal), { ssr: false });
 const StorybookModal = dynamic(() => import('@/components/storybook/storybook-modal').then(m => m.StorybookModal), { ssr: false });
+const SeasonalShrineModal = dynamic(() => import('@/components/realm/SeasonalShrineModal').then(m => m.SeasonalShrineModal), { ssr: false });
+import { getRareTileByType, type RareTile } from '@/lib/rare-tiles-manager';
 import { getUserScopedItem, setUserScopedItem } from '@/lib/user-scoped-storage';
 import { getCharacterStats, updateCharacterStats, fetchFreshCharacterStats, addToCharacterStat } from '@/lib/character-stats-service';
 import { addToInventory } from '@/lib/inventory-manager';
@@ -1086,6 +1088,7 @@ function RealmPageContent() {
     const [canopyEvent, setCanopyEvent] = useState<{ open: boolean; pact: any; availableHabits: any[]; loading: boolean } | null>(null);
     const [obeliskEvent, setObeliskEvent] = useState<{ open: boolean; alreadyCompleted: boolean; loading: boolean } | null>(null);
     const [fairyRingEvent, setFairyRingEvent] = useState<{ open: boolean; rolled: boolean; rollResult?: number; rewardMessage?: string } | null>(null);
+    const [activeShrine, setActiveShrine] = useState<RareTile | null>(null);
     const [isCanopyClaiming, setIsCanopyClaiming] = useState(false);
     const [isObeliskClaiming, setIsObeliskClaiming] = useState(false);
     const [isFairyClaiming, setIsFairyClaiming] = useState(false);
@@ -2332,6 +2335,11 @@ function RealmPageContent() {
                     break;
                 }
                 default: {
+                    const shrine = getRareTileByType(currentTile.type);
+                    if (shrine) {
+                        setActiveShrine(shrine);
+                        break;
+                    }
                     const plaque = getLandmarkPlaque(currentTile.type, characterPosition.x, characterPosition.y);
                     if (plaque) {
                         setLandmarkPlaque(plaque);
@@ -3868,6 +3876,10 @@ function RealmPageContent() {
                 )}
 
                 {/* Frostfire Obelisk Modal */}
+                <SeasonalShrineModal
+                    shrine={activeShrine}
+                    onClose={() => setActiveShrine(null)}
+                />
                 {obeliskEvent?.open && (
                     <Dialog open={obeliskEvent.open} onOpenChange={() => setObeliskEvent(null)}>
                         <DialogContent className="w-[92%] sm:max-w-[420px] bg-zinc-950 border-zinc-800 text-zinc-100 max-h-[88dvh] overflow-y-auto custom-scrollbar p-6 rounded-2xl">

@@ -34,6 +34,12 @@ export const defaultTile = (type: TileType | string): Tile => {
     if (t === 'whispering-canopy') image = '/images/tiles/whispering-canopy-tile.webp';
     if (t === 'frostfire-obelisk') image = '/images/tiles/frostfire-obelisk-tile.webp';
     if (t === 'fairy-ring') image = '/images/tiles/fairy-ring-tile.webp';
+    if (t === 'newyear') image = '/images/kingdom-tiles/FireworksStand.webp';
+    if (t === 'valentine') image = '/images/kingdom-tiles/ZenGardenSpring.webp';
+    if (t === 'eastern') image = '/images/kingdom-tiles/SpringPark.webp';
+    if (t === 'orange') image = '/images/kingdom-tiles/SolsticeAltar.webp';
+    if (t === 'mango') image = '/images/kingdom-tiles/HarvestBarn.webp';
+    if (t === 'christmas' || t === 'fifth') image = '/images/kingdom-tiles/WinterFountain.webp';
     if (t === 'settlement') image = '/images/tiles/settlement-tile.webp';
     if (t === 'megapolis') image = '/images/tiles/megapolis-tile.webp';
     if (t === 'mystic-obelisk') image = '/images/tiles/mystic-obelisk-tile.webp';
@@ -205,6 +211,12 @@ export const getTileImage = (type: TileType | string): string => {
     if (t === 'whispering-canopy') return '/images/tiles/whispering-canopy-tile.webp';
     if (t === 'frostfire-obelisk') return '/images/tiles/frostfire-obelisk-tile.webp';
     if (t === 'fairy-ring') return '/images/tiles/fairy-ring-tile.webp';
+    if (t === 'newyear') return '/images/kingdom-tiles/FireworksStand.webp';
+    if (t === 'valentine') return '/images/kingdom-tiles/ZenGardenSpring.webp';
+    if (t === 'eastern') return '/images/kingdom-tiles/SpringPark.webp';
+    if (t === 'orange') return '/images/kingdom-tiles/SolsticeAltar.webp';
+    if (t === 'mango') return '/images/kingdom-tiles/HarvestBarn.webp';
+    if (t === 'christmas' || t === 'fifth') return '/images/kingdom-tiles/WinterFountain.webp';
     if (t === 'settlement') return '/images/tiles/settlement-tile.webp';
     if (t === 'megapolis') return '/images/tiles/megapolis-tile.webp';
     if (t === 'mystic-obelisk') return '/images/tiles/mystic-obelisk-tile.webp';

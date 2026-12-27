@@ -8,6 +8,9 @@ export interface RareTile {
   image: string
   cost: number
   description: string
+  huntEventKey: string
+  huntTitle: string
+  blessing: string
   unlockDate: {
     day: number
     month: number
@@ -18,83 +21,98 @@ export interface RareTile {
 
 export const RARE_TILES: RareTile[] = [
   {
-    id: 'christmas-tile',
-    name: 'Wonderful',
-    type: 'christmas',
-    image: '/images/seasonal-hunt/present.webp',
-    cost: 1000,
-    description: 'A festive tile available on December 25th',
-    unlockDate: { day: 25, month: 12 },
-    unlocked: false,
-    quantity: 0
-  },
-  {
-    id: 'eastern-tile',
-    name: 'Eggs',
-    type: 'eastern',
-    image: '/images/seasonal-hunt/egg.webp',
-    cost: 800,
-    description: 'A special tile available on April 20th',
-    unlockDate: { day: 20, month: 4 },
-    unlocked: false,
-    quantity: 0
-  },
-  {
-    id: 'fifth-tile',
-    name: 'Presents',
-    type: 'fifth',
-    image: '/images/seasonal-hunt/present.webp',
-    cost: 600,
-    description: 'A unique tile available on December 5th',
-    unlockDate: { day: 5, month: 12 },
-    unlocked: false,
-    quantity: 0
-  },
-  {
-    id: 'mango-tile',
-    name: 'Friend',
-    type: 'mango',
-    image: '/images/seasonal-hunt/wheat.webp',
-    cost: 750,
-    description: 'A tropical tile available on October 4th',
-    unlockDate: { day: 4, month: 10 },
-    unlocked: false,
-    quantity: 0
-  },
-  {
     id: 'newyear-tile',
-    name: 'Explosions',
+    name: 'Starlight spire',
     type: 'newyear',
-    image: '/images/seasonal-hunt/firework.webp',
+    image: '/images/kingdom-tiles/FireworksStand.webp',
     cost: 1200,
-    description: 'A celebratory tile available on January 1st',
+    description: 'January shrine. Step on it in your Realm to launch the New Year firework hunt across Thrivehaven.',
+    huntEventKey: 'newyear',
+    huntTitle: "New Year's firework hunt",
+    blessing: 'May your fresh chapter spark brightly without burning out before February.',
     unlockDate: { day: 1, month: 1 },
     unlocked: false,
     quantity: 0
   },
   {
+    id: 'valentine-tile',
+    name: 'Rosewood gazebo',
+    type: 'valentine',
+    image: '/images/kingdom-tiles/ZenGardenSpring.webp',
+    cost: 1100,
+    description: 'February shrine. Step on it in your Realm to awaken the Valentine heart hunt across Thrivehaven.',
+    huntEventKey: 'valentine',
+    huntTitle: 'Valentine heart hunt',
+    blessing: 'Kindness to yourself keeps a streak alive longer than stubborn pride ever could.',
+    unlockDate: { day: 14, month: 2 },
+    unlocked: false,
+    quantity: 0
+  },
+  {
+    id: 'eastern-tile',
+    name: 'Blossom park',
+    type: 'eastern',
+    image: '/images/kingdom-tiles/SpringPark.webp',
+    cost: 800,
+    description: 'April shrine. Step on it in your Realm to start the Easter egg hunt across Thrivehaven.',
+    huntEventKey: 'easter',
+    huntTitle: 'Easter egg hunt',
+    blessing: 'Hidden surprises reward the traveler who keeps walking the road every morning.',
+    unlockDate: { day: 20, month: 4 },
+    unlocked: false,
+    quantity: 0
+  },
+  {
     id: 'orange-tile',
-    name: 'Royal',
+    name: 'Solstice altar',
     type: 'orange',
-    image: '/images/seasonal-hunt/sun.webp',
+    image: '/images/kingdom-tiles/SolsticeAltar.webp',
     cost: 900,
-    description: 'A vibrant tile available on April 26th',
+    description: 'Royal solstice shrine. Step on it in your Realm to awaken the Solstice sun hunt across Thrivehaven.',
+    huntEventKey: 'solstice',
+    huntTitle: 'Solstice sun hunt',
+    blessing: 'Under the longest sun of Valoreth, steady habits cast the strongest light.',
     unlockDate: { day: 26, month: 4 },
     unlocked: false,
     quantity: 0
   },
   {
-    id: 'valentine-tile',
-    name: 'Love',
-    type: 'valentine',
-    image: '/images/seasonal-hunt/heart.webp',
-    cost: 1100,
-    description: 'A romantic tile available on February 14th',
-    unlockDate: { day: 14, month: 2 },
+    id: 'mango-tile',
+    name: 'Harvest barn',
+    type: 'mango',
+    image: '/images/kingdom-tiles/HarvestBarn.webp',
+    cost: 750,
+    description: 'October shrine. Step on it in your Realm to begin the Harvest wheat hunt across Thrivehaven.',
+    huntEventKey: 'harvest',
+    huntTitle: 'Harvest wheat hunt',
+    blessing: 'Every autumn harvest was planted months ago by one quiet daily promise.',
+    unlockDate: { day: 4, month: 10 },
+    unlocked: false,
+    quantity: 0
+  },
+  {
+    id: 'christmas-tile',
+    name: 'Yule fountain square',
+    type: 'christmas',
+    image: '/images/kingdom-tiles/WinterFountain.webp',
+    cost: 1000,
+    description: 'December shrine. Step on it in your Realm to awaken the Christmas present hunt across Thrivehaven.',
+    huntEventKey: 'christmas',
+    huntTitle: 'Christmas present hunt',
+    blessing: 'Warm lanterns and honest rest carry the kingdom through the coldest nights.',
+    unlockDate: { day: 25, month: 12 },
     unlocked: false,
     quantity: 0
   }
 ]
+
+export function getRareTileByType(tileType: string): RareTile | undefined {
+  const normalized = (tileType || '').toLowerCase();
+  if (normalized === 'fifth') {
+    return RARE_TILES.find((t) => t.type === 'christmas');
+  }
+  return RARE_TILES.find((t) => t.type === normalized || t.id === normalized);
+}
 
 export function isRareTileUnlocked(tile: RareTile): boolean {
   if (typeof window !== 'undefined') {

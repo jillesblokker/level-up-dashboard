@@ -76,6 +76,19 @@ export function TileVisual({
         return '/images/tiles/frostfire-obelisk-tile.webp'
       case 'fairy-ring':
         return '/images/tiles/fairy-ring-tile.webp'
+      case 'newyear':
+        return '/images/kingdom-tiles/FireworksStand.webp'
+      case 'valentine':
+        return '/images/kingdom-tiles/ZenGardenSpring.webp'
+      case 'eastern':
+        return '/images/kingdom-tiles/SpringPark.webp'
+      case 'orange':
+        return '/images/kingdom-tiles/SolsticeAltar.webp'
+      case 'mango':
+        return '/images/kingdom-tiles/HarvestBarn.webp'
+      case 'christmas':
+      case 'fifth':
+        return '/images/kingdom-tiles/WinterFountain.webp'
       case 'settlement':
         return '/images/tiles/settlement-tile.webp'
       case 'megapolis':

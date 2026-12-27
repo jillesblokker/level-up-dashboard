@@ -1,0 +1,188 @@
+'use client';
+
+import React, { useEffect, useState } from 'react';
+import Image from 'next/image';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
+import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
+import type { RareTile } from '@/lib/rare-tiles-manager';
+import { gainGold } from '@/lib/gold-manager';
+import { triggerFestivalBurst } from '@/lib/festival-celebration';
+import { CheckCircle2, Coins, RotateCcw, Sparkles } from 'lucide-react';
+
+interface SeasonalShrineModalProps {
+  shrine: RareTile | null;
+  onClose: () => void;
+}
+
+function getTodayLocalKey(): string {
+  const d = new Date();
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+}
+
+export function SeasonalShrineModal({ shrine, onClose }: SeasonalShrineModalProps) {
+  const [claimedToday, setClaimedToday] = useState(false);
+  const [activeOverride, setActiveOverride] = useState<string>('auto');
+
+  useEffect(() => {
+    if (!shrine || typeof window === 'undefined') return;
+    const todayKey = getTodayLocalKey();
+    const lastClaim = localStorage.getItem(`shrine-gift-${shrine.id}`);
+    setClaimedToday(lastClaim === todayKey);
+    setActiveOverride(localStorage.getItem('active-seasonal-event-override') || 'auto');
+  }, [shrine]);
+
+  if (!shrine) return null;
+
+  const currentMonth = new Date().getMonth() + 1;
+  const isInSeason = currentMonth === shrine.unlockDate.month;
+  const giftGold = isInSeason ? 70 : 35;
+  const isHuntActive = activeOverride === shrine.huntEventKey;
+
+  const handleClaimDailyGift = async () => {
+    if (claimedToday) return;
+    const todayKey = getTodayLocalKey();
+    try {
+      localStorage.setItem(`shrine-gift-${shrine.id}`, todayKey);
+    } catch {}
+    setClaimedToday(true);
+    await gainGold(giftGold, `shrine-${shrine.type}`, { silent: true });
+    triggerFestivalBurst('small');
+  };
+
+  const handleToggleSeasonalHunt = () => {
+    if (typeof window === 'undefined') return;
+    const nextValue = isHuntActive ? 'auto' : shrine.huntEventKey;
+    try {
+      localStorage.setItem('active-seasonal-event-override', nextValue);
+      window.dispatchEvent(new Event('seasonal-hunt:updated'));
+      window.dispatchEvent(new Event('storage'));
+    } catch {}
+    setActiveOverride(nextValue);
+    if (nextValue !== 'auto') {
+      triggerFestivalBurst('grand');
+    }
+  };
+
+  return (
+    <Dialog open={Boolean(shrine)} onOpenChange={(open) => !open && onClose()}>
+      <DialogContent className="bg-[#111728] border border-amber-500/45 text-slate-100 max-w-md max-h-[90dvh] overflow-y-auto">
+        <DialogHeader className="space-y-3">
+          <div className="relative w-32 h-32 mx-auto rounded-2xl overflow-hidden border-2 border-amber-400/60 shadow-[0_0_24px_rgba(245,158,11,0.25)]">
+            <Image
+              src={shrine.image}
+              alt={shrine.name}
+              fill
+              sizes="128px"
+              className="object-cover"
+              unoptimized
+            />
+          </div>
+          <div className="text-center space-y-1">
+            <div className="flex items-center justify-center gap-2 flex-wrap">
+              <DialogTitle className="font-serif text-xl text-amber-200">
+                {shrine.name}
+              </DialogTitle>
+              {isHuntActive && (
+                <Badge className="bg-emerald-950/80 border border-emerald-400/50 text-emerald-300 text-[10px]">
+                  Hunt active
+                </Badge>
+              )}
+            </div>
+            <DialogDescription className="text-xs text-slate-300 italic leading-relaxed">
+              &ldquo;{shrine.blessing}&rdquo;
+            </DialogDescription>
+          </div>
+        </DialogHeader>
+
+        <div className="space-y-3 py-1">
+          {/* Action 1: Trigger the matching Seasonal Hunt across the entire app */}
+          <div className="p-3.5 rounded-xl bg-slate-950/75 border border-amber-500/30 space-y-2.5">
+            <div className="space-y-0.5">
+              <div className="text-xs font-serif font-bold text-amber-200">
+                {shrine.huntTitle}
+              </div>
+              <p className="text-[11px] text-slate-400 leading-relaxed">
+                {isHuntActive
+                  ? `Hidden collectibles for the ${shrine.huntTitle.toLowerCase()} are currently active across Thrivehaven.`
+                  : `Awaken the ${shrine.huntTitle.toLowerCase()} so hidden seasonal collectibles appear across Thrivehaven right now.`}
+              </p>
+            </div>
+            <Button
+              type="button"
+              size="sm"
+              onClick={handleToggleSeasonalHunt}
+              className={
+                isHuntActive
+                  ? 'w-full bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-600'
+                  : 'w-full bg-gradient-to-r from-amber-600 to-amber-500 hover:from-amber-500 hover:to-amber-400 text-white font-serif font-bold'
+              }
+            >
+              {isHuntActive ? (
+                <>
+                  <RotateCcw className="w-3.5 h-3.5 mr-1.5" />
+                  Return to automatic calendar
+                </>
+              ) : (
+                <>
+                  <Sparkles className="w-3.5 h-3.5 mr-1.5" />
+                  Start {shrine.huntTitle.toLowerCase()}
+                </>
+              )}
+            </Button>
+          </div>
+
+          {/* Action 2: Daily Festival Gift */}
+          <div className="p-3.5 rounded-xl bg-slate-950/75 border border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+            <div>
+              <div className="text-xs font-medium text-slate-200">
+                Daily festival gift
+              </div>
+              <div className="text-[11px] text-slate-400 font-mono">
+                +{giftGold} gold {isInSeason ? '(in-season double)' : ''}
+              </div>
+            </div>
+            {claimedToday ? (
+              <span className="inline-flex items-center gap-1.5 text-xs text-emerald-300 font-medium">
+                <CheckCircle2 className="w-4 h-4" />
+                Claimed today
+              </span>
+            ) : (
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                onClick={handleClaimDailyGift}
+                className="w-full sm:w-auto border-amber-500/40 bg-amber-950/40 text-amber-200 hover:bg-amber-900/50"
+              >
+                <Coins className="w-3.5 h-3.5 mr-1.5" />
+                Claim +{giftGold}g
+              </Button>
+            )}
+          </div>
+        </div>
+
+        <DialogFooter>
+          <Button
+            type="button"
+            variant="ghost"
+            onClick={onClose}
+            className="w-full text-xs text-slate-400 hover:text-white"
+          >
+            Close
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
