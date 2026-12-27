@@ -71,8 +71,8 @@ export function SeasonalHuntCompletionModal({ isOpen, onClose, eventKey }: Seaso
     }
 
     toast({
-      title: `🎉 ${eventConfig.name} Completed!`,
-      description: "Claimed +1,000 Gold, +250 Essences, +100 Virtue Energy & Seasonal Blueprint!",
+      title: `${eventConfig.name} completed!`,
+      description: "Claimed +1,000 gold, +240 essences, +100 exp, and a seasonal blueprint.",
     });
 
     onClose();
@@ -80,12 +80,12 @@ export function SeasonalHuntCompletionModal({ isOpen, onClose, eventKey }: Seaso
 
   const getEventBlueprintName = (key: string) => {
     switch (key) {
-      case 'newyear': return 'Fireworks Stand Tile';
-      case 'christmas': return 'Winter Fountain Tile';
-      case 'halloween': return 'Pumpkin Patch Tile';
-      case 'harvest': return 'Harvest Barn Tile';
-      case 'easter': return 'Canopy Garden Tile';
-      default: return 'Seasonal Kingdom Monument Tile';
+      case 'newyear': return 'Fireworks stand tile';
+      case 'christmas': return 'Winter fountain tile';
+      case 'halloween': return 'Pumpkin patch tile';
+      case 'harvest': return 'Harvest barn tile';
+      case 'easter': return 'Canopy garden tile';
+      default: return 'Seasonal kingdom monument tile';
     }
   };
 
@@ -101,16 +101,16 @@ export function SeasonalHuntCompletionModal({ isOpen, onClose, eventKey }: Seaso
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="max-w-md bg-zinc-950 border border-amber-500/40 text-white rounded-3xl p-6 shadow-2xl overflow-y-auto max-h-[90vh]">
+      <DialogContent className="w-[94vw] max-w-md bg-zinc-950 border border-amber-500/40 text-white rounded-2xl p-5 shadow-2xl overflow-y-auto max-h-[88dvh]">
         <DialogHeader className="text-center space-y-2">
-          <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-amber-950/80 border-2 border-amber-400 shadow-lg animate-bounce">
-            <Trophy className="h-9 w-9 text-amber-300" />
+          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-amber-950/80 border-2 border-amber-400 shadow-lg">
+            <Trophy className="h-7 w-7 text-amber-300" />
           </div>
-          <DialogTitle className="text-2xl font-bold font-serif text-amber-300 tracking-wide">
-            Master Hunter Victory!
+          <DialogTitle className="text-xl font-bold font-serif text-amber-300 tracking-wide">
+            Master hunter victory!
           </DialogTitle>
           <DialogDescription className="text-xs text-amber-200/80 font-medium">
-            You collected all 10 hidden items in the {eventConfig.name}!
+            You collected all 10 hidden items in {eventConfig.name}.
           </DialogDescription>
         </DialogHeader>
 

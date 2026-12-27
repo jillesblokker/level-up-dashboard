@@ -52,80 +52,52 @@ export function FriendDareModal({ isOpen, onClose, friendName = 'Friend' }: Frie
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="max-w-md bg-zinc-950 border border-amber-900/50 text-white rounded-2xl p-6 shadow-2xl max-h-[88dvh] overflow-y-auto custom-scrollbar">
-        <DialogHeader>
-          <div className="flex items-center gap-2 text-amber-400">
-            <Sword className="w-6 h-6" />
-            <DialogTitle className="text-lg font-bold text-amber-100">
-              Virtue duel
-            </DialogTitle>
+      <DialogContent className="w-[94vw] max-w-md bg-zinc-950 border border-amber-900/50 text-white rounded-2xl p-5 shadow-2xl max-h-[88dvh] overflow-y-auto custom-scrollbar">
+        <DialogHeader className="text-left pr-8">
+          <div className="flex items-center gap-2.5 text-amber-400">
+            <span className="p-2 rounded-xl bg-amber-500/15 border border-amber-500/35 shrink-0">
+              <Sword className="w-4 h-4" />
+            </span>
+            <div>
+              <DialogTitle className="text-lg font-serif font-bold text-amber-100">
+                Virtue duel
+              </DialogTitle>
+              <DialogDescription className="text-zinc-400 text-xs mt-0.5">
+                First to 5 daily habits wins against <strong className="text-amber-300">{friendName}</strong>.
+              </DialogDescription>
+            </div>
           </div>
-          <DialogDescription className="text-zinc-400 text-xs mt-1">
-            Race <strong className="text-amber-300">{friendName}</strong> to 5 daily habits.
-          </DialogDescription>
         </DialogHeader>
 
-        <div className="my-4 space-y-3 p-4 bg-zinc-900/80 rounded-2xl border border-zinc-800 text-xs">
-          {/* Side-by-Side 1v1 Habit Race Tracker Bar */}
-          <div className="space-y-2 pb-2 border-b border-zinc-800">
-            <div className="flex items-center justify-between text-xs font-bold text-amber-300 font-serif">
-              <span>Race progress</span>
-              <span className="text-[10px] font-mono text-emerald-400">Target: 5 habits</span>
-            </div>
-            
-            {/* You Progress Bar */}
-            <div className="space-y-1">
-              <div className="flex justify-between text-[10px]">
-                <span className="text-zinc-300 font-bold">You (host)</span>
-                <span className="text-amber-400 font-mono font-bold">4/5 habits (80%)</span>
-              </div>
-              <div className="h-2 w-full bg-zinc-950 rounded-full overflow-hidden border border-amber-500/30">
-                <div className="h-full bg-gradient-to-r from-amber-500 to-yellow-400 w-[80%] rounded-full shadow-[0_0_8px_rgba(245,158,11,0.5)]" />
-              </div>
-            </div>
-
-            {/* Ally Progress Bar */}
-            <div className="space-y-1 pt-1">
-              <div className="flex justify-between text-[10px]">
-                <span className="text-zinc-300 font-bold">{friendName}</span>
-                <span className="text-cyan-400 font-mono font-bold">3/5 habits (60%)</span>
-              </div>
-              <div className="h-2 w-full bg-zinc-950 rounded-full overflow-hidden border border-cyan-500/30">
-                <div className="h-full bg-gradient-to-r from-cyan-500 to-blue-400 w-[60%] rounded-full shadow-[0_0_8px_rgba(6,182,212,0.5)]" />
-              </div>
-            </div>
+        <div className="my-3 space-y-2.5 p-4 bg-zinc-900/80 rounded-2xl border border-zinc-800 text-xs">
+          <div className="flex items-center justify-between">
+            <span className="text-zinc-400">Daily target</span>
+            <span className="text-emerald-400 font-mono font-bold">5 habits</span>
           </div>
 
-          <div className="flex items-center justify-between">
-            <span className="text-zinc-400 font-semibold">Virtue prize:</span>
+          <div className="flex items-center justify-between border-t border-zinc-800/80 pt-2.5">
+            <span className="text-zinc-400">Virtue prize</span>
             <span className="text-amber-300 font-mono font-bold flex items-center gap-1">
               <Sparkles className="w-3.5 h-3.5 text-amber-400" /> +10 House Cup points each
             </span>
           </div>
 
-          <div className="flex items-center justify-between">
-            <span className="text-zinc-400 font-semibold">Winner bonus:</span>
+          <div className="flex items-center justify-between border-t border-zinc-800/80 pt-2.5">
+            <span className="text-zinc-400">Winner bonus</span>
             <span className="text-amber-300 font-mono font-bold flex items-center gap-1">
-              +150 gold &amp; &quot;Duel victor&quot; badge
-            </span>
-          </div>
-
-          <div className="flex items-center justify-between">
-            <span className="text-zinc-400 font-semibold">Rivalry badge:</span>
-            <span className="text-emerald-400 font-mono font-bold flex items-center gap-1">
-              <Trophy className="w-3.5 h-3.5" /> Habit duelist
+              <Trophy className="w-3.5 h-3.5 text-amber-400" /> +150 gold &amp; Duel victor badge
             </span>
           </div>
         </div>
 
-        <DialogFooter className="flex gap-2">
-          <Button variant="ghost" onClick={onClose} className="w-1/2 text-zinc-400 text-xs h-9">
+        <DialogFooter className="flex flex-col sm:flex-row gap-2 w-full">
+          <Button variant="ghost" onClick={onClose} className="w-full sm:flex-1 text-zinc-400 text-xs h-10 rounded-xl">
             Cancel
           </Button>
           <Button
             onClick={handleIssueDare}
             disabled={isSending}
-            className="w-1/2 bg-emerald-600 hover:bg-emerald-500 border border-emerald-400/30 text-white font-bold text-xs h-9 gap-1.5 rounded-xl shadow-md"
+            className="w-full sm:flex-1 bg-emerald-600 hover:bg-emerald-500 border border-emerald-400/30 text-white font-bold text-xs h-10 gap-1.5 rounded-xl shadow-md"
           >
             <Sword className="w-3.5 h-3.5" /> {isSending ? "Sending..." : "Issue dare"}
           </Button>

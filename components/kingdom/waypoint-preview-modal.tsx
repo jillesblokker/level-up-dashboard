@@ -375,84 +375,42 @@ export function WaypointPreviewModal({
 
   return (
     <Dialog open={isOpen} onOpenChange={open => !open && onClose()}>
-      <DialogContent className="max-w-md w-[92vw] sm:w-full bg-zinc-950/95 border-2 border-amber-500/40 text-white rounded-2xl shadow-2xl p-0 overflow-hidden backdrop-blur-xl">
-        {/* Header Hero Banner */}
-        <div className="relative w-full h-44 sm:h-52 bg-gradient-to-b from-amber-950/40 to-zinc-950 flex items-center justify-center border-b border-amber-900/30 overflow-hidden">
+      <DialogContent className="max-w-md w-[94vw] sm:w-full bg-zinc-950/95 border-2 border-amber-500/40 text-white rounded-2xl shadow-2xl p-0 overflow-hidden backdrop-blur-xl">
+        {/* Compact Hero Banner */}
+        <div className="relative w-full h-36 sm:h-40 bg-gradient-to-b from-amber-950/40 to-zinc-950 flex items-center justify-center border-b border-amber-900/30 overflow-hidden">
           <div className="absolute inset-0 bg-radial-vignette opacity-75 z-10" />
           <Image
             src={info.image}
             alt={info.title}
             fill
-            className="object-contain p-4 drop-shadow-[0_0_25px_rgba(245,158,11,0.35)] z-0 transition-transform duration-500 hover:scale-105"
+            className="object-contain p-3 drop-shadow-[0_0_25px_rgba(245,158,11,0.35)] z-0 transition-transform duration-500 hover:scale-105"
           />
 
-          {/* Badge */}
+          {/* Clean Text Badge */}
           <div className={cn(
-            "absolute top-3 left-3 z-20 px-2.5 py-1 rounded-full border text-[10px] sm:text-xs font-mono font-bold flex items-center gap-1.5 shadow-lg backdrop-blur-md",
+            "absolute top-3 left-3 z-20 px-2.5 py-0.5 rounded-full border text-[11px] font-mono font-bold shadow-lg backdrop-blur-md",
             info.badgeColor
           )}>
-            <div className="w-4 h-4 rounded-full overflow-hidden bg-black/40 relative flex items-center justify-center shrink-0">
-              {info.image ? (
-                <Image
-                  src={info.image}
-                  alt={info.title}
-                  width={16}
-                  height={16}
-                  className="object-cover"
-                  onError={(e) => {
-                    (e.currentTarget as HTMLElement).style.display = 'none';
-                    const fallback = e.currentTarget.parentElement?.querySelector('.waypoint-badge-fallback');
-                    if (fallback) (fallback as HTMLElement).style.display = 'inline';
-                  }}
-                />
-              ) : null}
-              <span className={cn("waypoint-badge-fallback text-[10px]", info.image ? "hidden" : "inline")}>
-                {info.icon}
-              </span>
-            </div>
-            <span>{info.badgeText}</span>
+            {info.badgeText}
           </div>
         </div>
 
         {/* Content Section */}
-        <div className="p-4 sm:p-6 space-y-4">
+        <div className="p-5 space-y-3.5">
           <DialogHeader className="text-left space-y-1">
-            <DialogTitle className="text-xl sm:text-2xl font-black text-amber-200 tracking-tight flex items-center gap-2.5">
-              <div className="w-8 h-8 rounded-xl bg-amber-950/40 border border-amber-500/30 overflow-hidden relative flex items-center justify-center shrink-0 p-0.5">
-                {info.image ? (
-                  <Image
-                    src={info.image}
-                    alt={info.title}
-                    width={28}
-                    height={28}
-                    className="object-cover"
-                    onError={(e) => {
-                      (e.currentTarget as HTMLElement).style.display = 'none';
-                      const fallback = e.currentTarget.parentElement?.querySelector('.waypoint-title-fallback');
-                      if (fallback) (fallback as HTMLElement).style.display = 'inline';
-                    }}
-                  />
-                ) : null}
-                <span className={cn("waypoint-title-fallback text-base", info.image ? "hidden" : "inline")}>
-                  {info.icon}
-                </span>
-              </div>
-              <span>{info.title}</span>
+            <DialogTitle className="text-xl font-serif font-bold text-amber-200 tracking-tight">
+              {info.title}
             </DialogTitle>
-            <DialogDescription className="text-xs sm:text-sm text-zinc-400 font-medium">
-              {info.subtitle}
+            <DialogDescription className="text-xs text-zinc-400 leading-relaxed">
+              {info.description}
             </DialogDescription>
           </DialogHeader>
 
-          <p className="text-xs sm:text-sm text-zinc-300 leading-relaxed bg-zinc-900/60 border border-zinc-800/80 p-3 rounded-xl">
-            {info.description}
-          </p>
-
           {/* Action Button Stacking for Mobile */}
-          <div className="pt-2 flex flex-col sm:flex-row gap-2.5 w-full">
+          <div className="pt-1 flex flex-col sm:flex-row gap-2.5 w-full">
             <Button
               onClick={handleEnter}
-              className="w-full btn-rpg-emerald font-serif font-bold text-sm py-5 rounded-xl shadow-lg flex items-center justify-center gap-2"
+              className="w-full btn-rpg-emerald font-serif font-bold text-sm h-11 rounded-xl shadow-lg flex items-center justify-center gap-2"
             >
               <span>{info.buttonText}</span>
               <ArrowRight className="w-4 h-4 shrink-0" />
@@ -460,7 +418,7 @@ export function WaypointPreviewModal({
             <Button
               onClick={onClose}
               variant="outline"
-              className="w-full sm:w-auto border-zinc-800 bg-zinc-900/80 hover:bg-zinc-800 text-zinc-300 text-sm py-5 rounded-xl"
+              className="w-full sm:w-auto border-zinc-800 bg-zinc-900/80 hover:bg-zinc-800 text-zinc-300 text-sm h-11 rounded-xl"
             >
               Cancel
             </Button>

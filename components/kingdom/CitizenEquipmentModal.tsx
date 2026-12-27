@@ -114,53 +114,54 @@ export function CitizenEquipmentModal({ citizen, open, onClose, userId }: Citize
 
   return (
     <Dialog open={open} onOpenChange={onClose}>
-      <DialogContent className="max-w-lg bg-zinc-950 border border-amber-500/30 text-white rounded-2xl p-6 shadow-2xl font-serif max-h-[90dvh] overflow-y-auto custom-scrollbar">
-        <DialogHeader className="border-b border-zinc-800/80 pb-4">
-          <div className="flex items-center gap-3">
-            <div className="relative w-14 h-14 rounded-2xl bg-zinc-900 border border-amber-500/40 p-1 shrink-0 overflow-hidden">
-              <Image
-                src={getCitizenImageSrc(citizen)}
-                alt={citizen.name}
-                fill
-                className="object-contain p-0.5"
-                unoptimized
-              />
+      <DialogContent className="w-[94vw] max-w-lg bg-zinc-950 border border-amber-500/30 text-white rounded-2xl p-0 shadow-2xl font-serif max-h-[88dvh] flex flex-col overflow-hidden">
+        <div className="p-5 pb-4 border-b border-zinc-800/80 shrink-0 pr-12">
+          <DialogHeader className="text-left">
+            <div className="flex items-center gap-3">
+              <div className="relative w-12 h-12 rounded-xl bg-zinc-900 border border-amber-500/40 p-1 shrink-0 overflow-hidden">
+                <Image
+                  src={getCitizenImageSrc(citizen)}
+                  alt={citizen.name}
+                  fill
+                  className="object-contain p-0.5"
+                  unoptimized
+                />
+              </div>
+              <div className="min-w-0">
+                <DialogTitle className="text-lg font-bold text-amber-300 flex items-center gap-2">
+                  <span className="truncate">{citizen.name}</span>
+                  <Badge variant="outline" className="text-[10px] bg-amber-500/10 text-amber-400 border-amber-500/40 font-mono shrink-0">
+                    Lv. {citizen.level}
+                  </Badge>
+                </DialogTitle>
+                <DialogDescription className="text-zinc-400 text-xs mt-0.5 font-sans">
+                  {citizen.specialization || 'Adventurer'}
+                </DialogDescription>
+              </div>
             </div>
-            <div>
-              <DialogTitle className="text-lg font-bold text-amber-300 flex items-center gap-2">
-                {citizen.name}
-                <Badge variant="outline" className="text-[10px] bg-amber-500/10 text-amber-400 border-amber-500/40 font-mono">
-                  Lv. {citizen.level}
-                </Badge>
-              </DialogTitle>
-              <DialogDescription className="text-zinc-400 text-xs mt-0.5 font-sans flex items-center gap-2">
-                <span>Class: {citizen.specialization || 'Adventurer'}</span>
-                <span>•</span>
-                <span className="text-amber-400 font-bold font-mono">Gear score: {stats.gearScore}</span>
-              </DialogDescription>
-            </div>
-          </div>
 
-          {/* Citizen Live Combat Stats */}
-          <div className="grid grid-cols-3 gap-2 mt-4 font-mono text-center">
-            <div className="p-2 rounded-xl bg-zinc-900/90 border border-zinc-800">
-              <span className="text-[10px] text-zinc-400 block">⚔️ Attack</span>
-              <span className="text-sm font-bold text-red-400">{stats.atk}</span>
+            {/* Citizen Live Combat Stats */}
+            <div className="grid grid-cols-3 gap-2 mt-3 font-mono text-center">
+              <div className="p-2 rounded-xl bg-zinc-900/90 border border-zinc-800">
+                <span className="text-[10px] text-zinc-400 block">⚔️ Attack</span>
+                <span className="text-sm font-bold text-red-400">{stats.atk}</span>
+              </div>
+              <div className="p-2 rounded-xl bg-zinc-900/90 border border-zinc-800">
+                <span className="text-[10px] text-zinc-400 block">🛡️ Defense</span>
+                <span className="text-sm font-bold text-blue-400">{stats.def}</span>
+              </div>
+              <div className="p-2 rounded-xl bg-zinc-900/90 border border-zinc-800">
+                <span className="text-[10px] text-zinc-400 block">💨 Speed</span>
+                <span className="text-sm font-bold text-emerald-400">{stats.spd}</span>
+              </div>
             </div>
-            <div className="p-2 rounded-xl bg-zinc-900/90 border border-zinc-800">
-              <span className="text-[10px] text-zinc-400 block">🛡️ Defense</span>
-              <span className="text-sm font-bold text-blue-400">{stats.def}</span>
-            </div>
-            <div className="p-2 rounded-xl bg-zinc-900/90 border border-zinc-800">
-              <span className="text-[10px] text-zinc-400 block">💨 Speed</span>
-              <span className="text-sm font-bold text-emerald-400">{stats.spd}</span>
-            </div>
-          </div>
-        </DialogHeader>
+          </DialogHeader>
+        </div>
 
-        {/* Slot Selection or Equipment List */}
+        {/* Scrollable Slot Selection or Equipment List */}
+        <div className="p-5 overflow-y-auto flex-1 custom-scrollbar">
         {activeSlotToEquip ? (
-          <div className="mt-4 space-y-3 font-sans">
+          <div className="space-y-3 font-sans">
             <div className="flex items-center justify-between pb-2 border-b border-zinc-800">
               <span className="text-xs font-bold text-amber-300 font-serif">
                 Select {activeSlotToEquip} to equip:
@@ -310,6 +311,7 @@ export function CitizenEquipmentModal({ citizen, open, onClose, userId }: Citize
             </div>
           </div>
         )}
+        </div>
       </DialogContent>
     </Dialog>
   )

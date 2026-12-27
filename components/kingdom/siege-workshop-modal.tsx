@@ -296,24 +296,29 @@ export function SiegeWorkshopModal({ open, onOpenChange, onComplete }: SiegeWork
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-full sm:max-w-[620px] bg-gradient-to-b from-zinc-950 via-zinc-900 to-zinc-950 border-2 border-amber-800/60 text-white rounded-2xl p-4 sm:p-6 shadow-2xl overflow-y-auto max-h-[90vh]">
-        <DialogHeader className="text-center flex flex-col items-center px-8 sm:px-10">
-          <div className="p-3 rounded-2xl bg-amber-950/80 border border-amber-500/40 text-amber-400 mb-2 shadow-inner">
-            <Hammer className="w-8 h-8" />
-          </div>
-          <DialogTitle className="text-2xl sm:text-3xl font-serif font-bold text-amber-400 drop-shadow break-words">
-            Siege engine workshop
-          </DialogTitle>
-          <DialogDescription className="text-xs text-zinc-300 max-w-md mx-auto">
-            Commit daily habit achievements with your allies to craft Catapults, Scorpions, and Trebuchets for Titan Wyrm battles!
-          </DialogDescription>
-          <div className="mt-2 inline-flex items-center gap-2 bg-amber-950/90 border border-amber-500/40 text-amber-300 px-3.5 py-1 rounded-full text-xs font-mono font-bold shadow-md">
-            <Flame className="w-4 h-4 text-amber-400 animate-pulse" />
-            <span>Co-Op Threshold: 100 Quests per Engine</span>
-          </div>
-        </DialogHeader>
+      <DialogContent className="w-[94vw] sm:max-w-[640px] bg-gradient-to-b from-zinc-950 via-zinc-900 to-zinc-950 border-2 border-amber-800/60 text-white rounded-2xl p-0 shadow-2xl overflow-hidden flex flex-col max-h-[88dvh]">
+        {/* Compact Left-Aligned Header */}
+        <div className="px-5 py-4 border-b border-amber-900/30 bg-zinc-950/70 shrink-0 pr-12">
+          <DialogHeader className="text-left space-y-1">
+            <div className="flex items-center justify-between gap-2 flex-wrap">
+              <DialogTitle className="text-lg sm:text-xl font-serif font-bold text-amber-300 flex items-center gap-2.5">
+                <span className="p-2 rounded-xl bg-amber-950/80 border border-amber-500/40 text-amber-400 shrink-0">
+                  <Hammer className="w-4 h-4" />
+                </span>
+                <span>Siege engine workshop</span>
+              </DialogTitle>
+              <span className="inline-flex items-center gap-1.5 bg-amber-950/90 border border-amber-500/40 text-amber-300 px-2.5 py-0.5 rounded-full text-[11px] font-mono font-bold">
+                <Flame className="w-3.5 h-3.5 text-amber-400" />
+                100 quests per engine
+              </span>
+            </div>
+            <DialogDescription className="text-xs text-zinc-400">
+              Complete daily habits with allies to craft siege engines for Titan Wyrm raids.
+            </DialogDescription>
+          </DialogHeader>
+        </div>
 
-        <div className="space-y-4 my-2">
+        <div className="p-4 sm:p-5 space-y-3 overflow-y-auto flex-1 custom-scrollbar">
           {SIEGE_WEAPONS.map(weapon => {
             const currentProgress = progress[weapon.category] || 0
             const isUnlocked = currentProgress >= weapon.threshold
@@ -323,11 +328,11 @@ export function SiegeWorkshopModal({ open, onOpenChange, onComplete }: SiegeWork
             return (
               <div
                 key={weapon.id}
-                className="relative p-4 bg-gradient-to-r from-zinc-900 via-zinc-950 to-zinc-900 border border-amber-900/40 rounded-2xl overflow-hidden shadow-lg hover:border-amber-500/40 transition-all"
+                className="relative p-3.5 bg-gradient-to-r from-zinc-900 via-zinc-950 to-zinc-900 border border-amber-900/40 rounded-2xl overflow-hidden shadow-lg hover:border-amber-500/40 transition-all"
               >
-                <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4">
+                <div className="flex items-start gap-3.5">
                   {/* Weapon Image / Icon Box */}
-                  <div className="relative w-20 h-20 shrink-0 rounded-xl overflow-hidden border border-amber-800/40 bg-black/60 flex items-center justify-center">
+                  <div className="relative w-16 h-16 shrink-0 rounded-xl overflow-hidden border border-amber-800/40 bg-black/60 flex items-center justify-center">
                     <Image
                       src={weapon.image}
                       alt={weapon.name}
@@ -336,64 +341,64 @@ export function SiegeWorkshopModal({ open, onOpenChange, onComplete }: SiegeWork
                     />
                     {isUnlocked && (
                       <div className="absolute top-1 right-1 bg-amber-500 text-zinc-950 rounded-full p-0.5 shadow-md">
-                        <CheckCircle2 className="w-3.5 h-3.5" />
+                        <CheckCircle2 className="w-3 h-3" />
                       </div>
                     )}
                   </div>
 
                   {/* Info & Progress */}
-                  <div className="flex-1 space-y-2 w-full">
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-2">
-                        <span className="text-base font-bold font-serif text-amber-300">{weapon.name}</span>
-                        <span className="text-[10px] bg-zinc-900 border border-amber-800/30 text-amber-400 px-2 py-0.5 rounded-full font-bold">
+                  <div className="flex-1 space-y-1.5 min-w-0">
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="flex items-center gap-2 flex-wrap min-w-0">
+                        <span className="text-sm font-bold font-serif text-amber-300 truncate">{weapon.name}</span>
+                        <span className="text-[10px] bg-zinc-900 border border-amber-800/30 text-amber-400 px-2 py-0.5 rounded-full font-bold shrink-0">
                           {weapon.emoji} {weapon.category}
                         </span>
                       </div>
-                      <span className="text-xs font-mono font-bold text-zinc-400">
+                      <span className="text-xs font-mono font-bold text-zinc-400 shrink-0">
                         {currentProgress} / {weapon.threshold}
                       </span>
                     </div>
 
-                    <p className="text-xs text-zinc-300 leading-relaxed">
+                    <p className="text-xs text-zinc-300 leading-snug">
                       {weapon.perk}
                     </p>
 
                     {/* Progress Bar */}
                     <div className="space-y-1">
-                      <Progress value={pct} className="h-2 bg-zinc-950 border border-amber-900/30" />
+                      <Progress value={pct} className="h-1.5 bg-zinc-950 border border-amber-900/30" />
                       <div className="flex justify-between text-[10px] font-mono text-zinc-400">
-                        <span>{pct}% Completed</span>
-                        <span>{isUnlocked ? 'Ready to Deploy!' : `${weapon.threshold - currentProgress} quests remaining`}</span>
+                        <span>{pct}% complete</span>
+                        <span>{isUnlocked ? 'Ready to deploy' : `${weapon.threshold - currentProgress} quests left`}</span>
                       </div>
                     </div>
                   </div>
                 </div>
 
                 {/* Action Footer */}
-                <div className="mt-3 pt-3 border-t border-amber-900/20 flex justify-end">
+                <div className="mt-2.5 pt-2.5 border-t border-amber-900/20 flex justify-end">
                   {isClaimed ? (
                     <div className="flex flex-col sm:flex-row items-end sm:items-center gap-2 w-full justify-between">
-                      <span className="text-[11px] text-zinc-400 italic">
-                        ⚡ Limited to 1 per monthly Titan Raid season to keep boss battles balanced!
+                      <span className="text-[11px] text-zinc-400">
+                        Limited to 1 per monthly raid season.
                       </span>
-                      <div className="inline-flex items-center gap-1.5 text-xs text-amber-300 font-bold bg-amber-950/60 border border-amber-500/40 px-3 py-1.5 rounded-xl shrink-0">
-                        <CheckCircle2 className="w-4 h-4 text-amber-400" />
-                        <span>1/1 Claimed this month</span>
+                      <div className="inline-flex items-center gap-1.5 text-xs text-amber-300 font-bold bg-amber-950/60 border border-amber-500/40 px-3 py-1 rounded-xl shrink-0">
+                        <CheckCircle2 className="w-3.5 h-3.5 text-amber-400" />
+                        <span>Claimed this month</span>
                       </div>
                     </div>
                   ) : isUnlocked ? (
                     <Button
                       onClick={() => handleClaimWeapon(weapon)}
                       disabled={loading}
-                      className="font-bold px-4 py-2 text-xs rounded-xl shadow-lg"
+                      className="font-bold px-4 py-1.5 text-xs rounded-xl shadow-lg"
                     >
-                      <Sparkles className="w-4 h-4 mr-1.5" />
+                      <Sparkles className="w-3.5 h-3.5 mr-1.5" />
                       Claim
                     </Button>
                   ) : (
-                    <div className="inline-flex items-center gap-1 text-xs text-zinc-500 font-bold bg-zinc-900 px-3 py-1.5 rounded-xl border border-zinc-800">
-                      <Lock className="w-3.5 h-3.5" />
+                    <div className="inline-flex items-center gap-1 text-xs text-zinc-500 font-bold bg-zinc-900 px-3 py-1 rounded-xl border border-zinc-800">
+                      <Lock className="w-3 h-3" />
                       <span>Locked ({pct}%)</span>
                     </div>
                   )}

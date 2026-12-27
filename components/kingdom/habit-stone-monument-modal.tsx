@@ -36,71 +36,52 @@ export function HabitStoneMonumentModal({
 
   return (
     <Dialog open={isOpen} onOpenChange={(op) => { if (!op) onClose(); }}>
-      <DialogContent className="max-w-lg w-full bg-[#0a180f] border-2 border-emerald-600/40 text-emerald-100 p-0 rounded-3xl shadow-[0_0_50px_rgba(16,185,129,0.25)] font-serif overflow-hidden">
-        {/* Grassy Top Banner & Zora Monolith Header */}
-        <div className="relative bg-gradient-to-b from-emerald-900/60 via-[#0e2718] to-[#0a180f] p-6 pb-4 border-b border-emerald-500/30 text-center">
-          {/* Subtle grassy texture background overlay */}
-          <div className="absolute inset-0 opacity-15 bg-[radial-gradient(#10b981_1px,transparent_1px)] [background-size:12px_12px] pointer-events-none" />
-          
-          <div className="relative z-10 space-y-2">
-            <div className="mx-auto w-14 h-14 rounded-2xl bg-gradient-to-b from-cyan-950 to-emerald-950 border-2 border-cyan-400/60 flex items-center justify-center text-2xl shadow-[0_0_20px_rgba(6,182,212,0.4)]">
+      <DialogContent className="w-[94vw] max-w-lg bg-[#0a180f] border-2 border-emerald-600/40 text-emerald-100 p-0 rounded-2xl shadow-[0_0_50px_rgba(16,185,129,0.25)] font-serif overflow-hidden flex flex-col max-h-[88dvh]">
+        {/* Compact Monument Header */}
+        <div className="relative bg-gradient-to-b from-emerald-900/50 via-[#0e2718] to-[#0a180f] px-5 py-4 border-b border-emerald-500/30 shrink-0 pr-12">
+          <div className="relative z-10 flex items-center gap-3">
+            <div className="w-10 h-10 rounded-xl bg-gradient-to-b from-cyan-950 to-emerald-950 border border-cyan-400/50 flex items-center justify-center text-xl shrink-0">
               🗿
             </div>
-
-            <div className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-cyan-950/70 border border-cyan-500/40 text-[10px] font-mono text-cyan-300 font-bold uppercase tracking-widest">
-              <Sparkles className="w-3 h-3 text-cyan-400" />
-              Zora stone monument of mastery
+            <div className="min-w-0 text-left">
+              <DialogTitle className="text-lg sm:text-xl font-medieval text-cyan-200 leading-tight">
+                Sacred habit monument
+              </DialogTitle>
+              <DialogDescription className="text-xs text-emerald-300/80">
+                Carved in bedrock after 66 consecutive days of a habit.
+              </DialogDescription>
             </div>
-
-            <DialogTitle className="text-2xl font-medieval text-cyan-200 drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)]">
-              Sacred habit monument
-            </DialogTitle>
-            <DialogDescription className="text-xs text-emerald-300/80 italic max-w-sm mx-auto leading-relaxed">
-              Carved into ancient bedrock after 66 days of unwavering discipline. Permanent testament to habits that became second nature.
-            </DialogDescription>
           </div>
         </div>
 
         {/* Content Body */}
-        <div className="p-6 space-y-5">
+        <div className="p-5 space-y-4 overflow-y-auto flex-1">
           {activeHabit ? (
             <div className="space-y-4">
-              {/* The Carved Stone Slab (BotW Zora Inscription Style) */}
-              <div className="relative rounded-2xl bg-gradient-to-b from-zinc-900 via-[#101b13] to-zinc-950 border-2 border-cyan-500/50 p-6 shadow-2xl overflow-hidden">
-                {/* Ancient glowing border runes */}
-                <div className="absolute top-2 left-3 text-[10px] font-mono text-cyan-500/40 tracking-widest">
-                  ᚛ᚚᚐᚈᚆ ᚑᚃ ᚋᚐᚄᚈᚓᚏ᚜
-                </div>
-                <div className="absolute top-2 right-3 text-[10px] font-mono text-cyan-500/40 tracking-widest">
-                  66᛫DAYS
+              {/* The Carved Stone Slab */}
+              <div className="relative rounded-2xl bg-gradient-to-b from-zinc-900 via-[#101b13] to-zinc-950 border-2 border-cyan-500/50 p-5 shadow-2xl overflow-hidden">
+                <div className="flex items-center justify-between text-[10px] font-mono text-cyan-400/60 mb-3">
+                  <span>᚛ᚚᚐᚈᚆ ᚑᚃ ᚋᚐᚄᚈᚓᚏ᚜</span>
+                  <span>66 days</span>
                 </div>
 
-                <div className="my-4 text-center space-y-3">
-                  <div className="w-10 h-10 mx-auto rounded-full bg-cyan-500/10 border border-cyan-400/40 flex items-center justify-center text-cyan-300 text-lg shadow-[0_0_15px_rgba(6,182,212,0.3)]">
-                    🏛️
-                  </div>
-
-                  <div className="text-xs uppercase tracking-widest text-cyan-400/80 font-mono font-bold">
-                    Carved inscription
-                  </div>
-
-                  {/* The Exact User Requested Copy */}
-                  <blockquote className="text-sm sm:text-base text-zinc-100 font-serif italic leading-relaxed px-2 sm:px-4 py-2 border-y border-cyan-500/20 bg-cyan-950/20 rounded-lg">
+                <div className="text-center space-y-3">
+                  <blockquote className="text-sm sm:text-base text-zinc-100 font-serif italic leading-relaxed px-3 py-3 border-y border-cyan-500/20 bg-cyan-950/20 rounded-lg">
                     &ldquo;On <strong className="text-cyan-300 font-normal">{activeHabit.dayName}</strong> ({activeHabit.formattedDate}) you mastered the habit of <strong className="text-amber-300 font-bold underline decoration-amber-500/50 decoration-2 underline-offset-4">{activeHabit.title}</strong>. It seems you got it into your system. Well done and keep it up.&rdquo;
                   </blockquote>
 
-                  <div className="flex items-center justify-center gap-2 pt-1 text-[11px] font-mono text-emerald-400">
-                    <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
-                    <span>Conscious effort transformed into permanent instinct</span>
+                  <div className="flex items-center justify-center gap-1.5 text-[11px] font-mono text-emerald-400">
+                    <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+                    <span>Mastered into permanent instinct</span>
                   </div>
                 </div>
               </div>
 
-              {/* Multi-monument switcher if player has mastered multiple habits */}
+              {/* Multi-monument switcher */}
               {masteredList.length > 1 && (
                 <div className="space-y-2">
-                  <span className="text-[10px] font-mono text-emerald-400/80 uppercase tracking-wider block">
-                    Other mastered monuments ({masteredList.length}):
+                  <span className="text-xs font-mono text-emerald-400/80 block">
+                    Other mastered monuments ({masteredList.length})
                   </span>
                   <div className="flex gap-2 overflow-x-auto pb-1 scrollbar-none">
                     {masteredList.map((m) => (

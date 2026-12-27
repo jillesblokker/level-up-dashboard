@@ -141,47 +141,34 @@ export function AbbeyModal({ open, onOpenChange, onComplete, abbeyName, coordina
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-sm sm:max-w-md w-full bg-zinc-950 border border-purple-900/40 text-white rounded-2xl p-5 shadow-2xl font-serif max-h-[85dvh] flex flex-col overflow-y-auto">
-        <DialogHeader className="text-center flex flex-col items-center pb-1 px-6">
-          <div className="p-2 rounded-full bg-purple-500/10 border border-purple-500/30 text-purple-400 mb-1">
-            <Church className="w-4 h-4" />
+      <DialogContent className="w-[94vw] max-w-md bg-zinc-950 border border-purple-900/40 text-white rounded-2xl p-5 shadow-2xl font-serif max-h-[88dvh] flex flex-col overflow-y-auto">
+        <DialogHeader className="text-left pb-2 pr-8">
+          <div className="flex items-center gap-2.5">
+            <div className="p-2 rounded-xl bg-purple-500/10 border border-purple-500/30 text-purple-400 shrink-0">
+              <Church className="w-4 h-4" />
+            </div>
+            <div className="min-w-0">
+              <DialogTitle className="text-lg font-medieval text-purple-200 tracking-tight font-bold truncate">
+                {resolvedAbbeyName}
+              </DialogTitle>
+              <DialogDescription className="text-xs text-zinc-400 truncate">
+                {abbeyLore.specialtyLabel}
+              </DialogDescription>
+            </div>
           </div>
-          <DialogTitle className="text-lg font-medieval text-purple-200 tracking-tight font-bold break-words">
-            {resolvedAbbeyName}
-          </DialogTitle>
-          <DialogDescription className="text-xs text-zinc-400 leading-snug">
-            {abbeyLore.charterSubtitle}
-          </DialogDescription>
         </DialogHeader>
-
-        <div className="rounded-xl bg-zinc-900/70 border border-purple-900/35 p-3 space-y-1.5 text-left">
-          <div className="flex flex-wrap items-center justify-between gap-1.5 text-[11px]">
-            <span className="inline-flex items-center gap-1.5 font-bold text-purple-200">
-              <ScrollText className="w-3.5 h-3.5 text-purple-400 shrink-0" />
-              <span>{abbeyLore.specialtyLabel}</span>
-            </span>
-            <span className="text-[10px] font-mono text-zinc-400 shrink-0">{abbeyLore.chapterTitle}</span>
-          </div>
-          <p className="text-[11px] text-zinc-300 font-sans leading-snug">{abbeyLore.specialtyNote}</p>
-          <p className="text-[11px] text-zinc-400 font-sans leading-snug border-t border-purple-900/25 pt-1.5">{abbeyLore.dispatch}</p>
-        </div>
 
         {vowState ? (
           <div className="space-y-3 my-1">
-            {/* Vow of Focus Status Banner */}
-            <div className="p-3 bg-zinc-900/80 border border-purple-900/40 rounded-xl flex items-center justify-between">
-              <div>
-                <div className="flex items-center gap-2">
-                  <span className="text-xs font-bold text-zinc-200">Vow of focus</span>
-                  <span className={`text-[9px] px-1.5 py-0.5 rounded font-mono font-bold border ${vowState.vowFulfilled ? 'bg-emerald-950 text-emerald-300 border-emerald-500/40' : 'bg-amber-950 text-amber-300 border-amber-500/40'}`}>
-                    {vowState.vowFulfilled ? 'Fulfilled ✓' : 'In progress'}
-                  </span>
-                </div>
-                <div className="text-[11px] text-zinc-400 mt-0.5 flex items-center gap-1">
-                  <CheckCircle className="w-3.5 h-3.5 text-purple-400" />
-                  <span>Habits completed today: {vowState.todayCompletedCount} / 1</span>
-                </div>
+            {/* Compact Vow of Focus Strip */}
+            <div className="px-3 py-2.5 bg-zinc-900/80 border border-purple-900/40 rounded-xl flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2 text-xs text-zinc-200 font-medium">
+                <CheckCircle className="w-3.5 h-3.5 text-purple-400 shrink-0" />
+                <span>Daily vow: {vowState.todayCompletedCount} / 1 habit</span>
               </div>
+              <span className={`text-[10px] px-2 py-0.5 rounded font-mono font-bold border shrink-0 ${vowState.vowFulfilled ? 'bg-emerald-950 text-emerald-300 border-emerald-500/40' : 'bg-amber-950 text-amber-300 border-amber-500/40'}`}>
+                {vowState.vowFulfilled ? 'Fulfilled ✓' : 'In progress'}
+              </span>
             </div>
 
             {resultMessage ? (

@@ -115,148 +115,105 @@ export function AirshipHarborModal({ isOpen, onClose }: AirshipHarborModalProps)
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="max-w-lg bg-zinc-950 border border-cyan-900/50 text-white rounded-2xl p-6 shadow-2xl overflow-y-auto max-h-[88dvh] font-serif">
-        <DialogHeader>
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2 text-cyan-400">
-              <Navigation className="w-6 h-6 animate-pulse" />
-              <DialogTitle className="text-xl font-bold tracking-wide text-cyan-100 font-serif">
-                Airship harbor & ether voyages
+      <DialogContent className="w-[94vw] max-w-lg bg-zinc-950 border border-cyan-900/50 text-white rounded-2xl p-0 shadow-2xl overflow-hidden flex flex-col max-h-[88dvh] font-serif">
+        {/* Compact Header */}
+        <div className="px-5 py-4 border-b border-cyan-900/40 bg-zinc-950/80 shrink-0 pr-12">
+          <DialogHeader className="text-left space-y-1">
+            <div className="flex items-center justify-between gap-2 flex-wrap">
+              <DialogTitle className="text-lg font-bold text-cyan-100 font-serif flex items-center gap-2">
+                <span className="p-1.5 rounded-lg bg-cyan-500/15 border border-cyan-500/35 text-cyan-400 shrink-0">
+                  <Navigation className="w-4 h-4" />
+                </span>
+                <span>Airship harbor</span>
               </DialogTitle>
+              <Badge variant="outline" className="border-cyan-500/40 text-cyan-300 bg-cyan-950/40 text-[11px] font-mono">
+                {voyageProgress}% en route
+              </Badge>
             </div>
-            <Badge variant="outline" className="border-cyan-500/40 text-cyan-400 bg-cyan-950/30 text-xs">
-              Habit-powered voyage
-            </Badge>
-          </div>
-          <DialogDescription className="text-zinc-400 text-xs mt-1">
-            Boulty points to the humming ether coil: &quot;Passive clocks won&apos;t move this ship! Every real-world habit you finish charges our engines.&quot;
-          </DialogDescription>
-        </DialogHeader>
-
-        {/* Soaring Airship Sky Voyage Banner */}
-        <div className="relative h-28 w-full rounded-xl overflow-hidden border border-cyan-500/40 my-3 shadow-lg bg-gradient-to-r from-sky-950 via-cyan-950 to-indigo-950 flex items-center justify-between px-6">
-          {/* Drifting Clouds & Ether Glow */}
-          <div className="absolute inset-0 bg-radial from-cyan-400/15 via-transparent to-transparent pointer-events-none" />
-          <div className="absolute top-2 left-6 text-white/20 text-xs font-mono animate-pulse">☁️ High Ether Winds</div>
-          <div className="absolute bottom-2 right-6 text-cyan-400/40 text-[10px] font-mono">💨 Altitude: 8,400 ft</div>
-
-          <div className="relative z-10 flex items-center gap-3">
-            <div className="w-14 h-14 rounded-2xl bg-cyan-950/80 border-2 border-cyan-400/80 flex items-center justify-center text-3xl shadow-[0_0_20px_rgba(6,182,212,0.6)] " style={{ animationDuration: '3s' }}>
-              🛸
-            </div>
-            <div>
-              <h4 className="font-bold text-cyan-200 text-sm font-serif">Aetheria Sovereign</h4>
-              <p className="text-[10px] text-cyan-300/80 font-mono">Ivory gryphon: en route to {activeDestination}</p>
-            </div>
-          </div>
-
-          <div className="relative z-10 flex flex-col items-end">
-            <Badge className="bg-cyan-500 text-slate-950 font-bold text-[10px] shadow-md">
-              Ether thrusters active
-            </Badge>
-            <span className="text-[10px] text-emerald-400 font-mono font-bold mt-1">
-              {voyageProgress}% progress
-            </span>
-          </div>
+            <DialogDescription className="text-zinc-400 text-xs">
+              Daily habits fuel the ether engines toward {activeDestination}.
+            </DialogDescription>
+          </DialogHeader>
         </div>
 
-        <div className="my-2 space-y-3">
-          {/* Ether Fuel Reserves Card */}
-          <div className="rounded-xl border border-cyan-500/40 p-3.5 bg-gradient-to-r from-cyan-950/60 via-zinc-900 to-zinc-950 flex items-center justify-between">
+        <div className="p-5 space-y-4 overflow-y-auto flex-1 custom-scrollbar">
+          {/* Clean Vessel Banner + 3-Stat Strip */}
+          <div className="rounded-2xl border border-cyan-500/35 bg-gradient-to-r from-sky-950/70 via-cyan-950/60 to-zinc-950 p-3.5 space-y-3">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-cyan-500/20 border border-cyan-500/40 flex items-center justify-center text-cyan-400">
-                <Zap className="w-5 h-5" />
+              <div className="relative w-14 h-14 rounded-xl bg-zinc-950 border border-cyan-400/50 overflow-hidden shrink-0">
+                <img
+                  src="/images/kingdom-tiles/Airship_harbor.webp"
+                  alt="Airship harbor"
+                  className="w-full h-full object-cover"
+                />
               </div>
-              <div>
-                <h4 className="font-bold text-xs text-zinc-300 font-serif">Habit ether fuel reserve</h4>
-                <p className="text-base font-mono font-bold text-cyan-400">{etherFuel} Ether fuel</p>
-              </div>
-            </div>
-            <Badge className="bg-cyan-600 text-white font-bold text-[10px] gap-1">
-              <Compass className="w-3 h-3" /> Ready
-            </Badge>
-          </div>
-
-          {/* Sky Compass Flight Gauge & Streak Speed */}
-          <div className="rounded-xl border border-cyan-500/40 bg-gradient-to-r from-cyan-950/80 via-slate-900 to-zinc-950 p-3.5 space-y-2.5 shadow-lg">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <div className="relative w-8 h-8 rounded-full bg-cyan-500/20 border border-cyan-400 flex items-center justify-center text-cyan-300 shadow-[0_0_15px_rgba(6,182,212,0.4)] animate-pulse">
-                  <Compass className="w-4 h-4 animate-spin-slow" style={{ animationDuration: '12s' }} />
-                </div>
-                <div>
-                  <h4 className="font-bold text-xs text-white flex items-center gap-1.5 font-serif">
-                    Sky compass flight gauge
-                  </h4>
-                  <span className="text-[10px] text-cyan-300 font-mono flex items-center gap-1">
-                    ⚡ Current speed: <strong className="text-emerald-400">2.0x boost (7-day streak)</strong> • 🌬️ <strong className="text-cyan-300">+20% sky tailwind</strong>
-                  </span>
-                </div>
-              </div>
-              <div className="flex items-center gap-1.5">
-                <Badge className="bg-gradient-to-r from-emerald-500 to-cyan-500 text-slate-950 font-bold text-[10px] px-2.5 py-0.5 rounded-full shadow-md animate-pulse">
-                  🔥 2x streak speed
-                </Badge>
-                <Badge className="bg-cyan-950 text-cyan-300 border border-cyan-500/40 text-[9px] font-bold">
-                  🌬️ Tailwind active
-                </Badge>
+              <div className="min-w-0 flex-1">
+                <h4 className="font-bold text-cyan-100 text-sm font-serif truncate">Aetheria Sovereign</h4>
+                <p className="text-xs text-cyan-300/80 truncate">Destination: {activeDestination}</p>
+                <Progress value={voyageProgress} className="h-1.5 bg-zinc-900 mt-1.5" />
               </div>
             </div>
 
-            {/* Cargo Crates Real-time Slots */}
-            <div className="space-y-1.5 pt-1 border-t border-cyan-900/40">
-              <span className="text-[10px] font-bold text-zinc-300 block font-serif">
-                📦 Voyage cargo crates loaded:
-              </span>
-              <div className="grid grid-cols-3 gap-2">
-                <div
-                  onClick={() => toast({ title: "📦 Blueprint Crate Unboxed!", description: "Unlocked Kingdom Blueprint: Floating Island & Crystal Cascades!" })}
-                  className="cursor-pointer bg-zinc-900/90 border border-amber-500/50 p-2 rounded-xl text-center space-y-0.5 shadow-md hover:border-amber-400 hover:scale-105 transition-all"
-                >
-                  <div className="text-amber-400 text-sm ">📜</div>
-                  <span className="text-[9px] font-bold text-amber-200 block truncate">Blueprint crate</span>
-                  <span className="text-[8px] text-emerald-400 font-mono font-bold block">Tap to unbox ✨</span>
-                </div>
-                <div
-                  onClick={() => toast({ title: "🧪 Reagents Crate Unboxed!", description: "Retrieved +5x Botanical Crystal Essences!" })}
-                  className="cursor-pointer bg-zinc-900/90 border border-cyan-500/50 p-2 rounded-xl text-center space-y-0.5 shadow-md hover:border-cyan-400 hover:scale-105 transition-all"
-                >
-                  <div className="text-cyan-400 text-sm ">🧪</div>
-                  <span className="text-[9px] font-bold text-cyan-200 block truncate">Reagents crate</span>
-                  <span className="text-[8px] text-emerald-400 font-mono font-bold block">Tap to unbox ✨</span>
-                </div>
-                <div
-                  onClick={() => toast({ title: "⚔️ Citizen Gear Crate Unboxed!", description: "Retrieved Mythic Vanguard Shield & Arcane Tome!" })}
-                  className="cursor-pointer bg-zinc-900/90 border border-purple-500/50 p-2 rounded-xl text-center space-y-0.5 shadow-md hover:border-purple-400 hover:scale-105 transition-all"
-                >
-                  <div className="text-purple-400 text-sm ">⚔️</div>
-                  <span className="text-[9px] font-bold text-purple-200 block truncate">Citizen gear</span>
-                  <span className="text-[8px] text-emerald-400 font-mono font-bold block">Tap to unbox ✨</span>
-                </div>
+            <div className="grid grid-cols-3 gap-2 font-mono text-center">
+              <div className="p-2 rounded-xl bg-zinc-950/70 border border-cyan-900/40">
+                <span className="text-[10px] text-zinc-400 block">Ether fuel</span>
+                <span className="text-xs font-bold text-cyan-300">{etherFuel}</span>
+              </div>
+              <div className="p-2 rounded-xl bg-zinc-950/70 border border-cyan-900/40">
+                <span className="text-[10px] text-zinc-400 block">Streak speed</span>
+                <span className="text-xs font-bold text-emerald-400">2.0x</span>
+              </div>
+              <div className="p-2 rounded-xl bg-zinc-950/70 border border-cyan-900/40">
+                <span className="text-[10px] text-zinc-400 block">Per habit</span>
+                <span className="text-xs font-bold text-amber-300">+10%</span>
               </div>
             </div>
           </div>
 
-          {/* Citizen Crew Assignment Selector (Horizontal Touch Snap Carousel) */}
-          <div className="rounded-xl border border-zinc-800 bg-zinc-900/60 p-3.5 space-y-2">
-            <div className="flex items-center justify-between">
+          {/* Cargo Crates */}
+          <div className="space-y-1.5">
+            <span className="text-xs font-semibold text-zinc-300 block">Voyage cargo crates</span>
+            <div className="grid grid-cols-3 gap-2">
+              <button
+                type="button"
+                onClick={() => toast({ title: "Blueprint crate opened", description: "Unlocked Floating island & Crystal cascades blueprints." })}
+                className="bg-zinc-900/90 border border-amber-500/40 p-2.5 rounded-xl text-center space-y-0.5 hover:border-amber-400 transition-all"
+              >
+                <div className="text-amber-400 text-sm">📜</div>
+                <span className="text-[10px] font-bold text-amber-200 block truncate">Blueprints</span>
+                <span className="text-[9px] text-emerald-400 font-mono block">Open</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => toast({ title: "Reagents crate opened", description: "Retrieved +5 botanical crystal essences." })}
+                className="bg-zinc-900/90 border border-cyan-500/40 p-2.5 rounded-xl text-center space-y-0.5 hover:border-cyan-400 transition-all"
+              >
+                <div className="text-cyan-400 text-sm">🧪</div>
+                <span className="text-[10px] font-bold text-cyan-200 block truncate">Reagents</span>
+                <span className="text-[9px] text-emerald-400 font-mono block">Open</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => toast({ title: "Citizen gear crate opened", description: "Retrieved Vanguard shield & Arcane tome." })}
+                className="bg-zinc-900/90 border border-purple-500/40 p-2.5 rounded-xl text-center space-y-0.5 hover:border-purple-400 transition-all"
+              >
+                <div className="text-purple-400 text-sm">⚔️</div>
+                <span className="text-[10px] font-bold text-purple-200 block truncate">Citizen gear</span>
+                <span className="text-[9px] text-emerald-400 font-mono block">Open</span>
+              </button>
+            </div>
+          </div>
+
+          {/* Expedition Crew */}
+          <div className="rounded-xl border border-zinc-800 bg-zinc-900/60 p-3 space-y-2">
+            <div className="flex items-center justify-between gap-2">
               <span className="font-bold text-xs text-zinc-200 flex items-center gap-1.5 font-serif">
-                <Users className="w-4 h-4 text-cyan-400" /> Expedition crew ({selectedCrew.length}/3)
+                <Users className="w-3.5 h-3.5 text-cyan-400" /> Expedition crew ({selectedCrew.length}/3)
               </span>
-              <div className="flex items-center gap-1">
-                <Badge variant="outline" className="text-[9px] border-cyan-500/40 text-cyan-300 bg-cyan-950/40 font-mono font-bold">
-                  ⚡ 2x speed active
-                </Badge>
-                <Badge variant="outline" className="text-[9px] border-amber-500/40 text-amber-300 bg-amber-950/40 font-mono font-bold">
-                  Scout synergy +25%
-                </Badge>
-              </div>
+              <span className="text-[10px] text-zinc-400 font-mono">Crew earns voyage EXP</span>
             </div>
-            <p className="text-[11px] text-zinc-400 leading-tight">
-              Assign trained citizens as crew to grant them Expedition EXP on voyage completion!
-            </p>
 
-            <div className="flex overflow-x-auto snap-x snap-mandatory gap-2.5 pt-1.5 pb-2 custom-scrollbar mobile-scroll-hide w-full">
+            <div className="flex overflow-x-auto snap-x snap-mandatory gap-2 pt-0.5 pb-1 custom-scrollbar w-full">
               {citizens.slice(0, 8).map(c => {
                 const isSelected = selectedCrew.includes(c.id)
                 return (
@@ -264,80 +221,39 @@ export function AirshipHarborModal({ isOpen, onClose }: AirshipHarborModalProps)
                     key={c.id}
                     type="button"
                     onClick={() => toggleCrewMember(c.id)}
-                    className={`snap-start shrink-0 min-w-[105px] p-2.5 rounded-xl border text-center transition-all ${
+                    className={`snap-start shrink-0 min-w-[100px] p-2 rounded-xl border text-center transition-all ${
                       isSelected
-                        ? 'border-cyan-400 bg-cyan-950/70 text-cyan-200 ring-2 ring-cyan-400/50 shadow-md scale-[1.02]'
+                        ? 'border-cyan-400 bg-cyan-950/70 text-cyan-200'
                         : 'border-zinc-800 bg-zinc-950 text-zinc-400 hover:border-zinc-700'
                     }`}
                   >
                     <span className="font-bold text-[11px] block truncate text-zinc-100">{c.name}</span>
-                    <span className="text-[9px] text-cyan-400 font-mono capitalize block">
-                      Lv.{c.level || 1} {c.type === 'special' || c.type === 'nature' ? '⚡ Synergy' : ''}
+                    <span className="text-[10px] text-cyan-400 font-mono block">Lv.{c.level || 1}</span>
+                    <span className={`text-[9px] block mt-0.5 ${isSelected ? 'text-emerald-400 font-bold' : 'text-zinc-500'}`}>
+                      {isSelected ? 'Assigned ✓' : 'Tap to add'}
                     </span>
-                    {isSelected ? (
-                      <span className="text-[9px] text-emerald-400 font-bold block mt-1 bg-emerald-950/80 rounded py-0.5 border border-emerald-500/30">
-                        Assigned ✓
-                      </span>
-                    ) : (
-                      <span className="text-[9px] text-zinc-500 block mt-1">Tap to add</span>
-                    )}
                   </button>
                 )
               })}
             </div>
           </div>
 
-          {/* Category Synergy & Streak Speed Perks */}
-          <div className="rounded-xl border border-amber-500/30 bg-gradient-to-r from-amber-950/30 via-zinc-950 to-amber-950/30 p-3 space-y-1.5 text-xs">
-            <div className="flex items-center justify-between font-bold text-amber-300">
-              <span className="flex items-center gap-1">⚡ Ether engine synergies</span>
-              <span className="text-[10px] text-amber-400 font-mono">7+ streak = 2x speed ⛵</span>
-            </div>
-            <div className="grid grid-cols-2 gap-2 text-[10px] text-zinc-300">
-              <div className="bg-zinc-950/80 p-1.5 rounded border border-white/5">
-                🧠 <strong>Knowledge:</strong> +15% Speed
-              </div>
-              <div className="bg-zinc-950/80 p-1.5 rounded border border-white/5">
-                ⚔️ <strong>Might:</strong> +20% Cargo Size
-              </div>
-            </div>
-          </div>
-
-          {/* Active Voyage Status */}
-          <div className="rounded-xl border border-zinc-800 bg-zinc-900/50 p-4 space-y-2">
-            <div className="flex items-center justify-between">
-              <span className="font-bold text-xs text-zinc-200 flex items-center gap-1.5">
-                <Anchor className="w-4 h-4 text-amber-400" /> Active Destination: {activeDestination}
-              </span>
-              <span className="text-xs font-mono font-bold text-emerald-400">{voyageProgress}%</span>
-            </div>
-            
-            <Progress value={voyageProgress} className="h-2.5 bg-zinc-800" />
-
-            <div className="flex items-center justify-between text-[11px] text-zinc-400 pt-1">
-              <span className="flex items-center gap-1">
-                <Package className="w-3.5 h-3.5 text-amber-400" /> Expected cargo: Exotic equipment & trade goods
-              </span>
-              <span>Complete today&apos;s habits to propel +10%</span>
-            </div>
-          </div>
-
-          {/* Dest Ports */}
+          {/* Trading Ports */}
           <div className="space-y-2">
-            <h4 className="text-xs font-bold text-zinc-300 uppercase tracking-wider">Trading Ports & Expeditions</h4>
+            <h4 className="text-xs font-semibold text-zinc-300">Trading ports</h4>
             <div className="space-y-2">
               {PORTS.map((port, idx) => (
                 <div key={idx} className="rounded-xl border border-zinc-800 bg-zinc-900/40 p-3 flex items-center justify-between text-xs gap-3">
-                  <div className="space-y-1">
-                    <span className="font-bold text-zinc-100 block">{port.name}</span>
-                    <span className="inline-flex items-center gap-1 text-[9px] font-mono font-bold text-amber-300 bg-amber-950/60 border border-amber-500/30 px-2 py-0.5 rounded">
-                      🎁 Guaranteed cargo: Exotic gear tokens + 15 essences
+                  <div className="min-w-0">
+                    <span className="font-bold text-zinc-100 block truncate">{port.name}</span>
+                    <span className="text-[11px] text-amber-300/90 font-mono block">
+                      Exotic gear tokens + 15 essences
                     </span>
                   </div>
                   <Button
                     size="sm"
                     onClick={() => handleLaunchCourse(port.name)}
-                    className="h-8 text-[10px] font-bold bg-emerald-600 hover:bg-emerald-500 border border-emerald-400/30 text-white gap-1 shrink-0 px-3 rounded-lg shadow-md"
+                    className="h-8 text-[11px] font-bold bg-emerald-600 hover:bg-emerald-500 text-white gap-1 shrink-0 px-3 rounded-lg"
                   >
                     <Sparkles className="w-3 h-3" /> Set course ({port.distance})
                   </Button>
@@ -347,7 +263,8 @@ export function AirshipHarborModal({ isOpen, onClose }: AirshipHarborModalProps)
           </div>
         </div>
 
-        <div className="flex justify-end pt-2 border-t border-zinc-900">
+        {/* Sticky Footer */}
+        <div className="px-5 py-3 border-t border-zinc-800/80 bg-zinc-950/90 flex justify-end shrink-0">
           <Button variant="ghost" onClick={onClose} className="text-xs text-zinc-400 hover:text-white">
             Close
           </Button>

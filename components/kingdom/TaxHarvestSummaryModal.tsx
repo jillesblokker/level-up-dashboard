@@ -18,32 +18,32 @@ interface TaxHarvestSummaryModalProps {
 export function TaxHarvestSummaryModal({ isOpen, onClose, harvestStats }: TaxHarvestSummaryModalProps) {
   return (
     <Dialog open={isOpen} onOpenChange={(open) => { if (!open) onClose() }}>
-      <DialogContent className="max-w-sm w-full bg-gradient-to-b from-amber-950 via-zinc-950 to-zinc-950 border border-amber-500/40 text-amber-100 p-6 rounded-2xl shadow-2xl font-serif text-center">
+      <DialogContent className="w-[94vw] max-w-sm bg-gradient-to-b from-amber-950 via-zinc-950 to-zinc-950 border border-amber-500/40 text-amber-100 p-5 rounded-2xl shadow-2xl font-serif text-center">
         <DialogHeader>
-          <div className="mx-auto w-12 h-12 rounded-full bg-amber-500/10 border border-amber-500/40 flex items-center justify-center mb-2">
-            <Coins className="w-6 h-6 text-amber-400 animate-bounce" />
+          <div className="mx-auto w-11 h-11 rounded-full bg-amber-500/10 border border-amber-500/40 flex items-center justify-center mb-2">
+            <Coins className="w-5 h-5 text-amber-400" />
           </div>
-          <DialogTitle className="text-2xl font-medieval text-amber-200">
-            Kingdom Tax Harvested!
+          <DialogTitle className="text-xl font-medieval text-amber-200">
+            Kingdom tax harvested
           </DialogTitle>
-          <DialogDescription className="text-xs text-zinc-400 italic">
-            Your citizens have paid their daily dues to the realm treasury.
+          <DialogDescription className="text-xs text-zinc-400">
+            Daily dues collected for the royal treasury.
           </DialogDescription>
         </DialogHeader>
 
-        <div className="my-4 space-y-2 bg-zinc-950/80 p-4 rounded-xl border border-amber-900/30">
+        <div className="my-3.5 space-y-2 bg-zinc-950/80 p-3.5 rounded-xl border border-amber-900/30">
           <div className="flex items-center justify-between text-xs text-zinc-300">
-            <span className="flex items-center gap-1.5"><Home className="w-4 h-4 text-amber-400" /> Properties Harvested:</span>
-            <span className="font-bold text-amber-300">{harvestStats.propertiesHarvested}</span>
+            <span className="flex items-center gap-1.5"><Home className="w-4 h-4 text-amber-400" /> Properties harvested</span>
+            <span className="font-bold text-amber-300 font-mono">{harvestStats.propertiesHarvested}</span>
           </div>
           <div className="flex items-center justify-between text-xs text-zinc-300 border-t border-amber-900/20 pt-2">
-            <span className="flex items-center gap-1.5"><Coins className="w-4 h-4 text-yellow-400" /> Gold Collected:</span>
-            <span className="font-bold text-yellow-400">+{harvestStats.goldHarvested}g</span>
+            <span className="flex items-center gap-1.5"><Coins className="w-4 h-4 text-yellow-400" /> Gold collected</span>
+            <span className="font-bold text-yellow-400 font-mono">+{harvestStats.goldHarvested}g</span>
           </div>
           {harvestStats.essencesHarvested > 0 && (
             <div className="flex items-center justify-between text-xs text-zinc-300 border-t border-amber-900/20 pt-2">
-              <span className="flex items-center gap-1.5"><Sparkles className="w-4 h-4 text-purple-400" /> Essences Harvested:</span>
-              <span className="font-bold text-purple-400">+{harvestStats.essencesHarvested}</span>
+              <span className="flex items-center gap-1.5"><Sparkles className="w-4 h-4 text-purple-400" /> Essences harvested</span>
+              <span className="font-bold text-purple-400 font-mono">+{harvestStats.essencesHarvested}</span>
             </div>
           )}
         </div>

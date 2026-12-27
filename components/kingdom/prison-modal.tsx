@@ -119,42 +119,46 @@ export function PrisonModal({ open, onOpenChange, onComplete }: PrisonModalProps
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-sm sm:max-w-md w-full bg-zinc-950 border border-amber-900/40 text-white rounded-2xl p-5 shadow-2xl font-serif max-h-[85dvh] flex flex-col overflow-y-auto">
-        <DialogHeader className="text-center flex flex-col items-center pb-2 px-8 sm:px-10">
-          <div className="p-2.5 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-400 mb-1.5 shadow-[0_0_15px_rgba(245,158,11,0.2)]">
-            <ShieldAlert className="w-5 h-5" />
+      <DialogContent className="w-[94vw] max-w-md bg-zinc-950 border border-amber-900/40 text-white rounded-2xl p-5 shadow-2xl font-serif max-h-[88dvh] flex flex-col overflow-y-auto">
+        <DialogHeader className="text-left pb-2 pr-8">
+          <div className="flex items-center gap-2.5">
+            <div className="p-2 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-400 shrink-0">
+              <ShieldAlert className="w-4 h-4" />
+            </div>
+            <div className="min-w-0">
+              <DialogTitle className="text-lg font-medieval text-amber-200 tracking-tight font-bold">
+                Royal dungeon &amp; barracks
+              </DialogTitle>
+              <DialogDescription className="text-xs text-zinc-400">
+                Captive trials &amp; boss reagent bounties
+              </DialogDescription>
+            </div>
           </div>
-          <DialogTitle className="text-xl font-medieval text-amber-200 tracking-tight font-bold break-words">
-            Royal dungeon & barracks
-          </DialogTitle>
-          <DialogDescription className="text-xs text-zinc-400">
-            Mercenary recruitment & captive trial post
-          </DialogDescription>
         </DialogHeader>
 
         {inmate ? (
-          <div className="space-y-3 my-1">
+          <div className="space-y-2.5 my-1">
             {/* Captive Dossier Card */}
-            <div className="p-3 bg-zinc-900/80 border border-amber-900/40 rounded-xl flex items-center justify-between">
-              <div>
+            <div className="px-3 py-2.5 bg-zinc-900/80 border border-amber-900/40 rounded-xl flex items-center justify-between gap-2">
+              <div className="min-w-0">
                 <div className="flex items-center gap-2">
-                  <span className="text-xs font-bold text-zinc-200">{inmate.name}</span>
-                  <span className="text-[9px] bg-amber-950/80 text-amber-300 border border-amber-500/30 px-1.5 py-0.5 rounded font-mono font-bold">
+                  <span className="text-xs font-bold text-zinc-100 truncate">{inmate.name}</span>
+                  <span className="text-[10px] bg-amber-950/80 text-amber-300 border border-amber-500/30 px-1.5 py-0.5 rounded font-mono font-bold shrink-0">
                     In custody
                   </span>
                 </div>
-                <p className="text-[11px] text-zinc-400 italic mt-0.5 truncate max-w-[240px]">
-                  Offense: {inmate.crime}
+                <p className="text-[11px] text-zinc-400 italic mt-0.5 truncate">
+                  {inmate.crime}
                 </p>
               </div>
               <Key className="w-4 h-4 text-amber-400/60 shrink-0" />
             </div>
 
             {/* Captured Dungeon Boss Bounties */}
-            <div className="p-3 bg-gradient-to-br from-amber-950/30 via-zinc-900/90 to-zinc-950 border border-amber-500/30 rounded-xl space-y-2">
+            <div className="px-3 py-2.5 bg-gradient-to-br from-amber-950/30 via-zinc-900/90 to-zinc-950 border border-amber-500/30 rounded-xl space-y-2">
               <div className="flex items-center justify-between gap-2">
                 <span className="text-xs font-bold text-amber-200 font-serif">
-                  Captured dungeon bosses ({capturedBosses.length}/4)
+                  Captured bosses ({capturedBosses.length}/4)
                 </span>
                 {capturedBosses.length > 0 && (
                   <Button
@@ -169,7 +173,7 @@ export function PrisonModal({ open, onOpenChange, onComplete }: PrisonModalProps
               </div>
               {capturedBosses.length === 0 ? (
                 <p className="text-[11px] text-zinc-400 font-sans">
-                  Clear Dungeon floors 5, 10, 15, and 20 to capture bosses and harvest daily Alchemy reagents here.
+                  Defeat dungeon bosses (F5/10/15/20) for daily reagents.
                 </p>
               ) : (
                 <div className="flex flex-wrap gap-1.5">
