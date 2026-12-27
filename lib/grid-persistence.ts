@@ -108,6 +108,18 @@ const tileTypeToNumeric: Record<string, number> = {
   siege_ether_mortar: 99,
   siege_dragon_mortar: 100,
   siege_astral_projector: 101,
+  granary: 102,
+  falconer: 103,
+  scriptorium: 104,
+  jester_stage: 105,
+  crystal_cascades: 109,
+  newyear: 110,
+  valentine: 111,
+  eastern: 112,
+  orange: 113,
+  mango: 114,
+  christmas: 115,
+  fifth: 116,
 };
 
 // Convert numeric value back to tile type

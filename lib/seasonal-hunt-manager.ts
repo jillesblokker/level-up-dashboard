@@ -184,10 +184,10 @@ export const SEASONAL_ITEM_POSITIONS: SeasonalHidingSpot[] = [
   },
   { 
     itemId: 6, 
-    page: '/airship-harbor', 
-    pageName: 'Airship Harbor',
-    locationName: 'Ether Engine Harbor',
-    clue: 'Floating secretly near the Airship Harbor Ether Fuel engine...', 
+    page: '/achievements', 
+    pageName: 'Hall of Deeds',
+    locationName: 'Achievements Gallery',
+    clue: 'Tucked beside the trophy shelves in the Hall of Deeds...', 
     style: { bottom: '100px', left: '24px' }
   },
   { 
@@ -200,10 +200,10 @@ export const SEASONAL_ITEM_POSITIONS: SeasonalHidingSpot[] = [
   },
   { 
     itemId: 8, 
-    page: '/chronicle', 
-    pageName: 'Chronicle Journal',
-    locationName: 'Hall of Champions',
-    clue: 'Hidden among the season champions in the Chronicle archives...', 
+    page: '/tales', 
+    pageName: 'Tales & Chronicles',
+    locationName: 'Royal Library',
+    clue: 'Hidden among the storybooks in the Royal Library...', 
     style: { bottom: '120px', right: '18px' }
   },
   { 
@@ -377,10 +377,17 @@ class SeasonalHuntManagerClass {
     }
   }
 
+  getAllItems(): SeasonalItem[] {
+    return this.items;
+  }
+
   getItemsForPage(page: string): SeasonalItem[] {
+    const normalizedPage = page === '/chronicle' ? '/tales' : page;
     return this.items.filter(item => {
       const position = SEASONAL_ITEM_POSITIONS.find(pos => pos.itemId === item.item_id);
-      return position && position.page === page && !item.found;
+      if (!position || item.found) return false;
+      const posPage = position.page === '/chronicle' ? '/tales' : position.page;
+      return posPage === normalizedPage;
     });
   }
 

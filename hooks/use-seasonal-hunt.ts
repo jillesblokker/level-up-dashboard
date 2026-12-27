@@ -42,6 +42,14 @@ export function useSeasonalHunt() {
     };
 
     initializeItems();
+
+    const handleRefresh = () => {
+      initializeItems();
+    };
+    window.addEventListener('seasonal-hunt:updated', handleRefresh);
+    return () => {
+      window.removeEventListener('seasonal-hunt:updated', handleRefresh);
+    };
   }, [user?.id, pathname]);
 
   const handleItemFound = (newProgress: SeasonalProgress) => {

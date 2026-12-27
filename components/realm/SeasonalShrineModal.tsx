@@ -2,6 +2,8 @@
 
 import React, { useEffect, useState } from 'react';
 import Image from 'next/image';
+import Link from 'next/link';
+import { useUser } from '@clerk/nextjs';
 import {
   Dialog,
   DialogContent,
@@ -13,14 +15,28 @@ import {
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import type { RareTile } from '@/lib/rare-tiles-manager';
+import {
+  SeasonalHuntManager,
+  SEASONAL_ITEM_POSITIONS,
+  type SeasonalProgress,
+} from '@/lib/seasonal-hunt-manager';
 import { gainGold } from '@/lib/gold-manager';
 import { triggerFestivalBurst } from '@/lib/festival-celebration';
-import { CheckCircle2, Coins, RotateCcw, Sparkles } from 'lucide-react';
+import { CheckCircle2, Coins, Compass, RotateCcw, Sparkles } from 'lucide-react';
 
 interface SeasonalShrineModalProps {
   shrine: RareTile | null;
   onClose: () => void;
 }
+
+const HUNT_ITEM_PLURAL: Record<string, string> = {
+  christmas: 'presents',
+  easter: 'eggs',
+  newyear: 'fireworks',
+  valentine: 'hearts',
+  solstice: 'sun crests',
+  harvest: 'wheat sheaves',
+};
 
 function getTodayLocalKey(): string {
   const d = new Date();
@@ -31,8 +47,11 @@ function getTodayLocalKey(): string {
 }
 
 export function SeasonalShrineModal({ shrine, onClose }: SeasonalShrineModalProps) {
+  const { user } = useUser();
   const [claimedToday, setClaimedToday] = useState(false);
   const [activeOverride, setActiveOverride] = useState<string>('auto');
+  const [huntProgress, setHuntProgress] = useState<SeasonalProgress | null>(null);
+  const [nextSpot, setNextSpot] = useState<{ page: string; pageName: string } | null>(null);
 
   useEffect(() => {
     if (!shrine || typeof window === 'undefined') return;
@@ -40,14 +59,45 @@ export function SeasonalShrineModal({ shrine, onClose }: SeasonalShrineModalProp
     const lastClaim = localStorage.getItem(`shrine-gift-${shrine.id}`);
     setClaimedToday(lastClaim === todayKey);
     setActiveOverride(localStorage.getItem('active-seasonal-event-override') || 'auto');
-  }, [shrine]);
+
+    let active = true;
+    const loadProgress = async () => {
+      if (!user?.id) return;
+      try {
+        await SeasonalHuntManager.initialize(user.id);
+        if (!active) return;
+        const prog = SeasonalHuntManager.getProgress();
+        setHuntProgress(prog);
+        const allItems = SeasonalHuntManager.getAllItems();
+        const firstUnfound = allItems.find((i) => !i.found);
+        if (firstUnfound) {
+          const spot = SEASONAL_ITEM_POSITIONS.find((p) => p.itemId === firstUnfound.item_id);
+          setNextSpot(spot ? { page: spot.page, pageName: spot.pageName } : null);
+        } else {
+          setNextSpot(null);
+        }
+      } catch {
+        // Ignore if unauthenticated
+      }
+    };
+    loadProgress();
+    return () => {
+      active = false;
+    };
+  }, [shrine, user?.id, activeOverride]);
 
   if (!shrine) return null;
 
   const currentMonth = new Date().getMonth() + 1;
   const isInSeason = currentMonth === shrine.unlockDate.month;
   const giftGold = isInSeason ? 70 : 35;
-  const isHuntActive = activeOverride === shrine.huntEventKey;
+  const isHuntActive =
+    activeOverride === shrine.huntEventKey ||
+    (activeOverride === 'auto' && SeasonalHuntManager.getCurrentEvent() === shrine.huntEventKey);
+  const itemNoun = HUNT_ITEM_PLURAL[shrine.huntEventKey] || 'items';
+  const foundCount = huntProgress?.found ?? 0;
+  const totalCount = huntProgress?.total ?? SEASONAL_ITEM_POSITIONS.length;
+  const progressPct = totalCount > 0 ? Math.min(100, Math.round((foundCount / totalCount) * 100)) : 0;
 
   const handleClaimDailyGift = async () => {
     if (claimedToday) return;
@@ -62,7 +112,7 @@ export function SeasonalShrineModal({ shrine, onClose }: SeasonalShrineModalProp
 
   const handleToggleSeasonalHunt = () => {
     if (typeof window === 'undefined') return;
-    const nextValue = isHuntActive ? 'auto' : shrine.huntEventKey;
+    const nextValue = activeOverride === shrine.huntEventKey ? 'auto' : shrine.huntEventKey;
     try {
       localStorage.setItem('active-seasonal-event-override', nextValue);
       window.dispatchEvent(new Event('seasonal-hunt:updated'));
@@ -106,29 +156,52 @@ export function SeasonalShrineModal({ shrine, onClose }: SeasonalShrineModalProp
         </DialogHeader>
 
         <div className="space-y-3 py-1">
-          {/* Action 1: Trigger the matching Seasonal Hunt across the entire app */}
-          <div className="p-3.5 rounded-xl bg-slate-950/75 border border-amber-500/30 space-y-2.5">
-            <div className="space-y-0.5">
+          {/* Action 1: Trigger the matching Seasonal Hunt + Live X/Y Progress */}
+          <div className="p-3.5 rounded-xl bg-slate-950/75 border border-amber-500/30 space-y-3">
+            <div className="flex items-center justify-between gap-2">
               <div className="text-xs font-serif font-bold text-amber-200">
                 {shrine.huntTitle}
               </div>
-              <p className="text-[11px] text-slate-400 leading-relaxed">
-                {isHuntActive
-                  ? `Hidden collectibles for the ${shrine.huntTitle.toLowerCase()} are currently active across Thrivehaven.`
-                  : `Awaken the ${shrine.huntTitle.toLowerCase()} so hidden seasonal collectibles appear across Thrivehaven right now.`}
-              </p>
+              <span className="text-xs font-mono font-bold text-amber-300">
+                {foundCount} / {totalCount} {itemNoun} found
+              </span>
             </div>
+
+            {/* Live Progress Bar */}
+            <div className="h-2 w-full rounded-full bg-slate-900 border border-amber-900/40 overflow-hidden">
+              <div
+                className="h-full rounded-full bg-gradient-to-r from-amber-500 to-emerald-400 transition-all duration-500"
+                style={{ width: `${progressPct}%` }}
+              />
+            </div>
+
+            {isHuntActive && nextSpot && foundCount < totalCount && (
+              <div className="flex items-center justify-between gap-2 text-[11px] bg-slate-900/80 border border-slate-800 rounded-lg px-2.5 py-1.5">
+                <span className="text-slate-300 truncate">
+                  Next hiding spot: <strong className="text-amber-200">{nextSpot.pageName}</strong>
+                </span>
+                <Link
+                  href={nextSpot.page}
+                  onClick={onClose}
+                  className="inline-flex items-center gap-1 text-amber-300 hover:text-amber-200 font-medium shrink-0"
+                >
+                  <Compass className="w-3 h-3" />
+                  <span>Go</span>
+                </Link>
+              </div>
+            )}
+
             <Button
               type="button"
               size="sm"
               onClick={handleToggleSeasonalHunt}
               className={
-                isHuntActive
+                activeOverride === shrine.huntEventKey
                   ? 'w-full bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-600'
                   : 'w-full bg-gradient-to-r from-amber-600 to-amber-500 hover:from-amber-500 hover:to-amber-400 text-white font-serif font-bold'
               }
             >
-              {isHuntActive ? (
+              {activeOverride === shrine.huntEventKey ? (
                 <>
                   <RotateCcw className="w-3.5 h-3.5 mr-1.5" />
                   Return to automatic calendar
