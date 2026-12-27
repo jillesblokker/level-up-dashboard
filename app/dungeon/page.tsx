@@ -13,6 +13,7 @@ import { fetchWithAuth } from '@/lib/fetchWithAuth';
 import { unwrapApiResponse } from '@/lib/api-response-unwrapper';
 import { PerimeterFuseBorder } from "@/components/ui/perimeter-fuse-border";
 import { CollectibleRune } from "@/components/runes/collectible-rune";
+import { DungeonInteractiveScene } from "@/components/dungeon/DungeonInteractiveScene";
 import { comprehensiveItems } from '@/app/lib/comprehensive-items';
 import { TEMPER_BONUS_STORAGE_KEY, TemperCombatBonus } from '@/lib/economy-scaling';
 import {
@@ -1951,42 +1952,23 @@ export default function DungeonPage() {
       <div className="min-h-screen bg-gradient-to-b from-zinc-950 via-[#0b0d10] to-black p-4 sm:p-6 lg:p-8 text-white font-sans">
         <div className="max-w-6xl mx-auto space-y-6">
 
-          {/* TOP BENTO HEADER */}
-          <div className="bg-[#0e1217]/90 border border-white/10 rounded-2xl p-4 sm:p-5 shadow-xl backdrop-blur-md flex flex-col sm:flex-row items-center justify-between gap-4">
-            <div className="flex items-center gap-3">
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => router.push('/kingdom')}
-                className="text-zinc-400 hover:text-white h-9 px-3 rounded-xl border border-white/10 bg-white/5 hover:bg-white/10 text-xs font-semibold"
-              >
-                &larr; Kingdom
-              </Button>
-              <div>
-                <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-white flex items-center gap-2">
-         <span></span> Dungeon keep
-                </h1>
-                <p className="text-xs text-zinc-400">Brave the elemental depths, fight creatures, and earn rare blueprints.</p>
-              </div>
-            </div>
-
-            <div className="flex items-center gap-2.5 flex-wrap">
-              <Badge variant="outline" className="px-3 py-1 text-xs border-amber-500/30 text-amber-300 bg-amber-950/40 font-mono">
-                Daily entries: {Math.max(0, 3 - dailyCount)} / 3 left
-              </Badge>
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => router.push('/kingdom?tab=barracks')}
-                className="border-amber-500/40 text-amber-300 hover:bg-amber-950/40 h-9 px-3 rounded-xl text-xs font-bold flex items-center gap-1.5"
-              >
-        <span></span> Squad management
-              </Button>
-            </div>
-          </div>
+          {/* Interactive 16:9 Dungeon Keep Antechamber Scene */}
+          <DungeonInteractiveScene
+            entriesRemaining={Math.max(0, 3 - dailyCount)}
+            onBack={() => router.push('/kingdom')}
+            onSelectAction={(action) => {
+              if (action === 'squad') {
+                router.push('/kingdom?tab=barracks');
+              } else if (action === 'depths') {
+                document.getElementById('dungeon-deploy-panel')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+              } else if (action === 'bounties') {
+                document.getElementById('dungeon-bounties-panel')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+              }
+            }}
+          />
 
           {/* ROW 1: Habit Combat Multipliers (7 cols) + Expedition Command & Deploy (5 cols) */}
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+          <div id="dungeon-deploy-panel" className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
             
             {/* Card 1: Habit Combat Multipliers */}
             <div className="lg:col-span-7 bg-[#0e1217]/85 border border-white/10 rounded-2xl p-5 sm:p-6 shadow-xl flex flex-col justify-between space-y-4">

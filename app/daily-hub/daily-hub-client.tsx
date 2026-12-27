@@ -25,6 +25,7 @@ import { motion } from "framer-motion"
 import { TEXT_CONTENT } from "@/lib/text-content"
 import { MorningFocusCard } from "@/components/daily-hub/MorningFocusCard"
 import { MasteryFocusStrip } from "@/components/daily-hub/MasteryFocusStrip"
+import { DailyHubInteractiveScene } from "@/components/daily-hub/DailyHubInteractiveScene"
 import { getOnboardingState, ONBOARDING_UNLOCK_ALL_KEY } from "@/lib/onboarding-progression"
 import { analyzeWeeklyHabitPatterns, ScribeCompletionRecord } from "@/lib/scribe-pattern-note"
 import { useCitizensStore, isHarvestReady } from "@/stores/citizensStore"
@@ -856,27 +857,10 @@ export function DailyHubClient() {
                 </Link>
             </div>
 
-            {/* Header Section with CTA */}
-            <HeaderSection
-                title={getTimeBasedGreeting()}
-                subtitle="The quiet hearth of Valoreth, where each morning's small habits push back the fog of The Unfinished."
-                imageSrc="/images/headers/daily-hub-hero.webp"
-                defaultBgColor="bg-gradient-to-b from-amber-900/40 to-black"
-                className="h-[300px] md:h-[400px]"
-                shouldRevealImage={true}
-                ctaButton={
-                    <Link href="/kingdom">
-                        <Button
-                            size="lg"
-                            className="btn-primary-cta"
-                        >
-                            {TEXT_CONTENT.dailyHub.header.cta}
-                        </Button>
-                    </Link>
-                }
-            />
+            {/* Interactive Morning Overlook Scene */}
+            <DailyHubInteractiveScene greeting={getTimeBasedGreeting()} />
 
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-8 md:-mt-12 relative z-10 space-y-5 md:space-y-6">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 relative z-10 space-y-5 md:space-y-6">
                 {/* 7-day progressive onboarding card for newcomers (hidden automatically for veterans) */}
                 {!onboardingState.isComplete && (
                     <KingdomAwakeningCard
