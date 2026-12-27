@@ -29,7 +29,7 @@ export function TileVisual({
   const getTileImage = () => {
     const t = String(tile.type || '');
     if (t.startsWith('siege_')) return `/images/kingdom-tiles/${t}.webp`;
-    switch (tile.type) {
+    switch (t) {
       case 'grass':
         return '/images/tiles/grass-tile.webp'
       case 'forest':
