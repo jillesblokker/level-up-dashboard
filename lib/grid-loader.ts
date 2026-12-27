@@ -398,6 +398,12 @@ export function createTileFromNumeric(numeric: number, x: number, y: number) {
   else if (type === 'hall_of_champions') image = '/images/kingdom-tiles/Hall_of_champions.webp';
   else if (type === 'titan_watchtower') image = '/images/kingdom-tiles/Titan_watchtower.webp';
   else if (type === 'siege_workshop') image = '/images/kingdom-tiles/siege_workshop.webp';
+  else if (type === 'newyear') image = '/images/kingdom-tiles/FireworksStand.webp';
+  else if (type === 'valentine') image = '/images/kingdom-tiles/ZenGardenSpring.webp';
+  else if (type === 'eastern') image = '/images/kingdom-tiles/SpringPark.webp';
+  else if (type === 'orange') image = '/images/kingdom-tiles/SolsticeAltar.webp';
+  else if (type === 'mango') image = '/images/kingdom-tiles/HarvestBarn.webp';
+  else if (type === 'christmas' || type === 'fifth') image = '/images/kingdom-tiles/WinterFountain.webp';
   else if (String(type).startsWith('siege_')) image = `/images/kingdom-tiles/${type}.webp`;
 
   return {

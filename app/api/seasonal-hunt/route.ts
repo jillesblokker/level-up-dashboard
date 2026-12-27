@@ -85,13 +85,17 @@ export async function POST(req: NextRequest) {
         return data;
 
       } else if (action === 'reset') {
-        // Mark all items as un-found for this user so they can be hunted again
+        // Mark all items as un-found for this user so they can be hunted again (new year or new event)
+        const updatePayload: { found: boolean; found_at: null; event_key?: string } = {
+          found: false,
+          found_at: null,
+        };
+        if (eventKey) {
+          updatePayload.event_key = eventKey;
+        }
         const { data, error } = await supabase
           .from('seasonal_hunt')
-          .update({ 
-            found: false, 
-            found_at: null 
-          })
+          .update(updatePayload)
           .eq('user_id', userId)
           .select();
 

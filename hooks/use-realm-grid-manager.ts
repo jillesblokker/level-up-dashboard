@@ -97,6 +97,18 @@ export function useRealmGridManager(userId: string | undefined, isMounted: boole
                             reconstructedTile.image = '/images/tiles/frostfire-obelisk-tile.webp';
                         } else if (reconstructedTile.type === 'fairy-ring') {
                             reconstructedTile.image = '/images/tiles/fairy-ring-tile.webp';
+                        } else if (reconstructedTile.type === 'newyear') {
+                            reconstructedTile.image = '/images/kingdom-tiles/FireworksStand.webp';
+                        } else if (reconstructedTile.type === 'valentine') {
+                            reconstructedTile.image = '/images/kingdom-tiles/ZenGardenSpring.webp';
+                        } else if (reconstructedTile.type === 'eastern') {
+                            reconstructedTile.image = '/images/kingdom-tiles/SpringPark.webp';
+                        } else if (reconstructedTile.type === 'orange') {
+                            reconstructedTile.image = '/images/kingdom-tiles/SolsticeAltar.webp';
+                        } else if (reconstructedTile.type === 'mango') {
+                            reconstructedTile.image = '/images/kingdom-tiles/HarvestBarn.webp';
+                        } else if (reconstructedTile.type === 'christmas' || reconstructedTile.type === 'fifth') {
+                            reconstructedTile.image = '/images/kingdom-tiles/WinterFountain.webp';
                         } else if ((reconstructedTile as any).type?.startsWith('siege_')) {
                             const engineId = (reconstructedTile as any).type;
                             const metaEngine = t.meta && 'placedSiegeEngine' in t.meta ? t.meta.placedSiegeEngine : undefined;

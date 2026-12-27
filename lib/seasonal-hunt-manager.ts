@@ -4,6 +4,7 @@ export interface SeasonalItem {
   id: number;
   user_id: string;
   item_id: number;
+  event_key?: string;
   found: boolean;
   found_at?: string | null;
   position: { x: number; y: number };
@@ -295,10 +296,10 @@ class SeasonalHuntManagerClass {
   }
 
   async initialize(userId: string): Promise<void> {
-    if (this.initialized) return;
+    const currentEvent = this.getCurrentEvent();
+    if (this.initialized && this.currentEvent === currentEvent) return;
 
     try {
-      const currentEvent = this.getCurrentEvent();
       if (!currentEvent) {
         this.initialized = true;
         return; // No active event
@@ -316,6 +317,24 @@ class SeasonalHuntManagerClass {
       // If no items exist, create them
       if (this.items.length === 0) {
         await this.createItems(userId, currentEvent);
+      } else {
+        // Yearly replayability + event switch reset:
+        // If any found item was collected in a previous calendar year, OR if the stored items
+        // belong to a different seasonal event, reset progress to 0/10 for the current year & event.
+        const currentYear = new Date().getFullYear();
+        const storedEventKey = this.items.find((i) => i.event_key)?.event_key;
+        const hasFoundFromPreviousYear = this.items.some((item) => {
+          if (!item.found) return false;
+          const ts = item.found_at || item.updated_at || item.created_at;
+          if (!ts) return true;
+          const yr = new Date(ts).getFullYear();
+          return Number.isFinite(yr) && yr < currentYear;
+        });
+        const eventChanged = Boolean(storedEventKey && storedEventKey !== currentEvent);
+
+        if (hasFoundFromPreviousYear || eventChanged) {
+          await this.resetItems(userId, currentEvent);
+        }
       }
 
       this.currentEvent = currentEvent;
@@ -399,12 +418,13 @@ class SeasonalHuntManagerClass {
     return { total, found, remaining };
   }
 
-  async resetItems(userId: string): Promise<void> {
+  async resetItems(userId: string, eventKey?: string): Promise<void> {
+    const targetEventKey = eventKey || this.getCurrentEvent();
     try {
       const response = await fetchWithAuth('/api/seasonal-hunt', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action: 'reset' })
+        body: JSON.stringify({ action: 'reset', eventKey: targetEventKey })
       });
 
       if (!response.ok) {
@@ -419,10 +439,11 @@ class SeasonalHuntManagerClass {
       } else {
         this.items = this.items.map(item => {
           const { found_at, ...rest } = item;
-          return { ...rest, found: false };
+          return { ...rest, event_key: targetEventKey, found: false };
         });
       }
       
+      this.currentEvent = targetEventKey;
       this.initialized = true;
 
       if (typeof window !== 'undefined') {
@@ -432,8 +453,9 @@ class SeasonalHuntManagerClass {
       // Fallback local reset
       this.items = this.items.map(item => {
         const { found_at, ...rest } = item;
-        return { ...rest, found: false };
+        return { ...rest, event_key: targetEventKey, found: false };
       });
+      this.currentEvent = targetEventKey;
       if (typeof window !== 'undefined') {
         window.dispatchEvent(new CustomEvent('seasonal-hunt:updated'));
       }

@@ -52,6 +52,20 @@ export function SeasonalShrineModal({ shrine, onClose }: SeasonalShrineModalProp
   const [activeOverride, setActiveOverride] = useState<string>('auto');
   const [huntProgress, setHuntProgress] = useState<SeasonalProgress | null>(null);
   const [nextSpot, setNextSpot] = useState<{ page: string; pageName: string } | null>(null);
+  const [isResetting, setIsResetting] = useState(false);
+
+  const refreshProgressState = () => {
+    const prog = SeasonalHuntManager.getProgress();
+    setHuntProgress(prog);
+    const allItems = SeasonalHuntManager.getAllItems();
+    const firstUnfound = allItems.find((i) => !i.found);
+    if (firstUnfound) {
+      const spot = SEASONAL_ITEM_POSITIONS.find((p) => p.itemId === firstUnfound.item_id);
+      setNextSpot(spot ? { page: spot.page, pageName: spot.pageName } : null);
+    } else {
+      setNextSpot(null);
+    }
+  };
 
   useEffect(() => {
     if (!shrine || typeof window === 'undefined') return;
@@ -66,16 +80,7 @@ export function SeasonalShrineModal({ shrine, onClose }: SeasonalShrineModalProp
       try {
         await SeasonalHuntManager.initialize(user.id);
         if (!active) return;
-        const prog = SeasonalHuntManager.getProgress();
-        setHuntProgress(prog);
-        const allItems = SeasonalHuntManager.getAllItems();
-        const firstUnfound = allItems.find((i) => !i.found);
-        if (firstUnfound) {
-          const spot = SEASONAL_ITEM_POSITIONS.find((p) => p.itemId === firstUnfound.item_id);
-          setNextSpot(spot ? { page: spot.page, pageName: spot.pageName } : null);
-        } else {
-          setNextSpot(null);
-        }
+        refreshProgressState();
       } catch {
         // Ignore if unauthenticated
       }
@@ -95,8 +100,8 @@ export function SeasonalShrineModal({ shrine, onClose }: SeasonalShrineModalProp
     activeOverride === shrine.huntEventKey ||
     (activeOverride === 'auto' && SeasonalHuntManager.getCurrentEvent() === shrine.huntEventKey);
   const itemNoun = HUNT_ITEM_PLURAL[shrine.huntEventKey] || 'items';
-  const foundCount = huntProgress?.found ?? 0;
-  const totalCount = huntProgress?.total ?? SEASONAL_ITEM_POSITIONS.length;
+  const totalCount = huntProgress?.total || SEASONAL_ITEM_POSITIONS.length;
+  const foundCount = isHuntActive ? (huntProgress?.found ?? 0) : 0;
   const progressPct = totalCount > 0 ? Math.min(100, Math.round((foundCount / totalCount) * 100)) : 0;
 
   const handleClaimDailyGift = async () => {
@@ -110,18 +115,50 @@ export function SeasonalShrineModal({ shrine, onClose }: SeasonalShrineModalProp
     triggerFestivalBurst('small');
   };
 
-  const handleToggleSeasonalHunt = () => {
+  const handleReplayHunt = async () => {
+    if (!user?.id || isResetting) return;
+    setIsResetting(true);
+    try {
+      await SeasonalHuntManager.resetItems(user.id, shrine.huntEventKey);
+      refreshProgressState();
+      triggerFestivalBurst('small');
+    } catch {
+      // Fallback already handled inside resetItems
+      refreshProgressState();
+    } finally {
+      setIsResetting(false);
+    }
+  };
+
+  const handleToggleSeasonalHunt = async () => {
     if (typeof window === 'undefined') return;
     const nextValue = activeOverride === shrine.huntEventKey ? 'auto' : shrine.huntEventKey;
     try {
       localStorage.setItem('active-seasonal-event-override', nextValue);
+    } catch {}
+    setActiveOverride(nextValue);
+
+    if (nextValue !== 'auto' && user?.id) {
+      setIsResetting(true);
+      try {
+        await SeasonalHuntManager.initialize(user.id);
+        const prog = SeasonalHuntManager.getProgress();
+        if (prog.total > 0 && prog.found >= prog.total) {
+          await SeasonalHuntManager.resetItems(user.id, shrine.huntEventKey);
+        }
+        refreshProgressState();
+      } catch {
+        // Ignore
+      } finally {
+        setIsResetting(false);
+      }
+      triggerFestivalBurst('grand');
+    }
+
+    try {
       window.dispatchEvent(new Event('seasonal-hunt:updated'));
       window.dispatchEvent(new Event('storage'));
     } catch {}
-    setActiveOverride(nextValue);
-    if (nextValue !== 'auto') {
-      triggerFestivalBurst('grand');
-    }
   };
 
   return (
@@ -191,9 +228,23 @@ export function SeasonalShrineModal({ shrine, onClose }: SeasonalShrineModalProp
               </div>
             )}
 
+            {isHuntActive && foundCount >= totalCount && totalCount > 0 && (
+              <Button
+                type="button"
+                size="sm"
+                disabled={isResetting}
+                onClick={handleReplayHunt}
+                className="w-full bg-emerald-700 hover:bg-emerald-600 text-white font-serif font-bold"
+              >
+                <RotateCcw className="w-3.5 h-3.5 mr-1.5" />
+                {isResetting ? 'Resetting hunt...' : `Replay hunt (reset 0 / ${totalCount})`}
+              </Button>
+            )}
+
             <Button
               type="button"
               size="sm"
+              disabled={isResetting}
               onClick={handleToggleSeasonalHunt}
               className={
                 activeOverride === shrine.huntEventKey
