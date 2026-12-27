@@ -258,17 +258,17 @@ export const numericToTileType: { [key: number]: TileType } = {
   107: 'astral_citadel_monument',
   108: 'serene_lake',
   109: 'crystal_cascades',
-  110: 'newyear',
-  111: 'valentine',
-  112: 'eastern',
-  113: 'orange',
-  114: 'mango',
-  115: 'christmas',
-  116: 'fifth',
   110: 'monastery',
   111: 'gold-mine',
   112: 'iron-mine',
-  113: 'hangman_station'
+  113: 'hangman_station',
+  120: 'newyear',
+  121: 'valentine',
+  122: 'eastern',
+  123: 'orange',
+  124: 'mango',
+  125: 'christmas',
+  126: 'fifth',
 }
 
 // Create the reverse mapping from TileType to numeric
