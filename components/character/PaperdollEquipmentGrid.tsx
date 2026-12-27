@@ -183,17 +183,12 @@ export function PaperdollEquipmentGrid({
     <div className="flex flex-col justify-between h-full space-y-6">
       {/* Stage Header */}
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 pb-3 border-b border-amber-900/30">
-        <div>
-          <h3 className="text-lg font-serif font-bold text-amber-300 flex items-center gap-2">
-            <Award className="w-5 h-5 text-amber-400" /> Equipped gear & relics
-          </h3>
-          <p className="text-xs text-zinc-400 font-serif">
-            Interactive paperdoll • Tap any slot to inspect or change gear
-          </p>
-        </div>
+        <h3 className="text-lg font-serif font-bold text-amber-300 flex items-center gap-2">
+          <Award className="w-5 h-5 text-amber-400" /> Equipped gear and relics
+        </h3>
         <div className="flex items-center gap-2.5 w-full sm:w-auto justify-between sm:justify-end">
-          <Badge variant="outline" className="border-amber-500/40 text-amber-300 bg-amber-950/40 text-xs font-mono font-bold px-3 py-1">
-            ⚡ Gear score: {Math.round(gearScore)}
+          <Badge variant="outline" className="border-amber-500/35 text-amber-200 bg-amber-950/35 text-[11px] font-mono px-2.5 py-1">
+            +{totalAtk} ATK · +{totalDef} DEF
           </Badge>
           <Button
             type="button"

@@ -1263,8 +1263,8 @@ export default function CharacterPage() {
                     <Shield className="w-4 h-4 text-amber-400" />
                     <span className="text-zinc-200 font-bold text-sm font-serif">Combat prowess</span>
                   </div>
-                  <Badge variant="outline" className="border-amber-500/40 text-amber-300 bg-amber-950/40 text-[10px] font-mono font-bold self-start sm:self-auto shrink-0">
-                    Gear score: {gearStats.gearScore} (sovereign knight)
+                  <Badge variant="outline" className="border-amber-500/35 text-amber-200 bg-amber-950/35 text-[10px] font-mono self-start sm:self-auto shrink-0">
+                    Gear bonus: +{gearStats.atk || 0} ATK · +{gearStats.def || 0} DEF · +{gearStats.spd || 0} SPD
                   </Badge>
                 </div>
 
