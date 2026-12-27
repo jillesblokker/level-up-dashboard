@@ -779,10 +779,10 @@ Valerion nodded toward you. "And what shall we write at the top of next month's 
     spawnCadence: 'daily',
     preferredTiles: ['road', 'city', 'grass'],
     characters: [
-      { name: 'Queen Valandriel', image: '/images/creatures/020.webp' },
-      { name: 'Turtoisy', image: '/images/creatures/105.webp' },
+      { name: 'Queen Valandriel', image: '/images/creatures/valandriel.webp' },
+      { name: 'Turtoisy', image: '/images/creatures/Turtoisy.webp' },
     ],
-    avatarImage: '/images/creatures/020.webp',
+    avatarImage: '/images/creatures/valandriel.webp',
     locationName: 'Sunspire gate courtyard',
     rumorHint: 'Once your kingdom reaches level 50, Queen Valandriel rides through your Realm gates with a suspiciously long scroll.',
     narrativeText: `Queen Valandriel of the Sunspire Empire stood in the courtyard holding a rolled charter nearly as tall as a broomstick. Her crown gleamed, her royal wax stamp was freshly polished, and she looked deeply suspicious of a town where nobody appeared to be sprinting.
@@ -809,7 +809,7 @@ Archmage Turtoisy slowly poured a cup of warm tea without spilling a drop. "How 
         verb: 'Offer her a cup of tea first',
         label: 'Refuse to read any contract until everyone has had a civilised sit-down',
         characterName: 'Turtoisy',
-        characterImage: '/images/creatures/105.webp',
+        characterImage: '/images/creatures/Turtoisy.webp',
         virtueType: 'wellness',
         virtuePoints: 25,
         goldReward: 85,

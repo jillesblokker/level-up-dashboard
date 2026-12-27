@@ -20,7 +20,7 @@ export const CHRONICLES_DATA: Chapter[] = [
         levelRequirement: 1,
         image: "/images/chronicles/chronicle_image_1.webp",
         characters: [
-            { name: "Turtoisy", image: "/images/creatures/105.webp" },
+            { name: "Turtoisy", image: "/images/creatures/Turtoisy.webp" },
             { name: "King Necrion", image: "/images/creatures/Necrion.webp" },
         ]
     },
@@ -31,8 +31,8 @@ export const CHRONICLES_DATA: Chapter[] = [
         levelRequirement: 10,
         image: "/images/chronicles/chronicle_image_2.webp",
         characters: [
-            { name: "Turtoisy", image: "/images/creatures/105.webp" },
-            { name: "Flamio", image: "/images/creatures/001.webp" },
+            { name: "Turtoisy", image: "/images/creatures/Turtoisy.webp" },
+            { name: "Flamio", image: "/images/creatures/Flamio.webp" },
         ]
     },
     {
@@ -42,8 +42,8 @@ export const CHRONICLES_DATA: Chapter[] = [
         levelRequirement: 20,
         image: "/images/chronicles/chronicle_image_3.webp",
         characters: [
-            { name: "Rockie", image: "/images/creatures/010.webp" },
-            { name: "Buldour", image: "/images/creatures/011.webp" },
+            { name: "Rockie", image: "/images/creatures/Rockie.webp" },
+            { name: "Buldour", image: "/images/creatures/Buldour.webp" },
             { name: "King Necrion", image: "/images/creatures/Necrion.webp" },
         ]
     },
@@ -54,8 +54,8 @@ export const CHRONICLES_DATA: Chapter[] = [
         levelRequirement: 30,
         image: "/images/chronicles/chronicle_image_4.webp",
         characters: [
-            { name: "Turtoisy", image: "/images/creatures/105.webp" },
-            { name: "Valerion", image: "/images/creatures/103.webp" },
+            { name: "Turtoisy", image: "/images/creatures/Turtoisy.webp" },
+            { name: "Valerion", image: "/images/creatures/Valerion.webp" },
         ]
     },
     {
@@ -65,8 +65,8 @@ export const CHRONICLES_DATA: Chapter[] = [
         levelRequirement: 40,
         image: "/images/chronicles/chronicle_image_5.webp",
         characters: [
-            { name: "Icey", image: "/images/creatures/013.webp" },
-            { name: "Blizzey", image: "/images/creatures/014.webp" },
+            { name: "Icey", image: "/images/creatures/Icey.webp" },
+            { name: "Blizzey", image: "/images/creatures/Blizzey.webp" },
         ]
     },
     {
@@ -76,9 +76,9 @@ export const CHRONICLES_DATA: Chapter[] = [
         levelRequirement: 50,
         image: "/images/chronicles/chronicle_image_6.webp",
         characters: [
-            { name: "Queen Valandriel", image: "/images/creatures/020.webp" },
-            { name: "Oaky", image: "/images/creatures/008.webp" },
-            { name: "Seqoio", image: "/images/creatures/009.webp" },
+            { name: "Queen Valandriel", image: "/images/creatures/valandriel.webp" },
+            { name: "Oaky", image: "/images/creatures/Oaky.webp" },
+            { name: "Seqoio", image: "/images/creatures/Seqoio.webp" },
         ]
     },
     {
@@ -88,10 +88,10 @@ export const CHRONICLES_DATA: Chapter[] = [
         levelRequirement: 60,
         image: "/images/chronicles/chronicle_image_7.webp",
         characters: [
-            { name: "Ignisio", image: "/images/creatures/002.webp" },
-            { name: "Vulcana", image: "/images/creatures/003.webp" },
-            { name: "Flippur", image: "/images/creatures/006.webp" },
-            { name: "Turtoisy", image: "/images/creatures/105.webp" },
+            { name: "Ignisio", image: "/images/creatures/Fireon.webp" },
+            { name: "Vulcana", image: "/images/creatures/Vulcana.webp" },
+            { name: "Flippur", image: "/images/creatures/Flippur.webp" },
+            { name: "Turtoisy", image: "/images/creatures/Turtoisy.webp" },
         ]
     },
     {
@@ -101,8 +101,8 @@ export const CHRONICLES_DATA: Chapter[] = [
         levelRequirement: 70,
         image: "/images/chronicles/chronicle_image_8.webp",
         characters: [
-            { name: "Queen Valandriel", image: "/images/creatures/020.webp" },
-            { name: "Valerion", image: "/images/creatures/103.webp" },
+            { name: "Queen Valandriel", image: "/images/creatures/valandriel.webp" },
+            { name: "Valerion", image: "/images/creatures/Valerion.webp" },
         ]
     },
     {
@@ -112,8 +112,8 @@ export const CHRONICLES_DATA: Chapter[] = [
         levelRequirement: 80,
         image: "/images/chronicles/chronicle_image_9.webp",
         characters: [
-            { name: "Drakon", image: "/images/creatures/101.webp" },
-            { name: "Queen Valandriel", image: "/images/creatures/020.webp" },
+            { name: "Drakon", image: "/images/creatures/Drakon.webp" },
+            { name: "Queen Valandriel", image: "/images/creatures/valandriel.webp" },
         ]
     },
     {
@@ -124,7 +124,7 @@ export const CHRONICLES_DATA: Chapter[] = [
         image: "/images/chronicles/chronicle_image_10.webp",
         characters: [
             { name: "King Necrion", image: "/images/creatures/Necrion.webp" },
-            { name: "Drakon", image: "/images/creatures/101.webp" },
+            { name: "Drakon", image: "/images/creatures/Drakon.webp" },
         ]
     },
     {
@@ -135,8 +135,8 @@ export const CHRONICLES_DATA: Chapter[] = [
         image: "/images/chronicles/chronicle_image_11.webp",
         characters: [
             { name: "King Necrion", image: "/images/creatures/Necrion.webp" },
-            { name: "Drakon", image: "/images/creatures/101.webp" },
-            { name: "Valerion", image: "/images/creatures/103.webp" },
+            { name: "Drakon", image: "/images/creatures/Drakon.webp" },
+            { name: "Valerion", image: "/images/creatures/Valerion.webp" },
         ]
     }
 ];

@@ -65,37 +65,78 @@ export function BookSpreadShell({
     mobilePage: React.ReactNode;
   }>({ flipKey, leftPage, rightPage, mobilePage: resolvedMobilePage });
 
+  const latestPropsRef = useRef({
+    direction,
+    leftPage,
+    rightPage,
+    mobilePage: resolvedMobilePage,
+  });
+  latestPropsRef.current = {
+    direction,
+    leftPage,
+    rightPage,
+    mobilePage: resolvedMobilePage,
+  };
+
   const flipCounterRef = useRef(0);
+  const flipTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [activeFlip, setActiveFlip] = useState<ActiveFlip | null>(null);
 
   useEffect(() => {
     const prev = prevStateRef.current;
+    const latest = latestPropsRef.current;
+
     if (prev.flipKey !== flipKey) {
+      if (flipTimerRef.current) {
+        clearTimeout(flipTimerRef.current);
+      }
       flipCounterRef.current += 1;
       const flipId = flipCounterRef.current;
       setActiveFlip({
         id: flipId,
-        direction,
+        direction: latest.direction,
         prevLeft: prev.leftPage,
         prevRight: prev.rightPage,
         prevMobile: prev.mobilePage,
-        nextLeft: leftPage,
-        nextRight: rightPage,
-        nextMobile: resolvedMobilePage,
+        nextLeft: latest.leftPage,
+        nextRight: latest.rightPage,
+        nextMobile: latest.mobilePage,
       });
 
-      const timer = setTimeout(() => {
+      flipTimerRef.current = setTimeout(() => {
         setActiveFlip((curr) => (curr && curr.id === flipId ? null : curr));
+        flipTimerRef.current = null;
       }, Math.round(FLIP_DURATION_S * 1000) + 60);
-
-      prevStateRef.current = { flipKey, leftPage, rightPage, mobilePage: resolvedMobilePage };
-      return () => clearTimeout(timer);
     }
 
-    // Keep latest render snapshots fresh when non-flip state changes (e.g. feat carousel)
-    prevStateRef.current = { flipKey, leftPage, rightPage, mobilePage: resolvedMobilePage };
-    return undefined;
-  }, [flipKey, direction, leftPage, rightPage, resolvedMobilePage]);
+    prevStateRef.current = {
+      flipKey,
+      leftPage: latest.leftPage,
+      rightPage: latest.rightPage,
+      mobilePage: latest.mobilePage,
+    };
+  }, [flipKey]);
+
+  // Keep prevStateRef synced on non-flip renders (e.g. clicking Thrivehaven Records arrows)
+  useEffect(() => {
+    if (!activeFlip) {
+      prevStateRef.current = {
+        flipKey,
+        leftPage,
+        rightPage,
+        mobilePage: resolvedMobilePage,
+      };
+    }
+  });
+
+  // Clean up timer only on unmount
+  useEffect(() => {
+    return () => {
+      if (flipTimerRef.current) {
+        clearTimeout(flipTimerRef.current);
+      }
+    };
+  }, []);
 
   // Desktop stationary pages:
   // Forward (1): old left stays put; new right is already revealed underneath on the right.
