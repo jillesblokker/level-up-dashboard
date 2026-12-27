@@ -3,6 +3,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
+import { useUser } from '@clerk/nextjs';
 import { getInventory, type InventoryItem } from '@/lib/inventory-manager';
 import {
   RoyalVaultInteractiveScene,
@@ -55,6 +56,7 @@ const FILTER_LABELS: Array<{ id: VaultCategoryFilter; label: string }> = [
 ];
 
 export default function InventoryPage() {
+  const { user } = useUser();
   const [items, setItems] = useState<InventoryItem[]>([]);
   const [activeFilter, setActiveFilter] = useState<VaultCategoryFilter>('all');
   const [searchQuery, setSearchQuery] = useState('');
@@ -62,7 +64,7 @@ export default function InventoryPage() {
   useEffect(() => {
     const load = () => {
       try {
-        const raw = getInventory();
+        const raw = getInventory(user?.id || 'guest');
         setItems(Array.isArray(raw) ? raw.filter((i) => (i.quantity ?? 1) > 0) : []);
       } catch {
         setItems([]);
@@ -71,7 +73,7 @@ export default function InventoryPage() {
     load();
     window.addEventListener('inventory-updated', load);
     return () => window.removeEventListener('inventory-updated', load);
-  }, []);
+  }, [user?.id]);
 
   const filteredItems = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
