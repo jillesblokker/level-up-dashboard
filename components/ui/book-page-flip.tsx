@@ -181,8 +181,11 @@ export function BookSpreadShell({
         </button>
       )}
 
-      {/* Main Open Book Spread Area */}
-      <div className="relative flex-1 grid grid-cols-1 md:grid-cols-2" style={{ perspective: '2200px' }}>
+      {/* Main Open Book Spread Area (only apply 3D perspective while flipping so inner buttons keep clean hit-testing) */}
+      <div
+        className="relative flex-1 grid grid-cols-1 md:grid-cols-2"
+        style={activeFlip ? { perspective: '2200px' } : undefined}
+      >
         {/* Mobile Single Page (< md) */}
         <div className="relative z-10 flex md:hidden flex-col justify-between min-w-0">
           {mobileBasePage}

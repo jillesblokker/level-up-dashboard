@@ -76,6 +76,7 @@ export function ChroniclesCard({ currentLevel, hideChronicleLink = false }: Chro
     }
 
     useEffect(() => {
+        setCurrentFeatIndex(0)
         const loadFillerEpisodes = async () => {
             try {
                 const list = await getUserPreference('chronicle_filler_episodes') as any[] || []
@@ -217,6 +218,28 @@ export function ChroniclesCard({ currentLevel, hideChronicleLink = false }: Chro
                         {viewedChapter.title}
                     </span>
                 </div>
+                {/* Featured Chapter Characters (matching Book of Tales portrait strip) */}
+                {viewedChapter.characters && viewedChapter.characters.length > 0 && (
+                    <div className="flex flex-wrap items-start justify-center gap-3.5 py-2">
+                        {viewedChapter.characters.map((char) => (
+                            <div key={`${viewedChapter.id}-${char.name}`} className="flex flex-col items-center gap-1.5">
+                                <div className="w-16 h-16 sm:w-[72px] sm:h-[72px] rounded-2xl bg-[#f5ebd6] border-2 border-[#c8a875]/75 shadow-[inset_0_1px_4px_rgba(92,59,20,0.12),0_2px_6px_rgba(92,59,20,0.14)] flex items-center justify-center p-1.5 overflow-hidden">
+                                    <img
+                                        src={char.image}
+                                        alt={char.name}
+                                        className="w-full h-full object-contain drop-shadow-sm select-none"
+                                    />
+                                </div>
+                                <span
+                                    className="text-[11px] font-serif font-bold tracking-tight text-center leading-tight max-w-[82px]"
+                                    style={{ color: '#2b1908', textShadow: 'none' }}
+                                >
+                                    {char.name}
+                                </span>
+                            </div>
+                        ))}
+                    </div>
+                )}
                 {leftPageParagraphs.map((p, i) => {
                     if (i === 0 && p.length > 0) {
                         const firstChar = p.charAt(0);
@@ -276,23 +299,37 @@ export function ChroniclesCard({ currentLevel, hideChronicleLink = false }: Chro
                                 Thrivehaven records
                             </h4>
 
-                            <div className="flex items-center gap-1.5 shrink-0">
+                            <div className="relative z-30 flex items-center gap-1.5 shrink-0">
                                 <span className="text-[10px] font-mono font-bold text-[#3b0d02]">
                                     {((currentFeatIndex % displayFeats.length) + 1)} / {displayFeats.length}
                                 </span>
                                 <Button
+                                    type="button"
                                     variant="outline"
                                     size="icon"
-                                    onClick={() => setCurrentFeatIndex(prev => (prev - 1 + displayFeats.length) % displayFeats.length)}
-                                    className="h-7 w-7 rounded-lg border-[#b58b4c]/40 bg-[#fffdfb] hover:bg-[#f5e6c8] text-[#3b0d02]"
+                                    aria-label="Previous record"
+                                    onClick={(e) => {
+                                        e.preventDefault();
+                                        e.stopPropagation();
+                                        hapticLight();
+                                        setCurrentFeatIndex(prev => (prev - 1 + displayFeats.length) % displayFeats.length);
+                                    }}
+                                    className="h-7 w-7 rounded-lg border-[#b58b4c]/40 bg-[#fffdfb] hover:bg-[#f5e6c8] text-[#3b0d02] cursor-pointer"
                                 >
                                     <ChevronLeft className="w-4 h-4" />
                                 </Button>
                                 <Button
+                                    type="button"
                                     variant="outline"
                                     size="icon"
-                                    onClick={() => setCurrentFeatIndex(prev => (prev + 1) % displayFeats.length)}
-                                    className="h-7 w-7 rounded-lg border-[#b58b4c]/40 bg-[#fffdfb] hover:bg-[#f5e6c8] text-[#3b0d02]"
+                                    aria-label="Next record"
+                                    onClick={(e) => {
+                                        e.preventDefault();
+                                        e.stopPropagation();
+                                        hapticLight();
+                                        setCurrentFeatIndex(prev => (prev + 1) % displayFeats.length);
+                                    }}
+                                    className="h-7 w-7 rounded-lg border-[#b58b4c]/40 bg-[#fffdfb] hover:bg-[#f5e6c8] text-[#3b0d02] cursor-pointer"
                                 >
                                     <ChevronRight className="w-4 h-4" />
                                 </Button>
@@ -339,11 +376,17 @@ export function ChroniclesCard({ currentLevel, hideChronicleLink = false }: Chro
                                     <p style={{ color: '#000000', textShadow: 'none', opacity: 1 }}>{activeFeat.content}</p>
                                 </div>
 
-                                <div className="flex items-center justify-center flex-wrap gap-1.5 pt-2">
+                                <div className="relative z-30 flex items-center justify-center flex-wrap gap-1.5 pt-2">
                                     {displayFeats.map((_, idx) => (
                                         <button
                                             key={idx}
-                                            onClick={() => setCurrentFeatIndex(idx)}
+                                            type="button"
+                                            aria-label={`View record ${idx + 1}`}
+                                            onClick={(e) => {
+                                                e.preventDefault();
+                                                e.stopPropagation();
+                                                setCurrentFeatIndex(idx);
+                                            }}
                                             className={cn(
                                                 "h-1.5 rounded-full transition-all cursor-pointer",
                                                 (currentFeatIndex % displayFeats.length) === idx

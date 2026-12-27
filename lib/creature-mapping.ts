@@ -448,5 +448,19 @@ export const CREATURE_DEFINITIONS: Record<string, CreatureDefinition> = {
             "Like the bow tie? Found it by the canal bridge. Honestly, it suits me."
         ],
         scale: 0.70
+    },
+    '020': {
+        id: '020',
+        name: 'Queen Valandriel',
+        filename: '020.webp',
+        type: 'special',
+        loreTitle: 'Sunspire sovereign',
+        defaultClass: 'Tank',
+        greetings: [
+            "Your gates are remarkably tidy for a kingdom that insists on taking tea breaks.",
+            "I brought a sixteen-page Perfection Accord, though Turtoisy already crossed out twelve of them.",
+            "Level fifty suits your crown well. Keep five honest promises rather than twenty theatrical ones."
+        ],
+        scale: 1.05
     }
 };

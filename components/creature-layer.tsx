@@ -580,16 +580,8 @@ export function CreatureLayer({ grid, mapType, playerPosition, onCreatureClick }
         if (isLoaded && user?.id) {
             loadCitizens(user.id).then(() => {
                 if (activePartnerId) {
-                    useCitizensStore.getState().triggerAutopilotHarvest(user.id, activePartnerId)
-                        .then((res) => {
-                            if (res && res.count > 0) {
-                                toast({
-                                    title: "🐾 Autopilot Collection! 🪙",
-                                    description: `${res.partnerName} harvested gold from ${res.count} wandering citizens! Received +${res.gold} Gold.`,
-                                    duration: 5000
-                                });
-                            }
-                        });
+                    // Run autopilot harvest silently in the background (no startup gold toast)
+                    useCitizensStore.getState().triggerAutopilotHarvest(user.id, activePartnerId).catch(() => {});
                 }
             });
         }
@@ -611,6 +603,11 @@ export function CreatureLayer({ grid, mapType, playerPosition, onCreatureClick }
         });
         const capped = prioritized.slice(0, 12);
         const cappedIds = new Set(capped.map(c => c.id));
+        const currentPlayerLevel = getCharacterStats()?.level || 1;
+        const shouldSpawnValandriel = mapType === 'realm' && currentPlayerLevel >= 50;
+        if (shouldSpawnValandriel) {
+            cappedIds.add('020');
+        }
 
         setActiveCreatures(prev => {
             // Keep existing creatures that are still active/fed/capped
@@ -633,9 +630,23 @@ export function CreatureLayer({ grid, mapType, playerPosition, onCreatureClick }
                 }
             });
 
+            // Spawn Queen Valandriel on the Realm map once the player reaches Level 50
+            if (shouldSpawnValandriel && !spawnedIds.has('020')) {
+                const royalSpawn = findRandomSpawnPoint(grid, 'nature');
+                if (royalSpawn) {
+                    next.push({
+                        instanceId: `020-${Date.now()}-${Math.random()}`,
+                        definitionId: '020',
+                        position: royalSpawn,
+                        targetPosition: royalSpawn,
+                        state: 'idle'
+                    });
+                }
+            }
+
             return next;
         });
-    }, [citizens, grid, isLoaded, user]);
+    }, [citizens, grid, isLoaded, user, mapType]);
 
     // Wandering Logic - Different for Kingdom vs Realm
     useEffect(() => {
@@ -1416,7 +1427,8 @@ export function CreatureLayer({ grid, mapType, playerPosition, onCreatureClick }
                                 (citizenId === '001' && s.id === 'story-flamio-sleep') ||
                                 (citizenId === '008' && s.id === 'story-oaky-stretch') ||
                                 (citizenId === '004' && s.id === 'story-oaky-stretch') ||
-                                (citizenId === '903' && s.id === 'story-penguin-walk')
+                                (citizenId === '903' && s.id === 'story-penguin-walk') ||
+                                (citizenId === '020' && s.id === 'story-valandriel-charter')
                             );
 
                             if (!matchingStory) return null;

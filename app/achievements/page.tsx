@@ -1155,6 +1155,9 @@ export default function Page() {
       const localUnlocked = typeof window !== 'undefined' && localStorage.getItem('thrivehaven_crypto_unlocked') === 'true';
       return isDiscovered || localUnlocked || unlockedAchievements.has('019');
     }
+    if (creatureId === '020') {
+      return liveProgress.level >= 50 || isDiscovered || unlockedAchievements.has('020');
+    }
     return unlockedAchievements.has(creatureId) || isDiscovered;
   }
 
@@ -1380,7 +1383,12 @@ export default function Page() {
                   if (!creature) return null;
                   const unlocked = isCreatureUnlocked(creature.id);
                   const isFlipped = flippedCardId === creature.id;
-                  const cardImg = creature.id === '019' ? '/images/creatures/107.webp' : `/images/creatures/${creature.id}.webp`;
+                  const cardImg =
+                    creature.id === '019'
+                      ? '/images/creatures/107.webp'
+                      : creature.id === '020'
+                        ? '/images/achievements/020.webp'
+                        : `/images/creatures/${creature.id}.webp`;
                   const discovery = getCreatureDiscoveryHint(creature.id, creature.name);
                   const progressInfo = getCreatureDiscoveryProgress(creature.id, liveProgress);
 

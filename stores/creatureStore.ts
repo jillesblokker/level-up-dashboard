@@ -455,6 +455,23 @@ const initialCreatures: Creature[] = [
     requirement: 'Inscribe all 8 word tiers in the codex cryptex'
   },
   {
+    id: '020',
+    number: '#020',
+    name: 'Valandriel',
+    description: 'Queen Valandriel of the Sunspire Empire, a regal lioness who rides to your gates once your kingdom reaches level 50.',
+    image: '/images/creatures/020.webp',
+    category: 'royalty',
+    discovered: false,
+    stats: {
+      hp: 130,
+      attack: 30,
+      defense: 28,
+      speed: 22,
+      type: 'Royal'
+    },
+    requirement: 'Reach level 50'
+  },
+  {
     id: '107',
     number: '#107',
     name: 'First Alliance',
