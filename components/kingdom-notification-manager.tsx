@@ -73,21 +73,6 @@ export function KingdomNotificationManager() {
                         detail: { count: currentReadyCount }
                     }))
 
-                    if (lastReadyCountRef.current === 0 && currentReadyCount > 0) {
-                        toastRef.current({
-                            title: "Kingdom Resources Ready!",
-                            description: `${currentReadyCount} building${currentReadyCount > 1 ? 's are' : ' is'} ready to collect in your Kingdom.`,
-                            duration: 5000,
-                        })
-
-                        if (document.hidden && permissionRef.current === 'granted') {
-                            sendNotificationRef.current("Kingdom Resources Ready!", {
-                                body: `${currentReadyCount} building${currentReadyCount > 1 ? 's are' : ' is'} ready to collect.`,
-                                tag: 'kingdom-resources'
-                            })
-                        }
-                    }
-
                     lastReadyCountRef.current = currentReadyCount
                     scheduleTimers(60000);
                 } else {
