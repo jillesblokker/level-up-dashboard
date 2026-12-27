@@ -776,7 +776,7 @@ Valerion nodded toward you. "And what shall we write at the top of next month's 
     id: 'story-valandriel-charter',
     storyNumber: 'Tale 51',
     title: 'Valandriel and the sixteen-page tea contract',
-    spawnCadence: 'always',
+    spawnCadence: 'daily',
     preferredTiles: ['road', 'city', 'grass'],
     characters: [
       { name: 'Queen Valandriel', image: '/images/creatures/020.webp' },
