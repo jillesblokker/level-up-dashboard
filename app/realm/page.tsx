@@ -3112,109 +3112,131 @@ function RealmPageContent() {
 
                 {/* Scout Expedition Dialog (Point 6) */}
                 <Dialog open={isExpeditionModalOpen} onOpenChange={setIsExpeditionModalOpen}>
-                    <DialogContent className="sm:max-w-[480px] bg-zinc-900 border-zinc-800 text-zinc-100 p-0 overflow-hidden shadow-2xl rounded-2xl">
-                        {/* Title bar */}
-                        <div className="relative p-6 pb-4 border-b border-zinc-800">
-                            <DialogHeader>
-                                <DialogTitle className="text-2xl font-serif text-amber-500 font-bold flex items-center gap-2">
-                                    <Compass className="w-6 h-6 text-amber-400" /> Royal Scout Expeditions
-                                </DialogTitle>
+                    <DialogContent className="w-[94vw] sm:max-w-[700px] bg-[#14110f] border border-amber-500/40 text-zinc-100 p-0 overflow-hidden shadow-2xl rounded-2xl flex flex-col max-h-[88dvh]">
+                        {/* Compact Title Bar */}
+                        <div className="px-5 py-4 border-b border-amber-900/30 bg-zinc-950/60 shrink-0 pr-12">
+                            <DialogHeader className="text-left space-y-1">
+                                <div className="flex items-center justify-between gap-3 flex-wrap">
+                                    <DialogTitle className="text-lg sm:text-xl font-serif text-amber-300 font-bold flex items-center gap-2.5">
+                                        <span className="w-8 h-8 rounded-lg bg-amber-500/15 border border-amber-500/35 flex items-center justify-center shrink-0">
+                                            <Compass className="w-4 h-4 text-amber-400" />
+                                        </span>
+                                        <span>Royal scout expeditions</span>
+                                    </DialogTitle>
+                                    <div className="flex items-center gap-2 text-xs font-mono">
+                                        <span className="px-2 py-0.5 rounded-md bg-amber-950/60 border border-amber-500/30 text-amber-300">
+                                            {characterStats.gold.toLocaleString()} gold
+                                        </span>
+                                        <span className="px-2 py-0.5 rounded-md bg-fuchsia-950/50 border border-fuchsia-500/30 text-fuchsia-300">
+                                            {(characterStats.gems ?? 0).toLocaleString()} gems
+                                        </span>
+                                    </div>
+                                </div>
                                 <DialogDescription className="text-zinc-400 text-xs">
-                                    Send your citizens to discover raw resources and claim royal treasury gold.
+                                    Send a citizen to gather crafting materials and claim royal treasury gold.
                                 </DialogDescription>
                             </DialogHeader>
                         </div>
 
-                        <div className="p-6 space-y-4 max-h-[70vh] overflow-y-auto">
-                            {activeExpedition ? (
-                                <div className="space-y-4">
-                                    {/* Active Scout Portrait */}
-                                    <div className="flex items-center gap-4 bg-zinc-950 p-4 rounded-xl border border-zinc-800">
-                                        <div className="relative w-16 h-16 bg-zinc-900 rounded-full border border-zinc-800 p-2 overflow-hidden flex items-center justify-center">
-                                            {activeExpedition.scoutFilename && (
-                                                <Image
-                                                    src={activeExpedition.scoutFilename.startsWith('Mythic')
-                                                        ? `/images/Mythics/${activeExpedition.scoutFilename}?v=2`
-                                                        : `/images/creatures/${activeExpedition.scoutFilename}`
-                                                    }
-                                                    alt={activeExpedition.scoutName}
-                                                    fill
-                                                    sizes="64px"
-                                                    className="object-contain"
-                                                />
-                                            )}
-                                        </div>
-                                        <div className="flex-1 text-left">
-                                            <h3 className="font-bold text-amber-400 text-sm font-serif">{activeExpedition.scoutName}</h3>
-                                            <p className="text-zinc-500 text-[10px]  font-bold tracking-wider mt-0.5">
-                        Exploring: {activeExpedition.destination === 'woods' ? 'Whispering Woods' : activeExpedition.destination === 'caves' ? 'Shimmering Caves' : 'Forgotten Ruins'}
-                                            </p>
-                                        </div>
-                                    </div>
-
-                                    {/* Timer and Progress */}
-                                    <div className="space-y-2 bg-zinc-950 p-4 rounded-xl border border-zinc-800 text-center">
-                                        {currentTime >= activeExpedition.endTime ? (
-                                            <div className="text-emerald-400 font-bold text-sm">Expedition Complete! Scout has returned.</div>
-                                        ) : (
-                                            <div className="space-y-1.5">
-                                                <span className="text-[10px] text-zinc-500  font-bold tracking-wider">Time Remaining</span>
-                                                <div className="text-amber-500 font-serif font-bold text-xl font-mono">
-                                                    {(() => {
-                                                        const diff = activeExpedition.endTime - currentTime;
-                                                        if (diff <= 0) return "00:00:00";
-                                                        const hrs = String(Math.floor(diff / (1000 * 60 * 60))).padStart(2, '0');
-                                                        const mins = String(Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60))).padStart(2, '0');
-                                                        const secs = String(Math.floor((diff % (1000 * 60)) / 1000)).padStart(2, '0');
-                                                        return `${hrs}:${mins}:${secs}`;
-                                                    })()}
-                                                </div>
-                                                {/* Progress Bar */}
-                                                <div className="w-full bg-zinc-900 rounded-full h-1.5 overflow-hidden">
-                                                    <div 
-                                                        className="bg-amber-500 h-1.5 transition-all"
-                                                        style={{ 
-                                                            width: `${Math.min(((currentTime - activeExpedition.startTime) / (activeExpedition.endTime - activeExpedition.startTime)) * 100, 100)}%` 
-                                                        }}
-                                                    />
-                                                </div>
-                                            </div>
+                        {activeExpedition ? (
+                            <div className="p-5 space-y-4 overflow-y-auto flex-1">
+                                {/* Active Scout Portrait */}
+                                <div className="flex items-center gap-4 bg-zinc-950/80 p-4 rounded-xl border border-zinc-800">
+                                    <div className="relative w-14 h-14 bg-zinc-900 rounded-full border border-amber-500/30 p-2 overflow-hidden flex items-center justify-center shrink-0">
+                                        {activeExpedition.scoutFilename && (
+                                            <Image
+                                                src={activeExpedition.scoutFilename.startsWith('Mythic')
+                                                    ? `/images/Mythics/${activeExpedition.scoutFilename}?v=2`
+                                                    : `/images/creatures/${activeExpedition.scoutFilename}`
+                                                }
+                                                alt={activeExpedition.scoutName}
+                                                fill
+                                                sizes="56px"
+                                                className="object-contain"
+                                            />
                                         )}
                                     </div>
-
-                                    {/* Log Screen */}
-                                    <div className="space-y-1.5">
-                                        <span className="text-[10px] text-zinc-500  font-bold tracking-wider text-left block">Expedition Log</span>
-                                        <ScrollArea className="h-32 bg-zinc-950/80 rounded-xl p-3 border border-zinc-800 font-mono text-[10px] text-zinc-300">
-                                            <div className="flex flex-col gap-2 text-left">
-                                                {activeExpedition.logs.map((log, index) => (
-                                                    <div key={index} className="leading-relaxed border-l-2 border-amber-500/20 pl-2">{log}</div>
-                                                ))}
-                                            </div>
-                                        </ScrollArea>
+                                    <div className="flex-1 text-left">
+                                        <h3 className="font-bold text-amber-300 text-base font-serif">{activeExpedition.scoutName}</h3>
+                                        <p className="text-zinc-400 text-xs mt-0.5">
+                                            Exploring:{' '}
+                                            <span className="text-zinc-200 font-medium">
+                                                {activeExpedition.destination === 'woods'
+                                                    ? 'Whispering woods'
+                                                    : activeExpedition.destination === 'caves'
+                                                    ? 'Shimmering caves'
+                                                    : activeExpedition.destination === 'weekly-abyss'
+                                                    ? 'Realm core abyss'
+                                                    : 'Forgotten ruins'}
+                                            </span>
+                                        </p>
                                     </div>
+                                </div>
 
-                                    {/* Claim / Wait Button */}
+                                {/* Timer and Progress */}
+                                <div className="space-y-2 bg-zinc-950/80 p-4 rounded-xl border border-zinc-800 text-center">
                                     {currentTime >= activeExpedition.endTime ? (
-                                        <Button
-                                            onClick={claimExpeditionRewards}
-                                            className="w-full h-11 font-serif font-bold text-sm rounded-xl shadow-lg"
-                                        >
-                      Claim scout rewards                                         </Button>
+                                        <div className="text-emerald-400 font-bold text-sm">Expedition complete! Scout has returned.</div>
                                     ) : (
-                                        <Button disabled className="w-full h-11 bg-zinc-800 text-zinc-500 font-serif font-bold text-sm rounded-xl border border-zinc-700">
-                      Exploring...                                         </Button>
+                                        <div className="space-y-2">
+                                            <span className="text-xs text-zinc-400 font-medium">Time remaining</span>
+                                            <div className="text-amber-400 font-bold text-2xl font-mono">
+                                                {(() => {
+                                                    const diff = activeExpedition.endTime - currentTime;
+                                                    if (diff <= 0) return "00:00:00";
+                                                    const hrs = String(Math.floor(diff / (1000 * 60 * 60))).padStart(2, '0');
+                                                    const mins = String(Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60))).padStart(2, '0');
+                                                    const secs = String(Math.floor((diff % (1000 * 60)) / 1000)).padStart(2, '0');
+                                                    return `${hrs}:${mins}:${secs}`;
+                                                })()}
+                                            </div>
+                                            {/* Progress Bar */}
+                                            <div className="w-full bg-zinc-900 rounded-full h-2 overflow-hidden">
+                                                <div
+                                                    className="bg-amber-500 h-2 transition-all"
+                                                    style={{
+                                                        width: `${Math.min(((currentTime - activeExpedition.startTime) / (activeExpedition.endTime - activeExpedition.startTime)) * 100, 100)}%`
+                                                    }}
+                                                />
+                                            </div>
+                                        </div>
                                     )}
                                 </div>
-                            ) : (
-                                <ExpeditionLauncher
-                                    citizens={unlockedCitizensList}
-                                    gold={characterStats.gold}
-                                    gems={characterStats.gems ?? 0}
-                                    onLaunch={startExpedition}
-                                />
-                            )}
-                        </div>
+
+                                {/* Log Screen */}
+                                <div className="space-y-1.5">
+                                    <span className="text-xs text-zinc-400 font-medium text-left block">Expedition log</span>
+                                    <ScrollArea className="h-32 min-h-[76px] bg-zinc-950/80 rounded-xl p-3 border border-zinc-800 font-mono text-xs text-zinc-300">
+                                        <div className="flex flex-col gap-2 text-left">
+                                            {activeExpedition.logs.map((log, index) => (
+                                                <div key={index} className="leading-relaxed border-l-2 border-amber-500/30 pl-2">{log}</div>
+                                            ))}
+                                        </div>
+                                    </ScrollArea>
+                                </div>
+
+                                {/* Claim / Wait Button */}
+                                {currentTime >= activeExpedition.endTime ? (
+                                    <Button
+                                        onClick={claimExpeditionRewards}
+                                        className="w-full h-11 font-serif font-bold text-sm rounded-xl shadow-lg bg-amber-500 hover:bg-amber-400 text-zinc-950"
+                                    >
+                                        Claim scout rewards
+                                    </Button>
+                                ) : (
+                                    <Button disabled className="w-full h-11 bg-zinc-800 text-zinc-400 font-serif font-bold text-sm rounded-xl border border-zinc-700">
+                                        Exploring...
+                                    </Button>
+                                )}
+                            </div>
+                        ) : (
+                            <ExpeditionLauncher
+                                citizens={unlockedCitizensList}
+                                gold={characterStats.gold}
+                                gems={characterStats.gems ?? 0}
+                                onLaunch={startExpedition}
+                            />
+                        )}
                     </DialogContent>
                 </Dialog>
 
@@ -4414,16 +4436,16 @@ function ExpeditionLauncher({
     gems: number;
     onLaunch: (scout: any, destination: 'woods' | 'caves' | 'ruins' | 'weekly-abyss') => void;
 }) {
-    const [selectedScoutId, setSelectedScoutId] = useState<string>('');
+    const [selectedScoutId, setSelectedScoutId] = useState<string>(() => citizens[0]?.id || '');
     const [selectedDestination, setSelectedDestination] = useState<'woods' | 'caves' | 'ruins' | 'weekly-abyss'>('woods');
 
-    const selectedScout = citizens.find(c => c.id === selectedScoutId) || null;
+    const selectedScout = citizens.find(c => c.id === selectedScoutId) || citizens[0] || null;
 
     const destinations = [
-    { id: 'woods', name: 'Whispering Woods', duration: '1 Minute', cost: 10, gemCost: 0, reward: 'Wood Logs ', desc: 'A quick patrol through nearby woods to gather basic timber.' },
-    { id: 'caves', name: 'Shimmering Caves', duration: '4 Hours', cost: 25, gemCost: 0, reward: 'Stone & Steel ', desc: 'Delve into abandoned mines to excavate stone and steel ore.' },
-    { id: 'ruins', name: 'Forgotten Ruins', duration: '8 Hours', cost: 50, gemCost: 0, reward: 'Crystals & Steel ', desc: 'Search ancient royal ruins for crystals and advanced crafting materials.' },
-    { id: 'weekly-abyss', name: 'Realm Core Abyss', duration: '7 Days', cost: 0, gemCost: 5, reward: 'Void Crystals ', desc: 'Weekly deep-core search. Chance for massive loot. 15% Double Reward chance!' }
+        { id: 'woods', name: 'Whispering woods', duration: '1 min', cost: 10, gemCost: 0, reward: 'Wood logs', desc: 'Quick patrol through nearby woods to gather timber.' },
+        { id: 'caves', name: 'Shimmering caves', duration: '4 hrs', cost: 25, gemCost: 0, reward: 'Stone & steel', desc: 'Delve into abandoned mines to excavate stone and ore.' },
+        { id: 'ruins', name: 'Forgotten ruins', duration: '8 hrs', cost: 50, gemCost: 0, reward: 'Crystals & steel', desc: 'Search ancient ruins for crystals and rare materials.' },
+        { id: 'weekly-abyss', name: 'Realm core abyss', duration: '7 days', cost: 0, gemCost: 5, reward: 'Void crystals', desc: 'Weekly deep-core expedition with a 15% double reward chance.' }
     ] as const;
 
     const activeDest = destinations.find(d => d.id === selectedDestination)!;
@@ -4433,97 +4455,141 @@ function ExpeditionLauncher({
         : gold >= activeDest.cost;
 
     return (
-        <div className="space-y-4 text-left">
-            {/* Choose Scout */}
-            <div className="space-y-1.5">
-                <label className="text-xs font-bold  text-zinc-500 tracking-wider">1. Choose a Scout</label>
-                {citizens.length === 0 ? (
-                    <div className="bg-zinc-950/40 p-4 border border-zinc-800 rounded-xl text-center text-xs text-zinc-400">
-                        No citizens available. Unlock citizens in the main Kingdom tab!
+        <div className="flex flex-col flex-1 min-h-0">
+            {/* Scrollable 2-Column Body */}
+            <div className="p-5 overflow-y-auto flex-1">
+                <div className="grid grid-cols-1 sm:grid-cols-12 gap-5 text-left">
+                    {/* Column 1: Choose a scout */}
+                    <div className="sm:col-span-5 flex flex-col gap-2">
+                        <div className="flex items-center justify-between">
+                            <label className="text-xs font-semibold text-amber-200/90">1. Choose a scout</label>
+                            <span className="text-[11px] text-zinc-500 font-mono">{citizens.length} ready</span>
+                        </div>
+                        {citizens.length === 0 ? (
+                            <div className="bg-zinc-950/60 p-4 border border-zinc-800 rounded-xl text-center text-xs text-zinc-400">
+                                No citizens available. Unlock citizens in the Kingdom page first.
+                            </div>
+                        ) : (
+                            <div className="grid grid-cols-2 sm:grid-cols-1 gap-2 max-h-[168px] sm:max-h-[304px] overflow-y-auto pr-1 custom-scrollbar">
+                                {citizens.map((scout) => {
+                                    const selected = selectedScout?.id === scout.id;
+                                    return (
+                                        <button
+                                            key={scout.id}
+                                            type="button"
+                                            onClick={() => setSelectedScoutId(scout.id)}
+                                            className={cn(
+                                                "flex items-center gap-2.5 p-2 rounded-xl border text-left transition-all",
+                                                selected
+                                                    ? "border-amber-400 bg-amber-500/15 shadow-[0_0_12px_rgba(245,158,11,0.18)]"
+                                                    : "border-zinc-800/90 bg-zinc-950/40 hover:border-zinc-700 hover:bg-zinc-900/60"
+                                            )}
+                                        >
+                                            <div className={cn(
+                                                "relative w-9 h-9 rounded-full bg-zinc-900 border p-1 flex items-center justify-center shrink-0 overflow-hidden",
+                                                selected ? "border-amber-400/70" : "border-zinc-700/80"
+                                            )}>
+                                                <Image
+                                                    src={scout.isMythic
+                                                        ? `/images/Mythics/${scout.filename}?v=2`
+                                                        : `/images/creatures/${scout.filename}`
+                                                    }
+                                                    alt={scout.name}
+                                                    fill
+                                                    sizes="36px"
+                                                    className="object-contain"
+                                                />
+                                            </div>
+                                            <span className={cn(
+                                                "text-xs font-semibold truncate flex-1",
+                                                selected ? "text-amber-200" : "text-zinc-200"
+                                            )}>
+                                                {scout.name}
+                                            </span>
+                                            {selected && (
+                                                <span className="w-2 h-2 rounded-full bg-amber-400 shrink-0 mr-1" />
+                                            )}
+                                        </button>
+                                    );
+                                })}
+                            </div>
+                        )}
                     </div>
-                ) : (
-                    <div className="grid grid-cols-2 gap-2 max-h-[140px] overflow-y-auto pr-1">
-                        {citizens.map((scout) => {
-                            const selected = selectedScoutId === scout.id;
-                            return (
-                                <button
-                                    key={scout.id}
-                                    type="button"
-                                    onClick={() => setSelectedScoutId(scout.id)}
-                                    className={cn(
-                                        "flex items-center gap-2.5 p-2 rounded-xl border text-left transition-all",
-                                        selected
-                                            ? "border-amber-500 bg-amber-500/10"
-                                            : "border-zinc-800 bg-zinc-950/20 hover:border-zinc-700"
-                                    )}
-                                >
-                                    <div className="relative w-8 h-8 rounded-full bg-zinc-900 border border-zinc-850 p-1 flex items-center justify-center">
-                                        <Image
-                                            src={scout.isMythic
-                                                ? `/images/Mythics/${scout.filename}?v=2`
-                                                : `/images/creatures/${scout.filename}`
-                                            }
-                                            alt={scout.name}
-                                            fill
-                                            sizes="32px"
-                                            className="object-contain"
-                                        />
-                                    </div>
-                                    <span className="text-xs font-semibold text-zinc-200 truncate">{scout.name}</span>
-                                </button>
-                            );
-                        })}
-                    </div>
-                )}
-            </div>
 
-            {/* Choose Destination */}
-            <div className="space-y-1.5">
-                <label className="text-xs font-bold  text-zinc-500 tracking-wider">2. Select Destination</label>
-                <div className="space-y-2">
-                    {destinations.map((dest) => {
-                        const selected = selectedDestination === dest.id;
-                        return (
-                            <button
-                                key={dest.id}
-                                type="button"
-                                onClick={() => setSelectedDestination(dest.id)}
-                                className={cn(
-                                    "w-full p-3 rounded-xl border text-left flex justify-between items-start transition-all",
-                                    selected
-                                        ? "border-amber-500 bg-amber-500/5"
-                                        : "border-zinc-800 bg-zinc-950/20 hover:border-zinc-700"
-                                )}
-                            >
-                                <div className="space-y-0.5 max-w-[70%] text-left">
-                                    <span className="text-xs font-bold text-zinc-200 block">{dest.name}</span>
-                                    <span className="text-[10px] text-zinc-400 block font-normal leading-normal">{dest.desc}</span>
-                                </div>
-                                <div className="text-right flex flex-col items-end gap-0.5 shrink-0">
-                                    <span className="text-[10px] font-mono text-zinc-400">{dest.duration}</span>
-                                    <span className="text-[10px] font-mono text-amber-500">
-                    {dest.id === 'weekly-abyss' ? `${dest.gemCost} Gems` : `${dest.cost} Gold`}
-                                    </span>
-                                </div>
-                            </button>
-                        );
-                    })}
+                    {/* Column 2: Select destination */}
+                    <div className="sm:col-span-7 flex flex-col gap-2">
+                        <label className="text-xs font-semibold text-amber-200/90">2. Select destination</label>
+                        <div className="space-y-2">
+                            {destinations.map((dest) => {
+                                const selected = selectedDestination === dest.id;
+                                return (
+                                    <button
+                                        key={dest.id}
+                                        type="button"
+                                        onClick={() => setSelectedDestination(dest.id)}
+                                        className={cn(
+                                            "w-full p-3 rounded-xl border text-left flex justify-between items-start gap-3 transition-all",
+                                            selected
+                                                ? "border-amber-400 bg-amber-500/10 shadow-[0_0_14px_rgba(245,158,11,0.14)]"
+                                                : "border-zinc-800/90 bg-zinc-950/40 hover:border-zinc-700 hover:bg-zinc-900/60"
+                                        )}
+                                    >
+                                        <div className="space-y-1 min-w-0">
+                                            <div className="flex items-center gap-2 flex-wrap">
+                                                <span className={cn(
+                                                    "text-sm font-serif font-bold",
+                                                    selected ? "text-amber-200" : "text-zinc-100"
+                                                )}>
+                                                    {dest.name}
+                                                </span>
+                                                <span className="text-[10px] px-1.5 py-0.5 rounded bg-zinc-900 border border-zinc-700/80 text-emerald-300 font-medium">
+                                                    {dest.reward}
+                                                </span>
+                                            </div>
+                                            <span className="text-xs text-zinc-400 block leading-snug">{dest.desc}</span>
+                                        </div>
+                                        <div className="text-right flex flex-col items-end gap-1 shrink-0 pt-0.5">
+                                            <span className="text-[11px] font-mono text-zinc-400">{dest.duration}</span>
+                                            <span className={cn(
+                                                "text-xs font-mono font-bold",
+                                                dest.id === 'weekly-abyss' ? "text-fuchsia-300" : "text-amber-400"
+                                            )}>
+                                                {dest.id === 'weekly-abyss' ? `${dest.gemCost} gems` : `${dest.cost} gold`}
+                                            </span>
+                                        </div>
+                                    </button>
+                                );
+                            })}
+                        </div>
+                    </div>
                 </div>
             </div>
 
-            {/* Launch Action */}
-            <Button
-                onClick={() => selectedScout && onLaunch(selectedScout, selectedDestination)}
-                disabled={!selectedScout || !hasEnoughCurrency}
-                className="w-full h-11 mt-2 font-serif font-bold text-sm rounded-xl shadow-lg disabled:opacity-50 disabled:cursor-not-allowed transition-all"
-            >
-                {!selectedScout 
-                    ? "Select a scout" 
-                    : !hasEnoughCurrency
-                    ? (activeDest.id === 'weekly-abyss' ? "Insufficient gems" : "Insufficient gold")
-          : `Launch scout (${activeDest.id === 'weekly-abyss' ? `${activeDest.gemCost} gems` : `${activeDest.cost} gold`}) `
-                }
-            </Button>
+            {/* Sticky Launch Footer */}
+            <div className="px-5 py-3.5 border-t border-amber-900/30 bg-zinc-950/85 shrink-0 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div className="text-xs text-zinc-400 truncate">
+                    {selectedScout ? (
+                        <>
+                            Dispatching <span className="text-amber-200 font-semibold">{selectedScout.name}</span> to{' '}
+                            <span className="text-zinc-200 font-semibold">{activeDest.name}</span>
+                        </>
+                    ) : (
+                        'Select a scout to begin'
+                    )}
+                </div>
+                <Button
+                    onClick={() => selectedScout && onLaunch(selectedScout, selectedDestination)}
+                    disabled={!selectedScout || !hasEnoughCurrency}
+                    className="w-full sm:w-auto sm:min-w-[210px] h-10 font-serif font-bold text-sm rounded-xl shadow-lg bg-gradient-to-r from-amber-500 to-amber-400 hover:from-amber-400 hover:to-amber-300 text-zinc-950 disabled:opacity-50 disabled:cursor-not-allowed transition-all"
+                >
+                    {!selectedScout
+                        ? 'Select a scout'
+                        : !hasEnoughCurrency
+                        ? (activeDest.id === 'weekly-abyss' ? 'Not enough gems' : 'Not enough gold')
+                        : `Launch scout (${activeDest.id === 'weekly-abyss' ? `${activeDest.gemCost} gems` : `${activeDest.cost} gold`})`
+                    }
+                </Button>
+            </div>
         </div>
     );
 }

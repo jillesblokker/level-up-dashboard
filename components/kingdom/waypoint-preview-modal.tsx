@@ -87,17 +87,28 @@ const WAYPOINT_REGISTRY: Record<string, WaypointInfo> = {
     badgeColor: 'bg-yellow-950/80 border-yellow-500/50 text-yellow-300'
   },
   'mystic_bazaar': {
-    title: 'Mystic Bazaar',
-    subtitle: 'Enchanted Mystery Card & Mystic Chest Shop',
+    title: 'Mystic bazaar',
+    subtitle: 'Enchanted mystery card & mystic chest shop',
     image: '/images/kingdom-tiles/Mystic_bazaar.webp',
-    description: 'Open Mystic Chests, collect Mystery Cards, and browse rare kingdom blueprints.',
-    destination: '/market?tab=mystic-bazaar',
-    buttonText: '✨ Open Mystic Bazaar',
+    description: 'Open mystic chests, collect mystery cards, and browse rare kingdom blueprints.',
+    destination: '/market?tab=mystic-shop',
+    buttonText: '✨ Open mystic bazaar',
     icon: '✨',
-    badgeText: 'Card Shop',
+    badgeText: 'Card shop',
     badgeColor: 'bg-fuchsia-950/80 border-fuchsia-500/50 text-fuchsia-300'
   },
   'airship_harbor': {
+    title: 'Airship harbor skydock',
+    subtitle: 'Ether voyage expeditions & trading ports',
+    image: '/images/kingdom-tiles/Airship_harbor.webp',
+    description: 'Assign citizen crews to airship voyages propelled by your real-world daily habit completions.',
+    destination: '/airship-harbor',
+    buttonText: '⚓ Enter skydock',
+    icon: '⚓',
+    badgeText: 'Habit engine',
+    badgeColor: 'bg-cyan-950/80 border-cyan-500/50 text-cyan-300'
+  },
+  'airship-harbor': {
     title: 'Airship harbor skydock',
     subtitle: 'Ether voyage expeditions & trading ports',
     image: '/images/kingdom-tiles/Airship_harbor.webp',
@@ -135,7 +146,7 @@ const WAYPOINT_REGISTRY: Record<string, WaypointInfo> = {
     subtitle: 'Legacy titles & season champions gallery',
     image: '/images/kingdom-tiles/Hall_of_champions.webp',
     description: 'Honors past season champions, legacy virtue titles, and permanent Paragon hall of fame placement.',
-    destination: '/tales',
+    destination: '/tales?tab=archive',
     buttonText: '📜 Open hall of champions',
     icon: '📜',
     badgeText: 'Hall of fame',
@@ -151,6 +162,28 @@ const WAYPOINT_REGISTRY: Record<string, WaypointInfo> = {
     icon: '🐉',
     badgeText: 'Co-op raid',
     badgeColor: 'bg-red-950/80 border-red-500/50 text-red-300'
+  },
+  'titan-watchtower': {
+    title: 'Titan wyrm watchtower',
+    subtitle: 'Co-op alliance raid headquarters',
+    image: '/images/kingdom-tiles/Titan_watchtower.webp',
+    description: 'Unite with alliance members to damage the shared Titan Wyrm raid boss and claim victory chests.',
+    destination: '/social?tab=alliances',
+    buttonText: '🐉 Enter Titan watchtower',
+    icon: '🐉',
+    badgeText: 'Co-op raid',
+    badgeColor: 'bg-red-950/80 border-red-500/50 text-red-300'
+  },
+  'monastery': {
+    title: 'Silent monastery',
+    subtitle: 'Quiet reflection & monthly mood journal',
+    image: '/images/kingdom-tiles/Monastery.webp',
+    description: 'Step into the quiet cloister to write private reflections and review your monthly habit balance.',
+    destination: '/tales?tab=reflection',
+    buttonText: '🕯️ Enter monastery',
+    icon: '🕯️',
+    badgeText: 'Reflection',
+    badgeColor: 'bg-indigo-950/80 border-indigo-500/50 text-indigo-300'
   },
   'castle': {
     title: 'Royal castle',

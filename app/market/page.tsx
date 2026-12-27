@@ -80,6 +80,17 @@ export default function MarketPage() {
   const { inventoryAsItems, updateTileQuantity } = useRealmInventory(user?.id, true)
   const [mainTab, setMainTab] = useState("trading-post")
   const [activeTab, setActiveTab] = useState("buy")
+
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      const tabParam = new URLSearchParams(window.location.search).get('tab');
+      if (tabParam === 'buy' || tabParam === 'sell' || tabParam === 'mystic-shop') {
+        setActiveTab(tabParam);
+      } else if (tabParam === 'mystic-bazaar') {
+        setActiveTab('mystic-shop');
+      }
+    }
+  }, []);
   const [isProcessing, setIsProcessing] = useState(false)
   const [openingPack, setOpeningPack] = useState<any>(null)
   const [apothecaOpen, setApothecaOpen] = useState(false)
