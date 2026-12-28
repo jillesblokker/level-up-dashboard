@@ -225,10 +225,10 @@ function CastlePageContent() {
     [castleState, toast, updateAndPersist]
   );
 
-  // Subtle Easter Egg 1: Courtyard Fountain Coin Toss
+  // Subtle Easter Egg 1: Courtyard Fountain Coin Toss (strictly once per day)
   const handleTossFountainCoin = async () => {
     const todayKey = getLocalDateKey();
-    const usedToday = castleState.easterEggLastUsed['fountain'] === todayKey;
+    if (castleState.easterEggLastUsed['fountain'] === todayKey) return;
     const wishes = [
       'Leaf wishes for a slightly taller wooden sword.',
       'Rockie wishes for more daisies along the north wall.',
@@ -237,7 +237,7 @@ function CastlePageContent() {
     ];
     const wish = wishes[Math.floor(Math.random() * wishes.length)]!;
 
-    if (!usedToday && playerGold >= 1) {
+    if (playerGold >= 1) {
       const lucky = Math.random() < 0.15;
       if (lucky) {
         await addToCharacterStat('gold', 24, 'castle-fountain-lucky');
@@ -254,45 +254,47 @@ function CastlePageContent() {
           description: wish,
         });
       }
-      await recordCastleSecret('fountain', (prev) => ({
-        ...prev,
-        easterEggLastUsed: { ...prev.easterEggLastUsed, fountain: todayKey },
-      }));
     } else {
-      await recordCastleSecret('fountain');
       toast({
         title: 'Clear fountain water',
         description: wish,
       });
     }
+    await recordCastleSecret('fountain', (prev) => ({
+      ...prev,
+      easterEggLastUsed: { ...prev.easterEggLastUsed, fountain: todayKey },
+    }));
   };
 
-  // Subtle Easter Egg 2: Throne Room Twin Thrones
+  // Subtle Easter Egg 2: Throne Room Twin Thrones (strictly once per day)
   const handleInspectThrones = async () => {
     const todayKey = getLocalDateKey();
-    const usedToday = castleState.easterEggLastUsed['thrones'] === todayKey;
-    if (!usedToday && completedTodayCount >= 5) {
+    if (castleState.easterEggLastUsed['thrones'] === todayKey) return;
+
+    if (completedTodayCount >= 5) {
       await addToCharacterStat('experience', 10, 'castle-thrones-nod');
       refreshPlayerStats();
-      await recordCastleSecret('thrones', (prev) => ({
-        ...prev,
-        easterEggLastUsed: { ...prev.easterEggLastUsed, thrones: todayKey },
-      }));
       toast({
         title: 'The twin crowns gleam',
         description: 'Your 5 daily habits warm the restored dais (+10 exp).',
       });
     } else {
-      await recordCastleSecret('thrones');
       toast({
         title: 'The twin thrones of Valoreth',
         description: 'Carved from oak and gold — steady habits keep the hall bright.',
       });
     }
+    await recordCastleSecret('thrones', (prev) => ({
+      ...prev,
+      easterEggLastUsed: { ...prev.easterEggLastUsed, thrones: todayKey },
+    }));
   };
 
-  // Subtle Easter Egg 3: Hidden Reading Room Dusty Tome
+  // Subtle Easter Egg 3: Hidden Reading Room Dusty Tome (strictly once per day)
   const handlePullDustyTome = async () => {
+    const todayKey = getLocalDateKey();
+    if (castleState.easterEggLastUsed['tome'] === todayKey) return;
+
     const notes = [
       'Margin note by Necrion: "Day 14 — I tried to finish the east wall in one night. The lamps went cold."',
       'Margin note by Necrion: "The seventh key was never stolen. It slipped from my pocket when I stopped resting."',
@@ -300,17 +302,21 @@ function CastlePageContent() {
       'Margin note by Valandriel: "Keep five small promises and the castle will carry the rest."',
     ];
     const note = notes[Math.floor(Math.random() * notes.length)]!;
-    await recordCastleSecret('tome');
+    await recordCastleSecret('tome', (prev) => ({
+      ...prev,
+      easterEggLastUsed: { ...prev.easterEggLastUsed, tome: todayKey },
+    }));
     toast({
       title: 'Hidden margin note',
       description: note,
     });
   };
 
-  // Subtle Easter Egg 4: Astronomy Tower Brass Telescope
+  // Subtle Easter Egg 4: Astronomy Tower Brass Telescope (strictly once per day)
   const handlePeerTelescope = async () => {
     const todayKey = getLocalDateKey();
-    const usedToday = castleState.easterEggLastUsed['telescope'] === todayKey;
+    if (castleState.easterEggLastUsed['telescope'] === todayKey) return;
+
     const sightings = [
       'An airship lantern drifts cleanly past the eastern mountain ridge.',
       'A silver shooting star arcs directly over the Dungeon Keep.',
@@ -318,57 +324,48 @@ function CastlePageContent() {
       'The horizon glows amber where tomorrow’s dawn is gathering.',
     ];
     const sighting = sightings[Math.floor(Math.random() * sightings.length)]!;
-    if (!usedToday) {
-      await addToCharacterStat('experience', 15, 'castle-telescope-sighting');
-      refreshPlayerStats();
-      await recordCastleSecret('telescope', (prev) => ({
-        ...prev,
-        easterEggLastUsed: { ...prev.easterEggLastUsed, telescope: todayKey },
-      }));
-      toast({
-        title: 'Through the brass lens (+15 exp)',
-        description: sighting,
-      });
-    } else {
-      await recordCastleSecret('telescope');
-      toast({
-        title: 'Through the brass lens',
-        description: sighting,
-      });
-    }
+    await addToCharacterStat('experience', 15, 'castle-telescope-sighting');
+    refreshPlayerStats();
+    await recordCastleSecret('telescope', (prev) => ({
+      ...prev,
+      easterEggLastUsed: { ...prev.easterEggLastUsed, telescope: todayKey },
+    }));
+    toast({
+      title: 'Through the brass lens (+15 exp)',
+      description: sighting,
+    });
   };
 
-  // Subtle Easter Egg 5: Wine Cellar Dusty Corner Barrel
+  // Subtle Easter Egg 5: Wine Cellar Dusty Corner Barrel (strictly once per day)
   const handleKnockOldBarrel = async () => {
-    await recordCastleSecret('barrel');
+    const todayKey = getLocalDateKey();
+    if (castleState.easterEggLastUsed['barrel'] === todayKey) return;
+
+    await recordCastleSecret('barrel', (prev) => ({
+      ...prev,
+      easterEggLastUsed: { ...prev.easterEggLastUsed, barrel: todayKey },
+    }));
     toast({
       title: 'Hollow oak echo',
       description: 'Buldour grumbles from the archway: "Hands off the Year-Zero vintage — that one is sealed for Level 100!"',
     });
   };
 
-  // Subtle Easter Egg 6: Kitchen Simmering Copper Cauldron
+  // Subtle Easter Egg 6: Kitchen Simmering Copper Cauldron (strictly once per day)
   const handlePeekCauldron = async () => {
     const todayKey = getLocalDateKey();
-    const usedToday = castleState.easterEggLastUsed['cauldron'] === todayKey;
-    if (!usedToday) {
-      await addToCharacterStat('gold', 10, 'castle-cauldron-snack');
-      refreshPlayerStats();
-      await recordCastleSecret('cauldron', (prev) => ({
-        ...prev,
-        easterEggLastUsed: { ...prev.easterEggLastUsed, cauldron: todayKey },
-      }));
-      toast({
-        title: 'Savory hearth steam (+10 gold)',
-        description: 'Turtoisy grins: "A watched broth never thickens — though it does smell like victory."',
-      });
-    } else {
-      await recordCastleSecret('cauldron');
-      toast({
-        title: 'Simmering copper cauldron',
-        description: 'Warm rosemary, honeyed apples, and roasted oats fill the kitchen air.',
-      });
-    }
+    if (castleState.easterEggLastUsed['cauldron'] === todayKey) return;
+
+    await addToCharacterStat('gold', 10, 'castle-cauldron-snack');
+    refreshPlayerStats();
+    await recordCastleSecret('cauldron', (prev) => ({
+      ...prev,
+      easterEggLastUsed: { ...prev.easterEggLastUsed, cauldron: todayKey },
+    }));
+    toast({
+      title: 'Savory hearth steam (+10 gold)',
+      description: 'Turtoisy grins: "A watched broth never thickens — though it does smell like victory."',
+    });
   };
 
   const handleSelectPublicRoom = (room: Exclude<CastleRoomId, 'reading-room'>) => {
