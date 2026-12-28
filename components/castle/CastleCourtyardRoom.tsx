@@ -133,8 +133,8 @@ export function CastleCourtyardRoom({
         </div>
       </Card>
 
-      {/* Castle Wings Directory (Hidden reading room is never listed here) */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+      {/* Castle Wings Directory (Mobile snap-carousel, Desktop 2-col grid) */}
+      <div className="flex overflow-x-auto snap-x snap-mandatory gap-3 pb-1 no-scrollbar sm:grid sm:grid-cols-2 sm:overflow-visible">
         {wings.map((wing) => {
           const Icon = wing.icon;
           return (
@@ -142,7 +142,7 @@ export function CastleCourtyardRoom({
               key={wing.room}
               type="button"
               onClick={() => onNavigateRoom(wing.room)}
-              className="text-left p-4 rounded-2xl bg-zinc-950/80 border border-stone-800 hover:border-amber-500/50 transition-all flex items-start gap-3 group"
+              className="snap-start shrink-0 w-[76vw] sm:w-auto text-left p-4 rounded-2xl bg-zinc-950/80 border border-stone-800 hover:border-amber-500/50 transition-all flex items-start gap-3 group"
             >
               <span className="w-10 h-10 rounded-xl bg-amber-950/40 border border-amber-500/30 flex items-center justify-center text-amber-300 shrink-0 group-hover:bg-amber-500/20">
                 <Icon className="w-4 h-4" />

@@ -84,14 +84,14 @@ export function CastleWineCellar({
             No casks sealed yet. Pick an aging tier below to stake gold and start maturing a vintage with your daily habits.
           </p>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+          <div className="flex overflow-x-auto snap-x snap-mandatory gap-3 pb-1 no-scrollbar md:grid md:grid-cols-3 md:overflow-visible">
             {activeCasks.map((cask: CastleCask) => {
               const ready = cask.agedDays >= cask.targetDays;
               const pct = Math.min(100, Math.round((cask.agedDays / cask.targetDays) * 100));
               return (
                 <div
                   key={cask.id}
-                  className={`p-4 rounded-xl border flex flex-col justify-between gap-3 ${
+                  className={`snap-start shrink-0 w-[80vw] md:w-auto p-4 rounded-xl border flex flex-col justify-between gap-3 ${
                     ready
                       ? 'bg-amber-950/35 border-amber-400/70'
                       : 'bg-stone-950 border-stone-800'
@@ -135,15 +135,15 @@ export function CastleWineCellar({
         )}
       </Card>
 
-      {/* Seal New Cask Blueprints */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+      {/* Seal New Cask Blueprints (Mobile snap-carousel, Desktop 3-col grid) */}
+      <div className="flex overflow-x-auto snap-x snap-mandatory gap-3 pb-1 no-scrollbar md:grid md:grid-cols-3 md:overflow-visible">
         {CASK_BLUEPRINTS.map((bp) => {
           const canAfford = playerGold >= bp.stakeGold;
           const rackFull = activeCasks.length >= maxCasks;
           return (
             <Card
               key={bp.tier}
-              className="bg-zinc-950/80 border-stone-800 p-4 rounded-2xl flex flex-col justify-between gap-3"
+              className="snap-start shrink-0 w-[80vw] md:w-auto bg-zinc-950/80 border-stone-800 p-4 rounded-2xl flex flex-col justify-between gap-3"
             >
               <div className="space-y-1">
                 <div className="flex items-center justify-between gap-2">

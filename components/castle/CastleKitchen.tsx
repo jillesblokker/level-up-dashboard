@@ -122,8 +122,8 @@ export function CastleKitchen({
         ]}
       />
 
-      {/* Recipe Selector */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+      {/* Recipe Selector (Mobile snap-carousel, Desktop 2-col grid) */}
+      <div className="flex overflow-x-auto snap-x snap-mandatory gap-3 pb-1 no-scrollbar sm:grid sm:grid-cols-2 sm:overflow-visible">
         {KITCHEN_RECIPES.map((recipe) => {
           const isSelected = selectedRecipe.id === recipe.id;
           const freeBadge =
@@ -134,7 +134,7 @@ export function CastleKitchen({
               type="button"
               disabled={isSimmering}
               onClick={() => setSelectedRecipe(recipe)}
-              className={`text-left p-4 rounded-2xl border transition-all flex flex-col justify-between gap-1.5 ${
+              className={`snap-start shrink-0 w-[78vw] sm:w-auto text-left p-4 rounded-2xl border transition-all flex flex-col justify-between gap-1.5 ${
                 isSelected
                   ? 'bg-amber-950/35 border-amber-400/70 ring-1 ring-amber-400/40'
                   : 'bg-zinc-950/80 border-stone-800 hover:border-amber-500/45'

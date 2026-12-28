@@ -668,16 +668,16 @@ button:focus-visible,
 }
 
 @layer components {
-  /* Standardized Primary CTA Button Class (Button 01 Emerald Gem with Bright Neon Green Rim) */
+  /* Standardized Primary CTA Button Class (Royal Amber-Gold) */
   .btn-primary-cta,
   .btn-rpg-emerald {
     @apply bg-gradient-to-b from-amber-600 via-amber-700 to-amber-800 hover:from-amber-500 hover:via-amber-600 hover:to-amber-700 text-white font-serif font-bold px-6 py-3 text-sm rounded-xl shadow-lg border border-amber-500/80 hover:border-amber-400 transition-all duration-150 active:scale-[0.98] cursor-pointer flex items-center justify-center gap-2;
   }
 
-  /* Secondary Action Button Class (Button 02 Sapphire Gem with Antique Bronze Rim) */
+  /* Standardized Secondary Action Button Class (Dark Slate) */
   .btn-secondary-cta,
   .btn-rpg-sapphire {
-    @apply bg-gradient-to-b from-[#1d4b8f] via-[#113264] to-[#091d3e] hover:from-[#255cb0] hover:via-[#163f7c] hover:to-[#0d2854] text-[#e0f2fe] hover:text-white font-serif font-bold px-5 py-2.5 text-xs rounded-xl shadow-md border border-[#b45309] hover:border-[#f59e0b] transition-all duration-150 active:scale-[0.98] cursor-pointer flex items-center justify-center gap-2;
+    @apply bg-zinc-900 hover:bg-zinc-800 text-zinc-100 hover:text-white font-serif font-semibold px-5 py-2.5 text-xs rounded-xl shadow-sm border border-zinc-700 hover:border-amber-500/50 transition-all duration-150 active:scale-[0.98] cursor-pointer flex items-center justify-center gap-2;
   }
 
   /* iOS Safe Area & Dynamic Viewport Utilities */
