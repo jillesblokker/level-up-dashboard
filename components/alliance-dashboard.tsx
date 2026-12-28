@@ -32,7 +32,7 @@ interface Friend {
     username: string;
 }
 
-export function AllianceDashboard() {
+export function AllianceDashboard({ onEnterRaid }: { onEnterRaid?: () => void } = {}) {
     const { user } = useUser();
     const { toast } = useToast();
     const { playSound } = useSound();
@@ -344,7 +344,7 @@ export function AllianceDashboard() {
 
     return (
         <div className="space-y-6 h-full flex flex-col">
-            <TitanRaidCard />
+            <TitanRaidCard onEnterRaid={onEnterRaid} />
             <AllianceTreasuryCard />
 
             {alliances.length === 0 ? (

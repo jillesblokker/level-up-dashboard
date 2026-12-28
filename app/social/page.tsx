@@ -39,7 +39,6 @@ import { CollectibleRune } from "@/components/runes/collectible-rune"
 import { calculateLevelFromExperience } from "@/types/character"
 import dynamic from 'next/dynamic'
 import { AllianceTitanRaidModal } from "@/components/social/AllianceTitanRaidModal";
-import { AllianceComboBanner } from "@/components/alliance/alliance-combo-banner";
 import { FriendDareModal } from "@/components/social/FriendDareModal";
 import { useAchievementCatchUp } from "@/hooks/use-achievement-catch-up";
 
@@ -551,67 +550,12 @@ export default function AlliesPage() {
 
                     {/* HOUSE CUP TAB */}
                     <TabsContent value="house-cup" className="space-y-6 max-w-6xl mx-auto">
-                        {/* Live 1v1 Friend Habit Race Sprint Banner */}
-                        <div className="p-5 rounded-2xl bg-gradient-to-r from-red-950/40 via-amber-950/30 to-zinc-950 border border-amber-500/40 text-amber-100 flex flex-col md:flex-row items-center justify-between gap-4 shadow-xl font-serif">
-                            <div className="flex items-center gap-3">
-                                <div className="w-12 h-12 rounded-full bg-amber-500/20 border border-amber-500/50 flex items-center justify-center text-2xl shrink-0 animate-bounce">
-                                    ⚔️
-                                </div>
-                                <div>
-                                    <h3 className="font-medieval text-lg font-bold text-amber-300">Virtue duel</h3>
-                                    <p className="text-xs text-zinc-300 mt-0.5">
-                                        First friend to reach 5 daily habits wins <span className="font-bold text-amber-400">+10 House Cup virtue points</span> for both players.
-                                    </p>
-                                </div>
-                            </div>
-                            <Badge className="bg-amber-600/30 border border-amber-400/60 text-amber-300 font-bold px-4 py-1.5 text-xs shrink-0">
-                                Race active
-                            </Badge>
-                        </div>
                         <HouseCupPanel />
                     </TabsContent>
 
                     {/* FELLOWSHIPS TAB */}
                     <TabsContent value="alliances" className="space-y-6">
-                        {/* Live Fellowship Titan Wyrm Weekly Raid Banner */}
-                        <div className="relative rounded-2xl border border-red-500/40 bg-gradient-to-r from-red-950/70 via-zinc-950/90 to-amber-950/40 p-4 sm:p-5 shadow-xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-                            <div className="flex items-center gap-3.5">
-                                <div className="w-12 h-12 rounded-2xl bg-red-950/90 border border-red-500/60 flex items-center justify-center text-2xl shrink-0 shadow-[0_0_15px_rgba(239,68,68,0.3)]">
-                                    🐉
-                                </div>
-                                <div>
-                                    <div className="flex items-center gap-2 flex-wrap">
-                                        <h3 className="font-medieval text-base sm:text-lg font-bold text-red-200">
-                                            Fellowship raid
-                                        </h3>
-                                        <CollectibleRune
-                                            id="thurisaz_raid"
-                                            runeId="thurisaz"
-                                            symbol="ᚦ"
-                                            name="Thurisaz"
-                                            meaning="Thor's hammer, giant-slayer & primal force"
-                                            className="text-red-400"
-                                        />
-                                        <Badge className="bg-red-900/60 text-red-300 border border-red-500/40 text-[10px] font-bold px-2 py-0.5 font-mono">
-                                            Habits deal damage
-                                        </Badge>
-                                    </div>
-                                    <p className="text-xs text-zinc-300 mt-1 max-w-xl">
-                                        Strike down the weekly raid boss with your fellowship to unlock shared victory chests.
-                                    </p>
-                                </div>
-                            </div>
-                            <Button
-                                onClick={() => setTitanModalOpen(true)}
-                                className="btn-primary-cta w-full sm:w-auto text-xs px-5 py-2.5 h-auto shadow-lg flex items-center justify-center gap-2 font-serif font-bold shrink-0"
-                            >
-                                <Swords className="w-4 h-4" />
-                                <span>Enter raid</span>
-                            </Button>
-                        </div>
-
-                        <AllianceComboBanner />
-                        <AllianceDashboard />
+                        <AllianceDashboard onEnterRaid={() => setTitanModalOpen(true)} />
                     </TabsContent>
 
                     {/* LEGENDS TAB */}
@@ -1245,8 +1189,8 @@ export default function AlliesPage() {
                                             </div>
                                             <div className="pt-1">
                                                 <Link href="/quests?tab=quests">
-                                                    <Button className="btn-primary-cta text-xs px-5 py-2 h-auto shadow-md font-serif font-bold">
-                                                        ⚔️ Embark on quests
+                                                    <Button variant="default" size="sm" className="px-5 rounded-lg">
+                                                        Embark on quests
                                                     </Button>
                                                 </Link>
                                             </div>
@@ -1328,8 +1272,8 @@ export default function AlliesPage() {
                                             </div>
                                             <div className="pt-1">
                                                 <Link href="/quests?tab=challenges">
-                                                    <Button className="btn-primary-cta text-xs px-5 py-2 h-auto shadow-md font-serif font-bold">
-                                                        🔥 Embark on challenges
+                                                    <Button variant="default" size="sm" className="px-5 rounded-lg">
+                                                        Embark on challenges
                                                     </Button>
                                                 </Link>
                                             </div>
@@ -1411,8 +1355,8 @@ export default function AlliesPage() {
                                             </div>
                                             <div className="pt-1">
                                                 <Link href="/quests?tab=milestones">
-                                                    <Button className="btn-primary-cta text-xs px-5 py-2 h-auto shadow-md font-serif font-bold">
-                                                        🏆 View milestones
+                                                    <Button variant="default" size="sm" className="px-5 rounded-lg">
+                                                        View milestones
                                                     </Button>
                                                 </Link>
                                             </div>

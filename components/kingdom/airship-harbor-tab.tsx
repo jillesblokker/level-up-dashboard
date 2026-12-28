@@ -1534,32 +1534,27 @@ export function AirshipHarborTab() {
               })}
             </div>
 
-            {/* Vessel Flight Telemetry & Speed Multiplier */}
-            <Card className="bg-[#0b0d11] border border-amber-900/40 rounded-3xl p-4 shadow-xl space-y-3 mt-auto">
-              <div className="flex items-center justify-between border-b border-white/5 pb-2">
-                <span className="text-xs font-serif font-bold text-amber-300 flex items-center gap-1.5">
-                  <Flame className="w-3.5 h-3.5 text-amber-400" /> Ether propulsion engine
+            {/* Compact Ether Propulsion Strip */}
+            <div className="bg-[#0b0d11] border border-amber-900/40 rounded-2xl px-3.5 py-2.5 shadow-xl flex flex-wrap items-center justify-between gap-2 mt-auto text-xs">
+              <span className="font-serif font-semibold text-amber-300 flex items-center gap-1.5">
+                <Flame className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+                <span>Ether engine</span>
+              </span>
+              <div className="flex items-center gap-1.5 font-mono text-[11px]">
+                <span
+                  title="Maintain a 7+ day habit streak for 2.0x flight speed"
+                  className="px-2 py-0.5 rounded bg-zinc-950 border border-white/10 text-amber-300 cursor-help"
+                >
+                  {activeVoyage.streakDays >= 7 ? "2.0x speed" : "1.0x speed"}
                 </span>
-                <span className="text-[10px] font-mono text-emerald-400 bg-emerald-950/40 border border-emerald-500/30 px-2 py-0.5 rounded-md">
-                  Habits generate fuel
+                <span
+                  title={`Completing daily habits pumps +25% ether into ${currentVessel.name}`}
+                  className="px-2 py-0.5 rounded bg-emerald-950/40 border border-emerald-500/30 text-emerald-300 cursor-help"
+                >
+                  +25% / habit
                 </span>
               </div>
-
-              <div className="grid grid-cols-2 gap-2 text-center text-[10px] font-mono">
-                <div className="p-2 bg-zinc-950/80 rounded-xl border border-white/5">
-                  <span className="text-zinc-400 block font-sans">Speed multiplier</span>
-                  <span className="text-amber-300 font-bold text-xs">{activeVoyage.streakDays >= 7 ? "2.0x (7+ streak)" : "1.0x standard"}</span>
-                </div>
-                <div className="p-2 bg-zinc-950/80 rounded-xl border border-white/5">
-                  <span className="text-zinc-400 block font-sans">Habit ether gain</span>
-                  <span className="text-emerald-400 font-bold text-xs">+25% / habit</span>
-                </div>
-              </div>
-
-              <p className="text-[11px] text-zinc-400 font-sans leading-snug">
-                Completing daily habits pumps radiant ether directly into {currentVessel.name}&apos;s combustion core.
-              </p>
-            </Card>
+            </div>
           </div>
 
         </div>

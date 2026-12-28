@@ -16,7 +16,7 @@ import { TreasureChestVisual } from "@/components/ui/treasure-chest-visual";
 import { CollectibleRune } from "@/components/runes/collectible-rune";
 import { cn } from "@/lib/utils";
 
-export function TitanRaidCard() {
+export function TitanRaidCard({ onEnterRaid }: { onEnterRaid?: () => void } = {}) {
   const { toast } = useToast();
   const [titan, setTitan] = useState<MonthlyTitan>(getCurrentMonthlyTitan());
   const [damageDealt, setDamageDealt] = useState(0);
@@ -27,6 +27,7 @@ export function TitanRaidCard() {
   const [siegeCount, setSiegeCount] = useState(0);
   const [volleyActive, setVolleyActive] = useState(false);
   const [stats, setStats] = useState({ quests: 0, challenges: 0, milestones: 0, petitions: 0 });
+  const [synergyMultiplier, setSynergyMultiplier] = useState<number>(1);
   const [loading, setLoading] = useState(true);
   const [claiming, setClaiming] = useState(false);
   const [showLoreModal, setShowLoreModal] = useState(false);
@@ -34,7 +35,10 @@ export function TitanRaidCard() {
   useEffect(() => {
     const fetchRaidStatus = async () => {
       try {
-        const res = await fetch('/api/alliance/titan-raid');
+        const [res, synRes] = await Promise.all([
+          fetch('/api/alliance/titan-raid'),
+          fetch('/api/alliance/synergy').catch(() => null),
+        ]);
         if (res.ok) {
           const data = await res.json();
           if (data.titan) setTitan(data.titan);
@@ -45,6 +49,12 @@ export function TitanRaidCard() {
           if (Array.isArray(data.claimedTiers)) setClaimedTiers(data.claimedTiers);
           if (typeof data.siegeCount === 'number') setSiegeCount(data.siegeCount);
           if (data.stats) setStats(data.stats);
+        }
+        if (synRes && synRes.ok) {
+          const synData = await synRes.json();
+          if (typeof synData?.multiplier === 'number') {
+            setSynergyMultiplier(synData.multiplier);
+          }
         }
       } catch (err) {
         // Fallback gracefully
@@ -159,11 +169,11 @@ export function TitanRaidCard() {
     <>
     <Card className="bg-gradient-to-br from-zinc-950 via-purple-950/20 to-zinc-950 border-purple-900/40 shadow-xl overflow-hidden relative">
       <div className="absolute top-0 right-0 w-64 h-64 bg-purple-500/10 blur-[90px] pointer-events-none" />
-      <CardHeader className="p-5 pb-4 space-y-3">
+      <CardHeader className="p-5 pb-4 space-y-2.5">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2 flex-wrap">
-            <Badge className="bg-purple-900/60 text-purple-300 border border-purple-500/40 px-2.5 py-1 text-xs font-medium">
-              ⚔️ Monthly raid
+            <Badge className="bg-purple-900/60 text-purple-200 border border-purple-500/40 px-2.5 py-1 text-xs font-medium">
+              Monthly raid
             </Badge>
             <CollectibleRune
               id="thurisaz_raid"
@@ -173,63 +183,71 @@ export function TitanRaidCard() {
               meaning="Thor's hammer, giant-slayer & primal force"
               className="text-red-400"
             />
-            <Badge variant="outline" className="text-[10px] border-amber-500/40 text-amber-300/90 bg-amber-950/30 font-medium">
+            <Badge variant="outline" className="text-[11px] border-amber-500/40 text-amber-300/90 bg-amber-950/30 font-medium">
               {MONTH_NAMES[titan.monthIndex]}
             </Badge>
+            <Badge
+              variant="outline"
+              title="Complete habits within 2 hours of a friend to trigger a 1.5x Titan raid combo"
+              className={cn(
+                'text-[11px] font-mono cursor-help',
+                synergyMultiplier > 1
+                  ? 'border-emerald-500/50 text-emerald-300 bg-emerald-950/40'
+                  : 'border-zinc-700 text-zinc-300 bg-zinc-900/80'
+              )}
+            >
+              {synergyMultiplier}x raid synergy
+            </Badge>
             {remainingHp < titan.totalHp / 2 && !isDefeated && (
-              <Badge className="bg-red-950 text-red-300 border border-red-500/50 text-[10px] font-bold animate-pulse">
-                ⚠️ Enraged (+30%)
+              <Badge className="bg-red-950 text-red-300 border border-red-500/50 text-[11px] font-semibold">
+                Enraged (+30%)
               </Badge>
             )}
             {isDefeated && (
-              <Badge className="bg-emerald-950 text-emerald-300 border border-emerald-500/50 flex items-center gap-1 font-bold text-[10px]">
+              <Badge className="bg-emerald-950 text-emerald-300 border border-emerald-500/50 flex items-center gap-1 font-semibold text-[11px]">
                 <CheckCircle2 className="w-3.5 h-3.5" /> Boss defeated
               </Badge>
             )}
           </div>
 
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => setShowLoreModal(true)}
-            className="h-7 text-xs text-amber-300/90 border-amber-900/50 bg-amber-950/20 hover:bg-amber-900/40 hover:text-amber-200 rounded-lg flex items-center gap-1.5 px-2.5"
-          >
-            <BookOpen className="w-3.5 h-3.5 text-amber-400" />
-            <span>View lore</span>
-          </Button>
+          <div className="flex items-center gap-2">
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => setShowLoreModal(true)}
+              className="h-8 text-xs rounded-lg px-3"
+            >
+              <BookOpen className="w-3.5 h-3.5" />
+              <span>View lore</span>
+            </Button>
+            {onEnterRaid && (
+              <Button
+                type="button"
+                variant="default"
+                size="sm"
+                onClick={onEnterRaid}
+                className="h-8 text-xs rounded-lg px-3.5"
+              >
+                <Sword className="w-3.5 h-3.5" />
+                <span>Enter raid</span>
+              </Button>
+            )}
+          </div>
         </div>
 
-        <div>
-          <div className="flex flex-wrap items-baseline gap-2">
-            <CardTitle className="text-xl sm:text-2xl font-serif font-bold text-amber-300">
-              {titan.name}
-            </CardTitle>
-            <span className="text-xs font-serif text-amber-400/80 italic font-medium">
-              • {titan.title}
+        <div className="flex flex-wrap items-baseline gap-2">
+          <CardTitle className="text-xl sm:text-2xl font-serif font-bold text-amber-300">
+            {titan.name}
+          </CardTitle>
+          <span className="text-xs font-serif text-amber-400/80 italic font-medium">
+            · {titan.title}
+          </span>
+          {siegeCount > 0 && !isDefeated && (
+            <span className="text-xs font-sans text-zinc-400">
+              · {siegeCount} siege {siegeCount === 1 ? 'engine' : 'engines'} firing
             </span>
-          </div>
-        </div>
-
-        {/* Narrative Threat Intro Banner */}
-        <div className="relative overflow-hidden rounded-xl border border-amber-500/30 bg-gradient-to-r from-amber-950/40 via-zinc-950/90 to-purple-950/40 p-3 sm:p-3.5 shadow-inner">
-          <div className="flex items-start gap-2.5">
-            <span className="text-base sm:text-lg select-none shrink-0 mt-0.5">📜</span>
-            <div className="space-y-1">
-              <div className="text-xs font-medium text-amber-400/90 flex items-center flex-wrap gap-1.5">
-                <span>Threat dispatch</span>
-                <span className="text-zinc-500">•</span>
-                <span className="font-normal text-zinc-400 font-sans capitalize">{titan.element} threat</span>
-                {siegeCount > 0 && !isDefeated && (
-                  <span className="text-[11px] font-serif italic text-amber-300/90">
-                    • Your siege engines joined the assault.
-                  </span>
-                )}
-              </div>
-              <p className="text-xs sm:text-[13px] text-zinc-200 font-serif italic leading-relaxed">
-                &ldquo;{titan.storyIntro || titan.description}&rdquo;
-              </p>
-            </div>
-          </div>
+          )}
         </div>
       </CardHeader>
 

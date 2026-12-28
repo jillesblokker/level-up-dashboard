@@ -2181,17 +2181,11 @@ export default function DungeonPage() {
             <div className="lg:col-span-7 bg-[#0e1217]/85 border border-white/10 rounded-2xl p-5 sm:p-6 shadow-xl flex flex-col justify-between space-y-4">
               <div className="space-y-3">
                 <div className="flex items-center justify-between border-b border-white/5 pb-3">
-                  <div className="flex items-center gap-2">
-                    <span className="text-base"></span>
-                    <h2 className="text-sm sm:text-base font-bold text-white">Active habit combat multipliers</h2>
-                  </div>
-                  <span className="text-[10px] font-mono text-amber-300 bg-amber-950/50 border border-amber-500/30 px-2 py-0.5 rounded-md">
-                    Today&apos;s habit buffs
+                  <h2 className="text-sm sm:text-base font-serif font-bold text-white">Active habit combat multipliers</h2>
+                  <span className="text-[11px] font-mono text-amber-300 bg-amber-950/50 border border-amber-500/30 px-2 py-0.5 rounded-md">
+                    Today&apos;s buffs
                   </span>
                 </div>
-                <p className="text-xs text-zinc-400 leading-relaxed">
-                  Completing your daily real-world habits activates elemental resonances and combat multipliers that directly empower your squad in dungeon turns.
-                </p>
 
                 {/* 4 Multiplier stat cards in a clean 2x2 grid */}
                 <div className="grid grid-cols-2 gap-3 pt-1">
@@ -2291,15 +2285,37 @@ export default function DungeonPage() {
                   </div>
                 </div>
 
-                {/* Floor intelligence telemetry */}
-                <div className="bg-zinc-950/70 rounded-xl p-3 border border-white/5 space-y-1 text-xs">
-                  <div className="flex items-center justify-between text-[11px] font-mono">
-                    <span className="text-zinc-400">Boss room encounters:</span>
-                    <span className="text-amber-400 font-bold">Floor 5 & 10</span>
+                {/* Compact Guardian Pet Companion Strip (replaces separate half-page pet explainer card) */}
+                <div className="bg-zinc-950/80 rounded-xl p-3 border border-white/10 flex items-center justify-between gap-3">
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <div className="relative w-10 h-10 rounded-xl bg-amber-950/40 border border-amber-500/35 flex items-center justify-center shrink-0 overflow-hidden p-1">
+                      <Image
+                        src={PET_IMAGE_MAP[activePet.id] || '/images/creatures/EmberDrake.webp'}
+                        alt={activePet.name}
+                        width={36}
+                        height={36}
+                        className="w-full h-full object-contain"
+                        unoptimized
+                      />
+                    </div>
+                    <div className="min-w-0">
+                      <div className="text-xs font-serif font-bold text-stone-100 truncate">
+                        {activePet.name}
+                      </div>
+                      <div className="text-[11px] font-mono text-amber-300/90 truncate">
+                        {activePet.skill}
+                      </div>
+                    </div>
                   </div>
-                  <p className="text-[11px] text-zinc-400 leading-snug">
-                    Defeating bosses yields rare kingdom blueprints and Apotheca potion reagents.
-                  </p>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={() => router.push('/character?tab=pets')}
+                    className="h-8 px-2.5 text-xs rounded-lg shrink-0"
+                  >
+                    Pets
+                  </Button>
                 </div>
               </div>
 
@@ -2364,16 +2380,11 @@ export default function DungeonPage() {
             getCreatureImage={getCreatureImage}
           />
 
-          {/* ROW 2: Active Daily Bounties (6 cols) + Guardian Pet Striker (6 cols) */}
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-            
-            {/* Card 3: Active Daily Bounties */}
-            <div className="lg:col-span-6 bg-[#0e1217]/85 border border-white/10 rounded-2xl p-5 sm:p-6 shadow-xl flex flex-col space-y-4">
+          {/* ROW 2: Active Daily Bounties (Full width, clean & compact) */}
+          <div className="bg-[#0e1217]/85 border border-white/10 rounded-2xl p-5 sm:p-6 shadow-xl flex flex-col space-y-4">
               <div className="space-y-3">
                 <div className="flex items-center justify-between border-b border-white/5 pb-3">
-                  <div className="flex items-center gap-2">
-                    <span className="text-base"></span>
-                    <h2 className="text-sm sm:text-base font-bold text-white">Active daily bounties</h2>
+                  <h2 className="text-sm sm:text-base font-serif font-bold text-white">Active daily bounties</h2>
                   </div>
                   <Badge variant="outline" className="text-[10px] font-mono border-purple-500/40 text-purple-300 bg-purple-950/40">
                     {bountyProgress.filter(b => !b.claimed).length} active
@@ -2429,77 +2440,6 @@ export default function DungeonPage() {
                   })}
                 </div>
               </div>
-            </div>
-
-            {/* Card 4: Guardian Pet Striker Support */}
-            <div className="lg:col-span-6 bg-[#0e1217]/85 border border-white/10 rounded-2xl p-5 sm:p-6 shadow-xl flex flex-col space-y-4">
-              <div className="space-y-4 flex flex-col flex-1">
-                <div className="flex items-center justify-between border-b border-white/5 pb-3">
-                  <div className="flex items-center gap-2">
-                    <span className="text-base"></span>
-                    <h2 className="text-sm sm:text-base font-bold text-white">Guardian pet striker support</h2>
-                  </div>
-                  <Badge variant="outline" className="text-[10px] font-mono border-amber-500/40 text-amber-300 bg-amber-950/40">
-                    Active companion
-                  </Badge>
-                </div>
-
-                <div className="bg-zinc-950/90 rounded-2xl p-4 sm:p-5 border border-white/5 flex items-center gap-4 shadow-inner">
-                  <div className="relative w-16 h-16 rounded-2xl bg-amber-950/40 border border-amber-500/40 flex items-center justify-center shrink-0 shadow-lg overflow-hidden p-1.5">
-                    <Image
-                      src={PET_IMAGE_MAP[activePet.id] || '/images/creatures/EmberDrake.webp'}
-                      alt={activePet.name}
-                      width={56}
-                      height={56}
-                      className="w-full h-full object-contain drop-shadow"
-                      unoptimized
-                    />
-                  </div>
-                  <div className="space-y-1.5 min-w-0 flex-1">
-                    <div className="flex items-center gap-2 flex-wrap">
-                      <span className="font-bold text-white text-base">{activePet.name}</span>
-                      <Badge variant="outline" className="text-[10px] border-amber-500/30 text-amber-400 bg-amber-950/30 font-mono">
-                        {activePet.skill}
-                      </Badge>
-                    </div>
-                    <p className="text-xs text-zinc-400 leading-relaxed">
-                      Your guardian pet joins your squad in dungeon keep battles, executing signature elemental striker attacks to vanquish monsters.
-                    </p>
-                  </div>
-                </div>
-
-                {/* Pet yields & striker mechanics */}
-                <div className="grid grid-cols-2 gap-2.5 text-xs font-mono">
-                  <div className="p-3 bg-zinc-950/80 rounded-xl border border-white/5 text-center">
-                    <span className="text-zinc-400 text-[10px] block font-sans">Passive yield</span>
-                    <span className="text-amber-300 font-bold">+10% gold & essences</span>
-                  </div>
-                  <div className="p-3 bg-zinc-950/80 rounded-xl border border-white/5 text-center">
-                    <span className="text-zinc-400 text-[10px] block font-sans">Striker trigger</span>
-                    <span className="text-emerald-400 font-bold">Every 3 combat turns</span>
-                  </div>
-                </div>
-
-                <div className="mt-auto bg-zinc-950/70 p-3.5 rounded-xl border border-amber-900/30 flex items-center justify-between gap-3 text-xs">
-                  <div className="flex items-center gap-2 min-w-0">
-                    <span className="text-base"></span>
-                    <div className="min-w-0">
-                      <span className="font-semibold text-zinc-200 block truncate">Support striker synergy</span>
-                      <span className="text-[11px] text-zinc-400 block truncate">Increases boss floor victory drops</span>
-                    </div>
-                  </div>
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() => router.push('/character?tab=pets')}
-                    className="border-amber-500/30 text-amber-300 hover:bg-amber-950/40 text-xs h-8 px-3 rounded-lg shrink-0"
-                  >
-                    Manage pets &rarr;
-                  </Button>
-                </div>
-              </div>
-            </div>
-
           </div>
 
           {renderBossDualDropModal()}
