@@ -156,50 +156,70 @@ export function HouseCupRecapModal({ isOpen, onClose, type = 'monthly' }: HouseC
           </div>
         </div>
 
-        {/* Monthly Virtues Medal Grid (Jan-Dec) */}
-        <div className="p-3.5 bg-zinc-950/90 rounded-xl border border-amber-500/30 space-y-2 mb-4">
-          <div className="flex items-center justify-between text-xs font-bold text-amber-300 font-serif">
-            <span>🏆 Monthly virtues medal grid (2026)</span>
-            <span className="text-[10px] text-emerald-400 font-mono font-bold">12/12 months tracked</span>
-          </div>
-          <div className="grid grid-cols-6 gap-1.5 text-[9px] font-mono text-center">
-            {['Jan 🥇', 'Feb 🥈', 'Mar 🥇', 'Apr 🥉', 'May 🥇', 'Jun 🥇', 'Jul 🥇', 'Aug 🥇', 'Sep 🥈', 'Oct 🥇', 'Nov 🥇', 'Dec 👑'].map((m, i) => (
-              <div key={i} className="p-1 rounded bg-zinc-900 border border-amber-500/30 text-amber-300 font-bold">
-                {m}
+        {/* Season Calendar Tracker (Real current-year months) */}
+        {(() => {
+          const now = new Date();
+          const currentMonthIdx = now.getMonth();
+          const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+          return (
+            <div className="p-3.5 bg-zinc-950/90 rounded-xl border border-amber-500/30 space-y-2 mb-4 font-sans">
+              <div className="flex items-center justify-between text-xs font-serif font-bold text-amber-200">
+                <span>Season ledger ({now.getFullYear()})</span>
+                <span className="text-[11px] text-amber-300 font-mono">
+                  Month {currentMonthIdx + 1} / 12
+                </span>
               </div>
-            ))}
-          </div>
-        </div>
+              <div className="grid grid-cols-6 gap-1.5 text-[11px] font-mono text-center">
+                {months.map((m, i) => {
+                  const isCurrent = i === currentMonthIdx;
+                  const isPast = i < currentMonthIdx;
+                  return (
+                    <div
+                      key={m}
+                      className={`py-1 px-1 rounded border ${
+                        isCurrent
+                          ? 'bg-amber-950/70 border-amber-400/70 text-amber-200 font-bold'
+                          : isPast
+                            ? 'bg-stone-900 border-stone-700 text-stone-300'
+                            : 'bg-zinc-950 border-zinc-800/70 text-zinc-600'
+                      }`}
+                    >
+                      {m}
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          );
+        })()}
 
         {/* Scaling Rewards Box */}
-        <div className="p-3.5 bg-zinc-950/90 rounded-xl border border-amber-500/30 space-y-2 mb-4">
-          <div className="text-xs font-bold text-amber-300 text-center">
-            🎁 Scaled sovereign rewards
+        <div className="p-3.5 bg-zinc-950/90 rounded-xl border border-amber-500/30 space-y-2 mb-4 font-sans">
+          <div className="text-xs font-serif font-bold text-amber-200 text-center">
+            Scaled sovereign rewards
           </div>
-          <div className="flex justify-around items-center pt-1 text-xs">
+          <div className="flex justify-around items-center pt-1 text-xs font-mono">
             <div className="flex items-center gap-1.5 text-amber-200">
               <Coins className="w-4 h-4 text-amber-400" />
-              <span className="font-bold text-amber-300">+{recapData?.rewards.gold.toLocaleString()} gold</span>
+              <span className="font-bold text-amber-300">+{(recapData?.rewards?.gold || 500).toLocaleString()} gold</span>
             </div>
             <div className="flex items-center gap-1.5 text-amber-200">
-              <Sparkles className="w-4 h-4 text-purple-400" />
-              <span className="font-bold text-purple-300">+{recapData?.rewards.essence} essences</span>
+              <Sparkles className="w-4 h-4 text-amber-400" />
+              <span className="font-bold text-amber-200">+{recapData?.rewards?.essence || 15} essences</span>
             </div>
           </div>
-          <div className="text-[10px] text-center text-zinc-400 italic">
-            Rewards scaled +{(allyCount * 25)}% boost from {allyCount} active circle allies! Title unlocked: <span className="text-amber-300 font-bold">Paragon of virtue</span>.
+          <div className="text-xs text-center text-zinc-400">
+            Rewards scaled +{(allyCount * 25)}% from {allyCount} active {allyCount === 1 ? 'ally' : 'allies'}. Title: <span className="text-amber-300 font-semibold">Paragon of virtue</span>.
           </div>
         </div>
 
         {/* Action Claim Button */}
         <Button
+          type="button"
+          variant={claimed ? "secondary" : "default"}
           onClick={handleClaim}
           disabled={claimed || claiming}
-          className={`w-full py-3 font-serif font-bold text-xs transition-all shadow-lg ${
-            claimed
-              ? "bg-zinc-800 text-zinc-500 border border-zinc-700 cursor-not-allowed"
-              : ""
-          }`}
+          className="w-full h-11 rounded-xl"
         >
           {claiming ? "Claiming..." : claimed ? "Rewards claimed" : "Claim rewards"}
         </Button>

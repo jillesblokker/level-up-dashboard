@@ -53,11 +53,11 @@ export function HouseCupSettlementModal() {
           <div className="w-16 h-16 rounded-full bg-amber-500/10 border-2 border-amber-400 flex items-center justify-center mx-auto mb-2 shadow-[0_0_25px_rgba(245,158,11,0.3)]">
             <Trophy className="w-8 h-8 text-amber-400 animate-pulse" />
           </div>
-          <DialogTitle className="text-2xl font-bold text-amber-300">
-            House Cup {data.targetYear} Concluded!
+          <DialogTitle className="text-2xl font-serif font-bold text-amber-200">
+            House Cup {data.targetYear} concluded
           </DialogTitle>
           <DialogDescription className="text-zinc-400 text-sm">
-            The hourglasses have been settled. Here are your final circle standings and rewards!
+            The hourglasses have been settled. Here are your final circle standings and rewards.
           </DialogDescription>
         </DialogHeader>
 
@@ -66,23 +66,26 @@ export function HouseCupSettlementModal() {
           <div className="text-xs font-semibold text-amber-400 mb-1">
             Category victories
           </div>
-          <div className="text-3xl font-extrabold text-amber-300 flex items-center justify-center gap-2">
+          <div className="text-3xl font-mono font-extrabold text-amber-300 flex items-center justify-center gap-2">
             <Crown className="w-7 h-7 text-amber-400" />
             {data.viewerStanding?.categories_won || 0} / 9 virtues won
           </div>
-          <div className="text-xs text-zinc-400 mt-1">
-            Total Points: {(data.viewerStanding?.total_points || 0).toLocaleString()}
+          <div className="text-xs font-mono text-zinc-400 mt-1">
+            Total points: {(data.viewerStanding?.total_points || 0).toLocaleString()}
           </div>
         </div>
 
         {/* Claim Rewards CTA */}
         <Button
+          type="button"
+          variant="default"
+          size="lg"
           onClick={handleClaim}
           disabled={claiming}
-          className="w-full bg-amber-500 hover:bg-amber-600 text-black font-bold py-3 text-base shadow-[0_0_20px_rgba(245,158,11,0.4)]"
+          className="w-full h-11 rounded-xl"
         >
-          <Gift className="w-5 h-5 mr-2" />
-          {claiming ? 'Claiming Rewards...' : 'Claim House Cup Rewards'}
+          <Gift className="w-4 h-4" />
+          <span>{claiming ? 'Claiming rewards...' : 'Claim House Cup rewards'}</span>
         </Button>
       </DialogContent>
     </Dialog>
