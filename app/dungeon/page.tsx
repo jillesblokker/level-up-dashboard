@@ -2812,7 +2812,7 @@ export default function DungeonPage() {
                           disabled={healthPotionsCount <= 0}
                           className={`h-8 text-xs font-serif font-bold px-3 rounded-lg flex items-center gap-1.5 flex-1 sm:flex-initial ${
                             healthPotionsCount > 0
-                              ? 'btn-rpg-emerald text-[#fef9c3]'
+                              ? 'bg-amber-600 hover:bg-amber-500 border-amber-400/70 text-white'
                               : 'bg-zinc-900 border border-zinc-800 text-zinc-500 opacity-50 cursor-not-allowed'
                           }`}
                         >
@@ -3206,7 +3206,7 @@ export default function DungeonPage() {
                                 disabled={healthPotionsCount <= 0}
                                 className={`w-full h-11 px-3.5 flex items-center justify-between border rounded-xl shadow-lg transition-all text-center overflow-hidden font-serif ${
                                   healthPotionsCount > 0
-                                    ? 'btn-rpg-emerald text-[#fef9c3] hover:brightness-110 active:scale-95'
+                                    ? 'bg-emerald-950/80 hover:bg-emerald-900/80 border-emerald-500/50 text-emerald-100 active:scale-95'
                                     : 'bg-zinc-950 border-zinc-800 text-zinc-600 opacity-50 cursor-not-allowed'
                                 }`}
                               >
