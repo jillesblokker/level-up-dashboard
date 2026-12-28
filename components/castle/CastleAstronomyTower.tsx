@@ -1,6 +1,6 @@
 'use client';
 
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
 import { CastleRoomArtwork } from './CastleRoomArtwork';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -29,6 +29,17 @@ export function CastleAstronomyTower({
   const nextMonthIdx = (currentMonthIdx + 1) % 12;
   const constellation = getCurrentMonthlyConstellation(now);
   const todayKey = getLocalDateKey();
+  const activeMonthRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (activeMonthRef.current && typeof window !== 'undefined' && window.innerWidth < 640) {
+      activeMonthRef.current.scrollIntoView({
+        behavior: 'instant' as ScrollBehavior,
+        inline: 'start',
+        block: 'nearest',
+      });
+    }
+  }, []);
 
   const litStars = castleState.astronomy.litStars;
   const litToday = castleState.astronomy.lastLitDate === todayKey;
@@ -207,7 +218,7 @@ export function CastleAstronomyTower({
             </span>
           </div>
 
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2.5">
+          <div className="flex overflow-x-auto snap-x snap-mandatory gap-2.5 pb-1 no-scrollbar sm:grid sm:grid-cols-3 lg:grid-cols-4 sm:overflow-visible">
             {MONTHLY_CONSTELLATIONS.map((c) => {
               const isCurrent = c.monthIndex === currentMonthIdx;
               const isNext = c.monthIndex === nextMonthIdx;
@@ -218,7 +229,8 @@ export function CastleAstronomyTower({
               return (
                 <div
                   key={c.id}
-                  className={`p-2.5 rounded-xl border transition-all flex items-center gap-2.5 ${
+                  ref={isCurrent ? activeMonthRef : undefined}
+                  className={`snap-start shrink-0 w-[72vw] sm:w-auto p-2.5 rounded-xl border transition-all flex items-center gap-2.5 ${
                     isCurrent
                       ? 'bg-amber-950/40 border-amber-400/75 ring-1 ring-amber-400/35 text-amber-100'
                       : isCharted

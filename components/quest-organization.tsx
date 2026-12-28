@@ -772,7 +772,7 @@ export function QuestOrganization({
                     <CardContent className="p-4 h-full flex flex-col justify-between">
                       <div className="flex items-start justify-between mb-3">
                         <div className="flex items-center gap-2 flex-wrap">
-                          <div className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md border border-amber-900/40 bg-zinc-950/80 shadow-inner">
+                          <div className="inline-flex items-center gap-1.5">
                             <HeraldicShield category={quest.category} size="sm" />
                             <span className="text-xs font-serif font-bold text-amber-200">{categoryConfig[quest.category as keyof typeof categoryConfig]?.name || quest.category}</span>
                           </div>
@@ -1077,13 +1077,10 @@ export function QuestOrganization({
                                 <CardContent className="p-4">
                                   <div className="flex items-start justify-between mb-3">
                                     <div className="flex items-center gap-2 flex-wrap">
-                                      <Badge
-                                        variant="outline"
-                                        className="text-xs text-zinc-400 flex items-center gap-1.5 px-2 py-0.5"
-                                      >
-                                        <span className="text-sm select-none">{categoryConfig[quest.category as keyof typeof categoryConfig]?.icon || '📋'}</span>
-                                        <span>{categoryConfig[quest.category as keyof typeof categoryConfig]?.name || quest.category}</span>
-                                      </Badge>
+                                      <div className="inline-flex items-center gap-1.5 text-xs text-emerald-200/90">
+                                        <HeraldicShield category={quest.category} size="sm" />
+                                        <span className="font-serif font-semibold">{categoryConfig[quest.category as keyof typeof categoryConfig]?.name || quest.category}</span>
+                                      </div>
                                     </div>
                                     <div className="flex items-center gap-1">
                                       <QuestToggleButton

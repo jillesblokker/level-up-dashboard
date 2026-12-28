@@ -13,6 +13,8 @@ import {
 import {
   Brain,
   Castle,
+  ChevronLeft,
+  ChevronRight,
   Compass,
   Crown,
   Footprints,
@@ -104,6 +106,10 @@ interface SovereignHeroSheetProps {
   heroName: string;
   heroTitle: string;
   playerLevel: number;
+  levelProgressPct?: number | undefined;
+  expInCurrentLevel?: number | undefined;
+  expForCurrentLevel?: number | undefined;
+  ascensionLevel?: number | undefined;
   prestigeLabel?: string | undefined;
   strengths: StrengthStatLite[];
   selectedAttributeId: CoreAttributeId | null;
@@ -200,6 +206,10 @@ export function SovereignHeroSheet({
   heroName,
   heroTitle,
   playerLevel,
+  levelProgressPct = 0,
+  expInCurrentLevel = 0,
+  expForCurrentLevel = 100,
+  ascensionLevel = 0,
   prestigeLabel,
   strengths,
   selectedAttributeId,
@@ -213,6 +223,7 @@ export function SovereignHeroSheet({
   const [selectedItem, setSelectedItem] = useState<EquippedItem | null>(null);
   const [temperModalOpen, setTemperModalOpen] = useState(false);
   const [hoveredAttr, setHoveredAttr] = useState<AttributeRowConfig | null>(null);
+  const [progressSlide, setProgressSlide] = useState<'level' | 'ascension'>('level');
   const [motto, setMotto] = useState<string>('Grow with persistency.');
   const [editingMotto, setEditingMotto] = useState(false);
   const [draftMotto, setDraftMotto] = useState('Grow with persistency.');
@@ -397,34 +408,30 @@ export function SovereignHeroSheet({
                   unoptimized
                 />
 
-                {/* Subtle Body-Part Anchor Pin when hovering/selecting an attribute */}
+                {/* Subtle Body-Part Anchor Pin only (no floating text labels) */}
                 {activeAnchor && (
-                  <>
-                    <span
-                      style={{
-                        left: `${activeAnchor.x}%`,
-                        top: `${activeAnchor.y}%`,
-                      }}
-                      className="pointer-events-none absolute -translate-x-1/2 -translate-y-1/2 z-20 flex items-center justify-center"
-                    >
-                      <span className="absolute w-6 h-6 rounded-full bg-amber-400/35 animate-ping" />
-                      <span className="relative w-2.5 h-2.5 rounded-full bg-amber-300 border border-white shadow-[0_0_12px_rgba(251,191,36,0.95)]" />
-                    </span>
-                    <span className="pointer-events-none absolute bottom-2 left-1/2 -translate-x-1/2 z-20 px-2.5 py-0.5 rounded-full bg-zinc-950/90 border border-amber-500/45 text-[11px] font-sans text-amber-200 whitespace-nowrap">
-                      {activeAnchor.bodyPart} · {ATTRIBUTE_META[activeAnchor.id].label}
-                    </span>
-                  </>
+                  <span
+                    style={{
+                      left: `${activeAnchor.x}%`,
+                      top: `${activeAnchor.y}%`,
+                    }}
+                    className="pointer-events-none absolute -translate-x-1/2 -translate-y-1/2 z-20 flex items-center justify-center"
+                  >
+                    <span className="absolute w-6 h-6 rounded-full bg-amber-400/35 animate-ping" />
+                    <span className="relative w-2.5 h-2.5 rounded-full bg-amber-300 border border-white shadow-[0_0_12px_rgba(251,191,36,0.95)]" />
+                  </span>
                 )}
               </div>
 
-              {/* Stacked 8 Core Attributes + Quiet Personal Motto */}
+              {/* Stacked 8 Core Attributes (bold tier number + clean progress bar) + Quiet Personal Motto */}
               <div className="sm:col-span-6 flex flex-col justify-between gap-3">
-                <div className="space-y-1">
+                <div className="space-y-1.5">
                   {ATTRIBUTE_ROWS.map((row) => {
                     const Icon = row.icon;
                     const lvl = getStrengthLevel(row.id);
                     const summary = getAttributeSummary(row.id);
                     const isSelected = selectedAttributeId === row.id;
+                    const pct = summary.hasSubStats ? summary.combinedMasteryLevel : 0;
 
                     return (
                       <button
@@ -434,34 +441,98 @@ export function SovereignHeroSheet({
                         onMouseLeave={() => setHoveredAttr(null)}
                         onClick={() => onSelectAttribute(row.id)}
                         className={cn(
-                          'w-full flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg border text-left transition-all',
+                          'w-full flex flex-col gap-1 px-2.5 py-1.5 rounded-lg border text-left transition-all',
                           isSelected
                             ? 'bg-amber-950/45 border-amber-400/70 text-amber-100'
                             : 'bg-transparent border-transparent hover:bg-stone-900/70 hover:border-amber-800/40 text-stone-200'
                         )}
                       >
-                        <div className="flex items-center gap-2.5 min-w-0">
-                          <span className="w-6 h-6 rounded-md bg-stone-900/90 border border-amber-700/35 flex items-center justify-center text-amber-400 shrink-0">
-                            <Icon className="w-3.5 h-3.5" />
-                          </span>
-                          <span className="text-xs sm:text-sm font-serif font-medium truncate">
-                            {ATTRIBUTE_META[row.id].label}
-                          </span>
-                        </div>
-
-                        <div className="flex items-center gap-2 shrink-0">
-                          {summary.hasSubStats && (
-                            <span className="text-[10px] font-mono text-amber-300/90 bg-amber-950/50 border border-amber-600/30 px-1.5 py-0.5 rounded">
-                              T{summary.combinedTier} · {summary.combinedMasteryLevel}%
+                        <div className="flex items-center justify-between gap-2 w-full">
+                          <div className="flex items-center gap-2 min-w-0">
+                            <span className="w-6 h-6 rounded-md bg-stone-900/90 border border-amber-700/35 flex items-center justify-center text-amber-400 shrink-0">
+                              <Icon className="w-3.5 h-3.5" />
                             </span>
-                          )}
-                          <span className="text-sm font-serif font-bold text-amber-200 tabular-nums min-w-[38px] text-right">
+                            <span className="text-xs sm:text-sm font-serif font-medium truncate">
+                              {ATTRIBUTE_META[row.id].label}
+                            </span>
+                            {summary.hasSubStats && (
+                              <span className="text-xs font-mono font-bold text-amber-300 shrink-0">
+                                {summary.combinedTier}
+                              </span>
+                            )}
+                          </div>
+
+                          <span className="text-xs sm:text-sm font-serif font-bold text-amber-200 tabular-nums shrink-0">
                             Lv {lvl}
                           </span>
                         </div>
+
+                        {summary.hasSubStats && (
+                          <div className="w-full h-1.5 rounded-full bg-stone-900 overflow-hidden border border-stone-800/80">
+                            <div
+                              className="h-full rounded-full bg-amber-500 transition-all duration-300"
+                              style={{ width: `${Math.max(4, Math.min(100, pct))}%` }}
+                            />
+                          </div>
+                        )}
                       </button>
                     );
                   })}
+                </div>
+
+                {/* Compact Carousel: Level Progression <-> Ascension Progress */}
+                <div className="rounded-xl bg-stone-950/85 border border-amber-900/35 px-3 py-2.5 space-y-1.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <button
+                      type="button"
+                      aria-label="Previous progression track"
+                      onClick={() =>
+                        setProgressSlide((s) => (s === 'level' ? 'ascension' : 'level'))
+                      }
+                      className="w-6 h-6 rounded-md border border-stone-800 hover:border-amber-500/50 text-stone-400 hover:text-amber-200 flex items-center justify-center transition-colors shrink-0"
+                    >
+                      <ChevronLeft className="w-3.5 h-3.5" />
+                    </button>
+
+                    <div className="flex-1 min-w-0 flex items-center justify-between gap-2 text-xs">
+                      <span className="font-serif text-stone-300 truncate">
+                        {progressSlide === 'level'
+                          ? 'Level progression'
+                          : ascensionLevel > 0
+                            ? `Ascension ${ascensionLevel}`
+                            : 'Ascension (Lv 50)'}
+                      </span>
+                      <span className="font-mono font-bold text-amber-300 shrink-0">
+                        {progressSlide === 'level'
+                          ? `${expInCurrentLevel.toLocaleString()} / ${expForCurrentLevel.toLocaleString()} XP`
+                          : `${Math.min(100, Math.round((playerLevel / 50) * 100))}%`}
+                      </span>
+                    </div>
+
+                    <button
+                      type="button"
+                      aria-label="Next progression track"
+                      onClick={() =>
+                        setProgressSlide((s) => (s === 'level' ? 'ascension' : 'level'))
+                      }
+                      className="w-6 h-6 rounded-md border border-stone-800 hover:border-amber-500/50 text-stone-400 hover:text-amber-200 flex items-center justify-center transition-colors shrink-0"
+                    >
+                      <ChevronRight className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+
+                  <div className="w-full h-1.5 rounded-full bg-stone-900 overflow-hidden">
+                    <div
+                      className="h-full rounded-full bg-amber-500 transition-all duration-300"
+                      style={{
+                        width: `${
+                          progressSlide === 'level'
+                            ? Math.min(100, Math.max(0, levelProgressPct))
+                            : Math.min(100, Math.max(0, Math.round((playerLevel / 50) * 100)))
+                        }%`,
+                      }}
+                    />
+                  </div>
                 </div>
 
                 {/* Quiet Italic Personal Motto */}

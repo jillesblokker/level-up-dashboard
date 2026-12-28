@@ -123,22 +123,17 @@ export function CastleRoomArtwork({
           );
         })}
 
-        {/* Room Title & Plaque Quick Trigger */}
-        <div className="absolute bottom-3 left-4 right-4 flex flex-col sm:flex-row sm:items-end justify-between gap-2 z-10 pointer-events-none">
-          <div>
-            <h2 className="text-lg sm:text-2xl font-serif font-bold text-amber-100 drop-shadow">
-              {roomTitle}
-            </h2>
-            <p className="text-xs sm:text-sm font-sans text-stone-300 max-w-xl">
-              {roomSubtitle}
-            </p>
-          </div>
+        {/* Room Title & Desktop-only Plaque Quick Trigger (mobile taps the painting directly; no subtitle clutter) */}
+        <div className="absolute bottom-3 left-4 right-4 flex items-end justify-between gap-2 z-10 pointer-events-none">
+          <h2 className="text-lg sm:text-2xl font-serif font-bold text-amber-100 drop-shadow">
+            {roomTitle}
+          </h2>
 
           {painting && (
             <button
               type="button"
               onClick={() => setPaintingOpen(true)}
-              className="pointer-events-auto self-start sm:self-end inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-zinc-950/85 border border-amber-500/35 text-xs font-serif text-amber-200 hover:border-amber-400 transition-colors shrink-0"
+              className="hidden sm:inline-flex pointer-events-auto items-center gap-1.5 px-2.5 py-1 rounded-lg bg-zinc-950/85 border border-amber-500/35 text-xs font-serif text-amber-200 hover:border-amber-400 transition-colors shrink-0"
             >
               <Frame className="w-3.5 h-3.5 text-amber-400" />
               <span>Portrait: {painting.characterName}</span>

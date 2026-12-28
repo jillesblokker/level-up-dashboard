@@ -1099,22 +1099,39 @@ export default function CharacterPage() {
 
           <TabsContent value="gear" className="mt-0">
         <div className="grid gap-6 min-w-0 w-full">
-          {/* BENTO ROW 1 — 3-Panel Sovereign Hero Sheet (Equipment + Portrait + 8 Core Attributes) */}
-          <SovereignHeroSheet
-            avatarImage={`/images/character/${((characterStats as any).title || 'count').toLowerCase()}.webp`}
-            heroName={(characterStats as any).display_name || user?.firstName || (characterStats as any).title || 'Count'}
-            heroTitle={(characterStats as any).title || 'Count'}
-            playerLevel={characterStats.level || 1}
-            prestigeLabel={prestige.isPrestige ? `Prestige ${prestige.roman}` : undefined}
-            strengths={strengths}
-            selectedAttributeId={selectedMasteryAttr}
-            onSelectAttribute={(attrId) =>
-              setSelectedMasteryAttr((prev) => (prev === attrId ? null : attrId))
-            }
-            getAttributeSummary={masterySystem.getAttributeSummary}
-            onStatsCalculated={setGearStats}
-            onOpenPetsTab={() => setActiveTab('pets')}
-          />
+          {/* BENTO ROW 1 — 3-Panel Sovereign Hero Sheet (Equipment + Portrait + 8 Core Attributes + Level/Ascension Carousel) */}
+          {(() => {
+            const expForPreviousLevels = Array.from(
+              { length: Math.max(0, (characterStats.level || 1) - 1) },
+              (_, i) => calculateExperienceForLevel(i + 1)
+            ).reduce((sum, exp) => sum + exp, 0);
+            const expInCurrentLevel = Math.max(
+              0,
+              Math.floor((characterStats.experience || 0) - expForPreviousLevels)
+            );
+            const expForCurrentLevel = calculateExperienceForLevel(characterStats.level || 1);
+            return (
+              <SovereignHeroSheet
+                avatarImage={`/images/character/${((characterStats as any).title || 'count').toLowerCase()}.webp`}
+                heroName={(characterStats as any).display_name || user?.firstName || (characterStats as any).title || 'Count'}
+                heroTitle={(characterStats as any).title || 'Count'}
+                playerLevel={characterStats.level || 1}
+                levelProgressPct={calculateLevelProgress(characterStats.experience)}
+                expInCurrentLevel={expInCurrentLevel}
+                expForCurrentLevel={expForCurrentLevel}
+                ascensionLevel={characterStats.ascension_level || 0}
+                prestigeLabel={prestige.isPrestige ? `Prestige ${prestige.roman}` : undefined}
+                strengths={strengths}
+                selectedAttributeId={selectedMasteryAttr}
+                onSelectAttribute={(attrId) =>
+                  setSelectedMasteryAttr((prev) => (prev === attrId ? null : attrId))
+                }
+                getAttributeSummary={masterySystem.getAttributeSummary}
+                onStatsCalculated={setGearStats}
+                onOpenPetsTab={() => setActiveTab('pets')}
+              />
+            );
+          })()}
 
           {/* Inline Attribute Mastery Detail Panel when a Strength is selected */}
           {selectedMasteryAttr && (() => {
@@ -1163,104 +1180,10 @@ export default function CharacterPage() {
             );
           })()}
 
-          {/* BENTO ROW 2 — Balanced Hero Identity & Combat Prowess */}
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch min-w-0 w-full">
-            {/* Left: Hero Identity, Level XP & Compact Prestige */}
-            <div className="lg:col-span-6 flex flex-col justify-between gap-4 medieval-card p-4 sm:p-6 rounded-2xl shadow-xl min-w-0 overflow-hidden">
-              <div className="space-y-4">
-                <div>
-                  <div className="flex items-center justify-between gap-2 flex-wrap">
-                    <div className="flex items-center gap-2 flex-wrap">
-                      <h3 className="text-2xl sm:text-3xl font-serif font-bold text-amber-300 tracking-tight">
-                        {(characterStats as any).title || 'Count'}
-                      </h3>
-                      <Badge className="bg-amber-500/20 text-amber-300 border-amber-500/50 text-xs px-2.5 py-0.5 font-mono font-bold">
-                        Level {characterStats.level}
-                      </Badge>
-                      <SigilCrestEditor userId={user?.id} />
-                      <CollectibleRune
-                        id="ingwaz_vault"
-                        runeId="ingwaz"
-                        symbol="ᛜ"
-                        name="Ingwaz"
-                        meaning="The sacred seed, inner potential, and fruition of character growth"
-                        className="ml-1"
-                      />
-                    </div>
-                    {(characterStats.ascension_level || 0) > 0 && (
-                      <Badge variant="outline" className="text-amber-400 border-amber-400 flex items-center gap-1 text-xs">
-                        <Sparkles className="w-3 h-3" />
-                        Ascension {characterStats.ascension_level}
-                      </Badge>
-                    )}
-                  </div>
-                  <p className="text-xs text-zinc-400 font-serif mt-1">
-                    {leadingVirtue
-                      ? `${leadingVirtue.epithet} • A powerful noble, ruling over a large county in Thrivehaven.`
-                      : 'A powerful noble, ruling over a large county in Thrivehaven.'}
-                  </p>
-                </div>
-
-                {/* Glowing Paragon Champion Rank */}
-                <div className="relative inline-block my-0.5 max-w-full">
-                  <div className={`absolute -inset-1.5 rounded-full ${
-                    prestige.isPrestige 
-                      ? 'bg-gradient-to-r from-amber-400 via-purple-500 to-cyan-400 blur-md opacity-85 animate-pulse'
-                      : 'bg-gradient-to-r from-amber-500 via-amber-600 to-yellow-500 blur-sm opacity-60'
-                  }`} />
-                  <Badge className={`relative bg-gradient-to-r from-amber-950 via-zinc-950 to-amber-950 border ${
-                    prestige.isPrestige ? 'border-amber-300 text-amber-200 ring-1 ring-amber-400/40' : 'border-amber-400 text-amber-300'
-                  } px-3 sm:px-4 py-1.5 rounded-full font-serif text-xs tracking-wide shadow-xl max-w-full truncate text-center`}>
-                    {prestige.isPrestige 
-                      ? `👑 ${prestige.title} (Prestige ${prestige.roman}) • ${prestige.multiplierLabel}`
-                      : `👑 Sovereign rank: Level ${characterStats.level} King`}
-                  </Badge>
-                </div>
-
-                {/* Dual Progression Tracks: Level XP & Title Ascension */}
-                <div className="space-y-3 p-3.5 bg-zinc-950/70 rounded-xl border border-amber-500/20 shadow-inner">
-                  <div className="space-y-1.5">
-                    <div className="flex justify-between items-center text-xs font-mono">
-                      <span className="text-zinc-300 font-serif">Level progression</span>
-                      {(() => {
-                        const expForPreviousLevels = Array.from({ length: characterStats.level - 1 }, (_, i) => calculateExperienceForLevel(i + 1)).reduce((sum, exp) => sum + exp, 0);
-                        const expInCurrentLevel = Math.max(0, Math.floor(characterStats.experience - expForPreviousLevels));
-                        const expForCurrentLevel = calculateExperienceForLevel(characterStats.level);
-                        return (
-                          <span className="text-amber-300 font-bold">
-                            <AnimatedCounter value={expInCurrentLevel} duration={800} /> / {expForCurrentLevel.toLocaleString()} XP
-                          </span>
-                        );
-                      })()}
-                    </div>
-                    <Progress value={calculateLevelProgress(characterStats.experience)} className="h-2" />
-                  </div>
-
-                  <div className="space-y-1.5 pt-2 border-t border-amber-900/30">
-                    <div className="flex justify-between items-center text-xs font-mono">
-                      <span className="text-zinc-300 font-serif flex items-center gap-1 min-w-0 truncate">
-                        📜 Ascension: Marquis (Level 50)
-                      </span>
-                      <span className="text-amber-400 font-bold shrink-0 ml-1">
-                        {Math.round(calculateLevelProgress(characterStats.experience))}%
-                      </span>
-                    </div>
-                    <div className="relative h-2 w-full overflow-hidden rounded-full bg-black/60 p-0.5 border border-amber-900/50 shadow-inner">
-                      <div
-                        className="h-full rounded-full bg-gradient-to-r from-amber-600 via-amber-500 to-yellow-300 shadow-[0_0_10px_rgba(245,158,11,0.6)] transition-all duration-500"
-                        style={{ width: `${Math.min(100, Math.max(0, calculateLevelProgress(characterStats.experience)))}%` }}
-                      />
-                    </div>
-                  </div>
-                </div>
-
-                {/* Compact Expandable Level 100 Prestige Strip */}
-                <AscensionPrestigeCard level={characterStats.level} experience={characterStats.experience} />
-              </div>
-            </div>
-
-            {/* Right: Combat Prowess & Compact Essences Strip */}
-            <div className="lg:col-span-6 flex flex-col justify-between gap-4 medieval-card p-4 sm:p-6 rounded-2xl shadow-xl min-w-0 overflow-hidden">
+          {/* BENTO ROW 2 — 3 Vertical Cards Side by Side on Desktop, Stacked on Mobile */}
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-5 items-stretch min-w-0 w-full">
+            {/* Card 1: Combat Prowess & Compact Essences Strip */}
+            <div className="flex flex-col justify-between gap-4 medieval-card p-4 sm:p-5 rounded-2xl shadow-xl min-w-0 overflow-hidden">
               <div className="p-3.5 bg-zinc-950/80 rounded-xl border border-amber-500/30 space-y-3 shadow-inner flex-1 flex flex-col justify-center">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5">
                   <div className="flex items-center gap-1.5">
@@ -1364,12 +1287,9 @@ export default function CharacterPage() {
                 </div>
               </div>
             </div>
-          </div>
 
-          {/* BENTO ROW 2 — Blessings, Altar & Empowerments */}
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch min-w-0 w-full">
-            {/* Bento Tile 2A: Active Blessings & Altar */}
-            <div className="lg:col-span-6 flex flex-col gap-4 medieval-card p-4 sm:p-6 rounded-2xl shadow-xl min-w-0 overflow-hidden">
+            {/* Card 2: Active Blessings & Altar */}
+            <div className="flex flex-col gap-4 medieval-card p-4 sm:p-5 rounded-2xl shadow-xl min-w-0 overflow-hidden">
               <div className="space-y-4 flex flex-col flex-1">
                 <div className="flex justify-between items-center mb-1">
                   <div>
@@ -1574,8 +1494,8 @@ export default function CharacterPage() {
               </div>
             </div>
 
-            {/* Bento Tile 2B: Available Empowerments & Focus Surge */}
-            <div className="lg:col-span-6 flex flex-col gap-4 medieval-card p-4 sm:p-6 rounded-2xl shadow-xl min-w-0 overflow-hidden">
+            {/* Card 3: Available Empowerments & Focus Surge */}
+            <div className="flex flex-col gap-4 medieval-card p-4 sm:p-5 rounded-2xl shadow-xl min-w-0 overflow-hidden">
               <div>
                 <div className="flex items-center justify-between mb-3">
                   <div>
