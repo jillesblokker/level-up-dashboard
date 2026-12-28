@@ -2575,7 +2575,7 @@ export default function DungeonPage() {
             currentRoomIndex={run.floorRoomIndex}
             disarmChance={calculateTrapDisarmChance(
               Math.round(run.party.reduce((s, p) => s + (p.stats?.spd || 10), 0) / Math.max(1, run.party.length)),
-              habitBuffs.completedCount
+              Object.values(elementBuffs).reduce((sum, n) => sum + (n || 0), 0)
             )}
             onResolveRoom={handleResolveDungeonRoom}
             onAdvanceNext={(descendFloor) => {
