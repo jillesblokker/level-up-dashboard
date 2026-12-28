@@ -28,7 +28,6 @@ import {
 } from '@/lib/castle-service';
 import {
   addToCharacterStat,
-  gainGold,
   getCharacterStats,
 } from '@/lib/character-stats-service';
 import { fetchWithAuth } from '@/lib/fetchWithAuth';
@@ -186,8 +185,8 @@ function CastlePageContent() {
     if (completedTodayCount < 5 || castleState.courtyardBellLastRungDate === todayKey) {
       return;
     }
-    await gainGold(75, 'castle-dawn-bell');
-    await addToCharacterStat('xp', 25, 'castle-dawn-bell');
+    await addToCharacterStat('gold', 75, 'castle-dawn-bell');
+    await addToCharacterStat('exp', 25, 'castle-dawn-bell');
     refreshPlayerStats();
 
     await updateAndPersist({
@@ -265,8 +264,8 @@ function CastlePageContent() {
     });
 
     if (nowSealed) {
-      await gainGold(150, 'castle-hearth-oath');
-      await addToCharacterStat('xp', 75, 'castle-hearth-oath');
+      await addToCharacterStat('gold', 150, 'castle-hearth-oath');
+      await addToCharacterStat('exp', 75, 'castle-hearth-oath');
       refreshPlayerStats();
       toast({
         title: 'Weekly oath sealed',
@@ -295,8 +294,8 @@ function CastlePageContent() {
       },
     });
 
-    await gainGold(50, 'castle-vault-cipher');
-    await addToCharacterStat('xp', 25, 'castle-vault-cipher');
+    await addToCharacterStat('gold', 50, 'castle-vault-cipher');
+    await addToCharacterStat('exp', 25, 'castle-vault-cipher');
     refreshPlayerStats();
 
     toast({
@@ -326,15 +325,15 @@ function CastlePageContent() {
     });
 
     if (completedNow) {
-      await gainGold(250, 'castle-constellation-complete');
-      await addToCharacterStat('xp', 100, 'castle-constellation-complete');
+      await addToCharacterStat('gold', 250, 'castle-constellation-complete');
+      await addToCharacterStat('exp', 100, 'castle-constellation-complete');
       refreshPlayerStats();
       toast({
         title: 'Constellation charted',
         description: 'Added to your Celestial Atlas: +250 gold and +100 exp.',
       });
     } else {
-      await addToCharacterStat('xp', 20, 'castle-star-lit');
+      await addToCharacterStat('exp', 20, 'castle-star-lit');
       refreshPlayerStats();
       toast({
         title: `Star ${clamped} ignited`,
@@ -393,7 +392,7 @@ function CastlePageContent() {
     const cask = castleState.cellar.activeCasks.find((c) => c.id === caskId);
     if (!cask || cask.agedDays < cask.targetDays) return;
 
-    await gainGold(cask.rewardGold, 'castle-uncork-cask');
+    await addToCharacterStat('gold', cask.rewardGold, 'castle-uncork-cask');
     await addToCharacterStat('build_tokens', cask.rewardEssence, 'castle-uncork-cask');
     try {
       await fetchWithAuth('/api/inventory', {
@@ -470,22 +469,22 @@ function CastlePageContent() {
     } else if (recipe.effect === 'hearth_comfort') {
       const xpGain = Math.round(60 * bonusMult);
       const goldGain = Math.round(40 * bonusMult);
-      await addToCharacterStat('xp', xpGain, 'castle-kitchen-broth');
-      await gainGold(goldGain, 'castle-kitchen-broth');
+      await addToCharacterStat('exp', xpGain, 'castle-kitchen-broth');
+      await addToCharacterStat('gold', goldGain, 'castle-kitchen-broth');
       toast({
         title: isMasterwork ? 'Masterwork broth served' : 'Hearth broth served',
         description: `Earned +${xpGain} exp and +${goldGain} gold.`,
       });
     } else if (recipe.effect === 'pet_affection') {
       const xpGain = Math.round(35 * bonusMult);
-      await addToCharacterStat('xp', xpGain, 'castle-kitchen-tart');
+      await addToCharacterStat('exp', xpGain, 'castle-kitchen-tart');
       toast({
         title: isMasterwork ? 'Masterwork tart baked' : 'Apple tart baked',
         description: `Your guardian pet loved it: +${isMasterwork ? 18 : 12}% affection and +${xpGain} exp.`,
       });
     } else {
       const xpGain = Math.round(50 * bonusMult);
-      await addToCharacterStat('xp', xpGain, 'castle-kitchen-feast');
+      await addToCharacterStat('exp', xpGain, 'castle-kitchen-feast');
       toast({
         title: isMasterwork ? 'Masterwork feast shared' : 'Feast shared',
         description: `Fellowship cheered the banquet: +${xpGain} exp.`,

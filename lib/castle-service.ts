@@ -1,4 +1,4 @@
-import { getUserPreference, saveUserPreference } from '@/lib/user-preferences-manager';
+import { getUserPreference, setUserPreference } from '@/lib/user-preferences-manager';
 
 export type CastleRoomId =
   | 'courtyard'
@@ -175,8 +175,8 @@ export function loadCastleStateLocal(): CastleState {
 export async function loadCastleState(): Promise<CastleState> {
   const local = loadCastleStateLocal();
   try {
-    const remote = await getUserPreference<Partial<CastleState>>('castle_state');
-    if (remote) {
+    const remote = (await getUserPreference('castle_state')) as Partial<CastleState> | null;
+    if (remote && typeof remote === 'object') {
       const merged = normalizeCastleState({
         ...local,
         ...remote,
@@ -203,7 +203,7 @@ export async function saveCastleState(state: CastleState): Promise<void> {
     }
   }
   try {
-    await saveUserPreference('castle_state', state);
+    await setUserPreference('castle_state', state);
   } catch {
     // silent sync failure fallback
   }

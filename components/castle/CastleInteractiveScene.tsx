@@ -10,6 +10,7 @@ import {
   Sparkles,
   Wine,
   UtensilsCrossed,
+  type LucideIcon,
 } from 'lucide-react';
 
 interface CastleHotspot {
@@ -18,7 +19,7 @@ interface CastleHotspot {
   subtitle: string;
   x: number; // %
   y: number; // %
-  icon: React.ComponentType<{ className?: string }>;
+  icon: LucideIcon;
 }
 
 const CASTLE_HOTSPOTS: CastleHotspot[] = [

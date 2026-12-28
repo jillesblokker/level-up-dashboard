@@ -12,6 +12,7 @@ import {
   Sparkles,
   Wine,
   UtensilsCrossed,
+  type LucideIcon,
 } from 'lucide-react';
 import type { CastleRoomId, CastleState } from '@/lib/castle-service';
 import { getLocalDateKey } from '@/lib/castle-service';
@@ -38,7 +39,7 @@ export function CastleCourtyardRoom({
     room: Exclude<CastleRoomId, 'reading-room'>;
     title: string;
     detail: string;
-    icon: React.ComponentType<{ className?: string }>;
+    icon: LucideIcon;
   }> = [
     {
       room: 'throne',
