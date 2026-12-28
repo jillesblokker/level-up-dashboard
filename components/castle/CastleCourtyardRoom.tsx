@@ -79,10 +79,10 @@ export function CastleCourtyardRoom({
           {
             id: 'fountain',
             label: 'Toss a coin into the fountain',
-            x: 50,
-            y: 66,
-            widthPct: 20,
-            heightPct: 24,
+            x: 53,
+            y: 72,
+            widthPct: 26,
+            heightPct: 26,
             onActivate: onTossFountainCoin,
           },
         ]}

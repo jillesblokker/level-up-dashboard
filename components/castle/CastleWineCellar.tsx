@@ -43,17 +43,17 @@ export function CastleWineCellar({
           paintingTitle: 'Cellar Master of the Deep Vaults',
           inscription:
             'Buldour taught every impatient lord the same lesson: a cask never spoils when you pause, but it only ripens on the days you show up.',
-          x: 50,
-          y: 38,
+          x: 60,
+          y: 42,
         }}
         hiddenHotspots={[
           {
             id: 'barrel',
             label: 'Knock on the dusty corner barrel',
-            x: 18,
-            y: 72,
+            x: 11,
+            y: 78,
             widthPct: 18,
-            heightPct: 24,
+            heightPct: 28,
             onActivate: onKnockOldBarrel,
           },
         ]}

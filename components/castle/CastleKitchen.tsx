@@ -104,17 +104,17 @@ export function CastleKitchen({
           paintingTitle: 'Keeper of the Warm Hearth',
           inscription:
             'Turtoisy kept the brick oven lit even in the leanest winter, reminding the realm that a steady meal is half the battle.',
-          x: 24,
-          y: 38,
+          x: 19,
+          y: 40,
         }}
         hiddenHotspots={[
           {
             id: 'cauldron',
             label: 'Lift the copper cauldron lid',
-            x: 58,
-            y: 58,
-            widthPct: 18,
-            heightPct: 24,
+            x: 75,
+            y: 62,
+            widthPct: 16,
+            heightPct: 22,
             onActivate: onPeekCauldron,
           },
         ]}

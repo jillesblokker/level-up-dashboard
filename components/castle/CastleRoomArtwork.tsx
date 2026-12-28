@@ -81,7 +81,7 @@ export function CastleRoomArtwork({
           </button>
         )}
 
-        {/* Completely Invisible Secret & Easter Egg Zones (0% visible at rest, soft whisper on hover or tap on mobile) */}
+        {/* Completely Invisible Secret & Easter Egg Zones (0% visible at rest, clean "Interact" pill on hover, zero yellow box) */}
         {hiddenHotspots.map((spot) => (
           <button
             key={spot.id}
@@ -91,15 +91,13 @@ export function CastleRoomArtwork({
             style={{
               left: `${spot.x}%`,
               top: `${spot.y}%`,
-              width: `${spot.widthPct || 16}%`,
-              height: `${spot.heightPct || 22}%`,
+              width: `${spot.widthPct || 14}%`,
+              height: `${spot.heightPct || 20}%`,
             }}
-            className="group absolute -translate-x-1/2 -translate-y-1/2 z-20 flex items-center justify-center rounded-2xl focus:outline-none cursor-pointer"
+            className="group absolute -translate-x-1/2 -translate-y-1/2 z-20 flex items-center justify-center focus:outline-none cursor-pointer"
           >
-            {/* Whisper-soft amber shimmer only on desktop hover / keyboard focus */}
-            <span className="pointer-events-none absolute inset-0 rounded-2xl bg-amber-400/0 group-hover:bg-amber-400/10 group-focus-visible:bg-amber-400/10 border border-transparent group-hover:border-amber-400/30 transition-all duration-300" />
-            <span className="pointer-events-none opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 transition-opacity duration-200 rounded-lg border border-amber-500/45 bg-zinc-950/90 px-2.5 py-1 text-xs font-serif text-amber-100 shadow-xl whitespace-nowrap">
-              {spot.label}
+            <span className="pointer-events-none opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 transition-opacity duration-200 rounded-md bg-zinc-950/85 px-2.5 py-1 text-xs font-serif text-stone-100 shadow-lg whitespace-nowrap">
+              Interact
             </span>
           </button>
         ))}

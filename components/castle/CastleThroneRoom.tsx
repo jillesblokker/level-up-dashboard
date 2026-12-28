@@ -34,8 +34,8 @@ export function CastleThroneRoom({
           paintingTitle: 'The Twin Crowns of Restoration',
           inscription:
             'Painted on the evening the seventh key turned in the great lock. Together they ruled not by grand speeches, but by keeping small promises every single morning.',
-          x: 20,
-          y: 44,
+          x: 18,
+          y: 40,
         }}
         hiddenHotspots={[
           {
@@ -43,19 +43,19 @@ export function CastleThroneRoom({
             label: castleState.discoveredReadingRoom
               ? 'Slip behind the hearth'
               : 'Inspect the stone fireplace',
-            x: 84,
-            y: 58,
-            widthPct: 16,
+            x: 86,
+            y: 66,
+            widthPct: 14,
             heightPct: 28,
             onActivate: onOpenSecretFireplace,
           },
           {
             id: 'thrones',
             label: 'Inspect the twin thrones',
-            x: 50,
-            y: 54,
-            widthPct: 20,
-            heightPct: 24,
+            x: 57,
+            y: 56,
+            widthPct: 16,
+            heightPct: 22,
             onActivate: onInspectThrones,
           },
         ]}

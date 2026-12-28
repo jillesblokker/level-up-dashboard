@@ -110,17 +110,17 @@ export function CastleHiddenReadingRoom({
           paintingTitle: 'Archivist of the Unfinished',
           inscription:
             'While storms shook the outer walls, Sage Owl stayed behind the hearthstone, copying every forgotten ledger by candlelight so Thrivehaven would remember who it was.',
-          x: 50,
-          y: 34,
+          x: 64,
+          y: 36,
         }}
         hiddenHotspots={[
           {
             id: 'tome',
             label: 'Pull a tilted leather tome',
-            x: 18,
-            y: 44,
+            x: 86,
+            y: 48,
             widthPct: 16,
-            heightPct: 26,
+            heightPct: 30,
             onActivate: onPullDustyTome,
           },
         ]}

@@ -46,17 +46,17 @@ export function CastleAstronomyTower({
           paintingTitle: 'Navigator of the Ether Tides',
           inscription:
             'Dolphio charted the upper sky with a brass sextant and stubborn optimism, proving that steady bearings outlast every storm.',
-          x: 18,
-          y: 44,
+          x: 15,
+          y: 38,
         }}
         hiddenHotspots={[
           {
             id: 'telescope',
             label: 'Peer through the brass telescope',
-            x: 54,
-            y: 52,
-            widthPct: 20,
-            heightPct: 26,
+            x: 70,
+            y: 47,
+            widthPct: 18,
+            heightPct: 24,
             onActivate: onPeerTelescope,
           },
         ]}
