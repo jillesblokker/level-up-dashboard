@@ -2385,7 +2385,6 @@ export default function DungeonPage() {
               <div className="space-y-3">
                 <div className="flex items-center justify-between border-b border-white/5 pb-3">
                   <h2 className="text-sm sm:text-base font-serif font-bold text-white">Active daily bounties</h2>
-                  </div>
                   <Badge variant="outline" className="text-[10px] font-mono border-purple-500/40 text-purple-300 bg-purple-950/40">
                     {bountyProgress.filter(b => !b.claimed).length} active
                   </Badge>
