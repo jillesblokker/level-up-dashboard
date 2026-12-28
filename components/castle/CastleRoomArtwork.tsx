@@ -43,7 +43,7 @@ export function CastleRoomArtwork({
 
   return (
     <>
-      <div className="relative w-full aspect-[16/9] max-h-[380px] rounded-2xl overflow-hidden border border-stone-700/80 bg-zinc-950 shadow-2xl">
+      <div className="relative w-full aspect-[16/9] rounded-2xl sm:rounded-3xl overflow-hidden border border-stone-700/80 bg-zinc-950 shadow-2xl">
         <Image
           src={imageSrc}
           alt={roomTitle}
