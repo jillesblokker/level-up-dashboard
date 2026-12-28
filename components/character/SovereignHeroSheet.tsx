@@ -450,9 +450,9 @@ export function SovereignHeroSheet({
                         </div>
 
                         <div className="flex items-center gap-2 shrink-0">
-                          {summary.trackCount > 0 && (
+                          {summary.hasSubStats && (
                             <span className="text-[10px] font-mono text-amber-300/90 bg-amber-950/50 border border-amber-600/30 px-1.5 py-0.5 rounded">
-                              T{summary.highestTier} · {summary.averageMastery}%
+                              T{summary.combinedTier} · {summary.combinedMasteryLevel}%
                             </span>
                           )}
                           <span className="text-sm font-serif font-bold text-amber-200 tabular-nums min-w-[38px] text-right">
@@ -600,13 +600,7 @@ export function SovereignHeroSheet({
               </div>
             </div>
 
-            {temperModalOpen && (
-              <EquipmentTemperCard
-                itemId={selectedItem.id}
-                itemName={selectedItem.name}
-                slot={selectedItem.slot}
-              />
-            )}
+            {temperModalOpen && <EquipmentTemperCard />}
 
             <div className="flex flex-col sm:flex-row gap-2">
               <Button
