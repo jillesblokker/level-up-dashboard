@@ -29,6 +29,8 @@ interface MorningFocusCardProps {
   daysSinceLastRest: number;
   restingTodaySubmitting: boolean;
   onTakeHonestRestDay: () => void;
+  isLowEnergyDay?: boolean;
+  onToggleLowEnergyDay?: () => void;
   topVirtueToday?: string | undefined;
   season?: KingdomSeason | undefined;
   collectableTaxesCount?: number | undefined;
@@ -63,6 +65,8 @@ export function MorningFocusCard({
   daysSinceLastRest,
   restingTodaySubmitting,
   onTakeHonestRestDay,
+  isLowEnergyDay = false,
+  onToggleLowEnergyDay,
   topVirtueToday,
   season,
   collectableTaxesCount,
@@ -93,10 +97,13 @@ export function MorningFocusCard({
         Math.floor(speechOffset / 2)
       )
     : null;
+  const dailyGoal = isLowEnergyDay ? 1 : 5;
   const endowedSteps = 1 + completedCount;
   const targetProgress = isRestDayToday
     ? 100
-    : Math.min(100, Math.round((endowedSteps / 6) * 100));
+    : isLowEnergyDay
+      ? Math.min(100, Math.round((completedCount / 1) * 100))
+      : Math.min(100, Math.round((endowedSteps / 6) * 100));
 
   let tier: { title: string; icon: React.ReactNode; desc: string } | null = null;
   if (completedCount >= 20) {
@@ -136,11 +143,15 @@ export function MorningFocusCard({
 
   const gateStatus = isRestDayToday
     ? "Honest rest day · Streak ember held calmly"
-    : completedCount === 0
-      ? "1st habit holds the gate · 5th lights the hearth"
-      : completedCount < 5
-        ? `Streak gate held · ${5 - completedCount} more to light hearth`
-        : "Hearth lit · Sweet-spot momentum active";
+    : isLowEnergyDay
+      ? completedCount >= 1
+        ? "Low-energy win · Hearth held gently"
+        : "Low-energy mode · Just 1 habit wins today"
+      : completedCount === 0
+        ? "1st habit holds the gate · 5th lights the hearth"
+        : completedCount < 5
+          ? `Streak gate held · ${5 - completedCount} more to light hearth`
+          : "Hearth lit · Sweet-spot momentum active";
 
   return (
     <div className="lg:col-span-5 flex flex-col gap-3.5 rounded-2xl bg-gradient-to-b from-zinc-950 via-zinc-950/95 to-amber-950/20 border border-amber-900/35 p-5 shadow-xl relative overflow-hidden">
@@ -317,13 +328,13 @@ export function MorningFocusCard({
                   <Leaf className="w-3 h-3 text-emerald-300" />
                   <span>Rest day</span>
                 </>
-              ) : completedCount >= 5 ? (
+              ) : completedCount >= dailyGoal ? (
                 <>
                   <Sparkles className="w-3 h-3 text-amber-300" />
-                  <span>Target achieved!</span>
+                  <span>{isLowEnergyDay ? 'Gentle win!' : 'Target achieved!'}</span>
                 </>
               ) : (
-                <span>{completedCount}/5 habits</span>
+                <span>{completedCount}/{dailyGoal} {dailyGoal === 1 ? 'habit' : 'habits'}</span>
               )}
             </span>
           </div>
@@ -342,20 +353,31 @@ export function MorningFocusCard({
               <span className="truncate">{gateStatus}</span>
             </span>
             {!isRestDayToday && (
-              canTakeRestDay ? (
-                <button
-                  type="button"
-                  onClick={onTakeHonestRestDay}
-                  disabled={restingTodaySubmitting}
-                  className="shrink-0 text-emerald-300/90 hover:text-emerald-200 underline underline-offset-2 disabled:opacity-50"
-                >
-                  {restingTodaySubmitting ? "Saving..." : "Honest rest day"}
-                </button>
-              ) : (
-                <span className="shrink-0 text-zinc-500 font-mono tabular-nums">
-                  Rest in {Math.max(1, 7 - daysSinceLastRest)}d
-                </span>
-              )
+              <div className="flex items-center gap-2.5 shrink-0">
+                {onToggleLowEnergyDay && (
+                  <button
+                    type="button"
+                    onClick={onToggleLowEnergyDay}
+                    className="shrink-0 text-amber-300/90 hover:text-amber-200 underline underline-offset-2"
+                  >
+                    {isLowEnergyDay ? 'Back to 5' : 'Low-energy (1)'}
+                  </button>
+                )}
+                {canTakeRestDay ? (
+                  <button
+                    type="button"
+                    onClick={onTakeHonestRestDay}
+                    disabled={restingTodaySubmitting}
+                    className="shrink-0 text-emerald-300/90 hover:text-emerald-200 underline underline-offset-2 disabled:opacity-50"
+                  >
+                    {restingTodaySubmitting ? "Saving..." : "Honest rest day"}
+                  </button>
+                ) : (
+                  <span className="shrink-0 text-zinc-500 font-mono tabular-nums">
+                    Rest in {Math.max(1, 7 - daysSinceLastRest)}d
+                  </span>
+                )}
+              </div>
             )}
           </div>
         </div>

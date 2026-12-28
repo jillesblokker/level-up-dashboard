@@ -288,7 +288,10 @@ function CitizenWithChatter({
             }
         };
 
-        const interval = setInterval(triggerChatter, 20000);
+        const interval = setInterval(() => {
+            if (typeof document !== 'undefined' && document.hidden) return;
+            triggerChatter();
+        }, 20000);
         // Trigger once shortly after mount
         const initialTimeout = setTimeout(triggerChatter, Math.random() * 8000 + 2000);
 

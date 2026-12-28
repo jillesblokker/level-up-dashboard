@@ -72,6 +72,14 @@ export function SigilCrestEditor({ userId }: { userId?: string | undefined }) {
       const local = localStorage.getItem('pref:player-sigil-crest');
       if (local) setConfig(JSON.parse(local));
     } catch {}
+    getUserPreference('player-sigil-crest')
+      .then((remote) => {
+        if (remote && typeof remote === 'object') {
+          setConfig(remote as SigilConfig);
+          try { localStorage.setItem('pref:player-sigil-crest', JSON.stringify(remote)); } catch {}
+        }
+      })
+      .catch(() => {});
   }, []);
 
   const handleSave = (newConfig: SigilConfig) => {

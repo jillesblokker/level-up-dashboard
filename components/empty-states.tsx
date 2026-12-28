@@ -1,9 +1,11 @@
 "use client"
 
-import React from 'react'
+import React, { useState } from 'react'
 import Image from 'next/image'
-import { Trophy, Plus, Search, Target, Castle, Coins, Sparkles } from 'lucide-react'
+import { Trophy, Plus, Search, Target, Castle, Coins, Sparkles, Loader2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { STARTER_HABIT_PACKS, createStarterHabits } from '@/lib/starter-habit-packs'
+import { triggerFestivalBurst } from '@/lib/festival-celebration'
 
 interface EmptyStateProps {
   title: string
@@ -71,17 +73,78 @@ export function EmptyState({
 }
 
 export function EmptyQuests({ onAddQuest }: { onAddQuest: () => void }) {
+  const [installingPackId, setInstallingPackId] = useState<string | null>(null)
+
+  const handleInstallPack = async (packId: string) => {
+    const pack = STARTER_HABIT_PACKS.find((p) => p.id === packId)
+    if (!pack || installingPackId) return
+    setInstallingPackId(packId)
+    try {
+      const res = await createStarterHabits(pack.habits)
+      if (res.created > 0) {
+        triggerFestivalBurst('small')
+      }
+    } finally {
+      setInstallingPackId(null)
+    }
+  }
+
   return (
-    <EmptyState
-      title="No quests available"
-      description="Leaf tends to the habit garden: 'Plant your first daily habit today to earn gold, essences, and level up your character!'"
-      creatureImage="/images/creatures/Leaf.webp"
-      creatureName="Leaf"
-      action={{
-        label: "Add your first quest",
-        onClick: onAddQuest
-      }}
-    />
+    <div className="space-y-4">
+      <EmptyState
+        title="Plant your first daily habits"
+        description="Leaf tends to the habit garden: pick a 1-tap starter bundle below or create your own custom quest."
+        creatureImage="/images/creatures/Leaf.webp"
+        creatureName="Leaf"
+        action={{
+          label: "Create custom quest",
+          onClick: onAddQuest
+        }}
+      />
+
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        {STARTER_HABIT_PACKS.map((pack) => {
+          const isBusy = installingPackId === pack.id
+          return (
+            <button
+              key={pack.id}
+              type="button"
+              disabled={Boolean(installingPackId)}
+              onClick={() => handleInstallPack(pack.id)}
+              className="p-4 rounded-2xl border border-amber-500/30 bg-zinc-950/90 hover:border-amber-400/70 hover:bg-amber-950/20 text-left transition-all flex flex-col justify-between gap-2.5 disabled:opacity-60"
+            >
+              <div>
+                <div className="flex items-center gap-2 text-sm font-serif font-bold text-amber-200">
+                  <span>{pack.emoji}</span>
+                  <span>{pack.title}</span>
+                </div>
+                <p className="text-[11px] text-zinc-400 mt-0.5">{pack.subtitle}</p>
+                <ul className="mt-2 space-y-1 text-xs text-zinc-300">
+                  {pack.habits.map((h) => (
+                    <li key={h.id} className="truncate">
+                      {h.icon} {h.name}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+              <span className="inline-flex items-center gap-1.5 text-xs font-serif font-bold text-emerald-400">
+                {isBusy ? (
+                  <>
+                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                    Adding pack...
+                  </>
+                ) : (
+                  <>
+                    <Plus className="w-3.5 h-3.5" />
+                    Add 3 habits
+                  </>
+                )}
+              </span>
+            </button>
+          )
+        })}
+      </div>
+    </div>
   )
 }
 

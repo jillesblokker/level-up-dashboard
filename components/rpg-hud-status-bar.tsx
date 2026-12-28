@@ -115,6 +115,7 @@ export function RpgHudStatusBar() {
   useEffect(() => {
     if (health >= 25) return;
     const interval = setInterval(() => {
+      if (typeof document !== 'undefined' && document.hidden) return;
       hapticLight();
     }, 3500);
     return () => clearInterval(interval);
@@ -861,7 +862,7 @@ export function RpgHudStatusBar() {
                     {activeDrawer === 'gold' && 'Royal Treasury Gold'}
                     {activeDrawer === 'essences' && 'Botanical Essences'}
                     {activeDrawer === 'fuel' && 'Ether Voyage Fuel'}
-                    {activeDrawer === 'freeze' && 'Streak Freeze Shields'}
+                    {activeDrawer === 'freeze' && 'Streak freeze shields'}
                     {activeDrawer === 'event' && 'Active Seasonal Festival'}
                     {activeDrawer === 'recovery' && 'Streak healing & campfire guard'}
                     {activeDrawer === 'buffs' && 'Today\'s Dungeon Combat Stat Buffs'}
@@ -1013,7 +1014,7 @@ export function RpgHudStatusBar() {
               {activeDrawer === 'freeze' && (
                 <div className="space-y-3">
                   <div className="p-3 bg-cyan-950/40 border border-cyan-500/40 rounded-xl space-y-1">
-                    <h4 className="font-bold text-cyan-300">1 Streak Freeze Shield</h4>
+                    <h4 className="font-bold text-cyan-300">1 streak freeze shield</h4>
                     <p className="text-zinc-400 text-[11px]">Automatically protects your habit streak from resetting if you miss a day or need a rest day!</p>
                   </div>
                   <Button

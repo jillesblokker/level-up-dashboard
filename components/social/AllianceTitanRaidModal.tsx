@@ -11,6 +11,7 @@ import { TitanSiegeArsenal } from '@/components/titan-siege-arsenal'
 import { TreasureChestVisual } from '@/components/ui/treasure-chest-visual'
 import { playSFX, SOUNDS } from '@/lib/sound-manager'
 import { getCharacterStats, addToCharacterStat } from '@/lib/character-stats-service'
+import { getUserPreference, setUserPreference } from '@/lib/user-preferences-manager'
 import { CollectibleRune } from '@/components/runes/collectible-rune'
 import { cn } from '@/lib/utils'
 
@@ -42,11 +43,24 @@ export function AllianceTitanRaidModal({ isOpen, onClose }: AllianceTitanRaidMod
       if (savedHp) setTitanHp(parseInt(savedHp, 10))
       const savedDmg = localStorage.getItem('thrivehaven_user_titan_dmg')
       if (savedDmg) setUserDamageToday(parseInt(savedDmg, 10))
+      const savedTiers = localStorage.getItem('claimed_alliance_raid_tiers')
+      if (savedTiers) {
+        const parsed = JSON.parse(savedTiers)
+        if (Array.isArray(parsed)) setClaimedTiers(parsed)
+      }
       const stats = getCharacterStats()
       if (stats?.level) setHeroLevel(stats.level)
     } catch (err) {
       console.error('Error loading titan data:', err)
     }
+    getUserPreference('claimed_alliance_raid_tiers')
+      .then((remote) => {
+        if (Array.isArray(remote)) {
+          setClaimedTiers(remote)
+          try { localStorage.setItem('claimed_alliance_raid_tiers', JSON.stringify(remote)) } catch {}
+        }
+      })
+      .catch(() => {})
   }, [isOpen])
 
   const hpPercent = Math.max(0, Math.min(100, Math.round((titanHp / maxHp) * 100)))
@@ -109,6 +123,7 @@ export function AllianceTitanRaidModal({ isOpen, onClose }: AllianceTitanRaidMod
       try {
         localStorage.setItem('claimed_alliance_raid_tiers', JSON.stringify(updated))
       } catch {}
+      setUserPreference('claimed_alliance_raid_tiers', updated).catch(() => {})
 
       const chestObj = CHESTS.find(c => c.tier === tier)
 

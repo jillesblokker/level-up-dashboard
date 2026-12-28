@@ -26,6 +26,8 @@ import { TEXT_CONTENT } from "@/lib/text-content"
 import { MorningFocusCard } from "@/components/daily-hub/MorningFocusCard"
 import { MasteryFocusStrip } from "@/components/daily-hub/MasteryFocusStrip"
 import { DailyHubInteractiveScene } from "@/components/daily-hub/DailyHubInteractiveScene"
+import { NewcomerChecklistCard } from "@/components/daily-hub/NewcomerChecklistCard"
+import { WelcomeBackBanner } from "@/components/daily-hub/WelcomeBackBanner"
 import { getOnboardingState, ONBOARDING_UNLOCK_ALL_KEY } from "@/lib/onboarding-progression"
 import { analyzeWeeklyHabitPatterns, ScribeCompletionRecord } from "@/lib/scribe-pattern-note"
 import { useCitizensStore, isHarvestReady } from "@/stores/citizensStore"
@@ -418,7 +420,16 @@ export function DailyHubClient() {
         loadRivalStats();
     }, [user?.id, stats.experience]);
 
+    const [lowEnergyDate, setLowEnergyDate] = useState<string>(() => {
+        if (typeof window === 'undefined') return '';
+        try {
+            return localStorage.getItem('thrivehaven_low_energy_date') || '';
+        } catch {
+            return '';
+        }
+    });
     const todayLocalDate = getLocalCalendarDateString(new Date(timeState));
+    const isLowEnergyDay = lowEnergyDate === todayLocalDate;
     const isRestDayToday = lastRestDayDate === todayLocalDate;
     const daysSinceLastRest = useMemo(() => {
         if (!lastRestDayDate) return 999;
@@ -902,6 +913,25 @@ export function DailyHubClient() {
                     );
                 })()}
 
+                {/* Level 1-3 newcomer guide + zero-guilt welcome-back banner */}
+                <NewcomerChecklistCard
+                    playerLevel={stats.level}
+                    completedTodayCount={completedQuestIds.size}
+                    totalQuestsCount={quests.length}
+                />
+                <WelcomeBackBanner
+                    completedTodayCount={completedQuestIds.size}
+                    isLowEnergyDay={isLowEnergyDay}
+                    onEnableLowEnergyDay={() => {
+                        const todayKey = getLocalCalendarDateString();
+                        setLowEnergyDate(todayKey);
+                        try {
+                            localStorage.setItem('thrivehaven_low_energy_date', todayKey);
+                        } catch {}
+                        setUserPreference('low_energy_day', todayKey).catch(() => {});
+                    }}
+                />
+
                 {/* BENTO ROW 1 — Expedition command & core momentum */}
                 <MasteryFocusStrip />
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 md:gap-5 items-stretch">
@@ -916,6 +946,16 @@ export function DailyHubClient() {
                         daysSinceLastRest={daysSinceLastRest}
                         restingTodaySubmitting={restingTodaySubmitting}
                         onTakeHonestRestDay={handleTakeHonestRestDay}
+                        isLowEnergyDay={isLowEnergyDay}
+                        onToggleLowEnergyDay={() => {
+                            const todayKey = getLocalCalendarDateString();
+                            const nextVal = isLowEnergyDay ? '' : todayKey;
+                            setLowEnergyDate(nextVal);
+                            try {
+                                localStorage.setItem('thrivehaven_low_energy_date', nextVal);
+                            } catch {}
+                            setUserPreference('low_energy_day', nextVal).catch(() => {});
+                        }}
                         topVirtueToday={topVirtueToday}
                         collectableTaxesCount={
                             typeof window !== 'undefined'

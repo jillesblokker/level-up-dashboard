@@ -8,6 +8,7 @@ import { Progress } from '@/components/ui/progress';
 import { useToast } from '@/components/ui/use-toast';
 import { Coins, Shield, Sparkles, Heart, Users, Gift, Crown, Trophy, ArrowUpRight } from 'lucide-react';
 import { getCharacterStats, addToCharacterStat } from '@/lib/character-stats-service';
+import { getUserPreference, setUserPreference } from '@/lib/user-preferences-manager';
 
 interface AlliancePerkTier {
   tier: number;
@@ -55,7 +56,7 @@ const ALLIANCE_PERK_TIERS: AlliancePerkTier[] = [
 
 export function AllianceTreasuryCard() {
   const { toast } = useToast();
-  const [vaultBalance, setVaultBalance] = useState(12450);
+  const [vaultBalance, setVaultBalance] = useState(0);
   const [playerGold, setPlayerGold] = useState(0);
   const [isDonating, setIsDonating] = useState(false);
 
@@ -66,15 +67,26 @@ export function AllianceTreasuryCard() {
     const stats = getCharacterStats();
     setPlayerGold(stats.gold || 0);
 
-    // Load communal vault
+    // Load communal vault (local cache + Supabase sync)
     const storedVault = localStorage.getItem('thrivehaven_alliance_vault_balance');
     if (storedVault) {
-      try {
-        setVaultBalance(parseInt(storedVault) || 12450);
-      } catch {}
-    } else {
-      localStorage.setItem('thrivehaven_alliance_vault_balance', '12450');
+      const parsed = parseInt(storedVault, 10);
+      if (Number.isFinite(parsed) && parsed >= 0) {
+        setVaultBalance(parsed);
+      }
     }
+
+    getUserPreference('alliance_vault_balance')
+      .then((remoteVal) => {
+        const parsed = typeof remoteVal === 'number' ? remoteVal : parseInt(String(remoteVal || ''), 10);
+        if (Number.isFinite(parsed) && parsed >= 0) {
+          setVaultBalance(parsed);
+          try {
+            localStorage.setItem('thrivehaven_alliance_vault_balance', String(parsed));
+          } catch {}
+        }
+      })
+      .catch(() => {});
 
     const handleStatsUpdate = () => {
       const s = getCharacterStats();
@@ -89,7 +101,7 @@ export function AllianceTreasuryCard() {
     if (playerGold < amount) {
       toast({
         title: "Insufficient gold",
-        description: `You have ${playerGold} Gold. You need ${amount} Gold to donate this amount.`,
+        description: `You have ${playerGold} gold. You need ${amount} gold to donate this amount.`,
         variant: "destructive"
       });
       return;
@@ -101,10 +113,11 @@ export function AllianceTreasuryCard() {
       const newVault = vaultBalance + amount;
       setVaultBalance(newVault);
       localStorage.setItem('thrivehaven_alliance_vault_balance', String(newVault));
+      setUserPreference('alliance_vault_balance', newVault).catch(() => {});
 
       toast({
-        title: "Treasury donation sealed! 🪙",
-        description: `Contributed ${amount.toLocaleString()} Gold to the Alliance Vault! The entire fellowship benefits.`,
+        title: "Treasury donation sealed!",
+        description: `Contributed ${amount.toLocaleString()} gold to the alliance vault.`,
       });
 
       window.dispatchEvent(new Event('character-stats-update'));

@@ -249,7 +249,10 @@ export function HabitGuardian({ favoritedQuests }: HabitGuardianProps) {
       setSpeechBubble(randomLine);
     };
     updateSpeech();
-    const interval = setInterval(updateSpeech, 15000);
+    const interval = setInterval(() => {
+      if (typeof document !== 'undefined' && document.hidden) return;
+      updateSpeech();
+    }, 15000);
     return () => clearInterval(interval);
   }, [activeGuardian, favoritedQuests]);
 

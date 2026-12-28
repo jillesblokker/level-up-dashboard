@@ -32,6 +32,10 @@ const RoyalMintCard = dynamic(
   () => import('@/components/economy/RoyalMintCard').then((mod) => mod.RoyalMintCard),
   { ssr: false }
 )
+const RoyalTreasuryExchangeCard = dynamic(
+  () => import('@/components/market/RoyalTreasuryExchangeCard').then((mod) => mod.RoyalTreasuryExchangeCard),
+  { ssr: false }
+)
 import { formatGold, cn } from "@/lib/utils"
 import { CollectibleRune } from "@/components/runes/collectible-rune"
 import { getOwnedPacks, saveOwnedPack, OwnedPack } from "@/lib/owned-packs-service"
@@ -867,6 +871,9 @@ export default function MarketPage() {
 
           {/* MYSTIC SHOP TAB */}
           <TabsContent value="mystic-shop" className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500">
+            {/* Essence transmutation, Gem exchange & mid-game Gold sinks */}
+            <RoyalTreasuryExchangeCard />
+
             {/* Silkroad-style Royal Mint: Globally serialized #1–10 ultra-rare relics */}
             <RoyalMintCard />
 
