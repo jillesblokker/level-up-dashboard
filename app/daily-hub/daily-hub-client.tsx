@@ -917,7 +917,7 @@ export function DailyHubClient() {
                 <NewcomerChecklistCard
                     playerLevel={stats.level}
                     completedTodayCount={completedQuestIds.size}
-                    totalQuestsCount={quests.length}
+                    totalQuestsCount={favoritedQuests.length}
                 />
                 <WelcomeBackBanner
                     completedTodayCount={completedQuestIds.size}
