@@ -57,6 +57,7 @@ export function CastleAstronomyTower({
             y: 47,
             widthPct: 18,
             heightPct: 24,
+            usedToday: castleState.easterEggLastUsed['telescope'] === todayKey,
             onActivate: onPeerTelescope,
           },
         ]}

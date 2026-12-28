@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Flame, UtensilsCrossed, Sparkles } from 'lucide-react';
 import {
+  getLocalDateKey,
   KITCHEN_RECIPES,
   type CastleState,
   type KitchenRecipe,
@@ -115,6 +116,7 @@ export function CastleKitchen({
             y: 62,
             widthPct: 16,
             heightPct: 22,
+            usedToday: castleState.easterEggLastUsed['cauldron'] === getLocalDateKey(),
             onActivate: onPeekCauldron,
           },
         ]}

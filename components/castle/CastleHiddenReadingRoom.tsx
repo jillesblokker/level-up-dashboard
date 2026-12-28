@@ -121,6 +121,7 @@ export function CastleHiddenReadingRoom({
             y: 48,
             widthPct: 16,
             heightPct: 30,
+            usedToday: castleState.easterEggLastUsed['tome'] === todayKey,
             onActivate: onPullDustyTome,
           },
         ]}

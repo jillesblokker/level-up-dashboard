@@ -19,8 +19,9 @@ export interface HiddenHotspot {
   label: string;
   x: number; // % center
   y: number; // % center
-  widthPct?: number; // % width of invisible hit zone (default 16)
-  heightPct?: number; // % height of invisible hit zone (default 22)
+  widthPct?: number; // % width of invisible hit zone (default 14)
+  heightPct?: number; // % height of invisible hit zone (default 20)
+  usedToday?: boolean;
   onActivate: () => void;
 }
 
@@ -42,6 +43,16 @@ export function CastleRoomArtwork({
   topRightBadge,
 }: CastleRoomArtworkProps) {
   const [paintingOpen, setPaintingOpen] = useState(false);
+  const [pressedId, setPressedId] = useState<string | null>(null);
+
+  const handleSpotClick = (spot: HiddenHotspot) => {
+    if (spot.usedToday || pressedId === spot.id) return;
+    setPressedId(spot.id);
+    spot.onActivate();
+    setTimeout(() => {
+      setPressedId((curr) => (curr === spot.id ? null : curr));
+    }, 420);
+  };
 
   return (
     <>
@@ -81,26 +92,36 @@ export function CastleRoomArtwork({
           </button>
         )}
 
-        {/* Completely Invisible Secret & Easter Egg Zones (0% visible at rest, clean "Interact" pill on hover, zero yellow box) */}
-        {hiddenHotspots.map((spot) => (
-          <button
-            key={spot.id}
-            type="button"
-            onClick={spot.onActivate}
-            aria-label={spot.label}
-            style={{
-              left: `${spot.x}%`,
-              top: `${spot.y}%`,
-              width: `${spot.widthPct || 14}%`,
-              height: `${spot.heightPct || 20}%`,
-            }}
-            className="group absolute -translate-x-1/2 -translate-y-1/2 z-20 flex items-center justify-center focus:outline-none cursor-pointer"
-          >
-            <span className="pointer-events-none opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 transition-opacity duration-200 rounded-md bg-zinc-950/85 px-2.5 py-1 text-xs font-serif text-stone-100 shadow-lg whitespace-nowrap">
-              Interact
-            </span>
-          </button>
-        ))}
+        {/* Completely Invisible Secret & Easter Egg Zones (pressed feedback on click, then hidden until tomorrow if usedToday) */}
+        {hiddenHotspots.map((spot) => {
+          const isPressed = pressedId === spot.id;
+          if (spot.usedToday && !isPressed) return null;
+          return (
+            <button
+              key={spot.id}
+              type="button"
+              onClick={() => handleSpotClick(spot)}
+              aria-label={spot.label}
+              style={{
+                left: `${spot.x}%`,
+                top: `${spot.y}%`,
+                width: `${spot.widthPct || 14}%`,
+                height: `${spot.heightPct || 20}%`,
+              }}
+              className="group absolute -translate-x-1/2 -translate-y-1/2 z-20 flex items-center justify-center focus:outline-none cursor-pointer"
+            >
+              <span
+                className={`pointer-events-none transition-all duration-200 rounded-md px-2.5 py-1 text-xs font-serif shadow-lg whitespace-nowrap ${
+                  isPressed
+                    ? 'opacity-100 scale-95 bg-amber-600 text-zinc-950 font-semibold'
+                    : 'opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 group-active:scale-95 bg-zinc-950/85 text-stone-100'
+                }`}
+              >
+                Interact
+              </span>
+            </button>
+          );
+        })}
 
         {/* Room Title & Plaque Quick Trigger */}
         <div className="absolute bottom-3 left-4 right-4 flex flex-col sm:flex-row sm:items-end justify-between gap-2 z-10 pointer-events-none">

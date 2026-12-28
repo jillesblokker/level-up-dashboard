@@ -83,6 +83,7 @@ export function CastleCourtyardRoom({
             y: 72,
             widthPct: 26,
             heightPct: 26,
+            usedToday: castleState.easterEggLastUsed['fountain'] === todayKey,
             onActivate: onTossFountainCoin,
           },
         ]}

@@ -6,7 +6,7 @@ import { CastleRoomArtwork } from './CastleRoomArtwork';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Crown, ScrollText, Flame } from 'lucide-react';
-import type { CastleState } from '@/lib/castle-service';
+import { getLocalDateKey, type CastleState } from '@/lib/castle-service';
 
 interface CastleThroneRoomProps {
   castleState: CastleState;
@@ -56,6 +56,7 @@ export function CastleThroneRoom({
             y: 56,
             widthPct: 16,
             heightPct: 22,
+            usedToday: castleState.easterEggLastUsed['thrones'] === getLocalDateKey(),
             onActivate: onInspectThrones,
           },
         ]}

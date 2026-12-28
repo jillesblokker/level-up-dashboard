@@ -8,6 +8,7 @@ import { Progress } from '@/components/ui/progress';
 import { Wine, Sparkles, CheckCircle2 } from 'lucide-react';
 import {
   CASK_BLUEPRINTS,
+  getLocalDateKey,
   type CastleCask,
   type CastleState,
 } from '@/lib/castle-service';
@@ -54,6 +55,7 @@ export function CastleWineCellar({
             y: 78,
             widthPct: 18,
             heightPct: 28,
+            usedToday: castleState.easterEggLastUsed['barrel'] === getLocalDateKey(),
             onActivate: onKnockOldBarrel,
           },
         ]}
