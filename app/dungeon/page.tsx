@@ -46,6 +46,13 @@ import {
   MonsterStatusState
 } from './game-logic';
 import { DungeonSquadPlanner } from '@/components/dungeon/DungeonSquadPlanner';
+import { DungeonRoomStage, type RoomResolutionResult } from '@/components/dungeon/DungeonRoomStage';
+import {
+  generateDungeonFloor,
+  calculateTrapDisarmChance,
+  DUNGEON_ROOM_META,
+  type DungeonFloorRoom,
+} from '@/lib/dungeon-rooms';
 import { useAuth } from '@clerk/nextjs';
 import { useCitizensStore, getCitizenEffectiveStats } from '@/stores/citizensStore';
 import { getEquippedGearStats } from '@/components/character/PaperdollEquipmentGrid';
@@ -76,7 +83,7 @@ interface Loot {
 }
 
 interface Encounter {
-  type: 'monster' | 'treasure';
+  type: 'monster' | 'treasure' | 'room_event';
   hp?: number;
   maxHp?: number;
   difficulty?: number;
@@ -104,6 +111,10 @@ interface DungeonRun {
   isUnderdog?: boolean;
   rewardMultiplier?: number;
   forecast?: DungeonForecast;
+  currentFloor?: number;
+  totalFloors?: number;
+  floorRooms?: DungeonFloorRoom[];
+  floorRoomIndex?: number;
 }
 
 interface GameResult {
@@ -822,6 +833,7 @@ export default function DungeonPage() {
     const totalMaxHp = party.reduce((s, c) => s + c.maxHp, 0);
     const firstEncounter = generateEncounter(1, squadAvgLevel, selectedTierId, forecast);
     const firstEnemyDef = CREATURE_DATA[firstEncounter.creatureId || '001'] || DEFAULT_CREATURE;
+    const initialFloorRooms = generateDungeonFloor(1, 3);
 
     const newRun: DungeonRun = {
       currentRoom: 1,
@@ -830,9 +842,13 @@ export default function DungeonPage() {
       status: 'in_progress',
       currentEncounter: firstEncounter,
       lootCollected: [],
-      maxRooms: 5,
+      maxRooms: 12,
       party,
       tierId: selectedTierId,
+      currentFloor: 1,
+      totalFloors: 3,
+      floorRooms: initialFloorRooms,
+      floorRoomIndex: 0,
       squadAvgLevel,
       isUnderdog,
       rewardMultiplier,
@@ -1441,42 +1457,7 @@ export default function DungeonPage() {
           setIsProcessing(false);
 
           const totalTeamHp = partyWithPlayerHeal.reduce((sum, member) => sum + member.hp, 0);
-
-          if (run.currentRoom >= run.maxRooms) {
-            completeRun({
-              ...run,
-              party: partyWithPlayerHeal,
-              currentHp: totalTeamHp,
-              lootCollected: newLoot,
-              status: 'completed'
-            });
-          } else {
-            const nextEncounter = generateEncounter(run.currentRoom + 1, squadAvgLv, activeTierId, run.forecast || forecast);
-            const nextEnemyDef2 = CREATURE_DATA[nextEncounter.creatureId || '001'] || DEFAULT_CREATURE;
-            const nextIsBoss = (run.currentRoom + 1) % 5 === 0 || Boolean(nextEnemyDef2.isMythic);
-            setTurnNumber(1);
-            setPlayerFortify(false);
-            setMonsterStatus({ burnTurns: 0, sleepTurns: 0, confusionTurns: 0, soakTurns: 0, chillTurns: 0, leechTurns: 0, statusImmuneTurns: 0, bossShieldHits: 0, bossPhase2: false });
-            setNextEnemyIntent(rollNextEnemyIntent(nextEncounter.difficulty || 1, nextEnemyDef2.type, 1, nextIsBoss, false, selectedCreature.type));
-            setRun({
-              ...run,
-              party: partyWithPlayerHeal,
-              currentHp: totalTeamHp,
-              currentRoom: run.currentRoom + 1,
-              lootCollected: newLoot,
-              currentEncounter: nextEncounter
-            });
-
-            const nextEnemyId = nextEncounter.creatureId || '001';
-            const nextEnemyDef = CREATURE_DATA[nextEnemyId];
-            let advMessage = 'Victorious! Keep your active fighter or swap squad member?';
-            if (nextEnemyDef) {
-              const nextMult = getMatchupMultiplier(selectedCreature.type, nextEnemyDef.type);
-              if (nextMult > 1) advMessage = `Victorious! ${selectedCreature.name} (${selectedCreature.type}) has strong advantage vs ${nextEnemyDef.name} (${nextEnemyDef.type})!`;
-              else if (nextMult < 1) advMessage = `Victorious! Warning: ${selectedCreature.name} (${selectedCreature.type}) is weak vs ${nextEnemyDef.name} (${nextEnemyDef.type})! Consider swapping!`;
-            }
-            setMessage(advMessage);
-          }
+          advanceFloorRoom(run, partyWithPlayerHeal, newLoot, false);
         }, 850);
       }, 750);
       return;
@@ -1620,31 +1601,7 @@ export default function DungeonPage() {
             const scaledGold = Math.round((30 + run.currentRoom * 15) * (run.rewardMultiplier || 1));
             const roomLoot: Loot = { type: 'gold', amount: scaledGold, name: 'Gold Coins' };
             const updatedLoot = [...run.lootCollected, roomLoot];
-            if (run.currentRoom >= run.maxRooms) {
-              completeRun({
-                ...run,
-                party: updatedParty,
-                currentHp: totalTeamHpAfterDamage,
-                lootCollected: updatedLoot,
-                status: 'completed',
-              });
-            } else {
-              const nextEnc = generateEncounter(run.currentRoom + 1, squadAvgLv, activeTierId, run.forecast || forecast);
-              const nextDef = CREATURE_DATA[nextEnc.creatureId || '001'] || DEFAULT_CREATURE;
-              const nextBoss = (run.currentRoom + 1) % 5 === 0 || Boolean(nextDef.isMythic);
-              setTurnNumber(1);
-              setPlayerFortify(false);
-              setMonsterStatus({ burnTurns: 0, sleepTurns: 0, confusionTurns: 0, soakTurns: 0, chillTurns: 0, leechTurns: 0, statusImmuneTurns: 0, bossShieldHits: 0, bossPhase2: false });
-              setNextEnemyIntent(rollNextEnemyIntent(nextEnc.difficulty || 1, nextDef.type, 1, nextBoss, false, selectedCreature.type));
-              setRun({
-                ...run,
-                party: updatedParty,
-                currentHp: totalTeamHpAfterDamage,
-                currentRoom: run.currentRoom + 1,
-                lootCollected: updatedLoot,
-                currentEncounter: nextEnc,
-              });
-            }
+            advanceFloorRoom(run, updatedParty, updatedLoot, false);
           }, 800);
         }, 700);
         return;
@@ -1683,6 +1640,176 @@ export default function DungeonPage() {
         }, 700);
       }
     }, 650);
+  };
+
+  const advanceFloorRoom = (
+    sourceRun: DungeonRun,
+    updatedParty: DungeonPartyMember[],
+    updatedLoot: Loot[],
+    forceDescend: boolean = false
+  ) => {
+    const totalTeamHp = updatedParty.reduce((sum, m) => sum + m.hp, 0);
+    const totalFloors = sourceRun.totalFloors || 3;
+    const currentFloor = sourceRun.currentFloor || 1;
+    const floorRooms = sourceRun.floorRooms && sourceRun.floorRooms.length > 0
+      ? sourceRun.floorRooms.map((r) => ({ ...r }))
+      : generateDungeonFloor(currentFloor, totalFloors);
+    const curIdx = typeof sourceRun.floorRoomIndex === 'number' ? sourceRun.floorRoomIndex : 0;
+
+    if (floorRooms[curIdx]) {
+      floorRooms[curIdx]!.cleared = true;
+      floorRooms[curIdx]!.revealed = true;
+    }
+
+    const clearedKind = floorRooms[curIdx]?.kind;
+    const squadAvgLv = sourceRun.squadAvgLevel || Math.max(1, Math.round(updatedParty.reduce((s, p) => s + (p.level || 1), 0) / Math.max(1, updatedParty.length)));
+    const activeTierId = sourceRun.tierId || selectedTierId;
+
+    // Boss defeated -> finish run!
+    if (clearedKind === 'boss') {
+      completeRun({
+        ...sourceRun,
+        party: updatedParty,
+        currentHp: totalTeamHp,
+        lootCollected: updatedLoot,
+        floorRooms,
+        status: 'completed',
+      });
+      return;
+    }
+
+    // Descend spiral stairs to next floor
+    if (forceDescend || clearedKind === 'stairs' || curIdx + 1 >= floorRooms.length) {
+      const nextFloor = currentFloor + 1;
+      if (nextFloor > totalFloors) {
+        completeRun({
+          ...sourceRun,
+          party: updatedParty,
+          currentHp: totalTeamHp,
+          lootCollected: updatedLoot,
+          status: 'completed',
+        });
+        return;
+      }
+      const nextFloorRooms = generateDungeonFloor(nextFloor, totalFloors);
+      const encLevel = Math.min(4, nextFloor + 1);
+      const nextEncounter = generateEncounter(encLevel, squadAvgLv, activeTierId, sourceRun.forecast || forecast);
+      const nextEnemyDef = CREATURE_DATA[nextEncounter.creatureId || '001'] || DEFAULT_CREATURE;
+      setTurnNumber(1);
+      setPlayerFortify(false);
+      setMonsterStatus({ burnTurns: 0, sleepTurns: 0, confusionTurns: 0, soakTurns: 0, chillTurns: 0, leechTurns: 0, statusImmuneTurns: 0, bossShieldHits: 0, bossPhase2: false });
+      setNextEnemyIntent(rollNextEnemyIntent(nextEncounter.difficulty || 1, nextEnemyDef.type, 1, false, false, selectedCreature?.type));
+      setRun({
+        ...sourceRun,
+        party: updatedParty,
+        currentHp: totalTeamHp,
+        currentRoom: sourceRun.currentRoom + 1,
+        lootCollected: updatedLoot,
+        currentFloor: nextFloor,
+        totalFloors,
+        floorRooms: nextFloorRooms,
+        floorRoomIndex: 0,
+        currentEncounter: nextEncounter,
+      });
+      setBattleLog((prev) => [...prev, `Descended the spiral stone stairs to Floor ${nextFloor}!`]);
+      setMessage(`Floor ${nextFloor}: ${nextEnemyDef.name} guards the entrance chamber!`);
+      return;
+    }
+
+    // Move to next room on the same floor
+    const nextIdx = curIdx + 1;
+    const nextRoom = floorRooms[nextIdx]!;
+    nextRoom.revealed = true;
+
+    if (nextRoom.kind === 'monster' || nextRoom.kind === 'bonus_monster' || nextRoom.kind === 'boss') {
+      const isBoss = nextRoom.kind === 'boss';
+      const encLevel = isBoss ? 5 : Math.min(4, currentFloor + (nextRoom.kind === 'bonus_monster' ? 1 : 0));
+      const nextEncounter = generateEncounter(encLevel, squadAvgLv, activeTierId, sourceRun.forecast || forecast);
+      const nextEnemyDef = CREATURE_DATA[nextEncounter.creatureId || '001'] || DEFAULT_CREATURE;
+      setTurnNumber(1);
+      setPlayerFortify(false);
+      setMonsterStatus({ burnTurns: 0, sleepTurns: 0, confusionTurns: 0, soakTurns: 0, chillTurns: 0, leechTurns: 0, statusImmuneTurns: 0, bossShieldHits: 0, bossPhase2: false });
+      setNextEnemyIntent(rollNextEnemyIntent(nextEncounter.difficulty || 1, nextEnemyDef.type, 1, isBoss || Boolean(nextEnemyDef.isMythic), false, selectedCreature?.type));
+      setRun({
+        ...sourceRun,
+        party: updatedParty,
+        currentHp: totalTeamHp,
+        currentRoom: isBoss ? 5 : sourceRun.currentRoom + 1,
+        lootCollected: updatedLoot,
+        floorRooms,
+        floorRoomIndex: nextIdx,
+        currentEncounter: nextEncounter,
+      });
+      setBattleLog((prev) => [
+        ...prev,
+        isBoss
+          ? `Entered the Keep Boss Sanctum: ${nextEnemyDef.name} emerges!`
+          : nextRoom.kind === 'bonus_monster'
+            ? `Ambush! A bonus ${nextEnemyDef.name} leaps from the shadows!`
+            : `Entered chamber ${nextIdx + 1}: ${nextEnemyDef.name} blocks the path!`,
+      ]);
+      setMessage(isBoss ? `Floor ${currentFloor} Boss: ${nextEnemyDef.name}!` : `Chamber ${nextIdx + 1}: ${nextEnemyDef.name}!`);
+      return;
+    }
+
+    // Non-combat room event (trap, fountain, chest, empty, stairs)
+    setRun({
+      ...sourceRun,
+      party: updatedParty,
+      currentHp: totalTeamHp,
+      currentRoom: sourceRun.currentRoom + 1,
+      lootCollected: updatedLoot,
+      floorRooms,
+      floorRoomIndex: nextIdx,
+      currentEncounter: { type: 'room_event' },
+    });
+    setMessage(DUNGEON_ROOM_META[nextRoom.kind].subtitle);
+  };
+
+  const handleResolveDungeonRoom = (res: RoomResolutionResult) => {
+    if (!run) return;
+    let updatedParty = run.party.map((m) => ({ ...m }));
+    const updatedLoot = [...run.lootCollected];
+
+    if (res.goldDelta && res.goldDelta > 0) {
+      gainGold(res.goldDelta, 'dungeon-room-event', { silent: true });
+      updatedLoot.push({ type: 'gold', amount: res.goldDelta, name: 'Gold Coins' });
+    }
+    if (res.xpDelta && res.xpDelta > 0) {
+      addToCharacterStat('experience', res.xpDelta, 'dungeon-room-event');
+    }
+    if (res.healPercent && res.healPercent > 0) {
+      updatedParty = updatedParty.map((m) => {
+        if (m.hp <= 0) {
+          return { ...m, hp: Math.max(1, Math.round(m.maxHp * 0.25)) };
+        }
+        return { ...m, hp: Math.min(m.maxHp, m.hp + Math.round(m.maxHp * (res.healPercent! / 100))) };
+      });
+      savePersistentPartyHp(updatedParty);
+    }
+    if (res.damagePercent && res.damagePercent > 0) {
+      const targetIdx = Math.max(0, updatedParty.findIndex((m) => m.id === selectedCreature?.id && m.hp > 0));
+      const fallbackIdx = targetIdx >= 0 ? targetIdx : updatedParty.findIndex((m) => m.hp > 0);
+      if (fallbackIdx >= 0 && updatedParty[fallbackIdx]) {
+        const m = updatedParty[fallbackIdx]!;
+        const dmg = Math.max(1, Math.round(m.maxHp * (res.damagePercent / 100)));
+        updatedParty[fallbackIdx] = { ...m, hp: Math.max(1, m.hp - dmg) };
+        savePersistentPartyHp(updatedParty);
+      }
+    }
+
+    const totalTeamHp = updatedParty.reduce((sum, m) => sum + m.hp, 0);
+    setRun((prev) =>
+      prev
+        ? {
+            ...prev,
+            party: updatedParty,
+            currentHp: totalTeamHp,
+            lootCollected: updatedLoot,
+          }
+        : prev
+    );
+    setBattleLog((prev) => [...prev, `${res.outcomeTitle}: ${res.outcomeText}`]);
   };
 
   const openTreasure = () => {
@@ -2439,7 +2566,60 @@ export default function DungeonPage() {
           </div>
         </div>
 
-        {/* TOP SECTION: BATTLE ARENA (Enemy Showcase & Deploy Fighter Side-by-Side) */}
+        {/* TOP SECTION: NON-COMBAT DUNGEON CHAMBER OR BATTLE ARENA */}
+        {run.currentEncounter.type === 'room_event' && run.floorRooms && typeof run.floorRoomIndex === 'number' ? (
+          <DungeonRoomStage
+            floor={run.currentFloor || 1}
+            totalFloors={run.totalFloors || 3}
+            rooms={run.floorRooms}
+            currentRoomIndex={run.floorRoomIndex}
+            disarmChance={calculateTrapDisarmChance(
+              Math.round(run.party.reduce((s, p) => s + (p.stats?.spd || 10), 0) / Math.max(1, run.party.length)),
+              habitBuffs.completedCount
+            )}
+            onResolveRoom={handleResolveDungeonRoom}
+            onAdvanceNext={(descendFloor) => {
+              advanceFloorRoom(run, run.party, run.lootCollected, Boolean(descendFloor));
+            }}
+          />
+        ) : (
+        <div className="space-y-4">
+          {/* Compact Floor Corridor Strip during combat */}
+          {run.floorRooms && typeof run.floorRoomIndex === 'number' && (
+            <div className="rounded-xl border border-amber-900/40 bg-zinc-950/90 px-3.5 py-2 flex items-center justify-between gap-3 overflow-x-auto">
+              <span className="text-xs font-serif font-bold text-amber-300 shrink-0">
+                Floor {run.currentFloor || 1} / {run.totalFloors || 3}
+              </span>
+              <div className="flex items-center gap-1.5 shrink-0">
+                {run.floorRooms.map((room, idx) => {
+                  const isCurrent = idx === run.floorRoomIndex;
+                  const showIcon = room.cleared || isCurrent || room.revealed;
+                  const icon = showIcon ? DUNGEON_ROOM_META[room.kind].icon : '?';
+                  return (
+                    <div key={room.id} className="flex items-center gap-1.5">
+                      <div
+                        title={showIcon ? room.label : 'Unexplored chamber'}
+                        className={cn(
+                          'w-7 h-7 rounded-lg border flex items-center justify-center text-xs font-mono',
+                          isCurrent
+                            ? 'border-amber-400 bg-amber-500/20 text-amber-200 ring-2 ring-amber-400/40'
+                            : room.cleared
+                              ? 'border-emerald-500/40 bg-emerald-950/40 text-emerald-300'
+                              : 'border-zinc-800 bg-zinc-900/80 text-zinc-500'
+                        )}
+                      >
+                        {room.cleared ? '✓' : icon}
+                      </div>
+                      {idx < run.floorRooms!.length - 1 && (
+                        <div className={cn('w-2.5 h-0.5 rounded-full', room.cleared ? 'bg-emerald-500/50' : 'bg-zinc-800')} />
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
 
           {/* LEFT: ENEMY SHOWCASE */}
@@ -3104,6 +3284,8 @@ export default function DungeonPage() {
             )}
           </div>
         </div>
+        </div>
+        )}
 
         {/* BOTTOM DOCK: Unified Compact Status Bar */}
         <div className="bg-[#0b0d10] p-4 rounded-2xl border border-amber-900/20 shadow-xl flex flex-col md:flex-row items-center justify-between gap-4 text-xs">
