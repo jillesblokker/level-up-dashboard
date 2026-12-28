@@ -186,7 +186,7 @@ function CastlePageContent() {
       return;
     }
     await addToCharacterStat('gold', 75, 'castle-dawn-bell');
-    await addToCharacterStat('exp', 25, 'castle-dawn-bell');
+    await addToCharacterStat('experience', 25, 'castle-dawn-bell');
     refreshPlayerStats();
 
     await updateAndPersist({
@@ -265,7 +265,7 @@ function CastlePageContent() {
 
     if (nowSealed) {
       await addToCharacterStat('gold', 150, 'castle-hearth-oath');
-      await addToCharacterStat('exp', 75, 'castle-hearth-oath');
+      await addToCharacterStat('experience', 75, 'castle-hearth-oath');
       refreshPlayerStats();
       toast({
         title: 'Weekly oath sealed',
@@ -295,7 +295,7 @@ function CastlePageContent() {
     });
 
     await addToCharacterStat('gold', 50, 'castle-vault-cipher');
-    await addToCharacterStat('exp', 25, 'castle-vault-cipher');
+    await addToCharacterStat('experience', 25, 'castle-vault-cipher');
     refreshPlayerStats();
 
     toast({
@@ -326,14 +326,14 @@ function CastlePageContent() {
 
     if (completedNow) {
       await addToCharacterStat('gold', 250, 'castle-constellation-complete');
-      await addToCharacterStat('exp', 100, 'castle-constellation-complete');
+      await addToCharacterStat('experience', 100, 'castle-constellation-complete');
       refreshPlayerStats();
       toast({
         title: 'Constellation charted',
         description: 'Added to your Celestial Atlas: +250 gold and +100 exp.',
       });
     } else {
-      await addToCharacterStat('exp', 20, 'castle-star-lit');
+      await addToCharacterStat('experience', 20, 'castle-star-lit');
       refreshPlayerStats();
       toast({
         title: `Star ${clamped} ignited`,
@@ -469,7 +469,7 @@ function CastlePageContent() {
     } else if (recipe.effect === 'hearth_comfort') {
       const xpGain = Math.round(60 * bonusMult);
       const goldGain = Math.round(40 * bonusMult);
-      await addToCharacterStat('exp', xpGain, 'castle-kitchen-broth');
+      await addToCharacterStat('experience', xpGain, 'castle-kitchen-broth');
       await addToCharacterStat('gold', goldGain, 'castle-kitchen-broth');
       toast({
         title: isMasterwork ? 'Masterwork broth served' : 'Hearth broth served',
@@ -477,14 +477,14 @@ function CastlePageContent() {
       });
     } else if (recipe.effect === 'pet_affection') {
       const xpGain = Math.round(35 * bonusMult);
-      await addToCharacterStat('exp', xpGain, 'castle-kitchen-tart');
+      await addToCharacterStat('experience', xpGain, 'castle-kitchen-tart');
       toast({
         title: isMasterwork ? 'Masterwork tart baked' : 'Apple tart baked',
         description: `Your guardian pet loved it: +${isMasterwork ? 18 : 12}% affection and +${xpGain} exp.`,
       });
     } else {
       const xpGain = Math.round(50 * bonusMult);
-      await addToCharacterStat('exp', xpGain, 'castle-kitchen-feast');
+      await addToCharacterStat('experience', xpGain, 'castle-kitchen-feast');
       toast({
         title: isMasterwork ? 'Masterwork feast shared' : 'Feast shared',
         description: `Fellowship cheered the banquet: +${xpGain} exp.`,
