@@ -23,6 +23,7 @@ import { CARD_TYPES, getMythicName } from '@/lib/pack-generator'
 import { getUserPreference, setUserPreference } from '@/lib/user-preferences-manager'
 import { spendGold } from '@/lib/gold-manager'
 import { getCharacterStats } from '@/lib/character-stats-service'
+import { triggerFestivalBurst } from '@/lib/festival-celebration'
 import { addToCharacterStat } from '@/lib/character-stats-service'
 import { toast } from '@/components/ui/use-toast'
 import { playSFX } from '@/lib/sound-manager'
@@ -1215,6 +1216,15 @@ export default function Page() {
     <>
       <SignedIn>
         <main className="container mx-auto p-4 max-w-7xl space-y-6 pb-28 md:pb-12" aria-label="achievements-section">
+          <DeckCompletionCelebration
+            decks={[
+              { key: 'creatures', label: 'creature deck', unlocked: unlockedCreaturesCount, total: totalCreatures },
+              { key: 'alliance', label: 'alliance circle', unlocked: unlockedAllianceCount, total: totalAlliance },
+              { key: 'combat', label: 'combat deeds', unlocked: unlockedCombatCount, total: totalCombat },
+              { key: 'progress', label: 'kingdom milestones', unlocked: unlockedProgressCount, total: totalProgress },
+              { key: 'mythics', label: 'mythic gallery', unlocked: unlockedMythicsCount, total: totalMythics },
+            ]}
+          />
           {/* Compact Achievements Header + PageGuide */}
           <div className="flex items-center justify-between gap-3 pt-1">
             <h1 className="text-2xl sm:text-3xl font-serif font-bold text-amber-300 tracking-tight">
@@ -1865,5 +1875,60 @@ export default function Page() {
         <SignIn />
       </SignedOut>
     </>
+  );
+}
+
+function DeckCompletionCelebration({
+  decks,
+}: {
+  decks: Array<{ key: string; label: string; unlocked: number; total: number }>;
+}) {
+  const [celebratingDeck, setCelebratingDeck] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    for (const d of decks) {
+      if (d.total > 0 && d.unlocked >= d.total) {
+        const storageKey = `thrivehaven_deck_celebrated_${d.key}`;
+        const alreadyCelebrated = localStorage.getItem(storageKey) === 'true';
+        if (!alreadyCelebrated) {
+          try {
+            localStorage.setItem(storageKey, 'true');
+          } catch {}
+          setCelebratingDeck(d.label);
+          triggerFestivalBurst('grand');
+          break;
+        }
+      }
+    }
+  }, [decks]);
+
+  if (!celebratingDeck) return null;
+
+  return (
+    <div className="rounded-2xl border-2 border-amber-400/70 bg-gradient-to-r from-amber-950/80 via-zinc-950 to-amber-950/80 p-4 sm:p-5 shadow-[0_0_30px_rgba(245,158,11,0.28)] flex flex-col sm:flex-row sm:items-center justify-between gap-3 animate-in fade-in zoom-in-95 duration-500">
+      <div className="flex items-center gap-3">
+        <div className="w-11 h-11 rounded-xl bg-amber-500/20 border border-amber-400/60 flex items-center justify-center shrink-0">
+          <Trophy className="w-6 h-6 text-amber-300" />
+        </div>
+        <div>
+          <h3 className="text-base sm:text-lg font-serif font-bold text-amber-200">
+            All rewards for the {celebratingDeck} found, well done!
+          </h3>
+          <p className="text-xs text-zinc-300 mt-0.5">
+            Every entry in this collection has been uncovered and enshrined in the Hall of Deeds.
+          </p>
+        </div>
+      </div>
+      <Button
+        type="button"
+        size="sm"
+        variant="outline"
+        onClick={() => setCelebratingDeck(null)}
+        className="border-amber-500/50 text-amber-200 hover:bg-amber-950/60 shrink-0"
+      >
+        Celebrate &amp; close
+      </Button>
+    </div>
   );
 }

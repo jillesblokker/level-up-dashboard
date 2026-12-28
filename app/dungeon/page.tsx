@@ -2557,8 +2557,8 @@ export default function DungeonPage() {
             className="group relative w-full aspect-[16/9] rounded-2xl overflow-hidden border-2 border-amber-500/45 shadow-2xl cursor-pointer text-left block focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
           >
             <Image
-              src="/images/locations/dungeon-keep-antechamber.webp"
-              alt="Dungeon keep entrance"
+              src="/images/dungeon/room-entrance.webp"
+              alt="Dungeon entrance"
               fill
               priority
               sizes="(max-width: 1280px) 100vw, 1280px"
@@ -2682,28 +2682,11 @@ export default function DungeonPage() {
 
             {run.currentEncounter.type === 'monster' && enemyDef ? (
               <div className="flex flex-col items-center animate-in zoom-in-95 duration-500 w-full space-y-3">
-                
-                {/* Clean, natural Enemy Intent Cue */}
-                {(() => {
-                  const intent = nextEnemyIntent || rollNextEnemyIntent(enemyLevel, enemyDef.type, turnNumber, run.currentRoom % 5 === 0, Boolean(monsterStatus.bossPhase2));
-                  return (
-                    <div className="w-full space-y-1.5">
-                      <div className={cn(
-                        "w-full border px-3 py-2 rounded-xl text-xs shadow-lg text-center font-medium",
-                        intent.isHeavyWarning
-                          ? "bg-red-950/70 border-red-500/45 text-red-200"
-                          : "bg-zinc-900/80 border-zinc-700/60 text-zinc-200"
-                      )}>
-                        <span>{enemyDef.name} {intent.warningText}</span>
-                      </div>
-                      {(monsterStatus.bossShieldHits || 0) > 0 && (
-                        <div className="w-full bg-purple-950/60 border border-purple-400/50 px-2.5 py-1 rounded-lg text-[11px] text-purple-200 text-center font-mono font-bold">
-                          Boss shield active ({monsterStatus.bossShieldHits} hits)
-                        </div>
-                      )}
-                    </div>
-                  );
-                })()}
+                {(monsterStatus.bossShieldHits || 0) > 0 && (
+                  <div className="w-full bg-purple-950/60 border border-purple-400/50 px-2.5 py-1 rounded-lg text-[11px] text-purple-200 text-center font-mono font-bold">
+                    Boss shield active ({monsterStatus.bossShieldHits} hits)
+                  </div>
+                )}
 
                 {/* Creature Card Frame (Hugs content naturally, zero cropping, zero letterboxing) */}
                 <div className="relative group w-full flex justify-center py-1">
@@ -2801,6 +2784,19 @@ export default function DungeonPage() {
                     </div>
                   </div>
                 </div>
+
+                {/* Dramatic Battle Callout Below Enemy Card (No Chip/Box) */}
+                {(() => {
+                  const intent = nextEnemyIntent || rollNextEnemyIntent(enemyLevel, enemyDef.type, turnNumber, run.currentRoom % 5 === 0, Boolean(monsterStatus.bossPhase2));
+                  return (
+                    <p className={cn(
+                      "pt-2 text-center font-serif font-bold text-base sm:text-lg tracking-wide drop-shadow",
+                      intent.isHeavyWarning ? "text-red-300" : "text-amber-200"
+                    )}>
+                      {enemyDef.name} {intent.warningText}
+                    </p>
+                  );
+                })()}
               </div>
             ) : (
               <div className="text-center my-auto space-y-4 py-8">
@@ -2831,50 +2827,6 @@ export default function DungeonPage() {
                       <Badge variant="outline" className="text-xs font-mono text-emerald-400 border-emerald-500/30 bg-emerald-950/30 font-bold px-2.5 py-0.5">
                         {run.party ? run.party.filter(c => c.hp > 0).length : 0} / 6 ready
                       </Badge>
-                    </div>
-
-                    {/* Field Camp & Medical Supplies (Outside Combat Healing & Tent) */}
-                    <div className="bg-zinc-950/80 border border-emerald-950/40 rounded-xl p-3 flex flex-col sm:flex-row items-center justify-between gap-2.5">
-                      <div className="flex items-center gap-2">
-                        <span className="text-sm"></span>
-                        <div className="flex flex-col">
-                          <span className="text-xs font-serif font-bold text-amber-200">Field shelter & supplies</span>
-                          <span className="text-[10px] text-zinc-400">Heal wounded squad fighters before entering battle</span>
-                        </div>
-                      </div>
-                      <div className="flex items-center gap-2 w-full sm:w-auto">
-                        <Button
-                          type="button"
-                          size="sm"
-                          onClick={() => handleUseHealthPotionOutside()}
-                          disabled={healthPotionsCount <= 0}
-                          className={`h-8 text-xs font-serif font-bold px-3 rounded-lg flex items-center gap-1.5 flex-1 sm:flex-initial ${
-                            healthPotionsCount > 0
-                              ? 'bg-amber-600 hover:bg-amber-500 border-amber-400/70 text-white'
-                              : 'bg-zinc-900 border border-zinc-800 text-zinc-500 opacity-50 cursor-not-allowed'
-                          }`}
-                        >
-             <span></span>
-                          <span>Heal (+50 HP)</span>
-                          <span className="text-[9px] font-mono px-1 rounded bg-black/40">({healthPotionsCount})</span>
-                        </Button>
-
-                        <Button
-                          type="button"
-                          size="sm"
-                          onClick={handlePitchTravelerTent}
-                          disabled={shelterTentsCount <= 0}
-                          className={`h-8 text-xs font-serif font-bold px-3 rounded-lg flex items-center gap-1.5 flex-1 sm:flex-initial ${
-                            shelterTentsCount > 0
-                              ? 'bg-amber-600 hover:bg-amber-500 text-black border border-amber-400/50 shadow-md'
-                              : 'bg-zinc-900 border border-zinc-800 text-zinc-500 opacity-50 cursor-not-allowed'
-                          }`}
-                        >
-             <span></span>
-                          <span>Rest at tent (50% all)</span>
-                          <span className="text-[9px] font-mono px-1 rounded bg-black/40">({shelterTentsCount})</span>
-                        </Button>
-                      </div>
                     </div>
 
                     {/* 2 ROWS OF 3 FIGHTERS GRID LAYOUT (Natural Aspect Ratio, Hugs Content, Zero Cropping) */}
