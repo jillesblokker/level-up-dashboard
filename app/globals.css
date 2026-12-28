@@ -671,7 +671,7 @@ button:focus-visible,
   /* Standardized Primary CTA Button Class (Button 01 Emerald Gem with Bright Neon Green Rim) */
   .btn-primary-cta,
   .btn-rpg-emerald {
-    @apply bg-gradient-to-b from-[#1f6834] via-[#134e24] to-[#0a2d14] hover:from-[#277c40] hover:via-[#18602d] hover:to-[#0d3819] text-[#fef9c3] hover:text-white font-serif font-bold px-6 py-3 text-sm rounded-xl shadow-lg border border-[#22c55e] hover:border-[#4ade80] transition-all duration-150 active:scale-[0.98] cursor-pointer flex items-center justify-center gap-2;
+    @apply bg-gradient-to-b from-amber-600 via-amber-700 to-amber-800 hover:from-amber-500 hover:via-amber-600 hover:to-amber-700 text-white font-serif font-bold px-6 py-3 text-sm rounded-xl shadow-lg border border-amber-500/80 hover:border-amber-400 transition-all duration-150 active:scale-[0.98] cursor-pointer flex items-center justify-center gap-2;
   }
 
   /* Secondary Action Button Class (Button 02 Sapphire Gem with Antique Bronze Rim) */
