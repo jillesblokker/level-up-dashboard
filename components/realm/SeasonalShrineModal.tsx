@@ -20,9 +20,9 @@ import {
   SEASONAL_ITEM_POSITIONS,
   type SeasonalProgress,
 } from '@/lib/seasonal-hunt-manager';
-import { gainGold } from '@/lib/gold-manager';
+import { gainGold, spendGold } from '@/lib/gold-manager';
 import { triggerFestivalBurst } from '@/lib/festival-celebration';
-import { CheckCircle2, Coins, Compass, RotateCcw, Sparkles } from 'lucide-react';
+import { CheckCircle2, Coins, Compass, Eye, RotateCcw, Sparkles } from 'lucide-react';
 
 interface SeasonalShrineModalProps {
   shrine: RareTile | null;
@@ -51,8 +51,13 @@ export function SeasonalShrineModal({ shrine, onClose }: SeasonalShrineModalProp
   const [claimedToday, setClaimedToday] = useState(false);
   const [activeOverride, setActiveOverride] = useState<string>('auto');
   const [huntProgress, setHuntProgress] = useState<SeasonalProgress | null>(null);
-  const [nextSpot, setNextSpot] = useState<{ page: string; pageName: string } | null>(null);
+  const [nextSpot, setNextSpot] = useState<{ itemId: number; page: string; pageName: string } | null>(null);
+  const [revealedItemId, setRevealedItemId] = useState<number | null>(null);
   const [isResetting, setIsResetting] = useState(false);
+  const [isRevealing, setIsRevealing] = useState(false);
+  const [revealError, setRevealError] = useState<string | null>(null);
+
+  const CLUE_REVEAL_COST = 50;
 
   const refreshProgressState = () => {
     const prog = SeasonalHuntManager.getProgress();
@@ -61,7 +66,7 @@ export function SeasonalShrineModal({ shrine, onClose }: SeasonalShrineModalProp
     const firstUnfound = allItems.find((i) => !i.found);
     if (firstUnfound) {
       const spot = SEASONAL_ITEM_POSITIONS.find((p) => p.itemId === firstUnfound.item_id);
-      setNextSpot(spot ? { page: spot.page, pageName: spot.pageName } : null);
+      setNextSpot(spot ? { itemId: spot.itemId, page: spot.page, pageName: spot.pageName } : null);
     } else {
       setNextSpot(null);
     }
@@ -127,6 +132,22 @@ export function SeasonalShrineModal({ shrine, onClose }: SeasonalShrineModalProp
       refreshProgressState();
     } finally {
       setIsResetting(false);
+    }
+  };
+
+  const handleRevealClue = async () => {
+    if (!nextSpot || isRevealing) return;
+    setIsRevealing(true);
+    setRevealError(null);
+    try {
+      const ok = await spendGold(CLUE_REVEAL_COST, `seasonal-clue-${shrine.huntEventKey}-${nextSpot.itemId}`);
+      if (!ok) {
+        setRevealError(`Need ${CLUE_REVEAL_COST} gold to reveal a clue.`);
+        return;
+      }
+      setRevealedItemId(nextSpot.itemId);
+    } finally {
+      setIsRevealing(false);
     }
   };
 
@@ -213,19 +234,41 @@ export function SeasonalShrineModal({ shrine, onClose }: SeasonalShrineModalProp
             </div>
 
             {isHuntActive && nextSpot && foundCount < totalCount && (
-              <div className="flex items-center justify-between gap-2 text-[11px] bg-slate-900/80 border border-slate-800 rounded-lg px-2.5 py-1.5">
-                <span className="text-slate-300 truncate">
-                  Next hiding spot: <strong className="text-amber-200">{nextSpot.pageName}</strong>
-                </span>
-                <Link
-                  href={nextSpot.page}
-                  onClick={onClose}
-                  className="inline-flex items-center gap-1 text-amber-300 hover:text-amber-200 font-medium shrink-0"
-                >
-                  <Compass className="w-3 h-3" />
-                  <span>Go</span>
-                </Link>
-              </div>
+              revealedItemId === nextSpot.itemId ? (
+                <div className="flex items-center justify-between gap-2 text-[11px] bg-slate-900/80 border border-amber-500/35 rounded-lg px-2.5 py-1.5">
+                  <span className="text-slate-300 truncate">
+                    Hiding spot: <strong className="text-amber-200">{nextSpot.pageName}</strong>
+                  </span>
+                  <Link
+                    href={nextSpot.page}
+                    onClick={onClose}
+                    className="inline-flex items-center gap-1 text-amber-300 hover:text-amber-200 font-medium shrink-0"
+                  >
+                    <Compass className="w-3 h-3" />
+                    <span>Go</span>
+                  </Link>
+                </div>
+              ) : (
+                <div className="space-y-1">
+                  <button
+                    type="button"
+                    disabled={isRevealing}
+                    onClick={handleRevealClue}
+                    className="w-full flex items-center justify-between gap-2 text-[11px] bg-slate-900/80 hover:bg-slate-800/80 border border-slate-700 hover:border-amber-500/40 rounded-lg px-2.5 py-1.5 text-slate-300 transition-colors disabled:opacity-50"
+                  >
+                    <span className="inline-flex items-center gap-1.5 truncate">
+                      <Eye className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+                      <span>Stuck? Reveal next hiding spot</span>
+                    </span>
+                    <span className="font-mono font-bold text-amber-300 shrink-0">
+                      {CLUE_REVEAL_COST}g
+                    </span>
+                  </button>
+                  {revealError && (
+                    <p className="text-[10px] text-rose-400 px-1">{revealError}</p>
+                  )}
+                </div>
+              )
             )}
 
             {isHuntActive && foundCount >= totalCount && totalCount > 0 && (
