@@ -56,7 +56,7 @@ import { gainGold } from '@/lib/gold-manager'
 import { FocusPointsModal } from '@/components/focus-points-modal'
 import { SigilCrestEditor } from '@/components/character/sigil-crest'
 import { PaperdollEquipmentGrid, getEquippedGearStats } from '@/components/character/PaperdollEquipmentGrid'
-import { LivingKingAnatomy } from '@/components/character/LivingKingAnatomy'
+import { SovereignHeroSheet } from '@/components/character/SovereignHeroSheet'
 import { CharacterInteractiveScene } from '@/components/character/CharacterInteractiveScene'
 import { SwordStaffSectionHeader } from '@/components/ui/sword-staff-orb-card'
 import { AttributeMasteryPanel } from '@/components/mastery/AttributeMasteryPanel'
@@ -1099,10 +1099,13 @@ export default function CharacterPage() {
 
           <TabsContent value="gear" className="mt-0">
         <div className="grid gap-6 min-w-0 w-full">
-          {/* BENTO ROW 1 — Living Anatomy of the King (Equipment + 8 Core Strengths wired to body) */}
-          <LivingKingAnatomy
+          {/* BENTO ROW 1 — 3-Panel Sovereign Hero Sheet (Equipment + Portrait + 8 Core Attributes) */}
+          <SovereignHeroSheet
             avatarImage={`/images/character/${((characterStats as any).title || 'count').toLowerCase()}.webp`}
-            heroName={(characterStats as any).title || 'Count'}
+            heroName={(characterStats as any).display_name || user?.firstName || (characterStats as any).title || 'Count'}
+            heroTitle={(characterStats as any).title || 'Count'}
+            playerLevel={characterStats.level || 1}
+            prestigeLabel={prestige.isPrestige ? `Prestige ${prestige.roman}` : undefined}
             strengths={strengths}
             selectedAttributeId={selectedMasteryAttr}
             onSelectAttribute={(attrId) =>
@@ -1110,6 +1113,7 @@ export default function CharacterPage() {
             }
             getAttributeSummary={masterySystem.getAttributeSummary}
             onStatsCalculated={setGearStats}
+            onOpenPetsTab={() => setActiveTab('pets')}
           />
 
           {/* Inline Attribute Mastery Detail Panel when a Strength is selected */}
