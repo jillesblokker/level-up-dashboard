@@ -16,7 +16,8 @@ interface ReminderConfig {
 const STORAGE_KEY = 'thrivehaven_daily_reminder';
 
 export function DailyReminderCard() {
-  const { permission, requestPermission, isSupported } = useNotifications();
+  const { permission, requestPermission } = useNotifications();
+  const isSupported = typeof window !== 'undefined' && 'Notification' in window;
   const [config, setConfig] = useState<ReminderConfig>({ enabled: false, time: '09:00' });
 
   useEffect(() => {
@@ -48,8 +49,8 @@ export function DailyReminderCard() {
   const handleToggle = async () => {
     if (!config.enabled) {
       if (isSupported && permission !== 'granted') {
-        const res = await requestPermission();
-        if (res !== 'granted') {
+        const granted = await requestPermission();
+        if (!granted) {
           toast({
             title: 'Notification permission needed',
             description: 'Enable browser notifications to receive calm daily focus reminders.',
