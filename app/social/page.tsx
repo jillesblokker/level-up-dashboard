@@ -660,8 +660,28 @@ export default function AlliesPage() {
                                         </div>
                                         <h4 className="text-base font-bold text-amber-300 font-serif">No friends in circle yet</h4>
                                         <p className="text-xs text-zinc-400 max-w-sm mx-auto leading-relaxed">
-                                            Search for friends using the invite section below to build your habit circle, challenge friends in virtue duels, and share House Cup boosts!
+                                            Invite a friend or search below to build your habit circle, start 1v1 virtue duels, and share House Cup boosts.
                                         </p>
+                                        <div className="pt-1 flex justify-center">
+                                            <Button
+                                                type="button"
+                                                size="sm"
+                                                onClick={() => {
+                                                    const inviteUrl = typeof window !== 'undefined' ? `${window.location.origin}/social` : '';
+                                                    const shareText = `Join me in Thrivehaven to build daily habits and restore Castle Valoreth together: ${inviteUrl}`;
+                                                    if (typeof navigator !== 'undefined' && navigator.clipboard) {
+                                                        navigator.clipboard.writeText(shareText).catch(() => {});
+                                                    }
+                                                    toast({
+                                                        title: 'Invite link copied',
+                                                        description: 'Share it with a friend to start your first virtue duel.',
+                                                    });
+                                                }}
+                                                className="bg-amber-600 hover:bg-amber-500 text-white font-serif font-bold text-xs h-9 px-4 rounded-xl"
+                                            >
+                                                Copy invite link
+                                            </Button>
+                                        </div>
                                     </div>
                                 ) : (
                                     <div className="flex overflow-x-auto snap-x snap-mandatory gap-4 pb-3 custom-scrollbar">

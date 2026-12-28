@@ -111,7 +111,7 @@ export function DailyHubInteractiveScene({
               href={spot.href}
               aria-label={`Open ${spot.label}`}
               style={{ left: `${spot.x}%`, top: `${spot.y}%` }}
-              className="group absolute -translate-x-1/2 -translate-y-1/2 z-20 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-300 rounded-full"
+              className="group absolute -translate-x-1/2 -translate-y-1/2 min-w-[44px] min-h-[44px] flex items-center justify-center z-20 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-300 rounded-full"
             >
               <span className="pointer-events-none absolute -inset-1.5 sm:-inset-2 rounded-full bg-amber-300/25 blur-sm opacity-80 group-hover:opacity-100 transition-opacity duration-300" />
               <span className="relative flex items-center justify-center w-8 h-8 sm:w-10 sm:h-10 rounded-full border-2 bg-zinc-950/80 border-amber-300/90 text-amber-300 shadow-[0_0_16px_rgba(251,191,36,0.5)] group-hover:bg-amber-400 group-hover:text-zinc-950 group-hover:border-amber-100 group-hover:scale-110 transition-all duration-300 backdrop-blur-sm">

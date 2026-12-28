@@ -28,6 +28,7 @@ import { MasteryFocusStrip } from "@/components/daily-hub/MasteryFocusStrip"
 import { DailyHubInteractiveScene } from "@/components/daily-hub/DailyHubInteractiveScene"
 import { NewcomerChecklistCard } from "@/components/daily-hub/NewcomerChecklistCard"
 import { WelcomeBackBanner } from "@/components/daily-hub/WelcomeBackBanner"
+import { OfflineSyncBanner } from "@/components/offline-sync-banner"
 import { getOnboardingState, ONBOARDING_UNLOCK_ALL_KEY } from "@/lib/onboarding-progression"
 import { analyzeWeeklyHabitPatterns, ScribeCompletionRecord } from "@/lib/scribe-pattern-note"
 import { useCitizensStore, isHarvestReady } from "@/stores/citizensStore"
@@ -913,7 +914,8 @@ export function DailyHubClient() {
                     );
                 })()}
 
-                {/* Level 1-3 newcomer guide + zero-guilt welcome-back banner */}
+                {/* Offline sync status + Level 1-3 newcomer guide + zero-guilt welcome-back banner */}
+                <OfflineSyncBanner />
                 <NewcomerChecklistCard
                     playerLevel={stats.level}
                     completedTodayCount={completedQuestIds.size}

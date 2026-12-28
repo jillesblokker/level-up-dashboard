@@ -22,6 +22,7 @@ import { CharacterStats } from "@/types/character"
 import { getAppThemeSync, setAppTheme, AppTheme } from "@/lib/theme-manager"
 import { soundManager } from "@/lib/sound-manager"
 import { DataExportCard } from "@/components/settings/data-export-card"
+import { DailyReminderCard } from "@/components/settings/DailyReminderCard"
 import { CollectibleRune } from "@/components/runes/collectible-rune"
 
 export default function SettingsPage() {
@@ -975,6 +976,7 @@ export default function SettingsPage() {
               </CardContent>
             </Card>
 
+            <DailyReminderCard />
             <DataExportCard />
 
             {/* Danger Zone: Delete Account */}
@@ -982,23 +984,23 @@ export default function SettingsPage() {
               <CardHeader>
                 <CardTitle className="font-serif text-red-400 flex items-center gap-3">
                   <AlertTriangle className="w-5 h-5 text-red-500 shrink-0" />
-                  Danger Zone: Permanent Account Deletion
+                  Danger zone: permanent account deletion
                 </CardTitle>
                 <CardDescription className="text-red-300/80">
-                  Permanently Wipe Your Account, Hero Stats, Inventory, Tiles, And Kingdom Progress.
+                  Permanently wipe your account, hero stats, inventory, tiles, and kingdom progress.
                 </CardDescription>
               </CardHeader>
               <CardContent className="space-y-4">
                 <div className="p-4 rounded-lg bg-red-950/40 border border-red-800/40 text-xs text-red-200 space-y-2">
-                  <p className="font-bold text-sm">⚠️ Warning: This Action Cannot Be Undone!</p>
+                  <p className="font-bold text-sm">Warning: this action cannot be undone</p>
                   <p>Deleting your account will permanently purge all character levels, custom quests, kingdom tiles, and streak records.</p>
                 </div>
 
                 <div className="space-y-2 max-w-md pt-2">
                   <Label htmlFor="delete-confirm" className="text-xs text-zinc-300">
-                    Type <span className="font-bold text-red-400">DELETE</span> To Confirm Deletion:
+                    Type <span className="font-bold text-red-400">DELETE</span> to confirm deletion:
                   </Label>
-                  <div className="flex gap-2">
+                  <div className="flex flex-col sm:flex-row gap-2">
                     <Input
                       id="delete-confirm"
                       value={deleteConfirmText}
@@ -1013,7 +1015,7 @@ export default function SettingsPage() {
                       className="bg-red-700 hover:bg-red-600 text-white font-bold shrink-0 flex items-center gap-2"
                     >
                       <Trash2 className="w-4 h-4 shrink-0" />
-                      {isDeleting ? "Deleting..." : "Delete Account"}
+                      {isDeleting ? "Deleting..." : "Delete account"}
                     </Button>
                   </div>
                 </div>

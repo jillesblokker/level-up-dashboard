@@ -10,9 +10,9 @@ class SoundManager {
   private initialized: boolean = false;
 
   constructor() {
-    // Defer initialization to client-side only
+    // Lazy initialization: do not fetch 19 WAV files or open AudioContext until first sound is played
     if (typeof window !== 'undefined') {
-      this.initialize();
+      this.loadSettings();
     }
   }
 
@@ -20,7 +20,7 @@ class SoundManager {
     if (this.initialized) return;
     this.initialized = true;
     await this.initializeAudioContext();
-    await this.loadSounds();
+    this.generateSounds();
   }
 
   private async initializeAudioContext() {
@@ -617,13 +617,25 @@ class SoundManager {
     return buffer;
   }
 
-  // Play a sound
+  // Play a sound (lazy-initializes AudioContext + procedural buffers on first play)
   async play(soundName: string): Promise<void> {
-    if (!this.isEnabled || !this.audioContext || !this.sounds.has(soundName) || !isAudioGloballyEnabled()) {
+    if (!this.isEnabled || !isAudioGloballyEnabled()) {
+      return;
+    }
+
+    if (!this.initialized) {
+      await this.initialize();
+    }
+
+    if (!this.audioContext || !this.sounds.has(soundName)) {
       return;
     }
 
     try {
+      if (this.audioContext.state === 'suspended') {
+        await this.audioContext.resume();
+      }
+
       const buffer = this.sounds.get(soundName);
       if (!buffer) return;
 

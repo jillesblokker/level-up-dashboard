@@ -3,6 +3,10 @@ import { NextResponse } from 'next/server';
 import { supabaseServer } from '../../../lib/supabase/server-client';
 
 export async function GET(request: Request) {
+  // DEV_ONLY_BLOCK: Never expose dev/migration endpoints in production
+  if (process.env.NODE_ENV === 'production') {
+    return new Response(JSON.stringify({ error: 'Forbidden in production' }), { status: 403, headers: { 'Content-Type': 'application/json' } });
+  }
   try {
     logger.debug('[Seed Challenges] Starting database seeding...');
 

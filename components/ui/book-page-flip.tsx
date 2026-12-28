@@ -3,6 +3,8 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import { cn } from '@/lib/utils';
+import { hapticLight } from '@/lib/haptics';
+import { playSFX } from '@/lib/sound-manager';
 
 interface BookSpreadShellProps {
   /** Changes whenever the user turns to a new page/spread/chapter */
@@ -87,6 +89,8 @@ export function BookSpreadShell({
     const latest = latestPropsRef.current;
 
     if (prev.flipKey !== flipKey) {
+      hapticLight();
+      playSFX('hover');
       if (flipTimerRef.current) {
         clearTimeout(flipTimerRef.current);
       }

@@ -4,6 +4,7 @@ import { useEffect, useState } from "react"
 import { Moon, Sun } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { CollectibleRune } from "@/components/runes/collectible-rune"
+import { getUserPreference } from "@/lib/user-preferences-manager"
 
 export function DayNightCycle() {
     const [isNight, setIsNight] = useState(false)
@@ -37,7 +38,7 @@ export function DayNightCycle() {
 
         setMounted(true)
 
-        // Initial state from localStorage (after mount)
+        // Initial state from localStorage + Supabase preference sync
         const savedSetting = localStorage.getItem("day-night-cycle-enabled")
         if (savedSetting !== null) {
             const enabled = savedSetting === "true";
@@ -47,6 +48,19 @@ export function DayNightCycle() {
                 document.body.classList.remove('medieval-night');
             }
         }
+        getUserPreference('day-night-cycle-enabled')
+            .then((remote) => {
+                if (typeof remote === 'boolean') {
+                    localStorage.setItem('day-night-cycle-enabled', String(remote));
+                    setIsEnabled(remote);
+                    if (!remote) {
+                        document.documentElement.classList.remove('medieval-night');
+                        document.body.classList.remove('medieval-night');
+                        setIsNight(false);
+                    }
+                }
+            })
+            .catch(() => {});
 
         const updateThemeColor = (night: boolean) => {
             const color = night ? '#0b1329' : '#f59e0b';

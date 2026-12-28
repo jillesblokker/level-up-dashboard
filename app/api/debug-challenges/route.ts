@@ -6,6 +6,10 @@ export const dynamic = 'force-dynamic';
 export const revalidate = 0;
 
 export async function GET() {
+  // DEV_ONLY_BLOCK: Never expose dev/migration endpoints in production
+  if (process.env.NODE_ENV === 'production') {
+    return new Response(JSON.stringify({ error: 'Forbidden in production' }), { status: 403, headers: { 'Content-Type': 'application/json' } });
+  }
     try {
         const supabaseUrl = process.env['NEXT_PUBLIC_SUPABASE_URL']!;
         const supabaseServiceKey = process.env['SUPABASE_SERVICE_ROLE_KEY']!;

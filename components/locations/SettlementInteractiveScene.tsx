@@ -155,7 +155,7 @@ export function SettlementInteractiveScene({
         {/* Interactive shop / district orbs */}
         {hotspots.map((spot) => {
           const commonClass =
-            'group absolute -translate-x-1/2 -translate-y-1/2 z-20 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-300 rounded-full';
+            'group absolute -translate-x-1/2 -translate-y-1/2 min-w-[44px] min-h-[44px] flex items-center justify-center z-20 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-300 rounded-full';
 
           if (spot.href) {
             return (

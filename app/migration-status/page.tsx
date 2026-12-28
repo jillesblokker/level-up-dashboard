@@ -27,6 +27,10 @@ export default function MigrationStatusPage() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    if (process.env.NODE_ENV === 'production') {
+      window.location.replace('/');
+      return;
+    }
     const loadMigrationStatus = async () => {
       try {
         // Check localStorage for migration completion

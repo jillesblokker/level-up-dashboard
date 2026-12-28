@@ -1833,10 +1833,7 @@ export function KingdomClient() {
 
 
 
-      {/* Dynamic Local Timezone Night/Day Atmosphere Sync */}
-      {typeof window !== 'undefined' && (new Date().getHours() >= 20 || new Date().getHours() < 6) && (
-        <div className="fixed inset-0 bg-indigo-950/15 pointer-events-none z-30 backdrop-hue-rotate-15 mix-blend-multiply" />
-      )}
+      {/* Night/day atmosphere is controlled solely by the global DayNightCycle component in layout */}
 
 
 

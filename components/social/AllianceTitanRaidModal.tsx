@@ -12,6 +12,8 @@ import { TreasureChestVisual } from '@/components/ui/treasure-chest-visual'
 import { playSFX, SOUNDS } from '@/lib/sound-manager'
 import { getCharacterStats, addToCharacterStat } from '@/lib/character-stats-service'
 import { getUserPreference, setUserPreference } from '@/lib/user-preferences-manager'
+import { fetchWithAuth } from '@/lib/fetchWithAuth'
+import { unwrapApiResponse } from '@/lib/api-response-unwrapper'
 import { CollectibleRune } from '@/components/runes/collectible-rune'
 import { cn } from '@/lib/utils'
 
@@ -30,19 +32,17 @@ export function AllianceTitanRaidModal({ isOpen, onClose }: AllianceTitanRaidMod
     }
   }
 
-  const [titanHp, setTitanHp] = useState(6450)
-  const maxHp = 10000
-  const [userDamageToday, setUserDamageToday] = useState(14)
-  const [claimedTiers, setClaimedTiers] = useState<number[]>([1])
+  const [titanHp, setTitanHp] = useState(10000)
+  const [maxHp, setMaxHp] = useState(10000)
+  const [userDamageToday, setUserDamageToday] = useState(0)
+  const [claimedTiers, setClaimedTiers] = useState<number[]>([])
   const [heroLevel, setHeroLevel] = useState(1)
 
-  // Load titan raid progress from localStorage and character stats
+  // Load live titan raid progress from /api/alliance/titan-raid + character stats
   useEffect(() => {
+    if (!isOpen) return
+    let active = true
     try {
-      const savedHp = localStorage.getItem('thrivehaven_titan_hp')
-      if (savedHp) setTitanHp(parseInt(savedHp, 10))
-      const savedDmg = localStorage.getItem('thrivehaven_user_titan_dmg')
-      if (savedDmg) setUserDamageToday(parseInt(savedDmg, 10))
       const savedTiers = localStorage.getItem('claimed_alliance_raid_tiers')
       if (savedTiers) {
         const parsed = JSON.parse(savedTiers)
@@ -53,14 +53,36 @@ export function AllianceTitanRaidModal({ isOpen, onClose }: AllianceTitanRaidMod
     } catch (err) {
       console.error('Error loading titan data:', err)
     }
+
+    fetchWithAuth('/api/alliance/titan-raid')
+      .then((res) => (res.ok ? res.json() : null))
+      .then((raw) => {
+        if (!active || !raw) return
+        const payload = unwrapApiResponse<any>(raw) || raw
+        const bossMax = Number(payload?.maxHp || payload?.boss?.maxHp || 10000)
+        const dealt = Number(payload?.damageDealt ?? payload?.totalDamage ?? 0)
+        const remaining = typeof payload?.currentHp === 'number'
+          ? payload.currentHp
+          : Math.max(0, bossMax - dealt)
+        setMaxHp(bossMax > 0 ? bossMax : 10000)
+        setTitanHp(remaining)
+        setUserDamageToday(Number(payload?.questsCompleted ?? payload?.todayDamage ?? dealt))
+      })
+      .catch(() => {})
+
     getUserPreference('claimed_alliance_raid_tiers')
       .then((remote) => {
+        if (!active) return
         if (Array.isArray(remote)) {
           setClaimedTiers(remote)
           try { localStorage.setItem('claimed_alliance_raid_tiers', JSON.stringify(remote)) } catch {}
         }
       })
       .catch(() => {})
+
+    return () => {
+      active = false
+    }
   }, [isOpen])
 
   const hpPercent = Math.max(0, Math.min(100, Math.round((titanHp / maxHp) * 100)))
@@ -180,7 +202,7 @@ export function AllianceTitanRaidModal({ isOpen, onClose }: AllianceTitanRaidMod
             <div className="w-20 h-20 rounded-2xl bg-red-950/90 border-2 border-red-500/60 flex items-center justify-center shrink-0 shadow-[0_0_20px_rgba(239,68,68,0.4)] animate-pulse relative">
               <span className="text-4xl">🐉</span>
               <span className="absolute -top-2 -right-2 bg-amber-500 text-zinc-950 text-[9px] font-extrabold px-1.5 py-0.5 rounded-full font-mono shadow-md">
-                -140 DMG
+                -{Math.max(10, Math.round(userDamageToday * 10))} DMG
               </span>
             </div>
             <div className="flex-1 text-center sm:text-left space-y-1">
