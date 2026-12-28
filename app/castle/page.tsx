@@ -228,7 +228,7 @@ function CastlePageContent() {
   // Subtle Easter Egg 1: Courtyard Fountain Coin Toss
   const handleTossFountainCoin = async () => {
     const todayKey = getLocalDateKey();
-    const usedToday = castleState.easterEggLastUsed.fountain === todayKey;
+    const usedToday = castleState.easterEggLastUsed['fountain'] === todayKey;
     const wishes = [
       'Leaf wishes for a slightly taller wooden sword.',
       'Rockie wishes for more daisies along the north wall.',
@@ -270,7 +270,7 @@ function CastlePageContent() {
   // Subtle Easter Egg 2: Throne Room Twin Thrones
   const handleInspectThrones = async () => {
     const todayKey = getLocalDateKey();
-    const usedToday = castleState.easterEggLastUsed.thrones === todayKey;
+    const usedToday = castleState.easterEggLastUsed['thrones'] === todayKey;
     if (!usedToday && completedTodayCount >= 5) {
       await addToCharacterStat('experience', 10, 'castle-thrones-nod');
       refreshPlayerStats();
@@ -310,7 +310,7 @@ function CastlePageContent() {
   // Subtle Easter Egg 4: Astronomy Tower Brass Telescope
   const handlePeerTelescope = async () => {
     const todayKey = getLocalDateKey();
-    const usedToday = castleState.easterEggLastUsed.telescope === todayKey;
+    const usedToday = castleState.easterEggLastUsed['telescope'] === todayKey;
     const sightings = [
       'An airship lantern drifts cleanly past the eastern mountain ridge.',
       'A silver shooting star arcs directly over the Dungeon Keep.',
@@ -350,7 +350,7 @@ function CastlePageContent() {
   // Subtle Easter Egg 6: Kitchen Simmering Copper Cauldron
   const handlePeekCauldron = async () => {
     const todayKey = getLocalDateKey();
-    const usedToday = castleState.easterEggLastUsed.cauldron === todayKey;
+    const usedToday = castleState.easterEggLastUsed['cauldron'] === todayKey;
     if (!usedToday) {
       await addToCharacterStat('gold', 10, 'castle-cauldron-snack');
       refreshPlayerStats();
