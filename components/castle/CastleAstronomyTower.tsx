@@ -15,12 +15,14 @@ interface CastleAstronomyTowerProps {
   castleState: CastleState;
   completedTodayCount: number;
   onLightNextStar: (constellationId: string, newStarCount: number) => void;
+  onPeerTelescope: () => void;
 }
 
 export function CastleAstronomyTower({
   castleState,
   completedTodayCount,
   onLightNextStar,
+  onPeerTelescope,
 }: CastleAstronomyTowerProps) {
   const now = new Date();
   const currentMonthIdx = now.getMonth();
@@ -47,6 +49,17 @@ export function CastleAstronomyTower({
           x: 18,
           y: 44,
         }}
+        hiddenHotspots={[
+          {
+            id: 'telescope',
+            label: 'Peer through the brass telescope',
+            x: 54,
+            y: 52,
+            widthPct: 20,
+            heightPct: 26,
+            onActivate: onPeerTelescope,
+          },
+        ]}
       />
 
       {/* Interactive Constellation Star-Chart */}

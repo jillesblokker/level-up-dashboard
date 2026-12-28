@@ -4,21 +4,23 @@ import React, { useState } from 'react';
 import Image from 'next/image';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
-import { Frame, Flame } from 'lucide-react';
-import { cn } from '@/lib/utils';
+import { Frame } from 'lucide-react';
 
 export interface PaintingPlaque {
   characterName: string;
   paintingTitle: string;
   inscription: string;
-  x: number; // % hotspot on room image
-  y: number; // % hotspot on room image
+  x: number; // % center on room image
+  y: number; // % center on room image
 }
 
-export interface SecretHotspot {
+export interface HiddenHotspot {
+  id: string;
   label: string;
-  x: number;
-  y: number;
+  x: number; // % center
+  y: number; // % center
+  widthPct?: number; // % width of invisible hit zone (default 16)
+  heightPct?: number; // % height of invisible hit zone (default 22)
   onActivate: () => void;
 }
 
@@ -27,7 +29,7 @@ interface CastleRoomArtworkProps {
   roomTitle: string;
   roomSubtitle: string;
   painting?: PaintingPlaque;
-  secretHotspot?: SecretHotspot;
+  hiddenHotspots?: HiddenHotspot[];
   topRightBadge?: React.ReactNode;
 }
 
@@ -36,7 +38,7 @@ export function CastleRoomArtwork({
   roomTitle,
   roomSubtitle,
   painting,
-  secretHotspot,
+  hiddenHotspots = [],
   topRightBadge,
 }: CastleRoomArtworkProps) {
   const [paintingOpen, setPaintingOpen] = useState(false);
@@ -48,8 +50,8 @@ export function CastleRoomArtwork({
           src={imageSrc}
           alt={roomTitle}
           fill
-          sizes="(max-width: 1280px) 100vw, 1100px"
-          className="object-cover"
+          sizes="(max-width: 1280px) 100vw, 1280px"
+          className="object-cover select-none"
           unoptimized
         />
         <div className="absolute inset-0 bg-gradient-to-t from-zinc-950/90 via-zinc-950/15 to-transparent pointer-events-none" />
@@ -58,49 +60,52 @@ export function CastleRoomArtwork({
           <div className="absolute top-3 right-3 z-20">{topRightBadge}</div>
         )}
 
-        {/* Interactive Character Painting Plaque Hotspot */}
+        {/* Subtle Character Painting Hover/Tap Zone (invisible at rest — revealed on hover/focus) */}
         {painting && (
           <button
             type="button"
             onClick={() => setPaintingOpen(true)}
             aria-label={`Inspect painting: ${painting.paintingTitle}`}
-            style={{ left: `${painting.x}%`, top: `${painting.y}%` }}
-            className="group absolute -translate-x-1/2 -translate-y-1/2 z-20 p-2 focus:outline-none"
+            style={{
+              left: `${painting.x}%`,
+              top: `${painting.y}%`,
+              width: '15%',
+              height: '24%',
+            }}
+            className="group absolute -translate-x-1/2 -translate-y-1/2 z-20 flex items-center justify-center rounded-xl focus:outline-none cursor-pointer"
           >
-            <span className="flex items-center justify-center w-9 h-9 rounded-full bg-zinc-950/80 border border-amber-400/80 text-amber-300 shadow-[0_0_16px_rgba(245,158,11,0.4)] transition-transform group-hover:scale-110 group-hover:bg-amber-500 group-hover:text-zinc-950">
-              <Frame className="w-4 h-4" />
-            </span>
-            <span className="pointer-events-none absolute left-1/2 -translate-x-1/2 -top-10 whitespace-nowrap rounded-lg border border-amber-500/45 bg-zinc-950/95 px-2.5 py-1 text-xs font-serif text-amber-100 opacity-0 shadow-lg transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">
-              {painting.characterName}
+            <span className="opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 transition-opacity duration-200 flex items-center gap-1.5 rounded-lg border border-amber-400/60 bg-zinc-950/90 px-2.5 py-1 text-xs font-serif text-amber-100 shadow-lg whitespace-nowrap">
+              <Frame className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+              <span>{painting.characterName}</span>
             </span>
           </button>
         )}
 
-        {/* Subtle Secret Interactive Hotspot (e.g. Throne Room Fireplace) */}
-        {secretHotspot && (
+        {/* Completely Invisible Secret & Easter Egg Zones (0% visible at rest, soft whisper on hover or tap on mobile) */}
+        {hiddenHotspots.map((spot) => (
           <button
+            key={spot.id}
             type="button"
-            onClick={secretHotspot.onActivate}
-            aria-label={secretHotspot.label}
-            style={{ left: `${secretHotspot.x}%`, top: `${secretHotspot.y}%` }}
-            className="group absolute -translate-x-1/2 -translate-y-1/2 z-20 p-2.5 focus:outline-none"
+            onClick={spot.onActivate}
+            aria-label={spot.label}
+            style={{
+              left: `${spot.x}%`,
+              top: `${spot.y}%`,
+              width: `${spot.widthPct || 16}%`,
+              height: `${spot.heightPct || 22}%`,
+            }}
+            className="group absolute -translate-x-1/2 -translate-y-1/2 z-20 flex items-center justify-center rounded-2xl focus:outline-none cursor-pointer"
           >
-            <span
-              className={cn(
-                'flex items-center justify-center w-10 h-10 rounded-full bg-amber-950/55 border border-amber-500/50 text-amber-300/90 shadow-[0_0_22px_rgba(245,158,11,0.45)] transition-all duration-300',
-                'group-hover:scale-115 group-hover:bg-amber-600/80 group-hover:text-zinc-950 group-hover:border-amber-200'
-              )}
-            >
-              <Flame className="w-4 h-4 animate-pulse" />
-            </span>
-            <span className="pointer-events-none absolute left-1/2 -translate-x-1/2 -top-10 whitespace-nowrap rounded-lg border border-amber-500/45 bg-zinc-950/95 px-2.5 py-1 text-xs font-serif text-amber-100 opacity-0 shadow-lg transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">
-              {secretHotspot.label}
+            {/* Whisper-soft amber shimmer only on desktop hover / keyboard focus */}
+            <span className="pointer-events-none absolute inset-0 rounded-2xl bg-amber-400/0 group-hover:bg-amber-400/10 group-focus-visible:bg-amber-400/10 border border-transparent group-hover:border-amber-400/30 transition-all duration-300" />
+            <span className="pointer-events-none opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 transition-opacity duration-200 rounded-lg border border-amber-500/45 bg-zinc-950/90 px-2.5 py-1 text-xs font-serif text-amber-100 shadow-xl whitespace-nowrap">
+              {spot.label}
             </span>
           </button>
-        )}
+        ))}
 
         {/* Room Title & Plaque Quick Trigger */}
-        <div className="absolute bottom-3 left-4 right-4 flex flex-col sm:flex-row sm:items-end justify-between gap-2 z-10">
+        <div className="absolute bottom-3 left-4 right-4 flex flex-col sm:flex-row sm:items-end justify-between gap-2 z-10 pointer-events-none">
           <div>
             <h2 className="text-lg sm:text-2xl font-serif font-bold text-amber-100 drop-shadow">
               {roomTitle}
@@ -114,7 +119,7 @@ export function CastleRoomArtwork({
             <button
               type="button"
               onClick={() => setPaintingOpen(true)}
-              className="self-start sm:self-end inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-zinc-950/85 border border-amber-500/35 text-xs font-serif text-amber-200 hover:border-amber-400 transition-colors shrink-0"
+              className="pointer-events-auto self-start sm:self-end inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-zinc-950/85 border border-amber-500/35 text-xs font-serif text-amber-200 hover:border-amber-400 transition-colors shrink-0"
             >
               <Frame className="w-3.5 h-3.5 text-amber-400" />
               <span>Portrait: {painting.characterName}</span>

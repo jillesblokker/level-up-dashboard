@@ -18,6 +18,7 @@ interface CastleWineCellarProps {
   completedTodayCount: number;
   onSealCask: (tier: 'amber' | 'reserve' | 'vintage') => void;
   onUncorkCask: (caskId: string) => void;
+  onKnockOldBarrel: () => void;
 }
 
 export function CastleWineCellar({
@@ -26,6 +27,7 @@ export function CastleWineCellar({
   completedTodayCount,
   onSealCask,
   onUncorkCask,
+  onKnockOldBarrel,
 }: CastleWineCellarProps) {
   const activeCasks = castleState.cellar.activeCasks;
   const maxCasks = 3;
@@ -44,6 +46,17 @@ export function CastleWineCellar({
           x: 50,
           y: 38,
         }}
+        hiddenHotspots={[
+          {
+            id: 'barrel',
+            label: 'Knock on the dusty corner barrel',
+            x: 18,
+            y: 72,
+            widthPct: 18,
+            heightPct: 24,
+            onActivate: onKnockOldBarrel,
+          },
+        ]}
       />
 
       {/* Active Aging Casks */}

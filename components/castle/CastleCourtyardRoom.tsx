@@ -22,6 +22,7 @@ interface CastleCourtyardRoomProps {
   completedTodayCount: number;
   onRingBell: () => void;
   onNavigateRoom: (room: Exclude<CastleRoomId, 'reading-room'>) => void;
+  onTossFountainCoin: () => void;
 }
 
 export function CastleCourtyardRoom({
@@ -29,6 +30,7 @@ export function CastleCourtyardRoom({
   completedTodayCount,
   onRingBell,
   onNavigateRoom,
+  onTossFountainCoin,
 }: CastleCourtyardRoomProps) {
   const todayKey = getLocalDateKey();
   const bellRungToday = castleState.courtyardBellLastRungDate === todayKey;
@@ -73,6 +75,17 @@ export function CastleCourtyardRoom({
         imageSrc="/images/castle/room-courtyard.webp"
         roomTitle="Castle courtyard"
         roomSubtitle="The cobblestone heart of Valoreth Keep where citizens gather when the dawn bell rings."
+        hiddenHotspots={[
+          {
+            id: 'fountain',
+            label: 'Toss a coin into the fountain',
+            x: 50,
+            y: 66,
+            widthPct: 20,
+            heightPct: 24,
+            onActivate: onTossFountainCoin,
+          },
+        ]}
       />
 
       {/* Daily Dawn Rally Bell */}

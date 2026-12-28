@@ -16,6 +16,7 @@ interface CastleKitchenProps {
   playerGold: number;
   hasWellnessOrVitalityToday: boolean;
   onCookDish: (recipe: KitchenRecipe, isMasterwork: boolean, freeWithWellness: boolean) => void;
+  onPeekCauldron: () => void;
 }
 
 export function CastleKitchen({
@@ -23,6 +24,7 @@ export function CastleKitchen({
   playerGold,
   hasWellnessOrVitalityToday,
   onCookDish,
+  onPeekCauldron,
 }: CastleKitchenProps) {
   const [selectedRecipe, setSelectedRecipe] = useState<KitchenRecipe>(KITCHEN_RECIPES[0]!);
   const [isSimmering, setIsSimmering] = useState(false);
@@ -105,6 +107,17 @@ export function CastleKitchen({
           x: 24,
           y: 38,
         }}
+        hiddenHotspots={[
+          {
+            id: 'cauldron',
+            label: 'Lift the copper cauldron lid',
+            x: 58,
+            y: 58,
+            widthPct: 18,
+            heightPct: 24,
+            onActivate: onPeekCauldron,
+          },
+        ]}
       />
 
       {/* Recipe Selector */}

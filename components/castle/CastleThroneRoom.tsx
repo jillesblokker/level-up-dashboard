@@ -12,12 +12,14 @@ interface CastleThroneRoomProps {
   castleState: CastleState;
   playerLevel: number;
   onOpenSecretFireplace: () => void;
+  onInspectThrones: () => void;
 }
 
 export function CastleThroneRoom({
   castleState,
   playerLevel,
   onOpenSecretFireplace,
+  onInspectThrones,
 }: CastleThroneRoomProps) {
   const router = useRouter();
 
@@ -26,7 +28,7 @@ export function CastleThroneRoom({
       <CastleRoomArtwork
         imageSrc="/images/castle/room-throne.webp"
         roomTitle="The throne room"
-        roomSubtitle="The restored seat of Valoreth Keep. Warm embers crackle along the eastern stone hearth."
+        roomSubtitle="The restored seat of Valoreth Keep."
         painting={{
           characterName: 'King Valoreth & Queen Valandriel',
           paintingTitle: 'The Twin Crowns of Restoration',
@@ -35,14 +37,28 @@ export function CastleThroneRoom({
           x: 20,
           y: 44,
         }}
-        secretHotspot={{
-          label: castleState.discoveredReadingRoom
-            ? 'Slip behind the fireplace'
-            : 'Inspect the stone fireplace',
-          x: 82,
-          y: 58,
-          onActivate: onOpenSecretFireplace,
-        }}
+        hiddenHotspots={[
+          {
+            id: 'fireplace',
+            label: castleState.discoveredReadingRoom
+              ? 'Slip behind the hearth'
+              : 'Inspect the stone fireplace',
+            x: 84,
+            y: 58,
+            widthPct: 16,
+            heightPct: 28,
+            onActivate: onOpenSecretFireplace,
+          },
+          {
+            id: 'thrones',
+            label: 'Inspect the twin thrones',
+            x: 50,
+            y: 54,
+            widthPct: 20,
+            heightPct: 24,
+            onActivate: onInspectThrones,
+          },
+        ]}
       />
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -82,7 +98,7 @@ export function CastleThroneRoom({
               Ruler level <span className="font-mono text-amber-300 font-semibold">{playerLevel}</span>.{' '}
               {castleState.discoveredReadingRoom
                 ? 'You know the hidden latch inside the eastern hearthstone.'
-                : 'A faint draft stirs behind the stones of the eastern fireplace.'}
+                : 'The twin thrones stand firm above the restored flagstones of the hall.'}
             </p>
           </div>
 

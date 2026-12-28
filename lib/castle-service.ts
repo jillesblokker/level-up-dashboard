@@ -120,6 +120,8 @@ export interface CastleState {
     lastCookedDate: string | null;
     totalDishesCooked: number;
   };
+  discoveredSecrets: string[];
+  easterEggLastUsed: Record<string, string>;
 }
 
 const STORAGE_KEY = 'thrivehaven_castle_state_v1';
@@ -170,6 +172,8 @@ export function getDefaultCastleState(): CastleState {
       lastCookedDate: null,
       totalDishesCooked: 0,
     },
+    discoveredSecrets: [],
+    easterEggLastUsed: {},
   };
 }
 
@@ -216,6 +220,11 @@ function normalizeCastleState(raw: Partial<CastleState> | null | undefined): Cas
       lastCookedDate: kitchen.lastCookedDate || null,
       totalDishesCooked: kitchen.totalDishesCooked || 0,
     },
+    discoveredSecrets: Array.isArray(raw.discoveredSecrets) ? raw.discoveredSecrets : [],
+    easterEggLastUsed:
+      raw.easterEggLastUsed && typeof raw.easterEggLastUsed === 'object'
+        ? raw.easterEggLastUsed
+        : {},
   };
 }
 

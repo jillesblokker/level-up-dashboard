@@ -38,6 +38,7 @@ interface CastleHiddenReadingRoomProps {
   onSetHearthOath: (quest: SimpleQuestOption) => void;
   onLogHearthOathDay: () => void;
   onSolveVaultCipher: (cipherId: string) => void;
+  onPullDustyTome: () => void;
 }
 
 export function CastleHiddenReadingRoom({
@@ -48,6 +49,7 @@ export function CastleHiddenReadingRoom({
   onSetHearthOath,
   onLogHearthOathDay,
   onSolveVaultCipher,
+  onPullDustyTome,
 }: CastleHiddenReadingRoomProps) {
   const todayKey = getLocalDateKey();
   const currentWeek = getWeekKey();
@@ -111,6 +113,17 @@ export function CastleHiddenReadingRoom({
           x: 50,
           y: 34,
         }}
+        hiddenHotspots={[
+          {
+            id: 'tome',
+            label: 'Pull a tilted leather tome',
+            x: 18,
+            y: 44,
+            widthPct: 16,
+            heightPct: 26,
+            onActivate: onPullDustyTome,
+          },
+        ]}
       />
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
