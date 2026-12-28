@@ -1182,60 +1182,61 @@ export default function CharacterPage() {
 
           {/* BENTO ROW 2 — 3 Vertical Cards Side by Side on Desktop, Stacked on Mobile */}
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-5 items-stretch min-w-0 w-full">
-            {/* Card 1: Combat Prowess & Compact Essences Strip */}
-            <div className="flex flex-col justify-between gap-4 medieval-card p-4 sm:p-5 rounded-2xl shadow-xl min-w-0 overflow-hidden">
-              <div className="p-3.5 bg-zinc-950/80 rounded-xl border border-amber-500/30 space-y-3 shadow-inner flex-1 flex flex-col justify-center">
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5">
-                  <div className="flex items-center gap-1.5">
-                    <Shield className="w-4 h-4 text-amber-400" />
-                    <span className="text-zinc-200 font-bold text-sm font-serif">Combat prowess</span>
-                  </div>
-                  <Badge variant="outline" className="border-amber-500/35 text-amber-200 bg-amber-950/35 text-[10px] font-mono self-start sm:self-auto shrink-0">
-                    Gear bonus: +{gearStats.atk || 0} ATK · +{gearStats.def || 0} DEF · +{gearStats.spd || 0} SPD
-                  </Badge>
-                </div>
+            {/* Card 1: Combat Prowess & Alchemy Essences */}
+            <div className="flex flex-col justify-between gap-4 medieval-card p-5 rounded-2xl shadow-xl min-w-0">
+              <div className="space-y-3">
+                <h3 className="text-lg font-serif font-bold text-amber-200 pb-3 border-b border-amber-900/30">
+                  Combat prowess
+                </h3>
 
-                <div className="grid grid-cols-3 gap-2.5 font-serif text-center">
-                  <div className="p-3 rounded-xl bg-zinc-900/90 border border-red-500/30 flex flex-col items-center justify-center min-w-0">
-                    <span className="text-red-400 text-xs font-bold truncate">Might</span>
-                    <span className="text-red-200 text-xl font-bold font-mono mt-0.5">
+                {/* 3 Full-Width Vertically Stacked Stat Rows */}
+                <div className="flex flex-col gap-2.5">
+                  <div className="flex items-center justify-between gap-3 px-4 py-3 rounded-xl bg-zinc-950/90 border border-red-500/30">
+                    <div>
+                      <div className="text-sm font-serif font-semibold text-red-300">Might</div>
+                      <div className="text-xs font-mono text-zinc-400">
+                        {25 + (characterStats.level || 1) * 2} base{' '}
+                        <span className="text-red-400 font-semibold">+{gearStats.atk || 0} gear</span>
+                      </div>
+                    </div>
+                    <span className="text-2xl font-mono font-bold text-stone-100 tabular-nums">
                       {25 + (characterStats.level || 1) * 2 + (gearStats.atk || 0)}
                     </span>
-                    <div className="text-[10px] text-zinc-400 font-mono flex items-center justify-center gap-1">
-                      <span>{25 + (characterStats.level || 1) * 2}</span>
-                      <span className="text-red-400/90 font-bold">+{gearStats.atk || 0}</span>
-                    </div>
                   </div>
 
-                  <div className="p-3 rounded-xl bg-zinc-900/90 border border-blue-500/30 flex flex-col items-center justify-center min-w-0">
-                    <span className="text-blue-400 text-xs font-bold truncate">Defense</span>
-                    <span className="text-blue-200 text-xl font-bold font-mono mt-0.5">
+                  <div className="flex items-center justify-between gap-3 px-4 py-3 rounded-xl bg-zinc-950/90 border border-blue-500/30">
+                    <div>
+                      <div className="text-sm font-serif font-semibold text-blue-300">Defense</div>
+                      <div className="text-xs font-mono text-zinc-400">
+                        {20 + (characterStats.level || 1) * 2} base{' '}
+                        <span className="text-blue-400 font-semibold">+{gearStats.def || 0} gear</span>
+                      </div>
+                    </div>
+                    <span className="text-2xl font-mono font-bold text-stone-100 tabular-nums">
                       {20 + (characterStats.level || 1) * 2 + (gearStats.def || 0)}
                     </span>
-                    <div className="text-[10px] text-zinc-400 font-mono flex items-center justify-center gap-1">
-                      <span>{20 + (characterStats.level || 1) * 2}</span>
-                      <span className="text-blue-400/90 font-bold">+{gearStats.def || 0}</span>
-                    </div>
                   </div>
 
-                  <div className="p-3 rounded-xl bg-zinc-900/90 border border-emerald-500/30 flex flex-col items-center justify-center min-w-0">
-                    <span className="text-emerald-400 text-xs font-bold truncate">Speed</span>
-                    <span className="text-emerald-200 text-xl font-bold font-mono mt-0.5">
+                  <div className="flex items-center justify-between gap-3 px-4 py-3 rounded-xl bg-zinc-950/90 border border-emerald-500/30">
+                    <div>
+                      <div className="text-sm font-serif font-semibold text-emerald-300">Speed</div>
+                      <div className="text-xs font-mono text-zinc-400">
+                        {15 + (characterStats.level || 1)} base{' '}
+                        <span className="text-emerald-400 font-semibold">+{gearStats.spd || 0} gear</span>
+                      </div>
+                    </div>
+                    <span className="text-2xl font-mono font-bold text-stone-100 tabular-nums">
                       {15 + (characterStats.level || 1) + (gearStats.spd || 0)}
                     </span>
-                    <div className="text-[10px] text-zinc-400 font-mono flex items-center justify-center gap-1">
-                      <span>{15 + (characterStats.level || 1)}</span>
-                      <span className="text-emerald-400/90 font-bold">+{gearStats.spd || 0}</span>
-                    </div>
                   </div>
                 </div>
 
                 {characterStats.level >= 100 && (
                   <AlertDialog>
                     <AlertDialogTrigger asChild>
-                      <Button size="sm" variant="destructive" className="w-full h-8 text-xs bg-amber-600 hover:bg-amber-700 text-white border-amber-800 mt-1">
-                        <Sparkles className="w-3 h-3 mr-1" />
-                        Ascend
+                      <Button size="sm" variant="default" className="w-full h-9 text-xs rounded-xl mt-1">
+                        <Sparkles className="w-3.5 h-3.5" />
+                        <span>Ascend</span>
                       </Button>
                     </AlertDialogTrigger>
                     <AlertDialogContent className="bg-zinc-900 border-amber-700 text-white">
@@ -1262,50 +1263,51 @@ export default function CharacterPage() {
                 )}
               </div>
 
-              {/* Compact 1-row Alchemy Essences strip */}
+              {/* Clean 2x2 Alchemy Essences Grid (zero text crowding) */}
               <div className="pt-3 border-t border-amber-900/30 space-y-2">
-                <div className="text-[11px] font-serif font-bold text-amber-300/90">
+                <div className="text-xs font-serif font-semibold text-amber-200">
                   Alchemy essences
                 </div>
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
-                  <div className="flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-red-950/35 border border-red-500/30">
-                    <span className="text-red-200 text-[11px]">Ember</span>
-                    <span className="font-mono font-bold text-amber-300 text-[11px]">{characterStats.ember_essence || 0}</span>
+                <div className="grid grid-cols-2 gap-2 text-xs">
+                  <div className="flex items-center justify-between gap-2 px-3 py-2 rounded-lg bg-red-950/30 border border-red-500/30">
+                    <span className="text-red-200 font-sans">Ember</span>
+                    <span className="font-mono font-bold text-amber-200 tabular-nums">
+                      {(characterStats.ember_essence || 0).toLocaleString()}
+                    </span>
                   </div>
-                  <div className="flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-cyan-950/35 border border-cyan-500/30">
-                    <span className="text-cyan-200 text-[11px]">Frost</span>
-                    <span className="font-mono font-bold text-cyan-300 text-[11px]">{characterStats.frost_essence || 0}</span>
+                  <div className="flex items-center justify-between gap-2 px-3 py-2 rounded-lg bg-cyan-950/30 border border-cyan-500/30">
+                    <span className="text-cyan-200 font-sans">Frost</span>
+                    <span className="font-mono font-bold text-cyan-200 tabular-nums">
+                      {(characterStats.frost_essence || 0).toLocaleString()}
+                    </span>
                   </div>
-                  <div className="flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-blue-950/35 border border-blue-500/30">
-                    <span className="text-blue-200 text-[11px]">Tide</span>
-                    <span className="font-mono font-bold text-blue-300 text-[11px]">{characterStats.tide_essence || 0}</span>
+                  <div className="flex items-center justify-between gap-2 px-3 py-2 rounded-lg bg-blue-950/30 border border-blue-500/30">
+                    <span className="text-blue-200 font-sans">Tide</span>
+                    <span className="font-mono font-bold text-blue-200 tabular-nums">
+                      {(characterStats.tide_essence || 0).toLocaleString()}
+                    </span>
                   </div>
-                  <div className="flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-emerald-950/35 border border-emerald-500/30">
-                    <span className="text-emerald-200 text-[11px]">Verdant</span>
-                    <span className="font-mono font-bold text-emerald-300 text-[11px]">{characterStats.verdant_essence || 0}</span>
+                  <div className="flex items-center justify-between gap-2 px-3 py-2 rounded-lg bg-emerald-950/30 border border-emerald-500/30">
+                    <span className="text-emerald-200 font-sans">Verdant</span>
+                    <span className="font-mono font-bold text-emerald-200 tabular-nums">
+                      {(characterStats.verdant_essence || 0).toLocaleString()}
+                    </span>
                   </div>
                 </div>
               </div>
             </div>
 
-            {/* Card 2: Active Blessings & Altar */}
-            <div className="flex flex-col gap-4 medieval-card p-4 sm:p-5 rounded-2xl shadow-xl min-w-0 overflow-hidden">
-              <div className="space-y-4 flex flex-col flex-1">
-                <div className="flex justify-between items-center mb-1">
-                  <div>
-                    <h3 className="text-lg font-bold font-medieval text-amber-400">
-                      Altar of blessings
-                    </h3>
-                    <p className="text-xs text-zinc-400 font-serif">Sanctuary of consecrated buffs & active rites</p>
-                  </div>
-                  {perks.filter((p) => p.active && p.unlocked).length > 0 || activePotionPerks.length > 0 ? (
-                    <Badge variant="outline" className="text-emerald-400 border-emerald-500/40 text-xs bg-emerald-950/30">
+            {/* Card 2: Altar of Blessings */}
+            <div className="flex flex-col gap-4 medieval-card p-5 rounded-2xl shadow-xl min-w-0">
+              <div className="space-y-3.5 flex flex-col flex-1">
+                <div className="flex items-center justify-between gap-2 pb-3 border-b border-amber-900/30">
+                  <h3 className="text-lg font-serif font-bold text-amber-200">
+                    Altar of blessings
+                  </h3>
+                  {(perks.filter((p) => p.active && p.unlocked).length + activePotionPerks.length) > 0 && (
+                    <span className="text-xs font-mono text-emerald-300">
                       {perks.filter((p) => p.active && p.unlocked).length + activePotionPerks.length} active
-                    </Badge>
-                  ) : (
-                    <Badge variant="outline" className="text-amber-400/80 border-amber-500/30 text-xs font-serif bg-amber-950/20">
-                      Sanctuary dormant
-                    </Badge>
+                    </span>
                   )}
                 </div>
 
@@ -1391,133 +1393,108 @@ export default function CharacterPage() {
                   </div>
                 )}
 
-                {/* State: Archmage Turtoisy Sanctuary & Potential Rites */}
+                {/* Empty State: Archmage Turtoisy & 3 Full-Width Stacked Rites (zero truncation) */}
                 {perks.filter((p) => p.active && p.unlocked).length === 0 && activePotionPerks.length === 0 && (
-                  <div className="space-y-3">
-                    <div className="relative overflow-hidden rounded-xl border border-amber-500/30 bg-gradient-to-br from-amber-950/25 via-[#14121a] to-[#0c0f17] p-4 shadow-lg">
-                      <div className="flex items-start gap-4">
-                        {/* Turtoisy Creature Avatar */}
-                        <div className="relative w-16 h-16 sm:w-20 sm:h-20 rounded-2xl border-2 border-amber-400/50 bg-gradient-to-b from-amber-500/20 to-zinc-950 p-1 shadow-[0_0_15px_rgba(245,158,11,0.2)] shrink-0 overflow-hidden">
-                          <Image
-                            src="/images/creatures/Turtoisy.webp"
-                            alt="Archmage Turtoisy"
-                            fill
-                            className="object-cover rounded-xl"
-                          />
+                  <div className="space-y-3 flex-1 flex flex-col justify-between">
+                    <div className="rounded-xl border border-amber-500/25 bg-zinc-950/90 p-3.5 flex items-start gap-3">
+                      <div className="relative w-14 h-14 rounded-xl border border-amber-400/40 bg-zinc-900 shrink-0 overflow-hidden">
+                        <Image
+                          src="/images/creatures/Turtoisy.webp"
+                          alt="Archmage Turtoisy"
+                          fill
+                          className="object-contain p-1"
+                        />
+                      </div>
+                      <div className="flex-1 min-w-0 space-y-1">
+                        <div className="text-xs font-serif font-bold text-amber-200">
+                          Archmage Turtoisy
                         </div>
-
-                        {/* Dialogue quote */}
-                        <div className="flex-1 min-w-0">
-                          <div className="flex items-center gap-2 mb-1.5 flex-wrap">
-                            <span className="text-xs font-bold text-amber-300 tracking-wide flex items-center gap-1.5 font-serif">
-                              <span>🐢</span> Archmage Turtoisy
-                            </span>
-                            <span className="text-[11px] text-zinc-400">• Sacred altar</span>
-                          </div>
-                          <p
-                            style={{ fontFamily: 'var(--font-libre-baskerville), Georgia, serif' }}
-                            className="text-xs sm:text-[13px] text-zinc-300 italic leading-relaxed normal-case border-l-2 border-amber-500/40 pl-2.5 py-0.5"
-                          >
-                            &ldquo;No blessings active right now. Activate a perk or brew an elixir to empower your stats.&rdquo;
-                          </p>
-                        </div>
+                        <p className="text-xs text-stone-300 font-serif italic leading-relaxed">
+                          &ldquo;No blessings active yet. Activate a perk or brew an elixir to empower your stats.&rdquo;
+                        </p>
                       </div>
                     </div>
 
-                    {/* Sanctuary Rites Preview Cards */}
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
-                      <div className="p-3 rounded-xl bg-zinc-950/70 border border-purple-500/20 flex items-center justify-between gap-2">
-                        <div className="flex items-center gap-2.5 min-w-0">
-                          <span className="text-lg">✨</span>
-                          <div className="min-w-0">
-                            <h5 className="font-bold text-xs text-purple-200 truncate">Class blessing</h5>
-                            <p className="text-[10px] text-zinc-400 truncate">Empower permanent trait</p>
-                          </div>
+                    <div className="flex flex-col gap-2">
+                      <div className="px-3.5 py-2.5 rounded-xl bg-zinc-950/85 border border-stone-800 flex items-center justify-between gap-3">
+                        <div>
+                          <div className="text-xs font-serif font-semibold text-stone-100">Class blessing</div>
+                          <div className="text-[11px] font-sans text-stone-400">Empower a permanent trait</div>
                         </div>
                         <Button
+                          type="button"
                           size="sm"
-                          variant="ghost"
+                          variant="outline"
                           onClick={() => {
                             setActiveTab("perks");
                             const el = document.getElementById("character-vault-tabs");
                             if (el) el.scrollIntoView({ behavior: "smooth" });
                           }}
-                          className="h-7 px-2 text-[11px] text-purple-300 hover:text-purple-100 hover:bg-purple-950/40 shrink-0"
+                          className="h-8 px-3 text-xs rounded-lg shrink-0"
                         >
-                          Select →
+                          Select
                         </Button>
                       </div>
 
-                      <div className="p-3 rounded-xl bg-zinc-950/70 border border-emerald-500/20 flex items-center justify-between gap-2">
-                        <div className="flex items-center gap-2.5 min-w-0">
-                          <span className="text-lg">🧪</span>
-                          <div className="min-w-0">
-                            <h5 className="font-bold text-xs text-emerald-200 truncate">Apotheca draught</h5>
-                            <p className="text-[10px] text-zinc-400 truncate">Brew herbal bonuses</p>
-                          </div>
+                      <div className="px-3.5 py-2.5 rounded-xl bg-zinc-950/85 border border-stone-800 flex items-center justify-between gap-3">
+                        <div>
+                          <div className="text-xs font-serif font-semibold text-stone-100">Apotheca draught</div>
+                          <div className="text-[11px] font-sans text-stone-400">Brew herbal stat bonuses</div>
                         </div>
                         <Button
+                          type="button"
                           size="sm"
-                          variant="ghost"
+                          variant="outline"
                           onClick={() => setShowApothecaModal(true)}
-                          className="h-7 px-2 text-[11px] text-emerald-300 hover:text-emerald-100 hover:bg-emerald-950/40 shrink-0"
+                          className="h-8 px-3 text-xs rounded-lg shrink-0"
                         >
-                          Brew →
+                          Brew
                         </Button>
                       </div>
 
-                      <div className="p-3 rounded-xl bg-zinc-950/70 border border-amber-500/20 flex items-center justify-between gap-2 sm:col-span-2">
-                        <div className="flex items-center gap-2.5 min-w-0">
-                          <span className="text-lg">🕯️</span>
-                          <div className="min-w-0">
-                            <h5 className="font-bold text-xs text-amber-200 truncate">Sanctuary resonance</h5>
-                            <p className="text-[10px] text-zinc-400 truncate">Completing daily habits channels virtue energy directly to your hero</p>
-                          </div>
+                      <div className="px-3.5 py-2.5 rounded-xl bg-zinc-950/85 border border-stone-800 flex items-center justify-between gap-3">
+                        <div>
+                          <div className="text-xs font-serif font-semibold text-stone-100">Sanctuary resonance</div>
+                          <div className="text-[11px] font-sans text-stone-400">Daily habits channel virtue energy</div>
                         </div>
                         <Button
                           asChild
                           size="sm"
-                          variant="ghost"
-                          className="h-7 px-2 text-[11px] text-amber-300 hover:text-amber-100 hover:bg-amber-950/40 shrink-0 font-serif"
+                          variant="outline"
+                          className="h-8 px-3 text-xs rounded-lg shrink-0"
                         >
-                          <Link href="/quests">Quests →</Link>
+                          <Link href="/quests">Quests</Link>
                         </Button>
                       </div>
                     </div>
                   </div>
                 )}
-
-                <div className="mt-auto pt-3 border-t border-amber-900/20 flex items-center justify-between text-[11px] text-zinc-500 font-serif">
-                  <span>Altar sanctuary attunement</span>
-                  <span className="text-amber-400/80 font-mono">Consecrated</span>
-                </div>
               </div>
             </div>
 
-            {/* Card 3: Available Empowerments & Focus Surge */}
-            <div className="flex flex-col gap-4 medieval-card p-4 sm:p-5 rounded-2xl shadow-xl min-w-0 overflow-hidden">
-              <div>
-                <div className="flex items-center justify-between mb-3">
-                  <div>
-                    <h4 className="text-xs font-serif font-bold text-amber-300 normal-case flex items-center gap-1.5">
-                      <span>⚡</span> Available empowerments
-                    </h4>
-                    <p className="text-[11px] text-zinc-400">Quick-access conduits to enhance hero performance</p>
-                  </div>
-                  <span className="text-[11px] text-zinc-400 font-mono bg-zinc-900 border border-white/5 px-2 py-0.5 rounded-full">2 sockets</span>
-                </div>
+            {/* Card 3: Available Empowerments & Focus Points */}
+            <div className="flex flex-col justify-between gap-4 medieval-card p-5 rounded-2xl shadow-xl min-w-0">
+              <div className="space-y-3">
+                <h3 className="text-lg font-serif font-bold text-amber-200 pb-3 border-b border-amber-900/30">
+                  Available empowerments
+                </h3>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs font-serif min-w-0">
-                  {/* Perk Socket */}
-                  <div className="flex flex-col gap-3 p-3.5 bg-gradient-to-r from-purple-950/40 via-[#181124] to-[#0f1526] rounded-xl border border-purple-500/30 shadow-inner min-w-0">
-                    <div className="flex items-center gap-2.5">
-                      <span className="w-8 h-8 rounded-xl border border-purple-400 bg-radial from-purple-500 to-purple-950 flex items-center justify-center text-sm shadow-[0_0_8px_rgba(168,85,247,0.4)] shrink-0">✨</span>
-                      <div className="min-w-0 flex-1">
-                        <div className="text-slate-200 font-bold truncate">Class perk</div>
-                        <div className="text-[10px] text-purple-300/80">{perks.filter((p) => p.unlocked).length} unlocked</div>
+                {/* 2 Full-Width Vertically Stacked Empowerment Rows (zero truncation) */}
+                <div className="flex flex-col gap-2.5">
+                  <div className="p-3.5 rounded-xl bg-zinc-950/90 border border-purple-500/30 flex items-center justify-between gap-3">
+                    <div className="flex items-center gap-3">
+                      <span className="w-9 h-9 rounded-lg border border-purple-500/40 bg-purple-950/50 flex items-center justify-center text-purple-300 shrink-0">
+                        <Sparkles className="w-4 h-4" />
+                      </span>
+                      <div>
+                        <div className="text-sm font-serif font-semibold text-stone-100">Class perk</div>
+                        <div className="text-xs font-sans text-stone-400">
+                          {perks.filter((p) => p.unlocked).length} unlocked
+                        </div>
                       </div>
                     </div>
                     <Button
+                      type="button"
                       size="sm"
                       variant="outline"
                       onClick={() => {
@@ -1525,53 +1502,59 @@ export default function CharacterPage() {
                         const el = document.getElementById("character-vault-tabs");
                         if (el) el.scrollIntoView({ behavior: "smooth" });
                       }}
-                      className="h-8 text-xs bg-purple-950/60 hover:bg-purple-900 text-purple-200 border-purple-500/40 font-serif w-full px-2"
+                      className="h-8 px-3 text-xs rounded-lg shrink-0"
                     >
-                      Activate perk →
+                      Activate
                     </Button>
                   </div>
 
-                  {/* Apotheca Elixir Socket */}
-                  <div className="flex flex-col gap-3 p-3.5 bg-gradient-to-r from-emerald-950/40 via-[#0b241c] to-[#0f1526] rounded-xl border border-emerald-500/30 shadow-inner min-w-0">
-                    <div className="flex items-center gap-2.5">
-                      <span className="w-8 h-8 rounded-xl border border-emerald-400 bg-radial from-emerald-500 to-emerald-950 flex items-center justify-center text-sm shadow-[0_0_8px_rgba(34,197,94,0.4)] shrink-0">🧪</span>
-                      <div className="min-w-0 flex-1">
-                        <div className="text-slate-200 font-bold truncate">Apotheca elixir</div>
-                        <div className="text-[10px] text-emerald-300/80">Herbal stats buff</div>
+                  <div className="p-3.5 rounded-xl bg-zinc-950/90 border border-emerald-500/30 flex items-center justify-between gap-3">
+                    <div className="flex items-center gap-3">
+                      <span className="w-9 h-9 rounded-lg border border-emerald-500/40 bg-emerald-950/50 flex items-center justify-center text-emerald-300 shrink-0">
+                        <FlaskConical className="w-4 h-4" />
+                      </span>
+                      <div>
+                        <div className="text-sm font-serif font-semibold text-stone-100">Apotheca elixir</div>
+                        <div className="text-xs font-sans text-stone-400">Herbal stat buff</div>
                       </div>
                     </div>
                     <Button
+                      type="button"
                       size="sm"
                       variant="outline"
                       onClick={() => setShowApothecaModal(true)}
-                      className="h-8 text-xs bg-emerald-950/60 hover:bg-emerald-900 text-emerald-200 border-emerald-500/40 font-serif w-full px-2"
+                      className="h-8 px-3 text-xs rounded-lg shrink-0"
                     >
-                      Brew elixir →
+                      Brew
                     </Button>
                   </div>
                 </div>
               </div>
 
-              {/* Focus Points & Surge */}
-              <div className="pt-3 mt-1 border-t border-purple-900/30 bg-gradient-to-r from-purple-950/20 via-zinc-950 to-zinc-900 p-3.5 rounded-xl border border-purple-500/20 min-w-0">
-                <div className="flex items-center justify-between mb-1.5 flex-wrap gap-2">
-                  <div className="flex items-center gap-1.5">
-                    <Brain className="w-4 h-4 text-purple-400 animate-pulse" />
-                    <h4 className="text-xs font-bold text-purple-300 font-serif normal-case">Focus points</h4>
+              {/* Focus Points Panel */}
+              <div className="p-4 rounded-xl bg-zinc-950/90 border border-amber-900/35 space-y-3">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2">
+                    <Brain className="w-4 h-4 text-amber-400 shrink-0" />
+                    <h4 className="text-sm font-serif font-bold text-amber-200">Focus points</h4>
                   </div>
-                  <Button
-                    onClick={() => setShowFocusModal(true)}
-                    size="sm"
-                    className="h-7 text-xs bg-purple-900 hover:bg-purple-800 text-purple-200 border border-purple-500/40 font-bold px-3 shrink-0"
-                  >
-                    🧠 Use focus ({characterStats.focus_points || 0})
-                  </Button>
+                  <span className="text-sm font-mono font-bold text-amber-300 tabular-nums">
+                    {(characterStats.focus_points || 0).toLocaleString()}
+                  </span>
                 </div>
-                <p className="text-[11px] text-zinc-400">
-                  Earned by completing daily habits. Spend points to activate XP boosts, rush kingdom timers, or claim rewards.
+                <p className="text-xs font-sans text-stone-400 leading-relaxed">
+                  Earned from daily habits. Spend to activate XP boosts, rush kingdom timers, or claim extra dungeon entries.
                 </p>
+                <Button
+                  type="button"
+                  variant="default"
+                  size="sm"
+                  onClick={() => setShowFocusModal(true)}
+                  className="w-full h-9 text-xs rounded-lg"
+                >
+                  Use focus ({characterStats.focus_points || 0})
+                </Button>
               </div>
-
             </div>
           </div>
         </div>
