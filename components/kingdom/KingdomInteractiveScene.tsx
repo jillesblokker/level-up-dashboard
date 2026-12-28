@@ -2,7 +2,8 @@
 
 import React from 'react';
 import Image from 'next/image';
-import { Compass, FlaskConical, LayoutGrid, Sword, Users, Wind, type LucideIcon } from 'lucide-react';
+import Link from 'next/link';
+import { Castle, Compass, FlaskConical, LayoutGrid, Sword, Users, Wind, type LucideIcon } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 export type KingdomTabId = 'thrivehaven' | 'journey' | 'citizens' | 'barracks' | 'alchemy' | 'airship';
@@ -101,6 +102,21 @@ export function KingdomInteractiveScene({
       {/* Soft vignette so the panorama blends cleanly into the dark frame */}
       <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-zinc-950/65 via-transparent to-zinc-950/20" />
       <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-zinc-950/25 via-transparent to-zinc-950/25" />
+
+      {/* Direct Castle of Valoreth waypoint orb on the upper keep */}
+      <Link
+        href="/castle"
+        aria-label="Enter Castle of Valoreth"
+        style={{ left: '50%', top: '22%' }}
+        className="group absolute -translate-x-1/2 -translate-y-1/2 z-20 p-2 focus:outline-none"
+      >
+        <span className="flex items-center justify-center w-9 h-9 sm:w-10 sm:h-10 rounded-full border-2 border-amber-400/90 bg-zinc-950/85 text-amber-300 shadow-[0_0_20px_rgba(245,158,11,0.55)] transition-all duration-200 group-hover:scale-110 group-hover:bg-amber-500 group-hover:text-zinc-950">
+          <Castle className="w-4 h-4" />
+        </span>
+        <span className="pointer-events-none absolute left-1/2 -translate-x-1/2 top-11 whitespace-nowrap rounded-lg border border-amber-500/50 bg-zinc-950/95 px-2.5 py-1 text-xs font-serif font-semibold text-amber-100 opacity-0 shadow-xl transition-opacity duration-150 group-hover:opacity-100 group-focus-visible:opacity-100">
+          Enter castle
+        </span>
+      </Link>
 
       {/* Interactive yellow orb hotspots */}
       {KINGDOM_HOTSPOTS.map((spot) => {

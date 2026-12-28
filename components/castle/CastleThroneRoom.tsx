@@ -1,0 +1,113 @@
+'use client';
+
+import React from 'react';
+import { useRouter } from 'next/navigation';
+import { CastleRoomArtwork } from './CastleRoomArtwork';
+import { Button } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
+import { Crown, ScrollText, Flame } from 'lucide-react';
+import type { CastleState } from '@/lib/castle-service';
+
+interface CastleThroneRoomProps {
+  castleState: CastleState;
+  playerLevel: number;
+  onOpenSecretFireplace: () => void;
+}
+
+export function CastleThroneRoom({
+  castleState,
+  playerLevel,
+  onOpenSecretFireplace,
+}: CastleThroneRoomProps) {
+  const router = useRouter();
+
+  return (
+    <div className="space-y-5">
+      <CastleRoomArtwork
+        imageSrc="/images/castle/room-throne.webp"
+        roomTitle="The throne room"
+        roomSubtitle="The restored seat of Valoreth Keep. Warm embers crackle along the eastern stone hearth."
+        painting={{
+          characterName: 'King Valoreth & Queen Valandriel',
+          paintingTitle: 'The Twin Crowns of Restoration',
+          inscription:
+            'Painted on the evening the seventh key turned in the great lock. Together they ruled not by grand speeches, but by keeping small promises every single morning.',
+          x: 20,
+          y: 44,
+        }}
+        secretHotspot={{
+          label: castleState.discoveredReadingRoom
+            ? 'Slip behind the fireplace'
+            : 'Inspect the stone fireplace',
+          x: 82,
+          y: 58,
+          onActivate: onOpenSecretFireplace,
+        }}
+      />
+
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        {/* Royal Petitions & Governance */}
+        <Card className="bg-zinc-950/85 border-stone-800 p-5 rounded-2xl flex flex-col justify-between gap-4">
+          <div className="space-y-1.5">
+            <div className="flex items-center gap-2">
+              <ScrollText className="w-4 h-4 text-amber-400 shrink-0" />
+              <h3 className="text-base font-serif font-bold text-amber-200">
+                Royal court &amp; petitions
+              </h3>
+            </div>
+            <p className="text-xs font-sans text-stone-400 leading-relaxed">
+              Citizens bring daily dilemmas before the throne. Your decrees shape realm morale, gold, and the royal chronicle.
+            </p>
+          </div>
+          <Button
+            type="button"
+            variant="default"
+            onClick={() => router.push('/kingdom')}
+            className="w-full h-10 rounded-xl"
+          >
+            Hold royal court
+          </Button>
+        </Card>
+
+        {/* Royal Seal & Hearth Curiosity */}
+        <Card className="bg-zinc-950/85 border-stone-800 p-5 rounded-2xl flex flex-col justify-between gap-4">
+          <div className="space-y-1.5">
+            <div className="flex items-center gap-2">
+              <Crown className="w-4 h-4 text-amber-400 shrink-0" />
+              <h3 className="text-base font-serif font-bold text-amber-200">
+                Sovereign standing
+              </h3>
+            </div>
+            <p className="text-xs font-sans text-stone-400 leading-relaxed">
+              Ruler level <span className="font-mono text-amber-300 font-semibold">{playerLevel}</span>.{' '}
+              {castleState.discoveredReadingRoom
+                ? 'You know the hidden latch inside the eastern hearthstone.'
+                : 'A faint draft stirs behind the stones of the eastern fireplace.'}
+            </p>
+          </div>
+
+          {castleState.discoveredReadingRoom ? (
+            <Button
+              type="button"
+              variant="outline"
+              onClick={onOpenSecretFireplace}
+              className="w-full h-10 rounded-xl"
+            >
+              <Flame className="w-4 h-4" />
+              <span>Enter hidden reading room</span>
+            </Button>
+          ) : (
+            <Button
+              type="button"
+              variant="secondary"
+              onClick={() => router.push('/character')}
+              className="w-full h-10 rounded-xl"
+            >
+              Inspect royal vault
+            </Button>
+          )}
+        </Card>
+      </div>
+    </div>
+  );
+}

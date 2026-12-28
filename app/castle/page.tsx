@@ -1,0 +1,588 @@
+'use client';
+
+import React, { Suspense, useEffect, useState, useCallback } from 'react';
+import { useRouter, useSearchParams } from 'next/navigation';
+import { useAuth } from '@clerk/nextjs';
+import { useToast } from '@/components/ui/use-toast';
+import { CastleInteractiveScene } from '@/components/castle/CastleInteractiveScene';
+import { CastleCourtyardRoom } from '@/components/castle/CastleCourtyardRoom';
+import { CastleThroneRoom } from '@/components/castle/CastleThroneRoom';
+import {
+  CastleHiddenReadingRoom,
+  type SimpleQuestOption,
+} from '@/components/castle/CastleHiddenReadingRoom';
+import { CastleAstronomyTower } from '@/components/castle/CastleAstronomyTower';
+import { CastleWineCellar } from '@/components/castle/CastleWineCellar';
+import { CastleKitchen } from '@/components/castle/CastleKitchen';
+import {
+  applyDailyHabitAgingToCasks,
+  CASK_BLUEPRINTS,
+  getDefaultCastleState,
+  getLocalDateKey,
+  getWeekKey,
+  loadCastleState,
+  saveCastleState,
+  type CastleRoomId,
+  type CastleState,
+  type KitchenRecipe,
+} from '@/lib/castle-service';
+import {
+  addToCharacterStat,
+  gainGold,
+  getCharacterStats,
+} from '@/lib/character-stats-service';
+import { fetchWithAuth } from '@/lib/fetchWithAuth';
+import { unwrapApiResponse } from '@/lib/api-response-unwrapper';
+
+const PUBLIC_ROOMS: Array<Exclude<CastleRoomId, 'reading-room'>> = [
+  'courtyard',
+  'throne',
+  'astronomy',
+  'cellar',
+  'kitchen',
+];
+
+function CastlePageContent() {
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const { getToken } = useAuth();
+  const { toast } = useToast();
+
+  const initialParam = searchParams.get('room') as CastleRoomId | null;
+  const initialRoom: CastleRoomId =
+    initialParam && PUBLIC_ROOMS.includes(initialParam as any)
+      ? initialParam
+      : 'courtyard';
+
+  const [activeRoom, setActiveRoom] = useState<CastleRoomId>(initialRoom);
+  const [castleState, setCastleState] = useState<CastleState>(() =>
+    getDefaultCastleState()
+  );
+  const [completedTodayCount, setCompletedTodayCount] = useState<number>(0);
+  const [hasKnowledgeOrWellnessToday, setHasKnowledgeOrWellnessToday] =
+    useState<boolean>(false);
+  const [hasWellnessOrVitalityToday, setHasWellnessOrVitalityToday] =
+    useState<boolean>(false);
+  const [dailyQuests, setDailyQuests] = useState<SimpleQuestOption[]>([]);
+  const [playerGold, setPlayerGold] = useState<number>(0);
+  const [playerLevel, setPlayerLevel] = useState<number>(1);
+
+  const refreshPlayerStats = useCallback(() => {
+    try {
+      const stats = getCharacterStats();
+      setPlayerGold(stats.gold || 0);
+      setPlayerLevel(stats.level || 1);
+    } catch {
+      // ignore
+    }
+  }, []);
+
+  useEffect(() => {
+    refreshPlayerStats();
+  }, [refreshPlayerStats]);
+
+  // Load castle state + today's strict-calendar-date quest completions
+  useEffect(() => {
+    let cancelled = false;
+
+    async function init() {
+      const loadedState = await loadCastleState();
+      if (cancelled) return;
+
+      let completedCount = 0;
+      let hasKW = false;
+      let hasWV = false;
+      const questList: SimpleQuestOption[] = [];
+
+      try {
+        const token = await getToken();
+        if (token) {
+          const res = await fetch('/api/quests', {
+            headers: { Authorization: `Bearer ${token}` },
+          });
+          if (res.ok) {
+            const raw = await res.json();
+            const parsed = unwrapApiResponse<any>(raw);
+            const list: any[] = Array.isArray(parsed)
+              ? parsed
+              : Array.isArray(parsed?.quests)
+                ? parsed.quests
+                : Array.isArray(raw)
+                  ? raw
+                  : [];
+
+            // Strict local calendar date match (never rolling 24h)
+            const todayLocal = getLocalDateKey();
+            const todayUtc = new Date().toISOString().split('T')[0] || todayLocal;
+
+            for (const q of list) {
+              if (!q || q.type === 'milestone' || q.type === 'challenge') continue;
+              const rawDate = String(q.completedAt || q.date || q.updated_at || '');
+              const cDateUtc = rawDate ? rawDate.slice(0, 10) : '';
+              const cDateLocal = rawDate
+                ? getLocalDateKey(new Date(rawDate))
+                : '';
+              const isCompletedToday =
+                Boolean(q.completed) &&
+                (cDateLocal === todayLocal || cDateUtc === todayUtc);
+
+              questList.push({
+                id: String(q.id),
+                title: String(q.title || q.name || 'Daily habit'),
+                category: String(q.category || '').toLowerCase(),
+                completedToday: isCompletedToday,
+              });
+
+              if (isCompletedToday) {
+                completedCount += 1;
+                const cat = String(q.category || '').toLowerCase();
+                if (cat === 'knowledge' || cat === 'wellness') hasKW = true;
+                if (cat === 'wellness' || cat === 'vitality') hasWV = true;
+              }
+            }
+          }
+        }
+      } catch {
+        // fallback gracefully
+      }
+
+      if (cancelled) return;
+
+      // Advance habit-aged casks if at least 1 habit completed today
+      const { state: agedState, agedAny } = applyDailyHabitAgingToCasks(
+        loadedState,
+        completedCount
+      );
+      if (agedAny) {
+        await saveCastleState(agedState);
+      }
+
+      setCastleState(agedState);
+      setCompletedTodayCount(completedCount);
+      setHasKnowledgeOrWellnessToday(hasKW);
+      setHasWellnessOrVitalityToday(hasWV);
+      setDailyQuests(questList);
+    }
+
+    init();
+    return () => {
+      cancelled = true;
+    };
+  }, [getToken]);
+
+  const updateAndPersist = useCallback(async (next: CastleState) => {
+    setCastleState(next);
+    await saveCastleState(next);
+  }, []);
+
+  const handleSelectPublicRoom = (room: Exclude<CastleRoomId, 'reading-room'>) => {
+    setActiveRoom(room);
+    router.replace(`/castle?room=${room}`, { scroll: false });
+  };
+
+  // Courtyard: Ring Dawn Rally Bell
+  const handleRingBell = async () => {
+    const todayKey = getLocalDateKey();
+    if (completedTodayCount < 5 || castleState.courtyardBellLastRungDate === todayKey) {
+      return;
+    }
+    await gainGold(75, 'castle-dawn-bell');
+    await addToCharacterStat('xp', 25, 'castle-dawn-bell');
+    refreshPlayerStats();
+
+    await updateAndPersist({
+      ...castleState,
+      courtyardBellLastRungDate: todayKey,
+    });
+
+    toast({
+      title: 'Dawn bell rung',
+      description: 'The courtyard cheers your 5-habit streak: +75 gold and +25 exp.',
+    });
+  };
+
+  // Throne Room: Secret Fireplace Door -> Hidden Reading Room
+  const handleOpenSecretFireplace = async () => {
+    const isFirstDiscovery = !castleState.discoveredReadingRoom;
+    if (isFirstDiscovery) {
+      await updateAndPersist({
+        ...castleState,
+        discoveredReadingRoom: true,
+      });
+      try {
+        await fetchWithAuth('/api/titles/unlock', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ title: 'Keeper of the hidden hearth' }),
+        });
+      } catch {
+        // ignore
+      }
+      toast({
+        title: 'Secret passage discovered',
+        description:
+          'The eastern hearthstone clicks aside, revealing the Hidden reading room. Title unlocked: Keeper of the hidden hearth.',
+      });
+    }
+    setActiveRoom('reading-room');
+  };
+
+  // Hidden Reading Room: Weekly Hearth Oath
+  const handleSetHearthOath = async (quest: SimpleQuestOption) => {
+    const todayKey = getLocalDateKey();
+    const initialDays = quest.completedToday ? [todayKey] : [];
+    await updateAndPersist({
+      ...castleState,
+      hearthOath: {
+        questId: quest.id,
+        questTitle: quest.title,
+        weekKey: getWeekKey(),
+        completedDays: initialDays,
+        sealed: false,
+      },
+    });
+    toast({
+      title: 'Weekly oath inscribed',
+      description: `Keystone habit set to "${quest.title}".`,
+    });
+  };
+
+  const handleLogHearthOathDay = async () => {
+    if (!castleState.hearthOath) return;
+    const todayKey = getLocalDateKey();
+    if (castleState.hearthOath.completedDays.includes(todayKey)) return;
+
+    const updatedDays = [...castleState.hearthOath.completedDays, todayKey];
+    const nowSealed = updatedDays.length >= 5;
+
+    await updateAndPersist({
+      ...castleState,
+      hearthOath: {
+        ...castleState.hearthOath,
+        completedDays: updatedDays,
+        sealed: nowSealed,
+      },
+    });
+
+    if (nowSealed) {
+      await gainGold(150, 'castle-hearth-oath');
+      await addToCharacterStat('xp', 75, 'castle-hearth-oath');
+      refreshPlayerStats();
+      toast({
+        title: 'Weekly oath sealed',
+        description: 'Completed 5 days of your keystone habit: +150 gold and +75 exp.',
+      });
+    } else {
+      toast({
+        title: 'Oath day logged',
+        description: `${updatedDays.length} / 5 days completed this week.`,
+      });
+    }
+  };
+
+  // Hidden Reading Room: Solve Daily Vault Cipher
+  const handleSolveVaultCipher = async (cipherId: string) => {
+    const todayKey = getLocalDateKey();
+    const unlocked = castleState.vaultCipher.unlockedLoreIds.includes(cipherId)
+      ? castleState.vaultCipher.unlockedLoreIds
+      : [...castleState.vaultCipher.unlockedLoreIds, cipherId];
+
+    await updateAndPersist({
+      ...castleState,
+      vaultCipher: {
+        lastSolvedDate: todayKey,
+        unlockedLoreIds: unlocked,
+      },
+    });
+
+    await gainGold(50, 'castle-vault-cipher');
+    await addToCharacterStat('xp', 25, 'castle-vault-cipher');
+    refreshPlayerStats();
+
+    toast({
+      title: 'Cipher solved',
+      description: 'Unlocked a hidden ledger fragment: +50 gold and +25 exp.',
+    });
+  };
+
+  // Astronomy Tower: Light Next Star
+  const handleLightNextStar = async (constellationId: string, newStarCount: number) => {
+    const todayKey = getLocalDateKey();
+    const clamped = Math.min(12, newStarCount);
+    const completedNow = clamped >= 12;
+    const nextAtlas =
+      completedNow && !castleState.astronomy.completedAtlas.includes(constellationId)
+        ? [...castleState.astronomy.completedAtlas, constellationId]
+        : castleState.astronomy.completedAtlas;
+
+    await updateAndPersist({
+      ...castleState,
+      astronomy: {
+        ...castleState.astronomy,
+        litStars: clamped,
+        lastLitDate: todayKey,
+        completedAtlas: nextAtlas,
+      },
+    });
+
+    if (completedNow) {
+      await gainGold(250, 'castle-constellation-complete');
+      await addToCharacterStat('xp', 100, 'castle-constellation-complete');
+      refreshPlayerStats();
+      toast({
+        title: 'Constellation charted',
+        description: 'Added to your Celestial Atlas: +250 gold and +100 exp.',
+      });
+    } else {
+      await addToCharacterStat('xp', 20, 'castle-star-lit');
+      refreshPlayerStats();
+      toast({
+        title: `Star ${clamped} ignited`,
+        description: 'Stargazer blessing active for today (+20 exp).',
+      });
+    }
+  };
+
+  // Wine Cellar: Seal & Uncork Casks
+  const handleSealCask = async (tier: 'amber' | 'reserve' | 'vintage') => {
+    const bp = CASK_BLUEPRINTS.find((b) => b.tier === tier);
+    if (!bp) return;
+    if (castleState.cellar.activeCasks.length >= 3) return;
+    if (playerGold < bp.stakeGold) {
+      toast({
+        title: 'Insufficient gold',
+        description: `You need ${bp.stakeGold} gold to seal this cask.`,
+        variant: 'destructive',
+      });
+      return;
+    }
+
+    await addToCharacterStat('gold', -bp.stakeGold, 'castle-seal-cask');
+    refreshPlayerStats();
+
+    const todayKey = getLocalDateKey();
+    const newCask = {
+      id: `cask-${Date.now()}`,
+      tier: bp.tier,
+      name: bp.name,
+      targetDays: bp.targetDays,
+      agedDays: completedTodayCount >= 1 ? (completedTodayCount >= 10 ? 2 : 1) : 0,
+      lastAgedDate: completedTodayCount >= 1 ? todayKey : null,
+      startedAt: todayKey,
+      stakeGold: bp.stakeGold,
+      rewardGold: bp.rewardGold,
+      rewardEssence: bp.rewardEssence,
+      rewardPotions: bp.rewardPotions,
+    };
+
+    await updateAndPersist({
+      ...castleState,
+      cellar: {
+        ...castleState.cellar,
+        activeCasks: [...castleState.cellar.activeCasks, newCask],
+      },
+    });
+
+    toast({
+      title: `${bp.name} sealed`,
+      description: `Maturing over ${bp.targetDays} habit-days in Buldour's cellar.`,
+    });
+  };
+
+  const handleUncorkCask = async (caskId: string) => {
+    const cask = castleState.cellar.activeCasks.find((c) => c.id === caskId);
+    if (!cask || cask.agedDays < cask.targetDays) return;
+
+    await gainGold(cask.rewardGold, 'castle-uncork-cask');
+    await addToCharacterStat('build_tokens', cask.rewardEssence, 'castle-uncork-cask');
+    try {
+      await fetchWithAuth('/api/inventory', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ itemId: 'potion-health', quantity: cask.rewardPotions }),
+      });
+    } catch {
+      // ignore
+    }
+    refreshPlayerStats();
+
+    const todayKey = getLocalDateKey();
+    const bottle = {
+      id: `vintage-${Date.now()}`,
+      name: cask.name,
+      tier: cask.tier,
+      startedAt: cask.startedAt,
+      uncorkedAt: todayKey,
+      daysAged: cask.targetDays,
+    };
+
+    await updateAndPersist({
+      ...castleState,
+      cellar: {
+        activeCasks: castleState.cellar.activeCasks.filter((c) => c.id !== caskId),
+        uncorkedVintages: [bottle, ...castleState.cellar.uncorkedVintages],
+      },
+    });
+
+    toast({
+      title: 'Vintage uncorked',
+      description: `Claimed +${cask.rewardGold} gold, +${cask.rewardEssence} essences, and +${cask.rewardPotions} health potions.`,
+    });
+  };
+
+  // Kitchen: Cook Dish
+  const handleCookDish = async (
+    recipe: KitchenRecipe,
+    isMasterwork: boolean,
+    freeWithWellness: boolean
+  ) => {
+    const cost = freeWithWellness ? 0 : recipe.costGold;
+    if (cost > 0 && playerGold < cost) {
+      toast({
+        title: 'Insufficient gold',
+        description: `You need ${cost} gold for ingredients.`,
+        variant: 'destructive',
+      });
+      return;
+    }
+
+    if (cost > 0) {
+      await addToCharacterStat('gold', -cost, 'castle-kitchen-cook');
+    }
+
+    const bonusMult = isMasterwork ? 1.5 : 1;
+
+    if (recipe.effect === 'dungeon_potion') {
+      const qty = isMasterwork ? 2 : 1;
+      try {
+        await fetchWithAuth('/api/inventory', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ itemId: 'potion-health', quantity: qty }),
+        });
+      } catch {
+        // ignore
+      }
+      toast({
+        title: isMasterwork ? 'Masterwork ration packed' : 'Ration packed',
+        description: `Added +${qty} Health ${qty === 1 ? 'potion' : 'potions'} to your Dungeon pack.`,
+      });
+    } else if (recipe.effect === 'hearth_comfort') {
+      const xpGain = Math.round(60 * bonusMult);
+      const goldGain = Math.round(40 * bonusMult);
+      await addToCharacterStat('xp', xpGain, 'castle-kitchen-broth');
+      await gainGold(goldGain, 'castle-kitchen-broth');
+      toast({
+        title: isMasterwork ? 'Masterwork broth served' : 'Hearth broth served',
+        description: `Earned +${xpGain} exp and +${goldGain} gold.`,
+      });
+    } else if (recipe.effect === 'pet_affection') {
+      const xpGain = Math.round(35 * bonusMult);
+      await addToCharacterStat('xp', xpGain, 'castle-kitchen-tart');
+      toast({
+        title: isMasterwork ? 'Masterwork tart baked' : 'Apple tart baked',
+        description: `Your guardian pet loved it: +${isMasterwork ? 18 : 12}% affection and +${xpGain} exp.`,
+      });
+    } else {
+      const xpGain = Math.round(50 * bonusMult);
+      await addToCharacterStat('xp', xpGain, 'castle-kitchen-feast');
+      toast({
+        title: isMasterwork ? 'Masterwork feast shared' : 'Feast shared',
+        description: `Fellowship cheered the banquet: +${xpGain} exp.`,
+      });
+    }
+
+    refreshPlayerStats();
+
+    const todayKey = getLocalDateKey();
+    await updateAndPersist({
+      ...castleState,
+      kitchen: {
+        cookedTodayCount: castleState.kitchen.cookedTodayCount + 1,
+        lastCookedDate: todayKey,
+        totalDishesCooked: castleState.kitchen.totalDishesCooked + 1,
+      },
+    });
+  };
+
+  return (
+    <div className="min-h-screen bg-[#08090c] text-stone-100 pb-24">
+      <div className="max-w-5xl mx-auto px-3 sm:px-6 pt-4 sm:pt-6 space-y-6">
+        <CastleInteractiveScene
+          activeRoom={activeRoom}
+          onSelectRoom={handleSelectPublicRoom}
+        />
+
+        {activeRoom === 'courtyard' && (
+          <CastleCourtyardRoom
+            castleState={castleState}
+            completedTodayCount={completedTodayCount}
+            onRingBell={handleRingBell}
+            onNavigateRoom={handleSelectPublicRoom}
+          />
+        )}
+
+        {activeRoom === 'throne' && (
+          <CastleThroneRoom
+            castleState={castleState}
+            playerLevel={playerLevel}
+            onOpenSecretFireplace={handleOpenSecretFireplace}
+          />
+        )}
+
+        {activeRoom === 'reading-room' && (
+          <CastleHiddenReadingRoom
+            castleState={castleState}
+            dailyQuests={dailyQuests}
+            hasKnowledgeOrWellnessToday={hasKnowledgeOrWellnessToday}
+            onReturnToThrone={() => handleSelectPublicRoom('throne')}
+            onSetHearthOath={handleSetHearthOath}
+            onLogHearthOathDay={handleLogHearthOathDay}
+            onSolveVaultCipher={handleSolveVaultCipher}
+          />
+        )}
+
+        {activeRoom === 'astronomy' && (
+          <CastleAstronomyTower
+            castleState={castleState}
+            completedTodayCount={completedTodayCount}
+            onLightNextStar={handleLightNextStar}
+          />
+        )}
+
+        {activeRoom === 'cellar' && (
+          <CastleWineCellar
+            castleState={castleState}
+            playerGold={playerGold}
+            completedTodayCount={completedTodayCount}
+            onSealCask={handleSealCask}
+            onUncorkCask={handleUncorkCask}
+          />
+        )}
+
+        {activeRoom === 'kitchen' && (
+          <CastleKitchen
+            castleState={castleState}
+            playerGold={playerGold}
+            hasWellnessOrVitalityToday={hasWellnessOrVitalityToday}
+            onCookDish={handleCookDish}
+          />
+        )}
+      </div>
+    </div>
+  );
+}
+
+export default function CastlePage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="min-h-screen bg-[#08090c] flex items-center justify-center text-amber-300 font-serif text-sm">
+          Opening the gates of Valoreth Castle...
+        </div>
+      }
+    >
+      <CastlePageContent />
+    </Suspense>
+  );
+}

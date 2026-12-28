@@ -186,14 +186,14 @@ const WAYPOINT_REGISTRY: Record<string, WaypointInfo> = {
     badgeColor: 'bg-indigo-950/80 border-indigo-500/50 text-indigo-300'
   },
   'castle': {
-    title: 'Royal castle',
-    subtitle: 'Citadel seat & sandbox realm builder',
+    title: 'Castle of Valoreth',
+    subtitle: 'Courtyard, throne room, tower, cellar & kitchen',
     image: '/images/kingdom-tiles/Castle.webp',
-    description: 'Manage your kingdom layout, construct properties, collect taxes, and expand your realm.',
-    destination: '/realm',
-    buttonText: '🏰 Enter royal castle',
+    description: 'Step inside the restored castle wings to ring the dawn bell, trace monthly constellations, age streak casks, cook hearth dishes, and explore the royal hall.',
+    destination: '/castle',
+    buttonText: 'Enter royal castle',
     icon: '🏰',
-    badgeText: 'Capital citadel',
+    badgeText: 'Royal citadel',
     badgeColor: 'bg-yellow-950/80 border-yellow-500/50 text-yellow-300'
   },
   'library': {

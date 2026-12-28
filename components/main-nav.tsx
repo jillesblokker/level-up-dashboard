@@ -61,6 +61,21 @@ export function MainNav() {
           </NavigationMenuItem>
           <NavigationMenuItem>
             <Link
+              href="/castle"
+              className={cn(
+                "text-base font-semibold transition-all duration-200 hover:text-amber-400 hover:bg-amber-500/10 px-3 py-2 rounded-md",
+                pathname?.startsWith("/castle")
+                  ? "text-amber-500 bg-amber-500/15 border border-amber-500/30"
+                  : "text-white"
+              )}
+              aria-label="Navigate to Castle"
+              aria-current={pathname?.startsWith("/castle") ? "page" : undefined}
+            >
+              Castle
+            </Link>
+          </NavigationMenuItem>
+          <NavigationMenuItem>
+            <Link
               href="/quests"
               className={cn(
                 "text-base font-semibold transition-all duration-200 hover:text-amber-400 hover:bg-amber-500/10 px-3 py-2 rounded-md",
