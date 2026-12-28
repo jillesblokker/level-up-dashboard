@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React from 'react';
 import { CastleRoomArtwork } from './CastleRoomArtwork';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -22,8 +22,10 @@ export function CastleAstronomyTower({
   completedTodayCount,
   onLightNextStar,
 }: CastleAstronomyTowerProps) {
-  const [showAtlas, setShowAtlas] = useState(false);
-  const constellation = getCurrentMonthlyConstellation();
+  const now = new Date();
+  const currentMonthIdx = now.getMonth();
+  const nextMonthIdx = (currentMonthIdx + 1) % 12;
+  const constellation = getCurrentMonthlyConstellation(now);
   const todayKey = getLocalDateKey();
 
   const litStars = castleState.astronomy.litStars;
@@ -65,16 +67,9 @@ export function CastleAstronomyTower({
             <span className="text-xs font-mono font-bold text-amber-300 bg-amber-950/50 border border-amber-500/35 px-2.5 py-1 rounded-lg">
               {litStars} / 12 stars
             </span>
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={() => setShowAtlas((v) => !v)}
-              className="h-8 px-3 text-xs rounded-lg"
-            >
-              <BookMarked className="w-3.5 h-3.5" />
-              <span>Atlas ({castleState.astronomy.completedAtlas.length})</span>
-            </Button>
+            <span className="text-xs font-mono text-stone-400 bg-zinc-950/80 border border-zinc-800 px-2.5 py-1 rounded-lg">
+              {castleState.astronomy.completedAtlas.length} / 12 charted
+            </span>
           </div>
         </div>
 
@@ -186,29 +181,88 @@ export function CastleAstronomyTower({
           </Button>
         </div>
 
-        {/* Expandable Celestial Atlas */}
-        {showAtlas && (
-          <div className="pt-3 border-t border-white/10 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2">
+        {/* Always-visible 12-Month Celestial Atlas (other months greyed out so player sees what comes next) */}
+        <div className="pt-4 border-t border-white/10 space-y-2.5">
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2 text-xs font-serif font-bold text-amber-200">
+              <BookMarked className="w-3.5 h-3.5 text-amber-400" />
+              <span>Celestial atlas · 12 monthly constellations</span>
+            </div>
+            <span className="text-[11px] font-sans text-stone-400">
+              Next up: <strong className="text-stone-200">{MONTHLY_CONSTELLATIONS[nextMonthIdx]?.name}</strong>
+            </span>
+          </div>
+
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2.5">
             {MONTHLY_CONSTELLATIONS.map((c) => {
-              const unlocked = castleState.astronomy.completedAtlas.includes(c.id);
+              const isCurrent = c.monthIndex === currentMonthIdx;
+              const isNext = c.monthIndex === nextMonthIdx;
+              const isCharted = castleState.astronomy.completedAtlas.includes(c.id);
+              const isInactive = !isCurrent && !isCharted;
+              const monthShort = c.title.replace('Constellation of ', '');
+
               return (
                 <div
                   key={c.id}
-                  className={`p-2.5 rounded-xl border text-xs ${
-                    unlocked
-                      ? 'bg-amber-950/35 border-amber-500/45 text-amber-200'
-                      : 'bg-zinc-950/70 border-zinc-800 text-zinc-500'
+                  className={`p-2.5 rounded-xl border transition-all flex items-center gap-2.5 ${
+                    isCurrent
+                      ? 'bg-amber-950/40 border-amber-400/75 ring-1 ring-amber-400/35 text-amber-100'
+                      : isCharted
+                        ? 'bg-emerald-950/25 border-emerald-500/40 text-emerald-200'
+                        : 'bg-zinc-950/60 border-zinc-800/80 text-zinc-500 grayscale opacity-55'
                   }`}
                 >
-                  <div className="font-serif font-bold truncate">{c.name}</div>
-                  <div className="text-[11px] font-mono">
-                    {unlocked ? 'Charted' : c.title.replace('Constellation of ', '')}
+                  {/* Mini Constellation Preview SVG */}
+                  <div className="w-10 h-10 rounded-lg bg-[#070a14] border border-white/10 shrink-0 p-1 flex items-center justify-center">
+                    <svg viewBox="0 0 100 100" className="w-full h-full">
+                      {c.edges.map(([a, b], i) => {
+                        const sA = c.stars[a];
+                        const sB = c.stars[b];
+                        if (!sA || !sB) return null;
+                        return (
+                          <line
+                            key={i}
+                            x1={sA.x}
+                            y1={sA.y}
+                            x2={sB.x}
+                            y2={sB.y}
+                            stroke={isCurrent || isCharted ? '#fbbf24' : '#71717a'}
+                            strokeWidth="2.2"
+                            opacity={isInactive ? 0.45 : 0.85}
+                          />
+                        );
+                      })}
+                      {c.stars.map((s, i) => (
+                        <circle
+                          key={i}
+                          cx={s.x}
+                          cy={s.y}
+                          r="3.2"
+                          fill={isCurrent || isCharted ? '#fef08a' : '#71717a'}
+                        />
+                      ))}
+                    </svg>
+                  </div>
+
+                  <div className="min-w-0">
+                    <div className="text-xs font-serif font-bold truncate">
+                      {c.name}
+                    </div>
+                    <div className="text-[11px] font-mono truncate">
+                      {isCurrent
+                        ? `${monthShort} · Active`
+                        : isCharted
+                          ? `${monthShort} · Charted`
+                          : isNext
+                            ? `${monthShort} · Next`
+                            : monthShort}
+                    </div>
                   </div>
                 </div>
               );
             })}
           </div>
-        )}
+        </div>
       </Card>
     </div>
   );
