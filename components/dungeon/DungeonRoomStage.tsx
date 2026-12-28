@@ -12,7 +12,6 @@ import {
 } from '@/lib/dungeon-rooms';
 import { cn } from '@/lib/utils';
 import {
-  ArrowDownCircle,
   CheckCircle2,
   Coins,
   Footprints,
@@ -41,6 +40,9 @@ interface DungeonRoomStageProps {
   currentRoomIndex: number;
   disarmChance: number;
   habitPerks: DungeonHabitPerks;
+  healthPotionsCount?: number;
+  maxPotionsCount?: number;
+  onDrinkPotion?: () => void;
   onResolveRoom: (result: RoomResolutionResult) => void;
   onAdvanceNext: (descendFloor?: boolean) => void;
 }
@@ -52,6 +54,9 @@ export function DungeonRoomStage({
   currentRoomIndex,
   disarmChance,
   habitPerks,
+  healthPotionsCount = 0,
+  maxPotionsCount = 0,
+  onDrinkPotion,
   onResolveRoom,
   onAdvanceNext,
 }: DungeonRoomStageProps) {
@@ -203,19 +208,19 @@ export function DungeonRoomStage({
   return (
     <div className="space-y-4">
       {/* Fog-of-War Floor Corridor Strip */}
-      <div className="rounded-xl border border-amber-900/40 bg-zinc-950/90 px-3.5 py-2.5 flex items-center justify-between gap-3 overflow-x-auto">
+      <div className="rounded-xl border border-amber-900/40 bg-zinc-950/90 px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2 shrink-0">
           <span className="text-xs font-serif font-bold text-amber-300">
             Floor {floor} / {totalFloors}
           </span>
-          <span className="text-xs text-zinc-400 hidden sm:inline">· {floorLore.name}</span>
+          <span className="text-xs font-sans text-zinc-400 hidden sm:inline">· {floorLore.name}</span>
           {habitPerks.hasKnowledge && (
-            <span className="text-[10px] font-mono text-sky-300 bg-sky-950/60 border border-sky-500/30 px-1.5 py-0.5 rounded">
+            <span className="text-[11px] font-sans text-sky-300 bg-sky-950/60 border border-sky-500/30 px-2 py-0.5 rounded">
               Peek ahead
             </span>
           )}
         </div>
-        <div className="flex items-center gap-1.5 shrink-0">
+        <div className="flex items-center gap-1.5 flex-wrap">
           {rooms.map((room, idx) => {
             const isCurrent = idx === currentRoomIndex;
             const knowledgePeek = habitPerks.hasKnowledge && idx === currentRoomIndex + 1;
@@ -230,13 +235,28 @@ export function DungeonRoomStage({
               stairs: 'S',
               boss: 'B',
             };
-            const icon = showIcon ? (shortCode[room.kind] || '?') : '?';
+            const legendLabel: Record<string, string> = {
+              monster: 'Monster chamber',
+              bonus_monster: 'Bonus monster',
+              trap: 'Trap chamber',
+              fountain: 'Healing spring',
+              chest: 'Treasure chest',
+              empty: 'Empty chamber',
+              stairs: 'Spiral stone stairs',
+              boss: 'Keep boss',
+            };
+            const code = showIcon ? (shortCode[room.kind] || '?') : '?';
+            const tooltipText = showIcon
+              ? `${code}: ${legendLabel[room.kind] || room.label}${room.cleared ? ' (cleared)' : ''}`
+              : '?: Unexplored chamber';
             return (
               <React.Fragment key={room.id}>
                 <div
-                  title={showIcon ? room.label : 'Unexplored chamber'}
+                  tabIndex={0}
+                  title={tooltipText}
+                  aria-label={tooltipText}
                   className={cn(
-                    'w-7 h-7 rounded-lg border flex items-center justify-center text-xs font-mono transition-all',
+                    'group relative w-7 h-7 rounded-lg border flex items-center justify-center text-xs font-mono transition-all cursor-help focus:outline-none focus:ring-2 focus:ring-amber-400/60',
                     isCurrent
                       ? 'border-amber-400 bg-amber-500/20 text-amber-200 ring-2 ring-amber-400/40 scale-105'
                       : room.cleared
@@ -244,7 +264,10 @@ export function DungeonRoomStage({
                         : 'border-zinc-800 bg-zinc-900/80 text-zinc-500'
                   )}
                 >
-                  {room.cleared ? '✓' : icon}
+                  {room.cleared ? '✓' : code}
+                  <span className="pointer-events-none absolute -top-9 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-md border border-amber-500/40 bg-zinc-950/95 px-2 py-1 text-[11px] font-sans font-medium text-stone-100 opacity-0 shadow-lg transition-opacity duration-150 group-hover:opacity-100 group-focus:opacity-100 z-30">
+                    {tooltipText}
+                  </span>
                 </div>
                 {idx < rooms.length - 1 && (
                   <div
@@ -413,15 +436,33 @@ export function DungeonRoomStage({
           )}
 
           {activeRoom.kind === 'stairs' && (
-            <Button
-              type="button"
-              onClick={() => onAdvanceNext(true)}
-              className="w-full h-11 bg-gradient-to-r from-amber-500 to-amber-400 hover:from-amber-400 hover:to-amber-300 text-zinc-950 font-serif font-bold text-sm rounded-xl gap-2"
-            >
-              <ArrowDownCircle className="w-4 h-4 shrink-0" />
-              <span>Descend spiral stairs to floor {floor + 1}</span>
-              <Sparkles className="w-4 h-4 shrink-0" />
-            </Button>
+            <>
+              <Button
+                type="button"
+                onClick={() => onAdvanceNext(true)}
+                className="w-full sm:flex-1 h-11 bg-amber-600 hover:bg-amber-500 text-zinc-950 font-serif font-bold text-sm rounded-xl border border-amber-400/60"
+              >
+                Descend to floor {floor + 1}
+              </Button>
+              {onDrinkPotion && (
+                <Button
+                  type="button"
+                  disabled={healthPotionsCount <= 0}
+                  onClick={onDrinkPotion}
+                  className={cn(
+                    'w-full sm:flex-1 h-11 px-4 flex items-center justify-between border rounded-xl font-serif font-bold text-sm transition-all',
+                    healthPotionsCount > 0
+                      ? 'bg-emerald-950/80 hover:bg-emerald-900/80 border-emerald-500/50 text-emerald-100'
+                      : 'bg-zinc-950 border-zinc-800 text-zinc-600 opacity-50 cursor-not-allowed'
+                  )}
+                >
+                  <span>Drink health potion</span>
+                  <span className="text-xs font-mono font-bold px-2 py-0.5 rounded bg-black/50 border border-zinc-700 text-zinc-300">
+                    {healthPotionsCount}/{Math.max(maxPotionsCount, healthPotionsCount)}
+                  </span>
+                </Button>
+              )}
+            </>
           )}
         </div>
       )}
