@@ -16,7 +16,7 @@ import { TreasureChestVisual } from "@/components/ui/treasure-chest-visual";
 import { CollectibleRune } from "@/components/runes/collectible-rune";
 import { cn } from "@/lib/utils";
 
-export function TitanRaidCard({ onEnterRaid }: { onEnterRaid?: () => void } = {}) {
+export function TitanRaidCard({ onEnterRaid }: { onEnterRaid?: (() => void) | undefined } = {}) {
   const { toast } = useToast();
   const [titan, setTitan] = useState<MonthlyTitan>(getCurrentMonthlyTitan());
   const [damageDealt, setDamageDealt] = useState(0);
