@@ -375,7 +375,10 @@ export default function DungeonPage() {
 
   // Consumable inventory counters for dungeon survival
   const [healthPotionsCount, setHealthPotionsCount] = useState<number>(0);
+  const [initialPotionsCount, setInitialPotionsCount] = useState<number>(0);
   const [shelterTentsCount, setShelterTentsCount] = useState<number>(0);
+  const [showEntranceSplash, setShowEntranceSplash] = useState<boolean>(false);
+  const entranceTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   // Load and refresh consumable item counts from inventory
   const refreshConsumables = useCallback(async () => {
@@ -835,6 +838,13 @@ export default function DungeonPage() {
     const firstEncounter = generateEncounter(1, squadAvgLevel, selectedTierId, forecast);
     const firstEnemyDef = CREATURE_DATA[firstEncounter.creatureId || '001'] || DEFAULT_CREATURE;
     const initialFloorRooms = generateDungeonFloor(1, 3);
+    setInitialPotionsCount(healthPotionsCount);
+    if (entranceTimerRef.current) clearTimeout(entranceTimerRef.current);
+    setShowEntranceSplash(true);
+    entranceTimerRef.current = setTimeout(() => {
+      setShowEntranceSplash(false);
+      entranceTimerRef.current = null;
+    }, 3000);
 
     const newRun: DungeonRun = {
       currentRoom: 1,
@@ -2533,42 +2543,46 @@ export default function DungeonPage() {
           </div>
         )}
 
-        {/* Guardian Pet Striker Visual Skills & Daily Habit Multipliers Banner */}
-        <div className="bg-gradient-to-r from-amber-950/80 via-zinc-950 to-amber-950/80 border border-amber-500/40 p-3.5 rounded-2xl shadow-xl flex flex-col md:flex-row items-center justify-between gap-3 text-xs">
-          <div className="flex items-center gap-3">
-            <div className="relative w-10 h-10 rounded-xl bg-amber-500/20 border border-amber-500/40 flex items-center justify-center text-amber-400 text-lg shadow-md shrink-0">
-              {activePet.emoji}
-            </div>
-            <div>
-              <div className="flex items-center gap-2 flex-wrap">
-                <span className="font-bold text-amber-300">Guardian pet striker: {activePet.name}</span>
-                <Badge variant="outline" className="text-[9px] border-amber-500/40 text-amber-400 bg-amber-950/50 font-mono">
-         {petStrikerUsed ? '⏳ Recharging' : `${activePet.skill}`}
-                </Badge>
-              </div>
-              <p className="text-[11px] text-zinc-400 mt-0.5">Executes active support strikes alongside your squad in dungeon turns.</p>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-2 shrink-0 flex-wrap">
-            <div className="px-3 py-1.5 rounded-xl bg-zinc-900/90 border border-amber-500/30 text-[11px] font-mono text-emerald-400 font-bold flex items-center gap-1.5">
-       <span>Today&apos;s habit buffs:</span>
-              {Object.entries(elementBuffs).filter(([, count]) => count > 0).length > 0 ? (
-                <span className="text-amber-300">
-                  {Object.entries(elementBuffs)
-                    .filter(([, count]) => count > 0)
-                    .map(([el, count]) => `${getTypeEmoji(el as any)} +${count * 2} ATK`)
-                    .join(' · ')}
+        {/* 3-Second Clickable Dungeon Entrance Splash */}
+        {showEntranceSplash ? (
+          <button
+            type="button"
+            onClick={() => {
+              if (entranceTimerRef.current) {
+                clearTimeout(entranceTimerRef.current);
+                entranceTimerRef.current = null;
+              }
+              setShowEntranceSplash(false);
+            }}
+            className="group relative w-full aspect-[16/9] rounded-2xl overflow-hidden border-2 border-amber-500/45 shadow-2xl cursor-pointer text-left block focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
+          >
+            <Image
+              src="/images/locations/dungeon-keep-antechamber.webp"
+              alt="Dungeon keep entrance"
+              fill
+              priority
+              sizes="(max-width: 1280px) 100vw, 1280px"
+              className="object-cover transition-transform duration-700 group-hover:scale-105"
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-zinc-950/95 via-zinc-950/35 to-zinc-950/20" />
+            <div className="absolute bottom-6 left-6 right-6 flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+              <div className="space-y-1">
+                <span className="text-xs font-mono text-amber-300 tracking-wide">
+                  Descending into Floor 1
                 </span>
-              ) : (
-                <span className="text-zinc-400">Complete daily habits to empower squad</span>
-              )}
+                <h2 className="text-2xl sm:text-3xl font-serif font-bold text-amber-100 drop-shadow">
+                  {getDungeonFloorLore(1).name}
+                </h2>
+                <p className="text-xs sm:text-sm text-zinc-300">
+                  {getDungeonFloorLore(1).subtitle}
+                </p>
+              </div>
+              <span className="text-xs font-mono text-amber-200/90 bg-zinc-950/80 border border-amber-500/40 px-3 py-1.5 rounded-full self-start sm:self-end shrink-0">
+                Click entrance to skip
+              </span>
             </div>
-          </div>
-        </div>
-
-        {/* TOP SECTION: NON-COMBAT DUNGEON CHAMBER OR BATTLE ARENA */}
-        {run.currentEncounter.type === 'room_event' && run.floorRooms && typeof run.floorRoomIndex === 'number' ? (
+          </button>
+        ) : run.currentEncounter.type === 'room_event' && run.floorRooms && typeof run.floorRoomIndex === 'number' ? (
           <DungeonRoomStage
             floor={run.currentFloor || 1}
             totalFloors={run.totalFloors || 3}
@@ -2591,7 +2605,7 @@ export default function DungeonPage() {
             }}
           />
         ) : (
-        <div className="space-y-4">
+        <div className="space-y-3">
           {/* Compact Floor Corridor Strip during combat */}
           {run.floorRooms && typeof run.floorRoomIndex === 'number' && (
             <div className="rounded-xl border border-amber-900/40 bg-zinc-950/90 px-3.5 py-2 flex items-center justify-between gap-3 overflow-x-auto">
@@ -2604,7 +2618,7 @@ export default function DungeonPage() {
                 </span>
                 {(habitCategoryCounts['knowledge'] || 0) > 0 && (
                   <span className="text-[10px] font-mono text-sky-300 bg-sky-950/60 border border-sky-500/30 px-1.5 py-0.5 rounded">
-                    📚 Peek ahead
+                    Peek ahead
                   </span>
                 )}
               </div>
@@ -2613,13 +2627,23 @@ export default function DungeonPage() {
                   const isCurrent = idx === run.floorRoomIndex;
                   const knowledgePeek = (habitCategoryCounts['knowledge'] || 0) > 0 && idx === (run.floorRoomIndex || 0) + 1;
                   const showIcon = room.cleared || isCurrent || room.revealed || knowledgePeek;
-                  const icon = showIcon ? DUNGEON_ROOM_META[room.kind].icon : '?';
+                  const shortCode: Record<string, string> = {
+                    monster: 'M',
+                    bonus_monster: 'M+',
+                    trap: 'T',
+                    fountain: 'H',
+                    chest: 'C',
+                    empty: 'E',
+                    stairs: 'S',
+                    boss: 'B',
+                  };
+                  const icon = showIcon ? (shortCode[room.kind] || '?') : '?';
                   return (
                     <div key={room.id} className="flex items-center gap-1.5">
                       <div
                         title={showIcon ? room.label : 'Unexplored chamber'}
                         className={cn(
-                          'w-7 h-7 rounded-lg border flex items-center justify-center text-xs font-mono',
+                          'w-7 h-7 rounded-lg border flex items-center justify-center text-[11px] font-mono',
                           isCurrent
                             ? 'border-amber-400 bg-amber-500/20 text-amber-200 ring-2 ring-amber-400/40'
                             : room.cleared
@@ -2639,47 +2663,47 @@ export default function DungeonPage() {
             </div>
           )}
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+        <div className="relative rounded-2xl overflow-hidden border border-amber-900/40 p-4 sm:p-6 shadow-2xl">
+          {/* Atmospheric Torchlit Dungeon Chamber Backdrop */}
+          <Image
+            src="/images/dungeon/room-base.webp"
+            alt="Dungeon chamber"
+            fill
+            sizes="(max-width: 1280px) 100vw, 1280px"
+            className="object-cover opacity-30 pointer-events-none select-none"
+          />
+          <div className="absolute inset-0 bg-gradient-to-b from-zinc-950/75 via-zinc-950/65 to-zinc-950/90 pointer-events-none" />
+
+        <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
 
           {/* LEFT: ENEMY SHOWCASE */}
-          <div className="lg:col-span-5 bg-[#0b0d10] border border-amber-900/30 rounded-2xl p-6 shadow-2xl flex flex-col justify-center items-center relative overflow-hidden">
+          <div className="lg:col-span-5 bg-zinc-950/70 backdrop-blur-sm border border-amber-900/30 rounded-2xl p-5 shadow-2xl flex flex-col justify-center items-center relative overflow-hidden">
             <div className="absolute -top-12 -left-12 w-48 h-48 bg-red-500/10 blur-3xl rounded-full pointer-events-none" />
 
             {run.currentEncounter.type === 'monster' && enemyDef ? (
               <div className="flex flex-col items-center animate-in zoom-in-95 duration-500 w-full space-y-3">
                 
-                {/* Synchronized Enemy Intent Telegraph Warning Banner */}
+                {/* Clean, natural Enemy Intent Cue */}
                 {(() => {
                   const intent = nextEnemyIntent || rollNextEnemyIntent(enemyLevel, enemyDef.type, turnNumber, run.currentRoom % 5 === 0, Boolean(monsterStatus.bossPhase2));
                   return (
                     <div className="w-full space-y-1.5">
                       <div className={cn(
-                        "w-full border p-2.5 rounded-xl text-xs shadow-lg text-center font-bold flex items-center justify-center gap-2",
+                        "w-full border px-3 py-2 rounded-xl text-xs shadow-lg text-center font-medium",
                         intent.isHeavyWarning
-                          ? "bg-gradient-to-r from-red-950/80 via-zinc-950 to-red-950/80 border-red-500/50 text-red-200"
+                          ? "bg-red-950/70 border-red-500/45 text-red-200"
                           : "bg-zinc-900/80 border-zinc-700/60 text-zinc-200"
                       )}>
-                        <span>{intent.warningText}</span>
+                        <span>{enemyDef.name} {intent.warningText}</span>
                       </div>
                       {(monsterStatus.bossShieldHits || 0) > 0 && (
                         <div className="w-full bg-purple-950/60 border border-purple-400/50 px-2.5 py-1 rounded-lg text-[11px] text-purple-200 text-center font-mono font-bold">
-             Boss shield active ({monsterStatus.bossShieldHits} hits) — break with Elemental or 2× attack!
+                          Boss shield active ({monsterStatus.bossShieldHits} hits)
                         </div>
                       )}
                     </div>
                   );
                 })()}
-
-                {/* Header Badge Row */}
-                <div className="flex items-center justify-between w-full border-b border-white/5 pb-3">
-                  <div className="flex items-center gap-2">
-                    <Badge className="bg-red-950/90 text-red-300 border border-red-500/40 text-xs font-extrabold px-3 py-1 tracking-wider">
-                      Lv. {enemyLevel} monster
-                    </Badge>
-                    <span className="text-sm font-bold text-zinc-200">{enemyDef.name}</span>
-                  </div>
-                  <span className="text-xl filter drop-shadow-md">{getTypeEmoji(enemyDef.type)}</span>
-                </div>
 
                 {/* Creature Card Frame (Hugs content naturally, zero cropping, zero letterboxing) */}
                 <div className="relative group w-full flex justify-center py-1">
@@ -2736,8 +2760,8 @@ export default function DungeonPage() {
                 {getMatchupMultiplier(selectedCreature.type, enemyDef.type)}x Matchup
                               </span>
                             )}
-                            <span className="p-1.5 bg-zinc-950/90 border border-white/10 rounded-lg text-lg filter drop-shadow-lg inline-block">
-                              {getTypeEmoji(enemyDef.type)}
+                            <span className="px-2 py-1 bg-zinc-950/90 border border-white/10 rounded-lg text-[10px] font-mono text-zinc-200">
+                              {enemyDef.type}
                             </span>
                           </div>
 
@@ -2776,11 +2800,6 @@ export default function DungeonPage() {
                       </div>
                     </div>
                   </div>
-                </div>
-
-                <div className="text-xs font-bold text-zinc-400 tracking-wide pt-1 flex items-center gap-1.5">
-                  <Swords className="w-3.5 h-3.5 text-amber-400" />
-                  <span>Target enemy (room {run.currentRoom})</span>
                 </div>
               </div>
             ) : (
@@ -3092,7 +3111,6 @@ export default function DungeonPage() {
 
                               <div className="flex items-center justify-between w-full bg-zinc-950/80 px-3.5 py-1.5 rounded-xl border border-white/10 text-xs">
                                 <div className="flex items-center gap-2">
-                                  <span className="text-zinc-400 font-medium">Element matchup:</span>
                                   <Badge className={`text-[10px] px-2 py-0.5 border ${matchupBadgeColor}`}>
                                     {matchupLabel}
                                   </Badge>
@@ -3122,34 +3140,28 @@ export default function DungeonPage() {
                             })()}
                           </div>
 
-                          {/* Tactical Combat Action Grid (Strict 2x2 Grid Layout with 4 Choices) */}
+                          {/* Tactical Combat Action Grid */}
                           <div className="space-y-3 w-full max-w-md mx-auto pt-1">
-                            <div className="text-[10px] font-bold text-zinc-400 tracking-widest text-center flex items-center justify-center gap-2">
-                              <span>Choose action</span>
-                              {telegraphWarning && <span className="text-amber-400 text-[10px] font-bold">Incoming heavy attack! Guard or swap!</span>}
-                            </div>
-                            
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 w-full">
                               
-                              {/* Choice 1: Strike (Basic Physical Attack - 0 Cooldown) */}
+                              {/* Choice 1: Strike */}
                               <Button
                                 onClick={() => fight('strike')}
                                 className="h-16 px-3 flex flex-col items-center justify-center bg-gradient-to-b from-zinc-900 to-zinc-950 hover:from-zinc-800 hover:to-zinc-900 border border-amber-500/40 hover:border-amber-400 rounded-xl shadow-lg transition-all active:scale-95 text-center overflow-hidden group"
                               >
                                 <span className="text-sm font-serif font-bold normal-case flex items-center gap-1.5 truncate text-[#f5e6c8] group-hover:text-amber-300">
-                 Strike
+                                  Strike
                                 </span>
                                 <span className="text-[10px] text-zinc-400 font-mono truncate mt-0.5">
-                 1.0x dmg (ready)
+                                  1.0x dmg (ready)
                                 </span>
                               </Button>
 
-                              {/* Choice 2: Burst / Elemental Attack (2 Turn Cooldown) */}
+                              {/* Choice 2: Burst / Elemental Attack */}
                               {(() => {
                                 const isSigAvailable = (selectedCreature?.level || 1) >= 10 && cooldowns.signature === 0;
                                 const sigMove = getSignatureMoveForLevel(selectedCreature!.type, selectedCreature!.level || Math.max(1, run.currentRoom * 2), selectedCreature!.name);
                                 const spellName = isSigAvailable ? sigMove.name.split(' ')[0] : activeSpell.name;
-                                const spellEmoji = isSigAvailable ? sigMove.emoji : activeSpell.emoji;
                                 const actionTarget = isSigAvailable ? 'signature' : 'elemental';
                                 const cdValue = isSigAvailable ? cooldowns.signature : cooldowns.burst;
 
@@ -3164,16 +3176,16 @@ export default function DungeonPage() {
                                     }`}
                                   >
                                     <span className="text-sm font-serif font-bold normal-case flex items-center gap-1.5 truncate text-[#f5e6c8] group-hover:text-amber-300">
-                                      {spellEmoji} {spellName}
+                                      {spellName}
                                     </span>
                                     <span className="text-[10px] font-mono text-zinc-400 truncate mt-0.5">
-                   {cdValue > 0 ? `⏳ Cooldown (${cdValue}t)` : `1.4x dmg (ready)`}
+                                      {cdValue > 0 ? `Cooldown (${cdValue}t)` : '1.4x dmg (ready)'}
                                     </span>
                                   </Button>
                                 );
                               })()}
 
-                              {/* Choice 3: Heal / Status Attack (3 Turn Cooldown) */}
+                              {/* Choice 3: Heal / Status Attack */}
                               {(() => {
                                 const statusSpell = getStatusSpell(selectedCreature!.type);
                                 return (
@@ -3187,16 +3199,16 @@ export default function DungeonPage() {
                                     }`}
                                   >
                                     <span className="text-sm font-serif font-bold normal-case flex items-center gap-1.5 truncate text-[#f5e6c8] group-hover:text-emerald-300">
-                                      {statusSpell.emoji} {statusSpell.name}
+                                      {statusSpell.name}
                                     </span>
                                     <span className="text-[10px] font-mono text-zinc-400 truncate mt-0.5">
-                   {cooldowns.status > 0 ? `⏳ Cooldown (${cooldowns.status}t)` : `${statusSpell.desc} (ready)`}
+                                      {cooldowns.status > 0 ? `Cooldown (${cooldowns.status}t)` : `${statusSpell.desc} (ready)`}
                                     </span>
                                   </Button>
                                 );
                               })()}
 
-                              {/* Choice 4: Guard (1 Turn Cooldown + Solid Gold Accent on Telegraph) */}
+                              {/* Choice 4: Guard */}
                               <Button
                                 onClick={() => fight('counter')}
                                 disabled={cooldowns.guard > 0}
@@ -3209,16 +3221,16 @@ export default function DungeonPage() {
                                 }`}
                               >
                                 <span className="text-sm font-serif font-bold normal-case flex items-center gap-1.5 truncate text-[#f5e6c8] group-hover:text-amber-300">
-                 Guard
+                                  Guard
                                 </span>
                                 <span className="text-[10px] font-mono text-zinc-400 truncate mt-0.5">
-                 {cooldowns.guard > 0 ? `⏳ Cooldown (${cooldowns.guard}t)` : `-60% dmg (ready)`}
+                                  {cooldowns.guard > 0 ? `Cooldown (${cooldowns.guard}t)` : '-60% dmg (ready)'}
                                 </span>
                               </Button>
                             </div>
 
-                            {/* In-Combat Medical Potion Action */}
-                            <div className="w-full pt-1">
+                            {/* Side-by-side on desktop, stacked on mobile: Drink potion + Pet attack */}
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 w-full pt-1">
                               <Button
                                 type="button"
                                 onClick={() => fight('potion')}
@@ -3229,18 +3241,12 @@ export default function DungeonPage() {
                                     : 'bg-zinc-950 border-zinc-800 text-zinc-600 opacity-50 cursor-not-allowed'
                                 }`}
                               >
-                                <span className="flex items-center gap-2 font-bold text-xs">
-                 <span></span>
-                                  <span>Drink health potion (+50 HP)</span>
-                                </span>
-                                <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-black/50 border border-emerald-500/30 text-emerald-300">
-                                  {healthPotionsCount} available
+                                <span className="font-bold text-xs truncate">Drink potion</span>
+                                <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-black/50 border border-zinc-700 text-zinc-300 shrink-0">
+                                  {healthPotionsCount}/{Math.max(initialPotionsCount, healthPotionsCount)}
                                 </span>
                               </Button>
-                            </div>
 
-                            {/* Active Guardian Pet Striker Support Button */}
-                            <div className="pt-1">
                               <Button
                                 disabled={petStrikerUsed || !run?.currentEncounter}
                                 onClick={async () => {
@@ -3273,13 +3279,13 @@ export default function DungeonPage() {
                                     };
                                   });
                                 }}
-                                className={`w-full h-12 flex items-center justify-center gap-2 rounded-xl text-xs font-serif font-bold tracking-wider transition-all border shadow-lg ${
+                                className={`w-full h-11 flex items-center justify-center gap-2 rounded-xl text-xs font-serif font-bold tracking-wider transition-all border shadow-lg ${
                                   petStrikerUsed
                                     ? 'bg-zinc-950 border-zinc-850 text-zinc-600 opacity-50 cursor-not-allowed'
                                     : 'bg-gradient-to-r from-zinc-900 via-amber-950/40 to-zinc-900 border-amber-500/40 hover:border-amber-400 text-amber-200 active:scale-95'
                                 }`}
                               >
-                Pet attack
+                                Pet attack
                               </Button>
                             </div>
 
@@ -3304,56 +3310,26 @@ export default function DungeonPage() {
           </div>
         </div>
         </div>
+        </div>
         )}
 
-        {/* BOTTOM DOCK: Unified Compact Status Bar */}
-        <div className="bg-[#0b0d10] p-4 rounded-2xl border border-amber-900/20 shadow-xl flex flex-col md:flex-row items-center justify-between gap-4 text-xs">
-          
-          {/* Room & Loot Stats */}
-          <div className="flex items-center gap-4 text-zinc-300">
-            <div className="flex items-center gap-1.5 font-bold">
-              <span className="text-amber-400">Room:</span>
-              <span className="font-mono text-white text-sm">{run.currentRoom}/{run.maxRooms}</span>
-            </div>
-            <div className="flex items-center gap-1.5 font-bold text-yellow-400">
-       <span>Loot:</span>
-              <span className="font-mono text-white">{run.lootCollected.length} items</span>
-            </div>
-            <div className="flex items-center gap-1.5 font-bold text-zinc-400">
-       <span>Entry:</span>
-              <span className="font-mono text-amber-400">{dailyCount}/3</span>
-            </div>
-          </div>
-
-          {/* Team Health Progress */}
-          <div className="flex items-center gap-3 min-w-[240px]">
-            <span className="text-zinc-400 font-bold shrink-0">Squad health:</span>
-            <div className="flex-1 space-y-1">
-              <div className="flex justify-between text-[10px] font-mono">
-                <span className="text-emerald-400 font-bold">{run.party ? run.party.filter(c => c.hp > 0).length : 0}/6 ready</span>
-                <span className="text-zinc-300">{totalTeamHp}/{totalTeamMaxHp}</span>
+        {/* Whisper-quiet 1-line Battle Footer */}
+        {!showEntranceSplash && (
+          <div className="bg-zinc-950/90 px-4 py-2.5 rounded-xl border border-amber-900/25 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+            <div className="flex items-center gap-3 shrink-0">
+              <span className="text-zinc-400">Squad</span>
+              <div className="w-24">
+                <Progress value={totalTeamMaxHp > 0 ? (totalTeamHp / totalTeamMaxHp) * 100 : 0} className="h-1.5 bg-zinc-900 border border-white/10" indicatorClassName={totalTeamHp < (totalTeamMaxHp * 0.3) ? 'bg-red-500' : 'bg-emerald-500'} />
               </div>
-              <Progress value={totalTeamMaxHp > 0 ? (totalTeamHp / totalTeamMaxHp) * 100 : 0} className="h-2 bg-zinc-950 border border-white/10" indicatorClassName={totalTeamHp < (totalTeamMaxHp * 0.3) ? 'bg-red-500' : 'bg-emerald-500'} />
+              <span className="font-mono text-zinc-300">{totalTeamHp}/{totalTeamMaxHp}</span>
+              <span className="text-zinc-600">·</span>
+              <span className="font-mono text-amber-300">{run.lootCollected.length} loot</span>
+            </div>
+            <div className="text-[11px] font-mono text-zinc-400 truncate sm:text-right">
+              {battleLog.length > 0 ? battleLog[battleLog.length - 1] : 'Ready for your move.'}
             </div>
           </div>
-
-          {/* Battle Log Summary Box - Shows 3 lines of combat log history */}
-          <div className="w-full md:w-auto flex items-center gap-2">
-            <ScrollArea className="min-h-[76px] max-h-24 w-full md:w-[380px] rounded-xl bg-zinc-950/90 border border-white/10 p-2.5 font-mono text-[11px]">
-              {battleLog.length === 0 ? (
-                <span className="text-zinc-500 italic">Waiting for combat to begin...</span>
-              ) : (
-                <div className="space-y-1">
-                  {battleLog.slice(-3).map((log, i) => (
-                    <div key={i} className={i === battleLog.slice(-3).length - 1 ? "text-amber-300 font-bold" : "text-zinc-400 opacity-80"}>
-                      {log}
-                    </div>
-                  ))}
-                </div>
-              )}
-            </ScrollArea>
-          </div>
-        </div>
+        )}
 
     {/* Boss Keep Dual-Loot Victory Showcase Dialog */}
         {renderBossDualDropModal()}

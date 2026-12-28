@@ -211,7 +211,7 @@ export function DungeonRoomStage({
           <span className="text-xs text-zinc-400 hidden sm:inline">· {floorLore.name}</span>
           {habitPerks.hasKnowledge && (
             <span className="text-[10px] font-mono text-sky-300 bg-sky-950/60 border border-sky-500/30 px-1.5 py-0.5 rounded">
-              📚 Peek ahead
+              Peek ahead
             </span>
           )}
         </div>
@@ -220,7 +220,17 @@ export function DungeonRoomStage({
             const isCurrent = idx === currentRoomIndex;
             const knowledgePeek = habitPerks.hasKnowledge && idx === currentRoomIndex + 1;
             const showIcon = room.cleared || isCurrent || room.revealed || knowledgePeek;
-            const icon = showIcon ? DUNGEON_ROOM_META[room.kind].icon : '?';
+            const shortCode: Record<string, string> = {
+              monster: 'M',
+              bonus_monster: 'M+',
+              trap: 'T',
+              fountain: 'H',
+              chest: 'C',
+              empty: 'E',
+              stairs: 'S',
+              boss: 'B',
+            };
+            const icon = showIcon ? (shortCode[room.kind] || '?') : '?';
             return (
               <React.Fragment key={room.id}>
                 <div
@@ -265,7 +275,6 @@ export function DungeonRoomStage({
         <div className="absolute bottom-3 left-4 right-4 flex items-end justify-between gap-2">
           <div>
             <span className="inline-flex items-center gap-1.5 text-[11px] font-mono text-amber-300 bg-zinc-950/80 border border-amber-500/35 px-2.5 py-0.5 rounded-full mb-1.5">
-              <span>{meta.icon}</span>
               <span>
                 Room {currentRoomIndex + 1} of {rooms.length}
               </span>
@@ -326,7 +335,7 @@ export function DungeonRoomStage({
                 <span>
                   {isRolling
                     ? 'Disarming...'
-                    : `Disarm trap (${disarmChance}%${habitPerks.hasCastle ? ' · 🏰 Castle' : ''})`}
+                    : `Disarm trap (${disarmChance}%${habitPerks.hasCastle ? ' · Castle bonus' : ''})`}
                 </span>
               </Button>
               <Button
@@ -350,7 +359,7 @@ export function DungeonRoomStage({
             >
               <Heart className="w-4 h-4 shrink-0" />
               <span>
-                Drink from healing spring (+{healPct}% squad HP{habitPerks.hasWellness ? ' · 🌿 Wellness' : ''})
+                Drink from healing spring (+{healPct}% squad HP{habitPerks.hasWellness ? ' · Wellness bonus' : ''})
               </span>
             </Button>
           )}
@@ -374,7 +383,7 @@ export function DungeonRoomStage({
                 <Sparkles className="w-4 h-4 shrink-0 text-amber-400" />
                 <span>
                   {habitPerks.hasMight
-                    ? 'Force false bottom (2x · ⚔️ Might 100%)'
+                    ? 'Force false bottom (2x · Might 100%)'
                     : 'Pry false bottom (2x spoils · risk 15% HP)'}
                 </span>
               </Button>

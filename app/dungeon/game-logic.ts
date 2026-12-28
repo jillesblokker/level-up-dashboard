@@ -765,7 +765,7 @@ export function rollNextEnemyIntent(
             moveName: `Enraged ${signatureMove.name}`,
             multiplier: mult,
             isHeavyWarning: true,
-            warningText: `💥 Enraged ${signatureMove.name} (${mult}x)! Guard or swap to a resistant fighter!`,
+            warningText: 'is winding up a heavy attack',
         };
     }
 
@@ -776,7 +776,7 @@ export function rollNextEnemyIntent(
             moveName: `${enemyType} surge`,
             multiplier: mult,
             isHeavyWarning: true,
-            warningText: `⚠️ Charging ${enemyType} surge (${mult}x ${enemyType} dmg) — Guard or swap!`,
+            warningText: 'is gathering elemental energy',
         };
     }
 
@@ -787,7 +787,7 @@ export function rollNextEnemyIntent(
             moveName: 'Titan slam',
             multiplier: mult,
             isHeavyWarning: true,
-            warningText: `💥 Winding up Titan slam (${mult}x heavy dmg) — Counter Guard to riposte!`,
+            warningText: 'is winding up a heavy attack',
         };
     }
 
@@ -798,7 +798,7 @@ export function rollNextEnemyIntent(
             moveName: 'Iron ward',
             multiplier: 0.75,
             isHeavyWarning: false,
-            warningText: `🛡️ Bracing in Iron ward (reduced attack, bolsters defense).`,
+            warningText: 'is resting and bracing',
         };
     }
 
@@ -807,7 +807,7 @@ export function rollNextEnemyIntent(
         moveName: 'Fierce strike',
         multiplier: 1.0,
         isHeavyWarning: false,
-        warningText: `⚔️ Preparing Fierce strike (1.0x dmg).`,
+        warningText: 'is getting ready to attack',
     };
 }
 
