@@ -148,6 +148,9 @@ export function DungeonSquadPlanner({
             <h3 className="text-base font-serif font-bold text-amber-300">
               Squad ({selectedCreatures.length}/3)
             </h3>
+            <span className="text-xs font-mono text-zinc-400">
+              · {unlockedCreatures.length} available
+            </span>
           </div>
           {squadCombo && (
             <span className="inline-flex items-center gap-1.5 text-xs px-2.5 py-1 rounded-full bg-purple-950/60 border border-purple-500/40 text-purple-200">
@@ -157,7 +160,8 @@ export function DungeonSquadPlanner({
           )}
         </div>
 
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-2.5 max-h-[300px] overflow-y-auto pr-1 custom-scrollbar">
+        <div className="rounded-xl border border-white/10 bg-zinc-950/50 p-2.5 max-h-[340px] overflow-y-scroll overscroll-contain pr-2 [scrollbar-width:thin] [scrollbar-color:rgba(245,158,11,0.5)_rgba(24,24,27,0.8)]">
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-2.5 pb-1">
           {unlockedCreatures.map((creature) => {
             const isSelected = selectedSquadIds.includes(creature.id);
             const scaled = getScaledFighterStats(creature);
@@ -211,6 +215,7 @@ export function DungeonSquadPlanner({
               </button>
             );
           })}
+          </div>
         </div>
       </div>
     </div>

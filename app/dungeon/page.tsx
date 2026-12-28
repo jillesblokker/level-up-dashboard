@@ -153,7 +153,17 @@ function isMythicCreature(id?: string, filename?: string, isMythic?: boolean): b
   return !!(isMythic || id?.startsWith('mythic-') || filename?.startsWith('Mythic'));
 }
 
+const PET_IMAGE_MAP: Record<string, string> = {
+  'ember-drake': '/images/creatures/EmberDrake.webp',
+  'sage-owl': '/images/creatures/SageOwl.webp',
+  'spirit-sprite': '/images/creatures/SpiritSprite.webp',
+  'grove-fox': '/images/creatures/GroveFox.webp',
+};
+
 function getCreatureImage(id?: string, filename?: string, isMythic?: boolean): string {
+  if (id && PET_IMAGE_MAP[id]) {
+    return PET_IMAGE_MAP[id]!;
+  }
   if (id && CREATURE_DATA[id]?.image) {
     return CREATURE_DATA[id]!.image!;
   }
@@ -165,6 +175,14 @@ function getCreatureImage(id?: string, filename?: string, isMythic?: boolean): s
     const mythFn = filename || (id ? (id.startsWith('mythic-') ? id.replace(/^mythic-/, '') : id) : 'Mythic1red');
     const cleanMyth = mythFn.replace(/\.(png|jpg|jpeg|webp)$/i, '');
     return `/images/Mythics/${cleanMyth}.webp?v=2`;
+  }
+
+  // Named transparent cutouts if filename matches a known cutout (e.g. EmberDrake.webp)
+  if (filename) {
+    const stem = filename.replace(/\.(png|jpg|jpeg|webp)$/i, '');
+    if (NAMED_CREATURE_CUTOUTS.has(stem)) {
+      return `/images/creatures/${stem}.webp`;
+    }
   }
 
   // For normal creatures, prefer the numerical ID (e.g. '007') which maps to the
@@ -828,6 +846,7 @@ export default function DungeonPage() {
     // Increment count
     data.count++;
     localStorage.setItem(storageKey, JSON.stringify(data));
+    setDailyCount(data.count);
 
     // TACTICAL SQUAD: Use the player's chosen 3-being squad (falling back to 3 distinct elemental types)
     const chosenCreatures = selectedSquadIds
@@ -2174,45 +2193,41 @@ export default function DungeonPage() {
                   Completing your daily real-world habits activates elemental resonances and combat multipliers that directly empower your squad in dungeon turns.
                 </p>
 
-                {/* 4 Multiplier stat cards */}
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-1">
-                  <div className="bg-zinc-950/90 p-3.5 rounded-xl border border-red-500/30 text-center space-y-1 hover:border-red-500/50 transition-colors shadow-sm">
-                    <div className="text-xl"></div>
-                    <div className="text-xs font-semibold text-zinc-200">Might</div>
-                    <div className="font-mono text-xs font-bold text-red-400">
+                {/* 4 Multiplier stat cards in a clean 2x2 grid */}
+                <div className="grid grid-cols-2 gap-3 pt-1">
+                  <div className="bg-zinc-950/90 p-4 rounded-xl border border-red-500/30 text-center space-y-1.5 hover:border-red-500/50 transition-colors shadow-sm">
+                    <div className="text-sm font-serif font-semibold text-zinc-100">Might</div>
+                    <div className="font-mono text-sm font-bold text-red-400">
                       +{Math.min(25, (habitCategoryCounts['might'] || 0) * 5)}% ATK
                     </div>
-                    <span className="text-[9px] text-zinc-500 font-mono block">
+                    <span className="text-xs text-zinc-500 font-mono block">
                       {habitCategoryCounts['might'] || 0} completed today
                     </span>
                   </div>
-                  <div className="bg-zinc-950/90 p-3.5 rounded-xl border border-blue-500/30 text-center space-y-1 hover:border-blue-500/50 transition-colors shadow-sm">
-                    <div className="text-xl"></div>
-                    <div className="text-xs font-semibold text-zinc-200">Knowledge</div>
-                    <div className="font-mono text-xs font-bold text-blue-400">
+                  <div className="bg-zinc-950/90 p-4 rounded-xl border border-blue-500/30 text-center space-y-1.5 hover:border-blue-500/50 transition-colors shadow-sm">
+                    <div className="text-sm font-serif font-semibold text-zinc-100">Knowledge</div>
+                    <div className="font-mono text-sm font-bold text-blue-400">
                       +{Math.min(25, (habitCategoryCounts['knowledge'] || 0) * 5)}% spell
                     </div>
-                    <span className="text-[9px] text-zinc-500 font-mono block">
+                    <span className="text-xs text-zinc-500 font-mono block">
                       {habitCategoryCounts['knowledge'] || 0} completed today
                     </span>
                   </div>
-                  <div className="bg-zinc-950/90 p-3.5 rounded-xl border border-emerald-500/30 text-center space-y-1 hover:border-emerald-500/50 transition-colors shadow-sm">
-                    <div className="text-xl"></div>
-                    <div className="text-xs font-semibold text-zinc-200">Wellness</div>
-                    <div className="font-mono text-xs font-bold text-emerald-400">
+                  <div className="bg-zinc-950/90 p-4 rounded-xl border border-emerald-500/30 text-center space-y-1.5 hover:border-emerald-500/50 transition-colors shadow-sm">
+                    <div className="text-sm font-serif font-semibold text-zinc-100">Wellness</div>
+                    <div className="font-mono text-sm font-bold text-emerald-400">
                       +{Math.min(25, ((habitCategoryCounts['wellness'] || 0) + (habitCategoryCounts['vitality'] || 0)) * 5)}% HP
                     </div>
-                    <span className="text-[9px] text-zinc-500 font-mono block">
+                    <span className="text-xs text-zinc-500 font-mono block">
                       {((habitCategoryCounts['wellness'] || 0) + (habitCategoryCounts['vitality'] || 0))} completed today
                     </span>
                   </div>
-                  <div className="bg-zinc-950/90 p-3.5 rounded-xl border border-yellow-500/30 text-center space-y-1 hover:border-yellow-500/50 transition-colors shadow-sm">
-                    <div className="text-xl"></div>
-                    <div className="text-xs font-semibold text-zinc-200">Honor</div>
-                    <div className="font-mono text-xs font-bold text-amber-300">
+                  <div className="bg-zinc-950/90 p-4 rounded-xl border border-yellow-500/30 text-center space-y-1.5 hover:border-yellow-500/50 transition-colors shadow-sm">
+                    <div className="text-sm font-serif font-semibold text-zinc-100">Honor</div>
+                    <div className="font-mono text-sm font-bold text-amber-300">
                       +{Math.min(25, (habitCategoryCounts['honor'] || 0) * 5)}% def
                     </div>
-                    <span className="text-[9px] text-zinc-500 font-mono block">
+                    <span className="text-xs text-zinc-500 font-mono block">
                       {habitCategoryCounts['honor'] || 0} completed today
                     </span>
                   </div>
@@ -2291,46 +2306,47 @@ export default function DungeonPage() {
               {/* Action Buttons */}
               <div className="mt-auto space-y-2.5 pt-2 relative z-10">
                 <Button
+                  type="button"
+                  variant={dailyCount >= 3 ? "secondary" : "default"}
                   onClick={startRun}
                   disabled={dailyCount >= 3}
                   size="lg"
-                  className={`w-full h-12 text-sm font-serif font-bold tracking-wide transition-all rounded-xl ${
-                    dailyCount >= 3
-                      ? 'bg-zinc-800 text-zinc-500 cursor-not-allowed border border-white/5'
-                      : 'bg-emerald-600 hover:bg-emerald-500 text-white border border-emerald-400/40 shadow-lg shadow-emerald-950/50 active:scale-95'
-                  }`}
+                  className="w-full h-12 rounded-xl"
                 >
-         {dailyCount >= 3 ? 'Daily entries exhausted' : 'Enter dungeon'}
+                  {dailyCount >= 3 ? 'Daily entries exhausted' : 'Enter dungeon'}
                 </Button>
 
                 {dailyCount >= 3 && (
                   <Button
+                    type="button"
+                    variant="default"
                     onClick={async () => {
                       const stats = getCharacterStats();
                       if ((stats.focus_points || 0) < 5) {
                         toast({
-             title: "Insufficient focus points ",
-                          description: "You need 5 focus points. Complete daily habits to earn more!",
+                          title: "Insufficient focus points",
+                          description: "You need 5 focus points. Complete daily habits to earn more.",
                           variant: "destructive"
                         });
                         return;
                       }
 
                       await addToCharacterStat('focus_points', -5, 'buy-extra-dungeon-run');
-                      const todayStr = new Date().toISOString().slice(0, 10);
+                      const today = new Date().toISOString().split('T')[0];
                       const newCount = Math.max(0, dailyCount - 1);
                       setDailyCount(newCount);
-                      localStorage.setItem(`dungeon_daily_runs_${todayStr}`, String(newCount));
+                      localStorage.setItem('dungeon_daily_limit', JSON.stringify({ date: today, count: newCount }));
+                      localStorage.setItem(`dungeon_daily_runs_${today}`, String(newCount));
 
                       toast({
-            title: "Extra attempt unlocked!",
-                        description: "Spent 5 focus points. You gained +1 dungeon entry today!"
+                        title: "Extra attempt unlocked",
+                        description: "Spent 5 focus points. You gained +1 dungeon entry today."
                       });
                     }}
-                    size="sm"
-                    className="w-full h-10 text-xs font-bold bg-purple-950/80 hover:bg-purple-900 text-purple-200 border border-purple-500/40 rounded-xl"
+                    size="lg"
+                    className="w-full h-11 rounded-xl"
                   >
-          Spend 5 focus points for +1 extra attempt
+                    Spend 5 focus points for +1 extra attempt
                   </Button>
                 )}
               </div>
@@ -2399,9 +2415,10 @@ export default function DungeonPage() {
                           </div>
                           {isReady && (
                             <Button
+                              variant="default"
                               size="sm"
                               onClick={() => handleClaimBounty(bounty.bountyId)}
-                              className="h-7 px-3 bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs rounded-lg shadow-sm"
+                              className="h-8 px-3 rounded-lg"
                             >
                               Claim reward
                             </Button>
@@ -2428,8 +2445,15 @@ export default function DungeonPage() {
                 </div>
 
                 <div className="bg-zinc-950/90 rounded-2xl p-4 sm:p-5 border border-white/5 flex items-center gap-4 shadow-inner">
-                  <div className="w-16 h-16 rounded-2xl bg-amber-500/20 border border-amber-500/40 flex items-center justify-center text-4xl shrink-0 shadow-lg">
-                    {activePet.emoji}
+                  <div className="relative w-16 h-16 rounded-2xl bg-amber-950/40 border border-amber-500/40 flex items-center justify-center shrink-0 shadow-lg overflow-hidden p-1.5">
+                    <Image
+                      src={PET_IMAGE_MAP[activePet.id] || '/images/creatures/EmberDrake.webp'}
+                      alt={activePet.name}
+                      width={56}
+                      height={56}
+                      className="w-full h-full object-contain drop-shadow"
+                      unoptimized
+                    />
                   </div>
                   <div className="space-y-1.5 min-w-0 flex-1">
                     <div className="flex items-center gap-2 flex-wrap">
@@ -3059,10 +3083,12 @@ export default function DungeonPage() {
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 w-full">
                       {/* Choice 1: Strike */}
                       <Button
+                        type="button"
+                        variant="secondary"
                         onClick={() => fight('strike')}
-                        className="h-16 px-3 flex flex-col items-center justify-center bg-zinc-900 hover:bg-zinc-800 border border-amber-500/40 hover:border-amber-400 rounded-xl shadow-md transition-all active:scale-95 text-center overflow-hidden group"
+                        className="h-16 px-3 flex flex-col items-center justify-center rounded-xl text-center overflow-hidden"
                       >
-                        <span className="text-sm font-serif font-bold normal-case truncate text-stone-100 group-hover:text-amber-300">
+                        <span className="text-sm font-serif font-bold normal-case truncate text-white">
                           Strike
                         </span>
                         <span className="text-xs text-zinc-400 font-mono truncate mt-0.5">
@@ -3080,15 +3106,13 @@ export default function DungeonPage() {
 
                         return (
                           <Button
+                            type="button"
+                            variant="secondary"
                             onClick={() => fight(actionTarget as any)}
                             disabled={cdValue > 0}
-                            className={`h-16 px-3 flex flex-col items-center justify-center border rounded-xl shadow-md transition-all text-center overflow-hidden group ${
-                              cdValue > 0
-                                ? 'bg-zinc-950 border-zinc-800 text-zinc-600 opacity-50 cursor-not-allowed'
-                                : 'bg-zinc-900 hover:bg-zinc-800 border-amber-500/40 hover:border-amber-400 text-stone-100 active:scale-95'
-                            }`}
+                            className="h-16 px-3 flex flex-col items-center justify-center rounded-xl text-center overflow-hidden"
                           >
-                            <span className="text-sm font-serif font-bold normal-case truncate text-stone-100 group-hover:text-amber-300">
+                            <span className="text-sm font-serif font-bold normal-case truncate text-white">
                               {spellName}
                             </span>
                             <span className="text-xs font-mono text-zinc-400 truncate mt-0.5">
@@ -3103,15 +3127,13 @@ export default function DungeonPage() {
                         const statusSpell = getStatusSpell(activeFighter.type);
                         return (
                           <Button
+                            type="button"
+                            variant="secondary"
                             onClick={() => fight('status')}
                             disabled={cooldowns.status > 0}
-                            className={`h-16 px-3 flex flex-col items-center justify-center border rounded-xl shadow-md transition-all text-center overflow-hidden group ${
-                              cooldowns.status > 0
-                                ? 'bg-zinc-950 border-zinc-800 text-zinc-600 opacity-50 cursor-not-allowed'
-                                : 'bg-zinc-900 hover:bg-zinc-800 border-emerald-500/40 hover:border-emerald-400 text-stone-100 active:scale-95'
-                            }`}
+                            className="h-16 px-3 flex flex-col items-center justify-center rounded-xl text-center overflow-hidden"
                           >
-                            <span className="text-sm font-serif font-bold normal-case truncate text-stone-100 group-hover:text-emerald-300">
+                            <span className="text-sm font-serif font-bold normal-case truncate text-white">
                               {statusSpell.name}
                             </span>
                             <span className="text-xs font-mono text-zinc-400 truncate mt-0.5">
@@ -3123,20 +3145,16 @@ export default function DungeonPage() {
 
                       {/* Choice 4: Guard */}
                       <Button
+                        type="button"
+                        variant={telegraphWarning ? "default" : "secondary"}
                         onClick={() => fight('counter')}
                         disabled={cooldowns.guard > 0}
-                        className={`h-16 px-3 flex flex-col items-center justify-center border rounded-xl shadow-md transition-all text-center overflow-hidden group ${
-                          cooldowns.guard > 0
-                            ? 'bg-zinc-950 border-zinc-800 text-zinc-600 opacity-50 cursor-not-allowed'
-                            : `bg-zinc-900 hover:bg-zinc-800 border-amber-900/50 hover:border-amber-400 text-stone-100 active:scale-95 ${
-                                telegraphWarning ? 'border-amber-400 bg-amber-950/40 text-amber-200' : ''
-                              }`
-                        }`}
+                        className="h-16 px-3 flex flex-col items-center justify-center rounded-xl text-center overflow-hidden"
                       >
-                        <span className="text-sm font-serif font-bold normal-case truncate text-stone-100 group-hover:text-amber-300">
+                        <span className="text-sm font-serif font-bold normal-case truncate text-white">
                           Guard
                         </span>
-                        <span className="text-xs font-mono text-zinc-400 truncate mt-0.5">
+                        <span className={`text-xs font-mono truncate mt-0.5 ${telegraphWarning ? 'text-amber-100' : 'text-zinc-400'}`}>
                           {cooldowns.guard > 0 ? `Cooldown (${cooldowns.guard}t)` : '-60% dmg'}
                         </span>
                       </Button>
@@ -3146,13 +3164,10 @@ export default function DungeonPage() {
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 w-full pt-1">
                       <Button
                         type="button"
+                        variant="outline"
                         onClick={() => fight('potion')}
                         disabled={healthPotionsCount <= 0}
-                        className={`w-full h-11 px-4 flex items-center justify-between border rounded-xl shadow-md transition-all font-serif ${
-                          healthPotionsCount > 0
-                            ? 'bg-emerald-950/80 hover:bg-emerald-900/80 border-emerald-500/50 text-emerald-100 active:scale-95'
-                            : 'bg-zinc-950 border-zinc-800 text-zinc-600 opacity-50 cursor-not-allowed'
-                        }`}
+                        className="w-full h-11 px-4 flex items-center justify-between rounded-xl"
                       >
                         <span className="font-bold text-sm truncate">Drink potion</span>
                         <span className="text-xs font-mono font-bold px-2 py-0.5 rounded bg-black/50 border border-zinc-700 text-zinc-300 shrink-0">
@@ -3161,6 +3176,8 @@ export default function DungeonPage() {
                       </Button>
 
                       <Button
+                        type="button"
+                        variant="outline"
                         disabled={petStrikerUsed || !run?.currentEncounter}
                         onClick={async () => {
                           if (!run || !run.currentEncounter || petStrikerUsed) return;
@@ -3192,11 +3209,7 @@ export default function DungeonPage() {
                             };
                           });
                         }}
-                        className={`w-full h-11 flex items-center justify-center rounded-xl text-sm font-serif font-bold transition-all border shadow-md ${
-                          petStrikerUsed
-                            ? 'bg-zinc-950 border-zinc-800 text-zinc-600 opacity-50 cursor-not-allowed'
-                            : 'bg-zinc-900 hover:bg-zinc-800 border-amber-500/40 hover:border-amber-400 text-amber-200 active:scale-95'
-                        }`}
+                        className="w-full h-11 rounded-xl"
                       >
                         Pet attack
                       </Button>
@@ -3204,9 +3217,10 @@ export default function DungeonPage() {
 
                     <div className="flex justify-center pt-1">
                       <Button
+                        type="button"
                         onClick={flee}
                         variant="ghost"
-                        className="text-xs font-sans text-zinc-400 hover:text-amber-300 hover:bg-zinc-900/60 h-8 px-3 rounded-lg"
+                        className="text-xs font-sans text-zinc-400 hover:text-amber-300 h-8 px-3 rounded-lg"
                       >
                         Safe retreat (preserves daily entry attempt)
                       </Button>

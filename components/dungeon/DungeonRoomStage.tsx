@@ -338,8 +338,9 @@ export function DungeonRoomStage({
 
           <Button
             type="button"
+            variant="default"
             onClick={handleProceed}
-            className="w-full h-11 bg-amber-500 hover:bg-amber-400 text-zinc-950 font-serif font-bold text-sm rounded-xl"
+            className="w-full h-11 rounded-xl"
           >
             Continue to next chamber
           </Button>
@@ -350,9 +351,10 @@ export function DungeonRoomStage({
             <>
               <Button
                 type="button"
+                variant="default"
                 disabled={isRolling}
                 onClick={handleDisarmTrap}
-                className="w-full sm:flex-1 h-11 bg-amber-600 hover:bg-amber-500 text-white font-serif font-bold text-sm rounded-xl gap-2"
+                className="w-full sm:flex-1 h-11 rounded-xl gap-2"
               >
                 <Wrench className="w-4 h-4 shrink-0" />
                 <span>
@@ -363,10 +365,10 @@ export function DungeonRoomStage({
               </Button>
               <Button
                 type="button"
-                variant="outline"
+                variant="secondary"
                 disabled={isRolling}
                 onClick={handleStepAroundTrap}
-                className="w-full sm:flex-1 h-11 border-zinc-700 bg-zinc-900/90 hover:bg-zinc-800 text-zinc-200 text-sm rounded-xl gap-2"
+                className="w-full sm:flex-1 h-11 rounded-xl gap-2"
               >
                 <ShieldAlert className="w-4 h-4 shrink-0 text-zinc-400" />
                 <span>Step carefully around</span>
@@ -377,8 +379,9 @@ export function DungeonRoomStage({
           {activeRoom.kind === 'fountain' && (
             <Button
               type="button"
+              variant="default"
               onClick={handleDrinkFountain}
-              className="w-full h-11 bg-emerald-700 hover:bg-emerald-600 text-white font-serif font-bold text-sm rounded-xl gap-2"
+              className="w-full h-11 rounded-xl gap-2"
             >
               <Heart className="w-4 h-4 shrink-0" />
               <span>
@@ -391,8 +394,9 @@ export function DungeonRoomStage({
             <>
               <Button
                 type="button"
+                variant="default"
                 onClick={handleOpenChest}
-                className="w-full sm:flex-1 h-11 bg-amber-600 hover:bg-amber-500 text-white font-serif font-bold text-sm rounded-xl gap-2"
+                className="w-full sm:flex-1 h-11 rounded-xl gap-2"
               >
                 <Coins className="w-4 h-4 shrink-0" />
                 <span>Open chest safely</span>
@@ -401,7 +405,7 @@ export function DungeonRoomStage({
                 type="button"
                 variant="outline"
                 onClick={handlePryHiddenCompartment}
-                className="w-full sm:flex-1 h-11 border-amber-500/45 bg-amber-950/30 hover:bg-amber-900/40 text-amber-200 text-sm rounded-xl gap-2"
+                className="w-full sm:flex-1 h-11 rounded-xl gap-2"
               >
                 <Sparkles className="w-4 h-4 shrink-0 text-amber-400" />
                 <span>
@@ -417,17 +421,18 @@ export function DungeonRoomStage({
             <>
               <Button
                 type="button"
+                variant="default"
                 onClick={handleSearchEmpty}
-                className="w-full sm:flex-1 h-11 bg-amber-500 hover:bg-amber-400 text-zinc-950 font-serif font-bold text-sm rounded-xl gap-2"
+                className="w-full sm:flex-1 h-11 rounded-xl gap-2"
               >
                 <Search className="w-4 h-4 shrink-0" />
                 <span>Search the stones</span>
               </Button>
               <Button
                 type="button"
-                variant="outline"
+                variant="secondary"
                 onClick={() => onAdvanceNext(false)}
-                className="w-full sm:flex-1 h-11 border-zinc-700 bg-zinc-900/90 hover:bg-zinc-800 text-zinc-200 text-sm rounded-xl gap-2"
+                className="w-full sm:flex-1 h-11 rounded-xl gap-2"
               >
                 <Footprints className="w-4 h-4 shrink-0 text-zinc-400" />
                 <span>Press onward</span>
@@ -439,22 +444,19 @@ export function DungeonRoomStage({
             <>
               <Button
                 type="button"
+                variant="default"
                 onClick={() => onAdvanceNext(true)}
-                className="w-full sm:flex-1 h-11 bg-amber-600 hover:bg-amber-500 text-zinc-950 font-serif font-bold text-sm rounded-xl border border-amber-400/60"
+                className="w-full sm:flex-1 h-11 rounded-xl"
               >
                 Descend to floor {floor + 1}
               </Button>
               {onDrinkPotion && (
                 <Button
                   type="button"
+                  variant="secondary"
                   disabled={healthPotionsCount <= 0}
                   onClick={onDrinkPotion}
-                  className={cn(
-                    'w-full sm:flex-1 h-11 px-4 flex items-center justify-between border rounded-xl font-serif font-bold text-sm transition-all',
-                    healthPotionsCount > 0
-                      ? 'bg-emerald-950/80 hover:bg-emerald-900/80 border-emerald-500/50 text-emerald-100'
-                      : 'bg-zinc-950 border-zinc-800 text-zinc-600 opacity-50 cursor-not-allowed'
-                  )}
+                  className="w-full sm:flex-1 h-11 px-4 flex items-center justify-between rounded-xl"
                 >
                   <span>Drink health potion</span>
                   <span className="text-xs font-mono font-bold px-2 py-0.5 rounded bg-black/50 border border-zinc-700 text-zinc-300">
