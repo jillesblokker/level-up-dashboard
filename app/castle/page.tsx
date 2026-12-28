@@ -17,15 +17,21 @@ import { CastleKitchen } from '@/components/castle/CastleKitchen';
 import {
   applyDailyHabitAgingToCasks,
   CASK_BLUEPRINTS,
+  CASTLE_ROOM_UNLOCKS,
   getDefaultCastleState,
   getLocalDateKey,
   getWeekKey,
+  isCastleRoomUnlocked,
   loadCastleState,
   saveCastleState,
   type CastleRoomId,
   type CastleState,
   type KitchenRecipe,
 } from '@/lib/castle-service';
+import { Card } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Progress } from '@/components/ui/progress';
+import { Lock, BookOpen } from 'lucide-react';
 import {
   addToCharacterStat,
   getCharacterStats,
@@ -504,68 +510,125 @@ function CastlePageContent() {
     });
   };
 
+  const activeRoomUnlocked = isCastleRoomUnlocked(activeRoom, playerLevel);
+  const lockedRule =
+    activeRoom !== 'reading-room' ? CASTLE_ROOM_UNLOCKS[activeRoom] : null;
+
   return (
     <div className="min-h-screen bg-[#08090c] text-stone-100 pb-24">
-      <div className="max-w-5xl mx-auto px-3 sm:px-6 pt-4 sm:pt-6 space-y-6">
+      <div className="max-w-6xl mx-auto px-3 sm:px-6 pt-4 sm:pt-6 space-y-6">
         <CastleInteractiveScene
           activeRoom={activeRoom}
+          playerLevel={playerLevel}
           onSelectRoom={handleSelectPublicRoom}
         />
 
-        {activeRoom === 'courtyard' && (
-          <CastleCourtyardRoom
-            castleState={castleState}
-            completedTodayCount={completedTodayCount}
-            onRingBell={handleRingBell}
-            onNavigateRoom={handleSelectPublicRoom}
-          />
-        )}
+        {!activeRoomUnlocked && lockedRule ? (
+          <Card className="bg-zinc-950/90 border-stone-700/80 p-6 sm:p-8 rounded-2xl space-y-5 text-center max-w-xl mx-auto shadow-2xl">
+            <div className="w-12 h-12 rounded-2xl bg-stone-900 border border-stone-700 flex items-center justify-center mx-auto text-stone-400">
+              <Lock className="w-5 h-5" />
+            </div>
+            <div className="space-y-1.5">
+              <div className="text-xs font-mono text-amber-400">
+                Restored in Chapter {lockedRule.chapterId} · Level {lockedRule.requiredLevel}
+              </div>
+              <h2 className="text-xl font-serif font-bold text-amber-200">
+                {lockedRule.chapterTitle}
+              </h2>
+              <p className="text-sm font-sans text-stone-400 leading-relaxed">
+                {lockedRule.restorationLore}
+              </p>
+            </div>
+            <div className="space-y-1.5 max-w-sm mx-auto">
+              <div className="flex justify-between text-xs font-mono text-stone-400">
+                <span>Your level</span>
+                <span className="text-amber-300">
+                  Level {playerLevel} / {lockedRule.requiredLevel}
+                </span>
+              </div>
+              <Progress
+                value={Math.min(100, Math.round((playerLevel / lockedRule.requiredLevel) * 100))}
+                className="h-2 bg-stone-900"
+              />
+            </div>
+            <div className="flex flex-col sm:flex-row justify-center gap-2.5 pt-1">
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => router.push('/chronicle')}
+                className="rounded-xl"
+              >
+                <BookOpen className="w-4 h-4" />
+                <span>View story in Tales</span>
+              </Button>
+              <Button
+                type="button"
+                variant="secondary"
+                onClick={() => handleSelectPublicRoom('courtyard')}
+                className="rounded-xl"
+              >
+                Return to courtyard
+              </Button>
+            </div>
+          </Card>
+        ) : (
+          <>
+            {activeRoom === 'courtyard' && (
+              <CastleCourtyardRoom
+                castleState={castleState}
+                completedTodayCount={completedTodayCount}
+                onRingBell={handleRingBell}
+                onNavigateRoom={handleSelectPublicRoom}
+              />
+            )}
 
-        {activeRoom === 'throne' && (
-          <CastleThroneRoom
-            castleState={castleState}
-            playerLevel={playerLevel}
-            onOpenSecretFireplace={handleOpenSecretFireplace}
-          />
-        )}
+            {activeRoom === 'throne' && (
+              <CastleThroneRoom
+                castleState={castleState}
+                playerLevel={playerLevel}
+                onOpenSecretFireplace={handleOpenSecretFireplace}
+              />
+            )}
 
-        {activeRoom === 'reading-room' && (
-          <CastleHiddenReadingRoom
-            castleState={castleState}
-            dailyQuests={dailyQuests}
-            hasKnowledgeOrWellnessToday={hasKnowledgeOrWellnessToday}
-            onReturnToThrone={() => handleSelectPublicRoom('throne')}
-            onSetHearthOath={handleSetHearthOath}
-            onLogHearthOathDay={handleLogHearthOathDay}
-            onSolveVaultCipher={handleSolveVaultCipher}
-          />
-        )}
+            {activeRoom === 'reading-room' && (
+              <CastleHiddenReadingRoom
+                castleState={castleState}
+                dailyQuests={dailyQuests}
+                hasKnowledgeOrWellnessToday={hasKnowledgeOrWellnessToday}
+                onReturnToThrone={() => handleSelectPublicRoom('throne')}
+                onSetHearthOath={handleSetHearthOath}
+                onLogHearthOathDay={handleLogHearthOathDay}
+                onSolveVaultCipher={handleSolveVaultCipher}
+              />
+            )}
 
-        {activeRoom === 'astronomy' && (
-          <CastleAstronomyTower
-            castleState={castleState}
-            completedTodayCount={completedTodayCount}
-            onLightNextStar={handleLightNextStar}
-          />
-        )}
+            {activeRoom === 'astronomy' && (
+              <CastleAstronomyTower
+                castleState={castleState}
+                completedTodayCount={completedTodayCount}
+                onLightNextStar={handleLightNextStar}
+              />
+            )}
 
-        {activeRoom === 'cellar' && (
-          <CastleWineCellar
-            castleState={castleState}
-            playerGold={playerGold}
-            completedTodayCount={completedTodayCount}
-            onSealCask={handleSealCask}
-            onUncorkCask={handleUncorkCask}
-          />
-        )}
+            {activeRoom === 'cellar' && (
+              <CastleWineCellar
+                castleState={castleState}
+                playerGold={playerGold}
+                completedTodayCount={completedTodayCount}
+                onSealCask={handleSealCask}
+                onUncorkCask={handleUncorkCask}
+              />
+            )}
 
-        {activeRoom === 'kitchen' && (
-          <CastleKitchen
-            castleState={castleState}
-            playerGold={playerGold}
-            hasWellnessOrVitalityToday={hasWellnessOrVitalityToday}
-            onCookDish={handleCookDish}
-          />
+            {activeRoom === 'kitchen' && (
+              <CastleKitchen
+                castleState={castleState}
+                playerGold={playerGold}
+                hasWellnessOrVitalityToday={hasWellnessOrVitalityToday}
+                onCookDish={handleCookDish}
+              />
+            )}
+          </>
         )}
       </div>
     </div>

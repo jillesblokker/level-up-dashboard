@@ -8,6 +8,64 @@ export type CastleRoomId =
   | 'cellar'
   | 'kitchen';
 
+export interface CastleRoomUnlockRule {
+  room: Exclude<CastleRoomId, 'reading-room'>;
+  chapterId: number;
+  chapterTitle: string;
+  requiredLevel: number;
+  restorationLore: string;
+}
+
+export const CASTLE_ROOM_UNLOCKS: Record<
+  Exclude<CastleRoomId, 'reading-room'>,
+  CastleRoomUnlockRule
+> = {
+  courtyard: {
+    room: 'courtyard',
+    chapterId: 1,
+    chapterTitle: 'Act I: The spark in the throne hall',
+    requiredLevel: 1,
+    restorationLore: 'The courtyard stones are cleared from the very first habit spark.',
+  },
+  throne: {
+    room: 'throne',
+    chapterId: 1,
+    chapterTitle: 'Act I: The spark in the throne hall',
+    requiredLevel: 1,
+    restorationLore: 'You and Queen Valandriel hold the twin thrones from the beginning of restoration.',
+  },
+  kitchen: {
+    room: 'kitchen',
+    chapterId: 2,
+    chapterTitle: 'A scout in the sunlit glade',
+    requiredLevel: 10,
+    restorationLore: 'Turtoisy relights the warm brick hearth as the first sunlit weeks push back the fog.',
+  },
+  cellar: {
+    room: 'cellar',
+    chapterId: 3,
+    chapterTitle: 'Stone, anvil, and the copper ledger',
+    requiredLevel: 20,
+    restorationLore: 'Buldour clears the rubble beneath the keep and restores the vaulted oak-cask cellar.',
+  },
+  astronomy: {
+    room: 'astronomy',
+    chapterId: 4,
+    chapterTitle: 'The vault of summoned allies',
+    requiredLevel: 30,
+    restorationLore: 'With the roofs mended and allies returning, Dolphio opens the high observatory spire to chart the night sky.',
+  },
+};
+
+export function isCastleRoomUnlocked(
+  room: CastleRoomId,
+  playerLevel: number
+): boolean {
+  if (room === 'reading-room') return true;
+  const rule = CASTLE_ROOM_UNLOCKS[room];
+  return playerLevel >= rule.requiredLevel;
+}
+
 export interface CastleHearthOath {
   questId: string;
   questTitle: string;
