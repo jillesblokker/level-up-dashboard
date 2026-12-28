@@ -12,7 +12,7 @@ import Link from 'next/link'
 import { HeaderSection } from '@/components/HeaderSection'
 import { AchievementsInteractiveScene } from '@/components/achievements/AchievementsInteractiveScene'
 import { PageGuide } from '@/components/page-guide'
-import { Trophy, Users, Sword, Crosshair, Coins, Star, Shield, Zap, Sparkles, CheckCircle2, ArrowRight, X } from 'lucide-react'
+import { Trophy, Users, Sword, Crosshair, Coins, Star, Shield, Zap, Sparkles, CheckCircle2, ArrowRight, X, Award } from 'lucide-react'
 import { CollectorCard } from '@/components/achievements/CollectorCard'
 import { getCreatureDiscoveryHint, getCreatureDiscoveryProgress, type CreatureProgressInput } from '@/lib/creature-discovery-hints'
 import { unwrapApiResponse } from '@/lib/api-response-unwrapper'
@@ -82,11 +82,11 @@ export default function Page() {
   const userId = user?.id;
   const [showAllUnlocked, setShowAllUnlocked] = useState(false);
   const [flippedCardId, setFlippedCardId] = useState<string | null>(null);
-  const [inspectedCard, setInspectedCard] = useState<{ title: string; imageSrc: string; subtitle?: string | undefined } | null>(null);
+  const [inspectedCard, setInspectedCard] = useState<{ title: string; imageSrc: string; subtitle?: string | undefined; topOverlay?: React.ReactNode } | null>(null);
   const [inspectTilt, setInspectTilt] = useState({ rx: 0, ry: 0, sheenX: 50 });
   const { getToken, isLoaded: isClerkLoaded } = useAuth();
   const [mythics, setMythics] = useState<any[]>([]);
-  const [activeTab, setActiveTab] = useState<'creatures' | 'mythic' | 'alliance' | 'monsters' | 'progress' | 'runes'>('creatures');
+  const [activeTab, setActiveTab] = useState<'creatures' | 'mythic' | 'alliance' | 'monsters' | 'progress' | 'mastery' | 'runes'>('creatures');
   const [hasRunes, setHasRunes] = useState<boolean>(false);
   const [unlockedRunesCount, setUnlockedRunesCount] = useState<number>(0);
   const [claimedMythicSets, setClaimedMythicSets] = useState<string[]>([])
@@ -324,6 +324,8 @@ export default function Page() {
       const tab = params.get('tab');
       if (tab === 'mystery-cards' || tab === 'mystery' || tab === 'mythic') {
         setActiveTab('mythic');
+      } else if (tab === 'mastery' || tab === 'masteries') {
+        setActiveTab('mastery');
       } else if (tab === 'runes' || tab === 'codex') {
         setActiveTab('runes');
       } else if (tab === 'creatures' || tab === 'alliance' || tab === 'monsters' || tab === 'progress') {
@@ -1366,6 +1368,9 @@ export default function Page() {
               <TabsTrigger value="progress">
                 <Trophy className="w-4 h-4" /><span>Progress</span>
               </TabsTrigger>
+              <TabsTrigger value="mastery">
+                <Award className="w-4 h-4" /><span>Masteries</span>
+              </TabsTrigger>
               {hasRunes && (
                 <TabsTrigger
                   value="runes"
@@ -1673,7 +1678,6 @@ export default function Page() {
               </div>
             </div>
           )}
-          <MasteryTrophyShelf />
             </TabsContent>
 
             <TabsContent value="monsters">
@@ -1755,7 +1759,6 @@ export default function Page() {
               </div>
             </div>
           )}
-          <MasteryTrophyShelf />
             </TabsContent>
 
             <TabsContent value="progress">
@@ -1821,7 +1824,14 @@ export default function Page() {
               </div>
             </div>
           )}
-          <MasteryTrophyShelf />
+            </TabsContent>
+
+            <TabsContent value="mastery">
+              <MasteryTrophyShelf
+                flippedCardId={flippedCardId}
+                onToggleFlip={handleToggleFlip}
+                onInspect={(card) => setInspectedCard(card)}
+              />
             </TabsContent>
             {hasRunes && (
               <TabsContent value="runes">
@@ -1878,6 +1888,11 @@ export default function Page() {
                 className="object-cover object-center"
                 unoptimized
               />
+              {inspectedCard.topOverlay ? (
+                <div className="pointer-events-none absolute inset-x-0 top-0 z-10 flex justify-center pt-3">
+                  {inspectedCard.topOverlay}
+                </div>
+              ) : null}
               <div
                 style={{
                   background: `linear-gradient(125deg, transparent ${Math.max(0, inspectTilt.sheenX - 28)}%, rgba(254,243,199,0.22) ${inspectTilt.sheenX}%, transparent ${Math.min(100, inspectTilt.sheenX + 28)}%)`,

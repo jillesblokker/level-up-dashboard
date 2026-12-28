@@ -120,6 +120,50 @@ export const CORE_ATTRIBUTE_IDS: CoreAttributeId[] = [
   'exploration',
 ];
 
+export const MASTERY_CARD_IMAGES: Record<CoreAttributeId, string> = {
+  might: '/images/achievements/mastery-might.webp',
+  knowledge: '/images/achievements/mastery-knowledge.webp',
+  honor: '/images/achievements/mastery-honor.webp',
+  castle: '/images/achievements/mastery-castle.webp',
+  craft: '/images/achievements/mastery-craft.webp',
+  vitality: '/images/achievements/mastery-vitality.webp',
+  wellness: '/images/achievements/mastery-wellness.webp',
+  exploration: '/images/achievements/mastery-exploration.webp',
+};
+
+/**
+ * Convert a positive integer tier into a Roman numeral (e.g. 1 -> "I", 4 -> "IV").
+ */
+export function toRoman(num: number): string {
+  const n = Math.floor(num);
+  if (!Number.isFinite(n) || n <= 0) return 'I';
+  if (n > 3999) return String(n);
+  const numerals: Array<[number, string]> = [
+    [1000, 'M'],
+    [900, 'CM'],
+    [500, 'D'],
+    [400, 'CD'],
+    [100, 'C'],
+    [90, 'XC'],
+    [50, 'L'],
+    [40, 'XL'],
+    [10, 'X'],
+    [9, 'IX'],
+    [5, 'V'],
+    [4, 'IV'],
+    [1, 'I'],
+  ];
+  let remaining = n;
+  let result = '';
+  for (const [value, symbol] of numerals) {
+    while (remaining >= value) {
+      result += symbol;
+      remaining -= value;
+    }
+  }
+  return result;
+}
+
 export const ATTRIBUTE_META: Record<
   CoreAttributeId,
   { label: string; accentClass: string; badgeClass: string; barClass: string }

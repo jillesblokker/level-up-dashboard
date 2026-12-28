@@ -41,8 +41,10 @@ export interface CollectorCardProps {
   goldReward?: number | undefined;
   stats?: CollectorCardStats | undefined;
   categoryIcon?: React.ReactNode;
+  topOverlay?: React.ReactNode;
+  customBackBody?: React.ReactNode;
   onFlip: () => void;
-  onInspect?: () => void;
+  onInspect?: (() => void) | undefined;
 }
 
 const ACCENT_STYLES: Record<
@@ -114,6 +116,8 @@ export function CollectorCard({
   goldReward,
   stats,
   categoryIcon,
+  topOverlay,
+  customBackBody,
   onFlip,
   onInspect,
 }: CollectorCardProps) {
@@ -246,6 +250,13 @@ export function CollectorCard({
 
               {/* Subtle metallic sheen on hover */}
               <div className="absolute inset-0 bg-gradient-to-tr from-transparent via-amber-100/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" />
+
+              {/* Optional swappable top crest / tier overlay */}
+              {topOverlay ? (
+                <div className="pointer-events-none absolute inset-x-0 top-0 z-10 flex justify-center pt-2 sm:pt-2.5">
+                  {topOverlay}
+                </div>
+              ) : null}
 
               {/* Tiny non-intrusive flip cue in top-right corner */}
               <div
@@ -419,8 +430,12 @@ export function CollectorCard({
                 )}
               </div>
 
-              {/* Body: Creature stats OR unlock condition + lore */}
+              {/* Body: Custom back content OR Creature stats / unlock condition + lore */}
               <div className="flex-1 flex flex-col justify-center gap-2 min-h-0">
+                {customBackBody ? (
+                  customBackBody
+                ) : (
+                  <>
                 {stats && (
                   <div className="grid grid-cols-2 gap-1.5 text-[10px] sm:text-xs font-mono">
                     <div className="rounded-lg bg-zinc-900/80 border border-white/5 px-2 py-1.5 flex items-center justify-between">
@@ -457,6 +472,8 @@ export function CollectorCard({
                   <p className="text-[11px] sm:text-xs text-zinc-300 italic font-serif leading-relaxed text-center px-1 line-clamp-4">
                     &ldquo;{description}&rdquo;
                   </p>
+                )}
+                  </>
                 )}
               </div>
 

@@ -2,10 +2,10 @@
 
 import React from 'react';
 import Image from 'next/image';
-import { Crosshair, Sparkles, Sword, Trophy, Users, type LucideIcon } from 'lucide-react';
+import { Award, Crosshair, Sparkles, Sword, Trophy, Users, type LucideIcon } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
-export type AchievementsTabId = 'creatures' | 'mythic' | 'alliance' | 'monsters' | 'progress' | 'runes';
+export type AchievementsTabId = 'creatures' | 'mythic' | 'alliance' | 'monsters' | 'progress' | 'mastery' | 'runes';
 
 interface AchievementHotspot {
   tabId: AchievementsTabId;
@@ -50,6 +50,14 @@ export const ACHIEVEMENTS_HOTSPOTS: AchievementHotspot[] = [
     icon: Sparkles,
     tooltipSide: 'top',
     secret: true,
+  },
+  {
+    tabId: 'mastery',
+    label: 'Masteries',
+    x: 71,
+    y: 60,
+    icon: Award,
+    tooltipSide: 'top',
   },
   {
     tabId: 'monsters',
