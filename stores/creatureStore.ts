@@ -472,6 +472,23 @@ const initialCreatures: Creature[] = [
     requirement: 'Reach level 50'
   },
   {
+    id: '021',
+    number: '#021',
+    name: 'Valoreth',
+    description: 'King Valoreth, sovereign of the restored realm. Awarded only when every other achievement across Thrivehaven has been earned.',
+    image: '/images/achievements/021.webp',
+    category: 'royalty',
+    discovered: false,
+    stats: {
+      hp: 150,
+      attack: 35,
+      defense: 35,
+      speed: 25,
+      type: 'Royal'
+    },
+    requirement: 'Unlock every other achievement in Thrivehaven'
+  },
+  {
     id: '107',
     number: '#107',
     name: 'First Alliance',

@@ -35,6 +35,7 @@ export const CREATURE_DISCOVERY_HINTS: Record<string, CreatureDiscoveryHint> = {
   // Special
   '019': { id: '019', name: 'Crypto', hint: 'Seek out the hidden runes scattered across Valoreth and carve them into the codex.', solution: 'Inscribe all 8 word tiers in the Codex of runes (using the 24 hidden runes).', revealCost: 500, lore: 'A rare, elusive companion awakened by mastering the Codex of runes.' },
   '020': { id: '020', name: 'Valandriel', hint: 'When half a century of sovereign levels shines behind your crown, the Sunspire lioness rides to your gate.', solution: 'Reach level 50.', revealCost: 500, lore: 'Queen Valandriel of the Sunspire Empire, arriving with gilded charters and a sharp eye for consistency.' },
+  '021': { id: '021', name: 'Valoreth', hint: 'When every other deed, companion, mythic, and trial across the entire realm is complete, the true crown of Thrivehaven answers.', solution: 'Unlock every other achievement across all decks.', revealCost: 1000, lore: 'King Valoreth, sovereign of the Seven Keys — the ultimate mark of mastery across all of Thrivehaven.' },
   // Dragon creatures (quest milestones)
   '101': { id: '101', name: 'Drakon', hint: 'Many small promises kept will stir a sleeping hatchling.', solution: 'Complete 100 daily quests.', revealCost: 250, lore: 'A young dragon awakened by steady daily persistence.' },
   '102': { id: '102', name: 'Fireon', hint: 'Seasons of unbroken daily steps wake a louder pair of wings.', solution: 'Complete 500 daily quests.', revealCost: 500, lore: 'A mighty dragon drawn to months of unbroken dedication.' },
@@ -58,6 +59,8 @@ export interface CreatureProgressInput {
   totalRunes?: number | undefined;
   wordTiersCompleted?: number | undefined;
   level?: number | undefined;
+  otherAchievementsUnlocked?: number | undefined;
+  otherAchievementsTotal?: number | undefined;
 }
 
 export interface CreatureDiscoveryProgress {
@@ -123,6 +126,15 @@ export function getCreatureDiscoveryProgress(
         current: Math.min(progress.level ?? 1, 50),
         target: 50,
         label: 'level reached',
+      };
+    case '021':
+      return {
+        current: Math.min(
+          progress.otherAchievementsUnlocked ?? 0,
+          progress.otherAchievementsTotal ?? 1
+        ),
+        target: Math.max(1, progress.otherAchievementsTotal ?? 1),
+        label: 'other achievements unlocked',
       };
     case '101':
       return { current: Math.min(progress.completedQuests, 100), target: 100, label: 'quests completed' };

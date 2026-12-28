@@ -1149,7 +1149,7 @@ export default function Page() {
     return achievement ? new Date(achievement.unlocked_at).toLocaleDateString() : null;
   }
 
-  const isCreatureUnlocked = (creatureId: string) => {
+  const isCreatureUnlocked = (creatureId: string, allOtherUnlocked = false) => {
     if (showAllUnlocked) return true;
     const isDiscovered = (discoveredCreatures || []).includes(creatureId);
     if (creatureId === '019') {
@@ -1158,6 +1158,9 @@ export default function Page() {
     }
     if (creatureId === '020') {
       return liveProgress.level >= 50 || isDiscovered || unlockedAchievements.has('020');
+    }
+    if (creatureId === '021') {
+      return allOtherUnlocked || isDiscovered || unlockedAchievements.has('021');
     }
     return unlockedAchievements.has(creatureId) || isDiscovered;
   }
@@ -1185,11 +1188,6 @@ export default function Page() {
   const hasAnyUnlocked = creatures.some(c => unlockedAchievements.has(c.id)) || achievementDefinitions.some(a => unlockedAchievements.has(a.id));
 
   // Stats Calculations
-  const creatureAchievements = creatures.filter(c => parseInt(c.id) < 107 || c.id === '019');
-  const totalCreatures = creatureAchievements.length;
-  const unlockedCreaturesCount = creatureAchievements.filter(c => isCreatureUnlocked(c.id)).length;
-  const creatureProgress = totalCreatures > 0 ? (unlockedCreaturesCount / totalCreatures) * 100 : 0;
-
   const allianceAchievementsList = achievementDefinitions.filter(a => { const id = parseInt(a.id); return id >= 107 && id <= 112; });
   const totalAlliance = allianceAchievementsList.length;
   const unlockedAllianceCount = allianceAchievementsList.filter(a => isUnlocked(a.id)).length;
@@ -1211,6 +1209,28 @@ export default function Page() {
   const uniqueUnlockedMythics = new Set(mythics.map(m => `${m.card_id}-${m.variant_id}`));
   const unlockedMythicsCount = uniqueUnlockedMythics.size;
   const mythicsProgress = totalMythics > 0 ? (unlockedMythicsCount / totalMythics) * 100 : 0;
+
+  // Creatures (including Platinum King Valoreth '021' unlocked once all other achievements are received)
+  const creatureAchievements = creatures.filter(c => parseInt(c.id) < 107 || c.id === '019');
+  const otherCreatures = creatureAchievements.filter(c => c.id !== '021');
+  const unlockedOtherCreaturesCount = otherCreatures.filter(c => isCreatureUnlocked(c.id)).length;
+
+  const otherAchievementsTotal =
+    otherCreatures.length + totalAlliance + totalCombat + totalProgress + totalMythics;
+  const otherAchievementsUnlocked =
+    unlockedOtherCreaturesCount +
+    unlockedAllianceCount +
+    unlockedCombatCount +
+    unlockedProgressCount +
+    unlockedMythicsCount;
+  const allOtherAchievementsUnlocked =
+    otherAchievementsTotal > 0 && otherAchievementsUnlocked >= otherAchievementsTotal;
+
+  const totalCreatures = creatureAchievements.length;
+  const unlockedCreaturesCount = creatureAchievements.filter(c =>
+    isCreatureUnlocked(c.id, allOtherAchievementsUnlocked)
+  ).length;
+  const creatureProgress = totalCreatures > 0 ? (unlockedCreaturesCount / totalCreatures) * 100 : 0;
 
   return (
     <>
@@ -1391,16 +1411,22 @@ export default function Page() {
                 .filter(creature => parseInt(creature.id) < 107 || creature.id === '019') // Exclude alliance achievements, include Crypto
                 .map((creature, idx) => {
                   if (!creature) return null;
-                  const unlocked = isCreatureUnlocked(creature.id);
+                  const unlocked = isCreatureUnlocked(creature.id, allOtherAchievementsUnlocked);
                   const isFlipped = flippedCardId === creature.id;
                   const cardImg =
                     creature.id === '019'
                       ? '/images/creatures/107.webp'
                       : creature.id === '020'
                         ? '/images/achievements/020.webp'
-                        : `/images/creatures/${creature.id}.webp`;
+                        : creature.id === '021'
+                          ? '/images/achievements/021.webp'
+                          : `/images/creatures/${creature.id}.webp`;
                   const discovery = getCreatureDiscoveryHint(creature.id, creature.name);
-                  const progressInfo = getCreatureDiscoveryProgress(creature.id, liveProgress);
+                  const progressInfo = getCreatureDiscoveryProgress(creature.id, {
+                    ...liveProgress,
+                    otherAchievementsUnlocked,
+                    otherAchievementsTotal,
+                  });
 
                   return (
                     <CollectorCard

@@ -462,5 +462,19 @@ export const CREATURE_DEFINITIONS: Record<string, CreatureDefinition> = {
             "Level fifty suits your crown well. Keep five honest promises rather than twenty theatrical ones."
         ],
         scale: 1.05
+    },
+    '021': {
+        id: '021',
+        name: 'King Valoreth',
+        filename: '021.webp',
+        type: 'special',
+        loreTitle: 'Sovereign of the Seven Keys',
+        defaultClass: 'Tank',
+        greetings: [
+            "Every key turned, every hall lit, every deed recorded. You rebuilt more than a castle.",
+            "The fog of The Unfinished has no foothold left in this valley.",
+            "Hold the crown lightly, friend — it was forged one ordinary morning at a time."
+        ],
+        scale: 1.08
     }
 };
