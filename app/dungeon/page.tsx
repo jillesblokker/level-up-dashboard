@@ -50,6 +50,7 @@ import { DungeonRoomStage, type RoomResolutionResult } from '@/components/dungeo
 import {
   generateDungeonFloor,
   calculateTrapDisarmChance,
+  getDungeonFloorLore,
   DUNGEON_ROOM_META,
   type DungeonFloorRoom,
 } from '@/lib/dungeon-rooms';
@@ -2575,8 +2576,15 @@ export default function DungeonPage() {
             currentRoomIndex={run.floorRoomIndex}
             disarmChance={calculateTrapDisarmChance(
               Math.round(run.party.reduce((s, p) => s + (p.stats?.spd || 10), 0) / Math.max(1, run.party.length)),
-              Object.values(elementBuffs).reduce((sum, n) => sum + (n || 0), 0)
+              Object.values(elementBuffs).reduce((sum, n) => sum + (n || 0), 0),
+              (habitCategoryCounts['castle'] || 0) > 0
             )}
+            habitPerks={{
+              hasCastle: (habitCategoryCounts['castle'] || 0) > 0,
+              hasKnowledge: (habitCategoryCounts['knowledge'] || 0) > 0,
+              hasMight: (habitCategoryCounts['might'] || 0) > 0,
+              hasWellness: (habitCategoryCounts['wellness'] || 0) > 0,
+            }}
             onResolveRoom={handleResolveDungeonRoom}
             onAdvanceNext={(descendFloor) => {
               advanceFloorRoom(run, run.party, run.lootCollected, Boolean(descendFloor));
@@ -2587,13 +2595,24 @@ export default function DungeonPage() {
           {/* Compact Floor Corridor Strip during combat */}
           {run.floorRooms && typeof run.floorRoomIndex === 'number' && (
             <div className="rounded-xl border border-amber-900/40 bg-zinc-950/90 px-3.5 py-2 flex items-center justify-between gap-3 overflow-x-auto">
-              <span className="text-xs font-serif font-bold text-amber-300 shrink-0">
-                Floor {run.currentFloor || 1} / {run.totalFloors || 3}
-              </span>
+              <div className="flex items-center gap-2 shrink-0">
+                <span className="text-xs font-serif font-bold text-amber-300">
+                  Floor {run.currentFloor || 1} / {run.totalFloors || 3}
+                </span>
+                <span className="text-xs text-zinc-400 hidden sm:inline">
+                  · {getDungeonFloorLore(run.currentFloor || 1).name}
+                </span>
+                {(habitCategoryCounts['knowledge'] || 0) > 0 && (
+                  <span className="text-[10px] font-mono text-sky-300 bg-sky-950/60 border border-sky-500/30 px-1.5 py-0.5 rounded">
+                    📚 Peek ahead
+                  </span>
+                )}
+              </div>
               <div className="flex items-center gap-1.5 shrink-0">
                 {run.floorRooms.map((room, idx) => {
                   const isCurrent = idx === run.floorRoomIndex;
-                  const showIcon = room.cleared || isCurrent || room.revealed;
+                  const knowledgePeek = (habitCategoryCounts['knowledge'] || 0) > 0 && idx === (run.floorRoomIndex || 0) + 1;
+                  const showIcon = room.cleared || isCurrent || room.revealed || knowledgePeek;
                   const icon = showIcon ? DUNGEON_ROOM_META[room.kind].icon : '?';
                   return (
                     <div key={room.id} className="flex items-center gap-1.5">

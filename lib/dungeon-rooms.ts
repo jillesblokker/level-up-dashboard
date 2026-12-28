@@ -168,15 +168,56 @@ export function generateDungeonFloor(
   return rooms;
 }
 
+export interface DungeonFloorLore {
+  name: string;
+  subtitle: string;
+  emptyWhisper: string;
+  stairsWhisper: string;
+}
+
+export const DUNGEON_FLOOR_LORE: Record<number, DungeonFloorLore> = {
+  1: {
+    name: 'The flooded cellar',
+    subtitle: "Damp flagstones beneath Valerion's old aqueducts.",
+    emptyWhisper: "Water drips in steady rhythm from Valerion's stone arches overhead.",
+    stairsWhisper: 'Worn circular steps spiral down toward the warm glow of the forge tunnels.',
+  },
+  2: {
+    name: 'The ember tunnels',
+    subtitle: "Warm soot drifts down from Drakon's forge chimney.",
+    emptyWhisper: 'A faint rumble from Drakon’s hearth vibrates through the soot-dark stones.',
+    stairsWhisper: 'Iron-banded steps descend into the cold silence of Necrion’s sealed vault.',
+  },
+  3: {
+    name: "Necrion's sealed vault",
+    subtitle: 'Old copper locks and violet dust guard the deepest sanctum.',
+    emptyWhisper: 'Faded tally marks from Necrion’s old ledger are scratched into the archway.',
+    stairsWhisper: 'Heavy iron doors stand ahead, humming with ancient Ether.',
+  },
+};
+
+export function getDungeonFloorLore(floor: number): DungeonFloorLore {
+  return DUNGEON_FLOOR_LORE[floor] || DUNGEON_FLOOR_LORE[3]!;
+}
+
+export interface DungeonHabitPerks {
+  hasCastle: boolean;
+  hasKnowledge: boolean;
+  hasMight: boolean;
+  hasWellness: boolean;
+}
+
 /**
- * Calculates trap disarm probability (55% base, up to 90% max) based on squad Speed
- * and daily habit momentum.
+ * Calculates trap disarm probability (55% base, up to 95% max) based on squad Speed,
+ * total daily habit momentum, and a dedicated +12% Castle masonry habit bonus.
  */
 export function calculateTrapDisarmChance(
   squadAvgSpd: number,
-  dailyHabitsCompleted: number
+  dailyHabitsCompleted: number,
+  hasCastleHabit: boolean = false
 ): number {
   const spdBonus = Math.min(20, Math.floor(Math.max(0, squadAvgSpd - 10) * 0.5));
-  const habitBonus = Math.min(15, Math.max(0, dailyHabitsCompleted) * 3);
-  return Math.max(55, Math.min(90, 55 + spdBonus + habitBonus));
+  const habitBonus = Math.min(12, Math.max(0, dailyHabitsCompleted) * 3);
+  const castleBonus = hasCastleHabit ? 12 : 0;
+  return Math.max(55, Math.min(95, 55 + spdBonus + habitBonus + castleBonus));
 }

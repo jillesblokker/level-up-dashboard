@@ -6,7 +6,9 @@ import { Button } from '@/components/ui/button';
 import {
   DUNGEON_ROOM_IMAGES,
   DUNGEON_ROOM_META,
+  getDungeonFloorLore,
   type DungeonFloorRoom,
+  type DungeonHabitPerks,
 } from '@/lib/dungeon-rooms';
 import { cn } from '@/lib/utils';
 import {
@@ -38,6 +40,7 @@ interface DungeonRoomStageProps {
   rooms: DungeonFloorRoom[];
   currentRoomIndex: number;
   disarmChance: number;
+  habitPerks: DungeonHabitPerks;
   onResolveRoom: (result: RoomResolutionResult) => void;
   onAdvanceNext: (descendFloor?: boolean) => void;
 }
@@ -48,6 +51,7 @@ export function DungeonRoomStage({
   rooms,
   currentRoomIndex,
   disarmChance,
+  habitPerks,
   onResolveRoom,
   onAdvanceNext,
 }: DungeonRoomStageProps) {
@@ -58,7 +62,15 @@ export function DungeonRoomStage({
   if (!activeRoom) return null;
 
   const meta = DUNGEON_ROOM_META[activeRoom.kind];
+  const floorLore = getDungeonFloorLore(floor);
   const imageSrc = DUNGEON_ROOM_IMAGES[activeRoom.kind];
+  const healPct = habitPerks.hasWellness ? 55 : 40;
+  const roomSubtitle =
+    activeRoom.kind === 'empty'
+      ? floorLore.emptyWhisper
+      : activeRoom.kind === 'stairs'
+        ? floorLore.stairsWhisper
+        : meta.subtitle;
 
   const triggerResolution = (res: RoomResolutionResult) => {
     setResolution(res);
@@ -106,9 +118,11 @@ export function DungeonRoomStage({
     if (resolution) return;
     triggerResolution({
       outcomeTitle: 'Squad restored',
-      outcomeText: 'Cool spring water mends every wound: +40% HP restored to your squad.',
+      outcomeText: habitPerks.hasWellness
+        ? `Wellness habit empowered the spring: +${healPct}% HP restored to your squad.`
+        : `Cool spring water mends every wound: +${healPct}% HP restored to your squad.`,
       tone: 'emerald',
-      healPercent: 40,
+      healPercent: healPct,
     });
   };
 
@@ -123,6 +137,41 @@ export function DungeonRoomStage({
       goldDelta: gold,
       xpDelta: xp,
     });
+  };
+
+  const handlePryHiddenCompartment = () => {
+    if (resolution) return;
+    const doubleGold = (60 + floor * 35 + Math.floor(Math.random() * 40)) * 2;
+    const bonusXp = (30 + floor * 15) * 2;
+    if (habitPerks.hasMight) {
+      triggerResolution({
+        outcomeTitle: 'Might forced the false bottom!',
+        outcomeText: `Your Might habit snapped the iron bolt cleanly: +${doubleGold} gold and +${bonusXp} exp with zero injury.`,
+        tone: 'emerald',
+        goldDelta: doubleGold,
+        xpDelta: bonusXp,
+      });
+      return;
+    }
+    const cleanPry = Math.random() < 0.55;
+    if (cleanPry) {
+      triggerResolution({
+        outcomeTitle: 'Hidden cache unlocked!',
+        outcomeText: `You pried open the secret compartment cleanly: +${doubleGold} gold and +${bonusXp} exp.`,
+        tone: 'amber',
+        goldDelta: doubleGold,
+        xpDelta: bonusXp,
+      });
+    } else {
+      triggerResolution({
+        outcomeTitle: 'Needle latch triggered!',
+        outcomeText: `Claimed +${doubleGold} gold and +${bonusXp} exp, but a spring needle dealt 15% HP damage to your lead fighter.`,
+        tone: 'rose',
+        goldDelta: doubleGold,
+        xpDelta: bonusXp,
+        damagePercent: 15,
+      });
+    }
   };
 
   const handleSearchEmpty = () => {
@@ -155,13 +204,22 @@ export function DungeonRoomStage({
     <div className="space-y-4">
       {/* Fog-of-War Floor Corridor Strip */}
       <div className="rounded-xl border border-amber-900/40 bg-zinc-950/90 px-3.5 py-2.5 flex items-center justify-between gap-3 overflow-x-auto">
-        <span className="text-xs font-serif font-bold text-amber-300 shrink-0">
-          Floor {floor} / {totalFloors}
-        </span>
+        <div className="flex items-center gap-2 shrink-0">
+          <span className="text-xs font-serif font-bold text-amber-300">
+            Floor {floor} / {totalFloors}
+          </span>
+          <span className="text-xs text-zinc-400 hidden sm:inline">· {floorLore.name}</span>
+          {habitPerks.hasKnowledge && (
+            <span className="text-[10px] font-mono text-sky-300 bg-sky-950/60 border border-sky-500/30 px-1.5 py-0.5 rounded">
+              📚 Peek ahead
+            </span>
+          )}
+        </div>
         <div className="flex items-center gap-1.5 shrink-0">
           {rooms.map((room, idx) => {
             const isCurrent = idx === currentRoomIndex;
-            const showIcon = room.cleared || isCurrent || room.revealed;
+            const knowledgePeek = habitPerks.hasKnowledge && idx === currentRoomIndex + 1;
+            const showIcon = room.cleared || isCurrent || room.revealed || knowledgePeek;
             const icon = showIcon ? DUNGEON_ROOM_META[room.kind].icon : '?';
             return (
               <React.Fragment key={room.id}>
@@ -215,7 +273,7 @@ export function DungeonRoomStage({
             <h3 className="text-lg sm:text-xl font-serif font-bold text-amber-100 drop-shadow">
               {meta.title}
             </h3>
-            <p className="text-xs text-zinc-300 max-w-md">{meta.subtitle}</p>
+            <p className="text-xs text-zinc-300 max-w-md">{roomSubtitle}</p>
           </div>
         </div>
       </div>
@@ -262,10 +320,14 @@ export function DungeonRoomStage({
                 type="button"
                 disabled={isRolling}
                 onClick={handleDisarmTrap}
-                className="w-full sm:flex-1 h-11 bg-amber-500 hover:bg-amber-400 text-zinc-950 font-serif font-bold text-sm rounded-xl gap-2"
+                className="w-full sm:flex-1 h-11 bg-amber-600 hover:bg-amber-500 text-white font-serif font-bold text-sm rounded-xl gap-2"
               >
                 <Wrench className="w-4 h-4 shrink-0" />
-                <span>{isRolling ? 'Disarming...' : `Disarm trap (${disarmChance}%)`}</span>
+                <span>
+                  {isRolling
+                    ? 'Disarming...'
+                    : `Disarm trap (${disarmChance}%${habitPerks.hasCastle ? ' · 🏰 Castle' : ''})`}
+                </span>
               </Button>
               <Button
                 type="button"
@@ -284,22 +346,39 @@ export function DungeonRoomStage({
             <Button
               type="button"
               onClick={handleDrinkFountain}
-              className="w-full h-11 bg-emerald-600 hover:bg-emerald-500 text-white font-serif font-bold text-sm rounded-xl gap-2"
+              className="w-full h-11 bg-emerald-700 hover:bg-emerald-600 text-white font-serif font-bold text-sm rounded-xl gap-2"
             >
               <Heart className="w-4 h-4 shrink-0" />
-              <span>Drink from healing spring (+40% squad HP)</span>
+              <span>
+                Drink from healing spring (+{healPct}% squad HP{habitPerks.hasWellness ? ' · 🌿 Wellness' : ''})
+              </span>
             </Button>
           )}
 
           {activeRoom.kind === 'chest' && (
-            <Button
-              type="button"
-              onClick={handleOpenChest}
-              className="w-full h-11 bg-amber-500 hover:bg-amber-400 text-zinc-950 font-serif font-bold text-sm rounded-xl gap-2"
-            >
-              <Coins className="w-4 h-4 shrink-0" />
-              <span>Open treasure chest</span>
-            </Button>
+            <>
+              <Button
+                type="button"
+                onClick={handleOpenChest}
+                className="w-full sm:flex-1 h-11 bg-amber-600 hover:bg-amber-500 text-white font-serif font-bold text-sm rounded-xl gap-2"
+              >
+                <Coins className="w-4 h-4 shrink-0" />
+                <span>Open chest safely</span>
+              </Button>
+              <Button
+                type="button"
+                variant="outline"
+                onClick={handlePryHiddenCompartment}
+                className="w-full sm:flex-1 h-11 border-amber-500/45 bg-amber-950/30 hover:bg-amber-900/40 text-amber-200 text-sm rounded-xl gap-2"
+              >
+                <Sparkles className="w-4 h-4 shrink-0 text-amber-400" />
+                <span>
+                  {habitPerks.hasMight
+                    ? 'Force false bottom (2x · ⚔️ Might 100%)'
+                    : 'Pry false bottom (2x spoils · risk 15% HP)'}
+                </span>
+              </Button>
+            </>
           )}
 
           {activeRoom.kind === 'empty' && (
