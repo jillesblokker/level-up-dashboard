@@ -170,14 +170,14 @@ export function TileActionSheet({
                                     onMeditate()
                                     onClose()
                                 }}
-                                className="w-full flex items-center gap-4 p-4 rounded-2xl bg-gradient-to-r from-teal-600 to-teal-700 hover:from-teal-500 hover:to-teal-600 transition-all active:scale-[0.98]"
+                                className="w-full flex items-center gap-4 p-4 rounded-2xl bg-zinc-900 hover:bg-zinc-800 border border-amber-500/40 transition-all active:scale-[0.98]"
                             >
-                                <div className="w-12 h-12 rounded-xl bg-white/10 flex items-center justify-center">
-                                    <Sparkles className="w-6 h-6 text-white" />
+                                <div className="w-12 h-12 rounded-xl bg-amber-950/40 border border-amber-500/30 flex items-center justify-center">
+                                    <Sparkles className="w-6 h-6 text-amber-300" />
                                 </div>
                                 <div className="text-left flex-1">
-                                    <div className="font-bold text-white text-base">Meditate</div>
-                                    <div className="text-teal-200 text-sm">Enter the Zen Garden</div>
+                                    <div className="font-serif font-bold text-amber-100 text-base">Meditate</div>
+                                    <div className="text-zinc-400 text-sm">Enter the Zen Garden</div>
                                 </div>
                             </button>
                         )}
@@ -208,14 +208,14 @@ export function TileActionSheet({
                                     onCollect()
                                     onClose()
                                 }}
-                                className="w-full flex items-center gap-4 p-4 rounded-2xl bg-gradient-to-r from-green-600 to-green-700 hover:from-green-500 hover:to-green-600 transition-all active:scale-[0.98]"
+                                className="w-full flex items-center gap-4 p-4 rounded-2xl bg-gradient-to-b from-amber-600 via-amber-700 to-amber-800 hover:from-amber-500 hover:via-amber-600 hover:to-amber-700 border border-amber-500/70 transition-all active:scale-[0.98]"
                             >
-                                <div className="w-12 h-12 rounded-xl bg-white/10 flex items-center justify-center">
-                                    <Sparkles className="w-6 h-6 text-white" />
+                                <div className="w-12 h-12 rounded-xl bg-black/20 flex items-center justify-center">
+                                    <Sparkles className="w-6 h-6 text-amber-100" />
                                 </div>
                                 <div className="text-left flex-1">
-                                    <div className="font-bold text-white text-base">Collect rewards</div>
-                                    <div className="text-green-200 text-sm">Tap to claim your earnings</div>
+                                    <div className="font-serif font-bold text-white text-base">Collect rewards</div>
+                                    <div className="text-amber-100/85 text-sm">Claim your earnings</div>
                                 </div>
                             </button>
                         )}

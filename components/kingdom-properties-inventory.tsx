@@ -435,7 +435,7 @@ function TileCard({ tile, owned, placedCount, mode, playerLevel = 1, tokens = 0,
           </div>
 
           <div className="flex-1 min-w-0">
-            <h4 className="font-bold text-white text-sm truncate">{tile.name}</h4>
+            <h4 className="font-bold text-white text-sm leading-snug">{tile.name}</h4>
             <p className="text-[10px] text-zinc-400 line-clamp-3 min-h-[36px] mt-0.5" title={tile.description}>{tile.description}</p>
             {/* Building Tier Upgrade Progress Bar */}
             <div className="mt-1 space-y-0.5">
@@ -481,6 +481,7 @@ function TileCard({ tile, owned, placedCount, mode, playerLevel = 1, tokens = 0,
               {/* Confirm Checkmark Button */}
               <Button
                 type="button"
+                variant="default"
                 size="sm"
                 disabled={!isLevelUnlocked}
                 onClick={(e) => {
@@ -490,12 +491,7 @@ function TileCard({ tile, owned, placedCount, mode, playerLevel = 1, tokens = 0,
                   onAction?.(method, qty);
                   setQty(1);
                 }}
-                className={cn(
-                  "h-9 px-3.5 rounded-xl font-black text-sm flex items-center justify-center gap-1.5 shrink-0 transition-all shadow-md active:scale-95",
-                  !isLevelUnlocked
-                    ? "bg-zinc-800 text-zinc-500 border border-zinc-700 cursor-not-allowed opacity-50"
-                    : "bg-gradient-to-r from-emerald-600 to-emerald-500 hover:from-emerald-500 hover:to-emerald-400 text-white border border-emerald-400/40 shadow-[0_0_12px_rgba(16,185,129,0.3)]"
-                )}
+                className="h-9 px-3.5 rounded-xl shrink-0"
                 aria-label="Confirm purchase"
               >
                 <Check className="w-4 h-4 stroke-[3]" />

@@ -142,15 +142,17 @@ export function DungeonModal({ isOpen, onClose, questions, onComplete }: Dungeon
                             {/* Choice Buttons */}
                             <div className="flex flex-col sm:flex-row gap-3 justify-center">
                                 <Button
+                                    variant="default"
                                     onClick={() => handleGuess('higher')}
-                                    className="flex-1 h-20 bg-gradient-to-b from-emerald-800 to-emerald-900 hover:from-emerald-700 hover:to-emerald-800 border border-emerald-600/30 text-emerald-100 font-serif text-xl gap-2 shadow-lg shadow-emerald-900/30 rounded-xl"
+                                    className="flex-1 h-20 text-xl gap-2 rounded-xl"
                                 >
                                     <ChevronUp className="w-8 h-8" />
                                     Higher
                                 </Button>
                                 <Button
+                                    variant="destructive"
                                     onClick={() => handleGuess('lower')}
-                                    className="flex-1 h-20 bg-gradient-to-b from-red-800 to-red-900 hover:from-red-700 hover:to-red-800 border border-red-600/30 text-red-100 font-serif text-xl gap-2 shadow-lg shadow-red-900/30 rounded-xl"
+                                    className="flex-1 h-20 text-xl gap-2 rounded-xl"
                                 >
                                     <ChevronDown className="w-8 h-8" />
                                     Lower
