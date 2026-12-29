@@ -43,14 +43,22 @@
 - **`022`–`029`**: **8 Mastery Tier Creatures** (`Mighty`, `Knowl`, `Honory`, `Castelo`, `Crafty`, `Vitality`, `Wenessy`, `Exploro`). Unlocked as Citizens, Realm roamers, and Dungeon fighters upon ascending Tier I+ in their attribute. Cards at `public/images/achievements/mastery-*.webp` + `public/images/creatures/022.webp`–`029.webp`; transparent cutouts at `public/images/creatures/<Name>.png` & `.webp`.
 - **`107`–`112`**: Alliance achievements. **`201`–`222`**: Monster & Titan Raid achievements. **`301`–`312`**: Progress & Wealth achievements.
 
-## Design, UX & Copywriting rules
+## Design system, UX & collaboration rules (MUST read before building anything new)
 
-- **Sentence case everywhere:** Only the first word of a sentence or a proper name is capitalized. No ALL CAPS or Title Case in UI text, badges, headers, toasts, or loading screens.
-  - Potions: `"Gold potion"`, `"Exp potion"`, `"Health potion"`, `"Mana potion"`, `"Water"`.
-  - Mythics: `"Green minotaur"`, `"Red cyclops"` (color and creature lowercase).
-- **Minimalistic screens (Anti-Pollution Principle):** Avoid unnecessary subtitles, flavor-tag pills (e.g. `Heart · Vitality`, `Sanctuary dormant`, `2 sockets`), duplicate banners/explainer cards, and truncated labels. Keep layouts clean, scannable, and practical — no jokey error messages.
-- **Design-system buttons only:** Strictly use `<Button variant="default" | "secondary" | "outline" | "ghost">` from `components/ui/button.tsx` (or `.btn-primary-cta` / `.btn-secondary-cta` in `app/globals.css`). Never invent ad-hoc green/yellow gradient or purple-text buttons.
-- **Interactive page headers:** All interactive scene headers MUST share uncropped `aspect-[16/9] rounded-2xl sm:rounded-3xl` framing.
+1. **Clarify before planning:** For any non-trivial feature, redesign, or creative addition, ask concise clarifying questions first whenever scope, mechanics, art style, or UX trade-offs could go multiple ways — so the plan and first implementation hit the mark cleanly.
+2. **Tie everything to worldbuilding, stories & real-world habits:** Every feature, room, creature, minigame, or reward must connect to Thrivehaven's medieval fantasy world (Castle of Valoreth, the Seven Keys, its characters & stories) AND reinforce building real-world daily habits — never isolated fluff.
+3. **Design system first:** Before creating any page, card, or modal, use the existing primitives in `components/ui/` (`Button`, `Card`, `InteractiveSceneFrame`, `CollectorCard`) and surface tokens in `app/globals.css` (`.surface-canvas`, `.surface-card`, `.surface-well`) — never invent custom navy hexes (`#161D33`, `#111728`), custom gradients, or new button colors.
+4. **Strict 4-tier button hierarchy:** Strictly use `<Button variant="default" | "secondary" | "outline" | "ghost" | "destructive">` (or `.btn-primary-cta` / `.btn-secondary-cta`). Never invent ad-hoc green, yellow, cyan, or purple-text buttons.
+5. **Avoid pill/label clutter:** Do not wrap every stat, category, or status in a pill/badge/box. Plain icon + text is preferred; reserve pills only for genuinely distinct tags or interactive filters.
+6. **No stacked multiplier or explainer banners:** Never add standalone "Active multipliers" or "How this works" banner cards above a feature. Fold bonuses directly into the relevant card or stat row.
+7. **Self-explanatory UI (no inline manuals):** Good UX doesn't need instructional subtitles or helper paragraphs (e.g., *"Tap any slot to inspect..."*). If a feature is complex, put the explanation inside the page's `?` help modal (`PageGuide`), never on the main screen.
+8. **Zero text overflow or lazy truncation:** Text must never bleed outside a container or get awkwardly truncated (`...`) from cramped fixed widths. Always use `min-w-0`, responsive grids, and breathing room so labels read cleanly on desktop and mobile.
+9. **Use space optimally (fluid, not cramped fixed boxes):** Fill available width and height naturally (`w-full`, `flex-1`, `h-full`, balanced desktop grids like 2×2 or 3-col that stack cleanly on mobile) instead of leaving dead voids or narrow single columns on desktop.
+10. **Engaging, actionable empty states:** Every empty state must look visually pleasing and intentional (clean icon/illustration + 1 short line explaining what will appear here + 1 clear primary CTA button to activate/create it immediately).
+11. **Never duplicate visible information:** Do not repeat a title, level, equipment list, or raid summary if it is already visible right above or on the card itself.
+12. **Sentence case everywhere & no UI emojis:** Only capitalize the first word of a sentence and proper names (zero `uppercase` classes or Title Case; e.g., `"Gold potion"`, `"Exp potion"`, `"Health potion"`, `"Mana potion"`, `"Water"`, `"Green minotaur"`). Use Lucide icons or bespoke art rather than raw emojis in RPG UI and combat screens.
+13. **Consistent framing & mobile ergonomics:** All interactive scene headers use uncropped `aspect-[16/9] rounded-2xl sm:rounded-3xl` (`InteractiveSceneFrame`). Long card rows on mobile (months, casks, rooms) use snap-swipe carousels; side-by-side buttons stack on `< 640px`; all interactive targets are at least `44×44px`.
+14. **Visual & art QC before shipping:** Always verify transparent sprites on a high-contrast checkerboard (never dark charcoal alone), and review dense layouts for alignment, spacing, and container fit before committing.
 - **Notification Center:** High-value actionable events only (Friend Dares, Titan Chests, Level/Achievement unlocks, Streak Freeze/Rest Day). Suppress noisy routine XP/gold toasts; auto-archive read items after 24h.
 
 ## Engineering & Anti-Regression rules
