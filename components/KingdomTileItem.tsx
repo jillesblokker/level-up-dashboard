@@ -377,7 +377,7 @@ export const KingdomTileItem = React.memo(({
       {!REDIRECT_TILES.includes(type) && (['zen-garden', 'plank-labyrinth', 'fortune_teller', 'fortune-teller', 'apotheca', 'siege_workshop', 'prison', 'serene_lake', 'astral_citadel_monument'].includes(type) || auraColor) && (
         <div className="absolute inset-0 opacity-0 group-hover:opacity-100 bg-zinc-950/80 transition-all pointer-events-none hidden md:flex flex-col items-center justify-center p-1 z-50">
           <div className="bg-zinc-900/95 border border-white/10 rounded-lg p-2 shadow-2xl scale-75 group-hover:scale-100 opacity-0 group-hover:opacity-100 transition-all duration-300">
-            <p className="text-[10px] font-bold text-amber-100 uppercase tracking-tighter text-center">{libraryTile?.name || kingdomTile?.name || tile.name || tile.type}</p>
+            <p className="text-[10px] font-bold text-amber-100 tracking-tighter text-center">{libraryTile?.name || kingdomTile?.name || tile.name || tile.type}</p>
             <div className="h-px bg-white/10 my-1 w-full" />
             <p className="text-[8px] text-zinc-400 text-center italic">
               {type.includes('zen') ? 'Minigame: Sacred meditation' :

@@ -1047,7 +1047,7 @@ export function RpgHudStatusBar() {
                           )}
                           <div>
                             <h4 className="font-serif font-bold text-amber-300 text-sm leading-tight">
-                              {seasonalConfig.name} <span className="text-emerald-400 text-[10px] font-mono uppercase tracking-wide">Active</span>
+                              {seasonalConfig.name} <span className="text-emerald-400 text-[10px] font-mono tracking-wide">Active</span>
                             </h4>
                             <p className="text-zinc-400 text-[11px] leading-snug mt-0.5">{seasonalConfig.description}</p>
                           </div>
@@ -1117,7 +1117,7 @@ export function RpgHudStatusBar() {
                     <p className="text-zinc-400 text-[11px]">Completing today&apos;s habits grants dynamic multipliers across dungeon combat and kingdom districts!</p>
 
                     <div className="space-y-1 pt-1">
-                      <h5 className="text-[10px] font-bold uppercase tracking-wider text-zinc-400 font-mono">Dungeon Combat Buffs</h5>
+                      <h5 className="text-[10px] font-bold tracking-wider text-zinc-400 font-mono">Dungeon Combat Buffs</h5>
                       <div className="flex flex-wrap gap-1.5">
                         <span className="px-2 py-0.5 rounded bg-orange-950 text-orange-300 border border-orange-500/40 font-mono text-xs">Might: +15% ATK</span>
                         <span className="px-2 py-0.5 rounded bg-sky-950 text-sky-300 border border-sky-500/40 font-mono text-xs">Knowledge: +10% Magic</span>
@@ -1126,7 +1126,7 @@ export function RpgHudStatusBar() {
                     </div>
 
                     <div className="space-y-1.5 pt-2 border-t border-zinc-800">
-                      <h5 className="text-[10px] font-bold uppercase tracking-wider text-amber-400 font-mono">Active District Multipliers</h5>
+                      <h5 className="text-[10px] font-bold tracking-wider text-amber-400 font-mono">Active District Multipliers</h5>
                       <div className="grid grid-cols-2 sm:grid-cols-3 gap-1.5 text-xs font-mono">
                         <span className="px-2 py-1 rounded bg-zinc-950 text-orange-300 border border-orange-500/30 flex items-center justify-between">
                           <span>Barracks</span> <span className="font-bold">+4 ATK</span>

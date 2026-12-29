@@ -165,7 +165,7 @@ export function AllianceTreasuryCard() {
 
         {/* Vault Balance Display */}
         <div className="text-left sm:text-right px-3 py-2 rounded-xl bg-zinc-900/80 border border-amber-900/40 shrink-0 w-full sm:w-auto">
-          <span className="text-[10px] text-zinc-400 block uppercase font-mono">Total vault balance</span>
+          <span className="text-[10px] text-zinc-400 block font-mono">Total vault balance</span>
           <span className="text-lg font-medieval font-bold text-amber-300 flex items-center gap-1.5 sm:justify-end">
             <Coins className="w-4 h-4 text-amber-400" />
             {vaultBalance.toLocaleString()} Gold

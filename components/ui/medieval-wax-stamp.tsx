@@ -56,7 +56,7 @@ export function MedievalWaxStamp({
   return (
     <div
       className={cn(
-        "relative rounded-full select-none pointer-events-none flex flex-col items-center justify-center p-2 text-center font-serif font-bold tracking-wider uppercase transition-transform -rotate-12",
+        "relative rounded-full select-none pointer-events-none flex flex-col items-center justify-center p-2 text-center font-serif font-bold tracking-wider  transition-transform -rotate-12",
         variantStyles.glow,
         sizeStyles,
         animate && "animate-in zoom-in-75 duration-300 ease-out",

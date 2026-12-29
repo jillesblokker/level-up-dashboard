@@ -681,7 +681,7 @@ export function MasteryLedger() {
                                                         isToday && !hasCompletions && "border-amber-500/60 ring-1 ring-amber-500/40"
                                                     )}
                                                 >
-                                                    <span className="text-[8px] opacity-60 uppercase">{d.toLocaleDateString('en-US', { weekday: 'short' }).slice(0, 2)}</span>
+                                                    <span className="text-[8px] opacity-60">{d.toLocaleDateString('en-US', { weekday: 'short' }).slice(0, 2)}</span>
                                                     {hasCompletions ? (
                                                         <span className="text-xs font-mono font-bold">{completionCount}</span>
                                                     ) : (

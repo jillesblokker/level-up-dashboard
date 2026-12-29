@@ -125,7 +125,7 @@ export function TravelingBardWidget({ level = 10, displayName = 'Hero' }: { leve
       >
         <span className="text-xl group-hover:rotate-12 transition-transform">🪕</span>
         <span className="text-xs tracking-wider font-semibold">Traveling bard encounter</span>
-        <Badge className="bg-purple-600 text-white font-bold text-[9px] px-2 py-0.5 uppercase tracking-widest animate-pulse">
+        <Badge className="bg-purple-600 text-white font-bold text-[9px] px-2 py-0.5 tracking-widest animate-pulse">
           Event
         </Badge>
       </button>
@@ -149,13 +149,13 @@ export function TravelingBardWidget({ level = 10, displayName = 'Hero' }: { leve
 
             {/* Floating Music Notes Animation */}
             <div className="absolute inset-0 pointer-events-none overflow-hidden">
-              <span className="absolute top-4 left-10 text-amber-300/60 text-lg " style={{ animationDuration: '3s' }}>♪</span>
-              <span className="absolute top-8 right-12 text-purple-300/70 text-xl " style={{ animationDuration: '2.4s' }}>♫</span>
-              <span className="absolute top-16 left-24 text-amber-200/50 text-base " style={{ animationDuration: '2.8s' }}>♩</span>
-              <span className="absolute top-6 right-28 text-purple-200/60 text-lg " style={{ animationDuration: '3.2s' }}>♬</span>
+              <span className="absolute top-4 left-10 text-amber-300/60 text-lg" style={{ animationDuration: '3s' }}>♪</span>
+              <span className="absolute top-8 right-12 text-purple-300/70 text-xl" style={{ animationDuration: '2.4s' }}>♫</span>
+              <span className="absolute top-16 left-24 text-amber-200/50 text-base" style={{ animationDuration: '2.8s' }}>♩</span>
+              <span className="absolute top-6 right-28 text-purple-200/60 text-lg" style={{ animationDuration: '3.2s' }}>♬</span>
             </div>
 
-            <Badge className="absolute top-3 left-3 bg-purple-950/90 border border-purple-400/50 text-purple-300 font-medieval text-[10px] uppercase tracking-widest px-2.5 py-1 shadow-md">
+            <Badge className="absolute top-3 left-3 bg-purple-950/90 border border-purple-400/50 text-purple-300 font-medieval text-[10px] tracking-widest px-2.5 py-1 shadow-md">
               Troubadour visit
             </Badge>
 
@@ -212,7 +212,7 @@ export function TravelingBardWidget({ level = 10, displayName = 'Hero' }: { leve
             <div className="pt-2 space-y-2">
               <Button
                 onClick={handleListenBallad}
-                className="w-full bg-purple-600 hover:bg-purple-500 text-white font-bold text-xs min-h-[44px] py-3 rounded-xl shadow-[0_0_20px_rgba(168,85,247,0.4)] flex items-center justify-center gap-2 uppercase tracking-wider"
+                className="w-full bg-purple-600 hover:bg-purple-500 text-white font-bold text-xs min-h-[44px] py-3 rounded-xl shadow-[0_0_20px_rgba(168,85,247,0.4)] flex items-center justify-center gap-2 tracking-wider"
               >
                 <Gift className="w-4 h-4 text-amber-300" /> Applaud bard & receive blessing
               </Button>

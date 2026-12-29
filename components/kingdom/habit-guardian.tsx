@@ -622,7 +622,7 @@ export function HabitGuardian({ favoritedQuests }: HabitGuardianProps) {
             {/* Daily bounty chest */}
             <div className="bg-zinc-950/80 p-4 rounded-2xl border border-amber-900/30 flex flex-col items-center space-y-3">
               <div className="w-full text-center space-y-0.5">
-                <span className="text-[9px] tracking-wider font-extrabold text-amber-500 uppercase">Daily guardian reward</span>
+                <span className="text-[9px] tracking-wider font-extrabold text-amber-500">Daily guardian reward</span>
                 <h4 className="font-medieval text-sm text-amber-200">Guardian bounty</h4>
                 <p className="text-[10px] text-zinc-400 leading-normal">
                   {bountyClaimedToday 
@@ -645,7 +645,7 @@ export function HabitGuardian({ favoritedQuests }: HabitGuardianProps) {
                 <Button
                   disabled={!allHabitsCompleted || isCollecting}
                   onClick={claimBounty}
-                  className={`w-full max-w-[200px] transition-all font-bold uppercase tracking-wider text-xs ${
+                  className={`w-full max-w-[200px] transition-all font-bold  tracking-wider text-xs ${
                     allHabitsCompleted
                       ? "bg-amber-500 hover:bg-amber-400 text-amber-950 shadow-[0_0_20px_rgba(245,158,11,0.5)]"
                       : "bg-zinc-900 text-zinc-600 border border-zinc-800 cursor-not-allowed"
@@ -676,7 +676,7 @@ export function HabitGuardian({ favoritedQuests }: HabitGuardianProps) {
                     <span className="text-4xl animate-bounce" style={{ animationDuration: '3s' }}>{g.emoji}</span>
                     <div>
                       <h5 className="font-bold text-white text-xs">{g.name}</h5>
-                      <span className="text-[9px] uppercase tracking-wider font-extrabold text-amber-500 block mt-0.5">{g.focus} focus</span>
+                      <span className="text-[9px] tracking-wider font-extrabold text-amber-500 block mt-0.5">{g.focus} focus</span>
                     </div>
                     <p className="text-[10px] text-zinc-500 leading-normal">{g.description}</p>
                   </div>

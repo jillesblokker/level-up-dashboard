@@ -228,7 +228,7 @@ export function AncientRiddleModal({ isOpen, onClose }: AncientRiddleModalProps)
 
         <div className="my-4 p-4 bg-zinc-950/90 rounded-2xl border border-blue-900/40 space-y-4 text-left">
           <div className="flex items-center justify-between border-b border-blue-900/30 pb-2">
-            <span className="text-[10px] text-amber-400 font-bold uppercase tracking-wider">Scholar attempts:</span>
+            <span className="text-[10px] text-amber-400 font-bold tracking-wider">Scholar attempts:</span>
             <div className="flex gap-1 text-xs">
               <span className="text-red-400 font-mono font-bold">❤️ ❤️ ❤️</span>
             </div>

@@ -15,8 +15,8 @@ const buttonVariants = cva(
         secondary: "bg-zinc-900 hover:bg-zinc-800 text-zinc-100 hover:text-white border border-zinc-700 hover:border-amber-500/50 shadow-sm font-serif font-semibold disabled:opacity-50 disabled:grayscale",
         ghost: "text-amber-300/80 hover:text-amber-100 hover:bg-amber-950/30 active:bg-amber-950/50 font-serif",
         link: "text-amber-400 underline-offset-4 hover:underline hover:text-amber-300 font-serif",
-        gold: "bg-gradient-to-b from-amber-500 via-amber-600 to-amber-700 hover:from-amber-400 hover:via-amber-500 hover:to-amber-600 text-white border border-amber-400/80 font-serif font-bold shadow-[0_2px_10px_rgba(245,158,11,0.25)]",
-        medieval: "bg-zinc-950/80 border border-amber-900/60 text-amber-200 hover:border-amber-500/60 hover:bg-amber-950/30 active:bg-amber-950/60 shadow-md font-serif",
+        gold: "bg-gradient-to-b from-amber-600 via-amber-700 to-amber-800 hover:from-amber-500 hover:via-amber-600 hover:to-amber-700 text-white border border-amber-500/70 hover:border-amber-400 shadow-[0_3px_10px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.18)] font-serif font-bold disabled:opacity-50 disabled:grayscale",
+        medieval: "border border-amber-500/40 bg-zinc-950/60 text-amber-300 hover:bg-amber-950/40 hover:text-amber-100 hover:border-amber-400 font-serif font-medium shadow-xs",
       },
       size: {
         default: "h-10 px-4 py-2",

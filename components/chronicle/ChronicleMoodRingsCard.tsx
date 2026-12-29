@@ -100,7 +100,7 @@ export function ChronicleMoodRingsCard({
       <div className="px-5 py-3.5 border-b border-[#2d2115] bg-gradient-to-r from-[#140e09] via-[#1a130c] to-[#140e09] flex items-center justify-between z-20">
         <div className="flex items-center gap-2.5">
           <span className="text-amber-500 font-serif text-base select-none">✢</span>
-          <h2 className="text-sm sm:text-base font-serif font-bold text-amber-100 tracking-wider uppercase drop-shadow-[0_1px_2px_rgba(0,0,0,0.8)]">
+          <h2 className="text-sm sm:text-base font-serif font-bold text-amber-100 tracking-wider drop-shadow-[0_1px_2px_rgba(0,0,0,0.8)]">
             Monthly reflection balance
           </h2>
         </div>
@@ -280,7 +280,7 @@ export function ChronicleMoodRingsCard({
             {/* Center Emotional Readout */}
             <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none select-none z-10 text-center">
               <span className="text-2xl drop-shadow-md">{dominantMood.icon}</span>
-              <span className={cn("text-xs font-serif font-bold uppercase tracking-wider mt-0.5", dominantMood.color)}>
+              <span className={cn("text-xs font-serif font-bold  tracking-wider mt-0.5", dominantMood.color)}>
                 {dominantMood.label}
               </span>
               <span className="text-[10px] text-zinc-400 font-mono">

@@ -136,7 +136,7 @@ export function SeasonalHuntCompletionModal({ isOpen, onClose, eventKey }: Seaso
 
           {/* Rewards Grid */}
           <div className="space-y-2">
-            <h4 className="text-xs font-bold uppercase tracking-wider text-amber-400/90 text-center font-serif">
+            <h4 className="text-xs font-bold tracking-wider text-amber-400/90 text-center font-serif">
               Grand Completion Rewards
             </h4>
 

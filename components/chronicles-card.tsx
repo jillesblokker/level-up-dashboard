@@ -250,7 +250,7 @@ export function ChroniclesCard({ currentLevel, hideChronicleLink = false }: Chro
                                 style={{ color: '#050302', textShadow: 'none' }}
                                 key={`left-${i}`}
                             >
-                                <span className="chronicle-dropcap float-left text-4xl md:text-5xl font-extrabold font-serif text-white mr-3.5 mt-0.5 select-none border-2 border-amber-500/80 rounded-xl px-3 py-1 bg-gradient-to-br from-amber-950 via-amber-900 to-zinc-950 shadow-[0_4px_12px_rgba(0,0,0,0.6)] leading-none uppercase">
+                                <span className="chronicle-dropcap float-left text-4xl md:text-5xl font-extrabold font-serif text-white mr-3.5 mt-0.5 select-none border-2 border-amber-500/80 rounded-xl px-3 py-1 bg-gradient-to-br from-amber-950 via-amber-900 to-zinc-950 shadow-[0_4px_12px_rgba(0,0,0,0.6)] leading-none">
                                     {firstChar}
                                 </span>
                                 {restOfText}
@@ -293,7 +293,7 @@ export function ChroniclesCard({ currentLevel, hideChronicleLink = false }: Chro
                     <div className={cn("border-t border-[#b58b4c]/40 pt-4 space-y-3", rightPageParagraphs.length > 0 && "mt-5")} style={{ textShadow: 'none' }}>
                         <div className="flex items-center justify-between gap-2">
                             <h4
-                                className="font-serif font-black text-xs md:text-sm uppercase tracking-widest text-[#050302] flex items-center gap-1.5"
+                                className="font-serif font-black text-xs md:text-sm tracking-widest text-[#050302] flex items-center gap-1.5"
                                 style={{ textShadow: 'none' }}
                             >
                                 Thrivehaven records

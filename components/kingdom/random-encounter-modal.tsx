@@ -529,7 +529,7 @@ export function RandomEncounterModal() {
           {/* D. Cards Reveal */}
           {data.actionType === 'cards_reveal' && (
             <div className="space-y-3">
-              <p className="text-[10px] text-zinc-400 text-center font-semibold uppercase tracking-wider">
+              <p className="text-[10px] text-zinc-400 text-center font-semibold tracking-wider">
                 Choose a Mystery Crate:
               </p>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">

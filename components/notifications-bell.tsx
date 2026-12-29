@@ -119,12 +119,12 @@ export function NotificationsBell() {
                     <h4 className="font-medieval text-lg text-amber-500">Notifications</h4>
                     <div className="flex flex-col items-end gap-1">
                         {unreadCount > 0 && (
-                            <Button variant="ghost" size="sm" onClick={markAllRead} className="h-auto px-2 py-1 text-[10px] uppercase tracking-wider text-zinc-400 hover:text-white">
+                            <Button variant="ghost" size="sm" onClick={markAllRead} className="h-auto px-2 py-1 text-[10px] tracking-wider text-zinc-400 hover:text-white">
                                 Mark all read
                             </Button>
                         )}
                         {notifications.length > 0 && (
-                            <Button variant="ghost" size="sm" onClick={deleteAll} className="h-auto px-2 py-1 text-[10px] uppercase tracking-wider text-red-400/70 hover:text-red-400">
+                            <Button variant="ghost" size="sm" onClick={deleteAll} className="h-auto px-2 py-1 text-[10px] tracking-wider text-red-400/70 hover:text-red-400">
                                 Delete all
                             </Button>
                         )}

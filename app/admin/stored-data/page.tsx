@@ -560,7 +560,7 @@ export default function AdminStoredDataPage() {
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         <Card className="bg-zinc-900/60 border-amber-500/20 text-zinc-200">
           <CardHeader className="py-3 px-4">
-            <CardTitle className="text-xs font-semibold text-zinc-400 uppercase tracking-wider flex items-center gap-2">
+            <CardTitle className="text-xs font-semibold text-zinc-400 tracking-wider flex items-center gap-2">
               <Server className="w-4 h-4 text-amber-400" /> Active User ID
             </CardTitle>
           </CardHeader>
@@ -571,7 +571,7 @@ export default function AdminStoredDataPage() {
 
         <Card className="bg-zinc-900/60 border-amber-500/20 text-zinc-200">
           <CardHeader className="py-3 px-4">
-            <CardTitle className="text-xs font-semibold text-zinc-400 uppercase tracking-wider flex items-center gap-2">
+            <CardTitle className="text-xs font-semibold text-zinc-400 tracking-wider flex items-center gap-2">
               <ShieldCheck className="w-4 h-4 text-emerald-400" /> Auth Status
             </CardTitle>
           </CardHeader>
@@ -582,7 +582,7 @@ export default function AdminStoredDataPage() {
 
         <Card className="bg-zinc-900/60 border-amber-500/20 text-zinc-200">
           <CardHeader className="py-3 px-4">
-            <CardTitle className="text-xs font-semibold text-zinc-400 uppercase tracking-wider flex items-center gap-2">
+            <CardTitle className="text-xs font-semibold text-zinc-400 tracking-wider flex items-center gap-2">
               <RefreshCw className="w-4 h-4 text-amber-400" /> Quick Refresh
             </CardTitle>
           </CardHeader>
@@ -627,7 +627,7 @@ export default function AdminStoredDataPage() {
         <CardContent className="p-0 overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
-              <tr className="bg-zinc-950/80 border-b border-amber-500/20 text-xs text-amber-400 uppercase tracking-wider">
+              <tr className="bg-zinc-950/80 border-b border-amber-500/20 text-xs text-amber-400 tracking-wider">
                 <th className="p-4 font-bold">Data Item</th>
                 <th className="p-4 font-bold text-zinc-300">Local Browser Cache</th>
                 <th className="p-4 font-bold text-emerald-400">Supabase Server DB</th>

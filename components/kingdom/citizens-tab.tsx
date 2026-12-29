@@ -521,7 +521,7 @@ export function CitizensTab() {
                 <div className="space-y-1">
                   <div className="flex items-center gap-2">
                     <h3 className="text-lg font-serif font-bold text-amber-300">Grand banquet hall</h3>
-                    <Badge className="bg-amber-900/60 border-amber-500/40 text-amber-200 text-[10px] uppercase font-mono tracking-wider">
+                    <Badge className="bg-amber-900/60 border-amber-500/40 text-amber-200 text-[10px] font-mono tracking-wider">
                       Kingdom tile
                     </Badge>
                   </div>
@@ -735,7 +735,7 @@ export function CitizensTab() {
             <div className="md:hidden space-y-3">
               <div className="flex items-center justify-between px-1 text-xs text-amber-400 font-bold">
                 <span>{filteredCitizens.length} {citizenFilter === 'all' ? 'Kingdom Citizens' : citizenFilter}</span>
-                <span className="text-[10px] text-zinc-500 font-mono uppercase tracking-wider">Swipe</span>
+                <span className="text-[10px] text-zinc-500 font-mono tracking-wider">Swipe</span>
               </div>
               <div className="flex overflow-x-auto snap-x snap-mandatory gap-4 pb-4 scrollbar-none scroll-smooth -mx-3 px-3">
                 {filteredCitizens.map((citizen) => {

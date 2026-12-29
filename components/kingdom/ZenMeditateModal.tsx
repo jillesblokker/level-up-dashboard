@@ -479,7 +479,7 @@ export function ZenMeditateModal({ isOpen, onClose }: ZenMeditateModalProps) {
                                     <span className="text-xs sm:text-sm font-serif font-bold text-amber-300 tracking-wide truncate">
                                         {activeExercise.characterName}
                                     </span>
-                                    <span className="text-[10px] font-mono font-semibold uppercase tracking-wider text-zinc-400 bg-zinc-800/80 border border-zinc-700/60 px-2 py-0.5 rounded-md shrink-0">
+                                    <span className="text-[10px] font-mono font-semibold tracking-wider text-zinc-400 bg-zinc-800/80 border border-zinc-700/60 px-2 py-0.5 rounded-md shrink-0">
                                         {activeExercise.name} · {activeExercise.badge}
                                     </span>
                                 </div>
@@ -527,7 +527,7 @@ export function ZenMeditateModal({ isOpen, onClose }: ZenMeditateModalProps) {
 
                         {/* Phase Text & Seconds Countdown */}
                         <div className="mt-3 flex flex-col items-center gap-1">
-                            <span className="text-xl font-serif text-zinc-100 tracking-[0.25em] uppercase transition-all duration-500">
+                            <span className="text-xl font-serif text-zinc-100 tracking-[0.25em] transition-all duration-500">
                                 {canClaim ? "Spirit centered" : currentPhase.label}
                             </span>
                             <span className="text-xs font-mono text-zinc-400">
@@ -545,7 +545,7 @@ export function ZenMeditateModal({ isOpen, onClose }: ZenMeditateModalProps) {
                                 style={{ width: `${Math.min(100, (seconds / activeExercise.totalSeconds) * 100)}%` }}
                             />
                         </div>
-                        <div className="flex justify-between items-center w-full text-[10px] text-zinc-500 uppercase tracking-widest font-mono">
+                        <div className="flex justify-between items-center w-full text-[10px] text-zinc-500 tracking-widest font-mono">
                             <span>{seconds}s / {activeExercise.totalSeconds}s</span>
                             <span>{seconds < activeExercise.totalSeconds ? "Centering..." : "Spirit aligned"}</span>
                         </div>

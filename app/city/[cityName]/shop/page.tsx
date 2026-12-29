@@ -135,7 +135,7 @@ export default function ShopPage() {
           <div className="flex items-center gap-3 bg-zinc-950 border border-amber-900/50 p-2.5 px-4 rounded-xl shadow-lg">
             <Coins className="h-5 w-5 text-amber-400 animate-pulse" />
             <div className="text-right">
-              <p className="text-[10px] text-zinc-500 font-bold uppercase tracking-wider">Treasury</p>
+              <p className="text-[10px] text-zinc-500 font-bold tracking-wider">Treasury</p>
               <p className="text-base font-serif font-bold text-amber-200">
                 {formatGold(gold)} <span className="text-xs text-amber-600">Gold</span>
               </p>

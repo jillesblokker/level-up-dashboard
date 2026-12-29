@@ -1006,7 +1006,7 @@ export default function SettingsPage() {
                       value={deleteConfirmText}
                       onChange={(e) => setDeleteConfirmText(e.target.value)}
                       placeholder="DELETE"
-                      className="bg-zinc-950 border-red-900/50 text-red-200 uppercase font-mono"
+                      className="bg-zinc-950 border-red-900/50 text-red-200 font-mono"
                     />
                     <Button
                       onClick={handleDeleteAccount}

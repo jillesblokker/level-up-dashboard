@@ -93,7 +93,7 @@ export const HeraldTrumpetsOverlay: React.FC<HeraldTrumpetsOverlayProps> = ({
             </div>
           </div>
 
-          <div className="flex items-center gap-1.5 text-amber-400 font-serif font-bold text-xs uppercase tracking-widest mb-1">
+          <div className="flex items-center gap-1.5 text-amber-400 font-serif font-bold text-xs tracking-widest mb-1">
             <Sparkles className="w-3.5 h-3.5" />
             <span>Praise & honor</span>
             <Sparkles className="w-3.5 h-3.5" />

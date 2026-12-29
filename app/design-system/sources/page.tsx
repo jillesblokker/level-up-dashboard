@@ -249,7 +249,7 @@ export default function SourcesPage() {
                   🎮
                 </div>
                 <div className="space-y-1">
-                  <div className="text-xs font-bold font-serif text-amber-300 uppercase tracking-wider">
+                  <div className="text-xs font-bold font-serif text-amber-300 tracking-wider">
                     How it works in the game
                   </div>
                   <p className="text-xs sm:text-sm text-zinc-200 font-serif leading-relaxed">
@@ -267,7 +267,7 @@ export default function SourcesPage() {
         <p className="text-xs font-serif text-zinc-400 max-w-2xl mx-auto leading-relaxed">
           &quot;Thrivehaven will never monetize your guilt, hostage your streaks, or trick your dopamine into empty compliance. We measure success when you turn off the screen, step into the sun, and conquer real life.&quot;
         </p>
-        <div className="text-[11px] font-mono text-amber-400/80 uppercase tracking-widest">
+        <div className="text-[11px] font-mono text-amber-400/80 tracking-widest">
           Valoreth Behavioral Charter • Updated September 2026
         </div>
       </div>

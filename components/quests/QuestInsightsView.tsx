@@ -61,7 +61,7 @@ export function QuestInsightsView({
           </p>
         </div>
 
-        <div className="inline-flex items-center p-1 rounded-xl bg-[#111728] border border-amber-900/40 self-start sm:self-auto">
+        <div className="inline-flex items-center p-1 rounded-xl bg-zinc-950/90 border border-amber-900/40 self-start sm:self-auto">
           {(
             [
               { id: '4w', label: '4 weeks' },
@@ -87,7 +87,7 @@ export function QuestInsightsView({
       </div>
 
       {loading ? (
-        <div className="rounded-2xl p-10 bg-[#111728] border border-amber-900/40 text-center text-xs text-slate-400">
+        <div className="rounded-2xl p-10 bg-zinc-950/90 border border-amber-900/40 text-center text-xs text-slate-400">
           Calculating insights...
         </div>
       ) : (
@@ -95,7 +95,7 @@ export function QuestInsightsView({
           {/* Top 3-card row */}
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
             {/* 1. Completion Ring */}
-            <div className="rounded-2xl p-5 bg-[#111728] border border-amber-900/40 flex flex-col justify-between gap-4">
+            <div className="rounded-2xl p-5 bg-zinc-950/90 border border-amber-900/40 flex flex-col justify-between gap-4">
               <div className="text-xs font-medium text-slate-400">Done out of due</div>
               <div className="flex items-center gap-5">
                 <div className="relative w-28 h-28 shrink-0">
@@ -152,7 +152,7 @@ export function QuestInsightsView({
             </div>
 
             {/* 2. Week by week */}
-            <div className="rounded-2xl p-5 bg-[#111728] border border-amber-900/40 flex flex-col justify-between gap-4">
+            <div className="rounded-2xl p-5 bg-zinc-950/90 border border-amber-900/40 flex flex-col justify-between gap-4">
               <div className="flex items-center justify-between text-xs text-slate-400">
                 <span className="font-medium">Week by week</span>
                 <span>Share done</span>
@@ -195,7 +195,7 @@ export function QuestInsightsView({
             </div>
 
             {/* 3. By weekday */}
-            <div className="rounded-2xl p-5 bg-[#111728] border border-amber-900/40 flex flex-col justify-between gap-4">
+            <div className="rounded-2xl p-5 bg-zinc-950/90 border border-amber-900/40 flex flex-col justify-between gap-4">
               <div className="text-xs font-medium text-slate-400">By weekday</div>
               <div className="grid grid-cols-7 gap-2 items-end h-32">
                 {summary.byWeekday.map((day) => (
@@ -237,7 +237,7 @@ export function QuestInsightsView({
           {/* Bottom 2-card row */}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
             {/* Quest by quest */}
-            <div className="rounded-2xl p-5 bg-[#111728] border border-amber-900/40 space-y-4">
+            <div className="rounded-2xl p-5 bg-zinc-950/90 border border-amber-900/40 space-y-4">
               <div className="flex items-center justify-between gap-2">
                 <span className="text-xs font-medium text-slate-300">Quest by quest</span>
                 <span className="text-[11px] text-slate-500">Tap a quest to view its year</span>
@@ -286,7 +286,7 @@ export function QuestInsightsView({
             </div>
 
             {/* What the numbers say + Morning / Afternoon / Evening */}
-            <div className="rounded-2xl p-5 bg-[#111728] border border-amber-900/40 flex flex-col justify-between gap-5">
+            <div className="rounded-2xl p-5 bg-zinc-950/90 border border-amber-900/40 flex flex-col justify-between gap-5">
               <div className="space-y-4">
                 <div className="flex items-center gap-2 text-xs font-medium text-slate-300">
                   <Sparkles className="w-3.5 h-3.5 text-amber-400" />

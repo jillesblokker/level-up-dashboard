@@ -189,7 +189,7 @@ export function JoustingTournamentModal({ isOpen: controlledIsOpen, onClose }: J
                 <div className="relative w-12 h-12 rounded-full bg-amber-950/90 border border-amber-400 flex items-center justify-center shadow-[0_0_25px_rgba(245,158,11,0.8)] animate-pulse">
                   <Swords className="w-6 h-6 text-amber-300 animate-spin" />
                 </div>
-                <span className="mt-1 text-[9px] font-bold text-amber-400 uppercase tracking-widest animate-bounce">Pass 3/3</span>
+                <span className="mt-1 text-[9px] font-bold text-amber-400 tracking-widest animate-bounce">Pass 3/3</span>
               </div>
 
               {/* Opponent Friend Knight */}

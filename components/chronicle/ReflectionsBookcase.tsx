@@ -197,7 +197,7 @@ export function ReflectionsBookcase({ entries, onSelectEntry, onCreateEntry }: R
           <div className="w-full flex items-center justify-center pt-1 text-amber-400 group-hover:scale-110 transition-transform">
             <PenTool className="w-3.5 h-3.5" />
           </div>
-          <span className="text-[10px] sm:text-[11px] font-serif font-bold text-amber-400/90 tracking-widest [writing-mode:vertical-rl] rotate-180 uppercase">
+          <span className="text-[10px] sm:text-[11px] font-serif font-bold text-amber-400/90 tracking-widest [writing-mode:vertical-rl] rotate-180">
             + Scribe
           </span>
           <div className="w-full h-1 bg-amber-500/30 rounded-full" />
@@ -275,7 +275,7 @@ export function ReflectionsBookcase({ entries, onSelectEntry, onCreateEntry }: R
 
         {/* Realistic Dark Oak Wooden Shelf Plank */}
         <div className="relative w-full h-4 sm:h-5 bg-gradient-to-r from-[#2c180e] via-[#4a2e1b] to-[#2c180e] border-t-2 border-[#6b4423] border-b border-[#180e08] shadow-[0_8px_15px_rgba(0,0,0,0.9)] flex items-center justify-between px-4">
-          <span className="text-[9px] font-serif text-amber-500/40 tracking-widest uppercase select-none">
+          <span className="text-[9px] font-serif text-amber-500/40 tracking-widest select-none">
             Shelf {rowIndex + 1}
           </span>
           <div className="w-1.5 h-1.5 rounded-full bg-amber-600/40 border border-amber-950 shadow-inner" />
@@ -296,7 +296,7 @@ export function ReflectionsBookcase({ entries, onSelectEntry, onCreateEntry }: R
             <h3 className="text-base sm:text-lg font-serif font-bold text-amber-300 flex items-center gap-2">
               <span>{monthName}</span>
               {isCurrentCalendarMonth && (
-                <Badge variant="outline" className="text-[9px] border-emerald-500/40 text-emerald-400 bg-emerald-950/40 uppercase font-mono">
+                <Badge variant="outline" className="text-[9px] border-emerald-500/40 text-emerald-400 bg-emerald-950/40 font-mono">
                   Current month
                 </Badge>
               )}

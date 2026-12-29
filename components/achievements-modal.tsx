@@ -71,7 +71,7 @@ export function AchievementsModal({ open, onOpenChange, userId }: AchievementsMo
 
                 <div className="relative z-10 flex flex-col h-full">
                     <DialogHeader className="pt-6 pb-2 px-8 sm:px-12 text-center items-center">
-                        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-yellow-500/10 border border-yellow-500/20 text-[10px] font-bold uppercase tracking-widest mb-4 text-yellow-500 shadow-sm">
+                        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-yellow-500/10 border border-yellow-500/20 text-[10px] font-bold tracking-widest mb-4 text-yellow-500 shadow-sm">
                             <Trophy className="w-3 h-3" />
                             Grand Gallery
                         </div>

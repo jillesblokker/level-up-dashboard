@@ -150,7 +150,7 @@ export function QuestYearView({
   return (
     <div className="space-y-5">
       {/* Top Year Header + Replay button */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-2xl p-4 sm:p-5 bg-[#111728] border border-amber-900/40">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-2xl p-4 sm:p-5 bg-zinc-950/90 border border-amber-900/40">
         <div className="flex items-center gap-3">
           <div className="flex items-center gap-1 bg-slate-950/80 border border-slate-800 rounded-xl p-1">
             <Button
@@ -218,7 +218,7 @@ export function QuestYearView({
             'px-3 py-1.5 rounded-full text-xs font-medium whitespace-nowrap border transition-colors shrink-0',
             selectedQuestId === 'all'
               ? 'bg-amber-500 text-slate-950 border-amber-400 font-semibold'
-              : 'bg-[#111728] text-slate-300 border-slate-800 hover:border-amber-500/40 hover:text-amber-200'
+              : 'bg-zinc-950/90 text-slate-300 border-slate-800 hover:border-amber-500/40 hover:text-amber-200'
           )}
         >
           All quests
@@ -237,7 +237,7 @@ export function QuestYearView({
                 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium whitespace-nowrap border transition-colors shrink-0',
                 isSelected
                   ? 'bg-emerald-400 text-slate-950 border-emerald-300 font-semibold'
-                  : 'bg-[#111728] text-slate-300 border-slate-800 hover:border-amber-500/40 hover:text-amber-200'
+                  : 'bg-zinc-950/90 text-slate-300 border-slate-800 hover:border-amber-500/40 hover:text-amber-200'
               )}
             >
               <span
@@ -255,7 +255,7 @@ export function QuestYearView({
       {/* Main 12x31 Grid + Right Stats Panel */}
       <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_270px] gap-4">
         {/* 12x31 Calendar Matrix */}
-        <div className="rounded-2xl p-4 sm:p-5 bg-[#111728] border border-amber-900/40 space-y-3 overflow-x-auto">
+        <div className="rounded-2xl p-4 sm:p-5 bg-zinc-950/90 border border-amber-900/40 space-y-3 overflow-x-auto">
           {loading ? (
             <div className="py-12 text-center text-xs text-slate-400">
               Loading {year} quest history...
@@ -357,7 +357,7 @@ export function QuestYearView({
         </div>
 
         {/* Right-Hand Stats Panel */}
-        <div className="rounded-2xl p-5 bg-[#111728] border border-amber-900/40 flex flex-col justify-between gap-5">
+        <div className="rounded-2xl p-5 bg-zinc-950/90 border border-amber-900/40 flex flex-col justify-between gap-5">
           <div className="space-y-4">
             <div className="text-xs font-medium text-amber-300/90 truncate">
               {selectedQuest ? selectedQuest.name : 'All daily quests'}
@@ -435,7 +435,7 @@ export function QuestYearView({
       </div>
 
       {/* Bottom Milestones & Mastery Trophies Strip */}
-      <div className="rounded-2xl p-4 sm:p-5 bg-[#111728] border border-amber-900/40 space-y-3">
+      <div className="rounded-2xl p-4 sm:p-5 bg-zinc-950/90 border border-amber-900/40 space-y-3">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <Trophy className="w-4 h-4 text-amber-400" />

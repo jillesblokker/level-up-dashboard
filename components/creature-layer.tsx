@@ -1121,14 +1121,14 @@ export function CreatureLayer({ grid, mapType, playerPosition, onCreatureClick }
                                     <span className="text-3xl">🪙</span>
                                     <div className="text-left">
                                         <div className="text-xl font-bold text-yellow-500">{offlineCatchup.gold} Gold</div>
-                                        <div className="text-[10px] text-zinc-400 font-bold uppercase tracking-wider">Found by your citizens</div>
+                                        <div className="text-[10px] text-zinc-400 font-bold tracking-wider">Found by your citizens</div>
                                     </div>
                                 </div>
                             )}
 
                             {Object.values(offlineCatchup.items).length > 0 && (
                                 <div className="space-y-3">
-                                    <h3 className="text-xs uppercase tracking-widest text-amber-500/70 text-center font-semibold">Items Gathered</h3>
+                                    <h3 className="text-xs tracking-widest text-amber-500/70 text-center font-semibold">Items Gathered</h3>
                                     <div className="grid grid-cols-2 gap-3">
                                         {Object.values(offlineCatchup.items).map((item, idx) => (
                                             <div key={idx} className="bg-zinc-900 p-3 rounded-xl border border-amber-900/20 flex items-center gap-3">

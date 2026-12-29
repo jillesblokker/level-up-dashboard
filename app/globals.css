@@ -54,28 +54,6 @@ button:focus-visible,
   -webkit-line-clamp: 3;
 }
 
-/* Force 3-column layout for quests and challenges */
-.app\/quests\/page\.tsx .grid,
-.app\/quests\/page\.tsx div[style*="gridTemplateColumns"],
-.app\/quests\/page\.tsx div[style*="repeat(3"] {
-  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
-  display: grid !important;
-}
-
-/* Override all Tailwind grid classes for quests and challenges */
-/* 
-  Legacy specific overrides commented out to fix build errors. 
-  Scoping styles to file paths (.app/quests/page.tsx) is not standard CSS and breaks parsers.
-  If specific grid layouts are needed, apply a custom class in the relevant component.
-*/
-/* 
-.lg\:grid-cols-4,
-.xl\:grid-cols-4,
-.2xl\:grid-cols-5 {
-  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
-} 
-*/
-
 /* Mobile dropdown scrolling fix */
 .dropdown-menu-scrollable {
   max-height: 80vh !important;
@@ -654,17 +632,17 @@ button:focus-visible,
 ::-webkit-scrollbar {
   width: 8px;
   height: 8px;
-  background-color: #0f172a; /* slate-900 */
+  background-color: #09090b; /* zinc-950 */
 }
 ::-webkit-scrollbar-thumb {
   background-color: #78350f; /* amber-900 */
   border-radius: 4px;
 }
 ::-webkit-scrollbar-track {
-  background-color: #0f172a;
+  background-color: #09090b;
 }
 ::-webkit-scrollbar-corner {
-  background-color: #0f172a;
+  background-color: #09090b;
 }
 
 @layer components {
@@ -706,9 +684,22 @@ button:focus-visible,
     scrollbar-width: none;
   }
 
+  /* Unified Surface Token Utilities */
+  .surface-canvas {
+    @apply bg-zinc-950 text-zinc-100;
+  }
+
+  .surface-card {
+    @apply bg-zinc-950/90 border border-amber-900/35 rounded-2xl shadow-[0_8px_28px_rgba(0,0,0,0.55)];
+  }
+
+  .surface-well {
+    @apply bg-zinc-900/80 border border-amber-500/20 rounded-xl;
+  }
+
   /* Sword & Staff Medieval RPG Decorator Classes */
   .medieval-filigree-card {
-    @apply bg-[#161D33] border-2 border-amber-500/40 rounded-2xl p-5 shadow-[0_4px_25px_rgba(0,0,0,0.6)] relative overflow-hidden transition-all;
+    @apply bg-zinc-950/95 border border-amber-500/35 rounded-2xl p-5 shadow-[0_8px_28px_rgba(0,0,0,0.6)] relative overflow-hidden transition-all;
   }
 
   .medieval-filigree-card::before {
@@ -742,7 +733,7 @@ button:focus-visible,
   }
 
   .medieval-btn-cta {
-    @apply bg-gradient-to-r from-cyan-700 via-indigo-950 to-cyan-700 hover:from-cyan-600 hover:to-indigo-900 border-2 border-amber-400 text-yellow-200 font-serif font-black px-8 py-3.5 text-base rounded-xl shadow-[0_0_20px_rgba(14,116,144,0.5)] transition-all hover:scale-105 cursor-pointer flex items-center justify-center gap-2 tracking-wide;
+    @apply bg-gradient-to-b from-amber-600 via-amber-700 to-amber-800 hover:from-amber-500 hover:via-amber-600 hover:to-amber-700 border border-amber-500/80 hover:border-amber-400 text-white font-serif font-bold px-8 py-3.5 text-base rounded-xl shadow-lg transition-all duration-150 active:scale-[0.98] cursor-pointer flex items-center justify-center gap-2;
   }
 
   .medieval-heading-serif {

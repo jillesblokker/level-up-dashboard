@@ -180,7 +180,7 @@ export function AddMilestoneForm({ onSuccess, onCancel, initialData, userId }: A
                     <Target className="w-5 h-5 text-amber-500 animate-pulse" />
                 </div>
                 <div>
-                    <div className="text-[10px] font-bold text-amber-500/60 uppercase tracking-widest">Ultimate Goal</div>
+                    <div className="text-[10px] font-bold text-amber-500/60 tracking-widest">Ultimate Goal</div>
                     <div className="text-lg font-serif italic text-white">
                         Complete {newMilestone.target} {newMilestone.unit}
                     </div>

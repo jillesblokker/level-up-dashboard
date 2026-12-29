@@ -994,7 +994,7 @@ export function CodexOfRunesTab() {
             {/* Translation Banner / Solved Message Reveal */}
             {(showFullDecryption || cipherSolved) && (
               <div className="p-4 rounded-2xl bg-amber-500/10 border border-amber-500/40 text-center space-y-1 animate-in fade-in zoom-in-95 duration-300">
-                <span className="text-[11px] font-serif text-amber-400 uppercase tracking-wider block">
+                <span className="text-[11px] font-serif text-amber-400 tracking-wider block">
                   Decoded creed
                 </span>
                 <p className="text-base sm:text-lg font-serif font-bold text-amber-200">

@@ -225,7 +225,7 @@ export function StreaksHubTab({ currentStreak, longestStreak = 0, userId, token 
               Stone monuments
             </Button>
             <div className="px-3 py-2 rounded-xl bg-zinc-950/80 border border-amber-500/30 text-right">
-              <span className="text-[10px] text-zinc-400 block uppercase font-mono">Streak status</span>
+              <span className="text-[10px] text-zinc-400 block font-mono">Streak status</span>
               <span className="text-xs font-bold text-emerald-400 flex items-center gap-1.5 justify-end">
                 <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping" />
                 {campfireActive ? 'Campfire active' : 'Active & blazing'}

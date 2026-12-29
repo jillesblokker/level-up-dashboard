@@ -108,7 +108,7 @@ export function SeasonArchivalModal({ isOpen, onClose }: SeasonArchivalModalProp
                     <div className="flex items-center gap-3">
                       <div className="relative w-10 h-10 rounded-full bg-amber-500/20 border-2 border-amber-400 flex items-center justify-center font-bold text-amber-300 shadow-[0_0_12px_rgba(245,158,11,0.5)]">
                         👑
-                        <span className="absolute -bottom-1 text-[8px] font-extrabold uppercase bg-amber-950 text-amber-300 px-1 rounded border border-amber-500/40 font-mono">
+                        <span className="absolute -bottom-1 text-[8px] font-extrabold bg-amber-950 text-amber-300 px-1 rounded border border-amber-500/40 font-mono">
                           #{idx + 1}
                         </span>
                       </div>

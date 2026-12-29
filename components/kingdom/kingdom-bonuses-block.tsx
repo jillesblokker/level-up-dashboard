@@ -36,7 +36,7 @@ export function KingdomBonusesBlock({ grid, className }: KingdomBonusesBlockProp
     return (
         <Card className={cn("bg-zinc-950 border-amber-900/30", className)}>
             <CardHeader className="pb-2">
-                <CardTitle className="text-sm font-bold text-amber-500 uppercase tracking-widest flex items-center gap-2">
+                <CardTitle className="text-sm font-bold text-amber-500 tracking-widest flex items-center gap-2">
                     <Shield className="w-4 h-4" /> Kingdom passive bonuses
                 </CardTitle>
             </CardHeader>
@@ -46,7 +46,7 @@ export function KingdomBonusesBlock({ grid, className }: KingdomBonusesBlockProp
                         <div key={idx} className={cn("p-3 rounded-lg border border-amber-900/10 flex flex-col items-center justify-center text-center gap-1", item.bg)}>
                             <item.icon className={cn("w-5 h-5", item.color)} />
                             <div className="text-lg font-bold text-white">{item.value}</div>
-                            <div className="text-[10px] uppercase text-zinc-500 font-medium">{item.label}</div>
+                            <div className="text-[10px] text-zinc-500 font-medium">{item.label}</div>
                         </div>
                     ))}
                 </div>

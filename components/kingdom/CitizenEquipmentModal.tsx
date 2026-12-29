@@ -247,7 +247,7 @@ export function CitizenEquipmentModal({ citizen, open, onClose, userId }: Citize
                     )}
                   >
                     <div className="flex items-center justify-between">
-                      <span className="text-[10px] font-mono text-zinc-400 uppercase tracking-wider flex items-center gap-1.5">
+                      <span className="text-[10px] font-mono text-zinc-400 tracking-wider flex items-center gap-1.5">
                         {icon} {label}
                       </span>
                       {item && (

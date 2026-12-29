@@ -1043,7 +1043,7 @@ export function QuestOrganization({
                         <span>Conquered Today ({conqueredQuests.length})</span>
                         <span className="inline-flex items-center justify-center px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 text-xs font-bold gap-1 shrink-0 shadow-sm" title="Data uploaded and synced with server">
                           <Check className="w-3.5 h-3.5 text-emerald-400 stroke-[3]" />
-                          <span className="text-[10px] uppercase tracking-wider font-semibold">Uploaded</span>
+                          <span className="text-[10px] tracking-wider font-semibold">Uploaded</span>
                         </span>
                       </span>
                     </div>

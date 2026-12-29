@@ -392,7 +392,7 @@ export function AllianceTitanRaidModal({ isOpen, onClose }: AllianceTitanRaidMod
 
                       {/* Loot Reward Box */}
                       <div className="p-2 rounded-xl bg-zinc-900/70 border border-zinc-800/80 text-center space-y-0.5">
-                        <span className="text-[9px] font-mono uppercase tracking-wider text-zinc-400 block">
+                        <span className="text-[9px] font-mono tracking-wider text-zinc-400 block">
                           Loot contents
                         </span>
                         <p className="text-[11px] font-mono font-bold text-emerald-400 leading-tight">

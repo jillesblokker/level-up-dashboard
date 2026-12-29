@@ -117,7 +117,7 @@ export function OnboardingGuide({ open, onClose, disableAllOption = false }: Onb
 
                 <button
                   onClick={handleSkipGateway}
-                  className="text-amber-500/40 hover:text-amber-500/80 text-xs uppercase tracking-widest transition-colors font-semibold"
+                  className="text-amber-500/40 hover:text-amber-500/80 text-xs tracking-widest transition-colors font-semibold"
                 >
                   I know the path, skip
                 </button>
@@ -137,7 +137,7 @@ export function OnboardingGuide({ open, onClose, disableAllOption = false }: Onb
       <DialogContent className="sm:max-w-md bg-zinc-950 text-white border-amber-800/40 shadow-2xl overflow-y-auto max-h-[85dvh] sm:max-h-[88dvh] p-5 sm:p-6" role="dialog" aria-label="onboarding-guide-modal">
         <DialogDescription className="sr-only" id="onboarding-guide-modal-desc">Onboarding guide and instructions</DialogDescription>
         <DialogHeader className="pr-8">
-          <DialogTitle className="font-serif text-2xl flex items-center text-amber-100 uppercase tracking-tighter">
+          <DialogTitle className="font-serif text-2xl flex items-center text-amber-100 tracking-tighter">
             <HelpCircle className="mr-3 h-6 w-6 text-amber-500" />
             Kingdom guide
           </DialogTitle>
@@ -150,7 +150,7 @@ export function OnboardingGuide({ open, onClose, disableAllOption = false }: Onb
           </p>
 
           <div className="space-y-3 bg-amber-950/20 p-4 rounded-lg border border-amber-500/10">
-            <h3 className="font-serif text-amber-500 font-bold uppercase text-xs tracking-widest">Key Features</h3>
+            <h3 className="font-serif text-amber-500 font-bold text-xs tracking-widest">Key Features</h3>
             <ul className="grid grid-cols-1 gap-2 text-sm text-amber-100/80">
               <li className="flex items-start gap-2"><span className="text-amber-500">⚔️</span> Track tasks to earn gold and XP</li>
               <li className="flex items-start gap-2"><span className="text-amber-500">🏰</span> Expand your realm on the world map</li>
@@ -160,7 +160,7 @@ export function OnboardingGuide({ open, onClose, disableAllOption = false }: Onb
           </div>
 
           <div className="space-y-3 bg-amber-950/20 p-4 rounded-lg border border-amber-500/10">
-            <h3 className="font-serif text-amber-500 font-bold uppercase text-xs tracking-widest">Getting Started</h3>
+            <h3 className="font-serif text-amber-500 font-bold text-xs tracking-widest">Getting Started</h3>
             <ul className="grid grid-cols-1 gap-2 text-sm text-amber-100/80">
               <li className="flex items-start gap-3">
                 <span className="w-5 h-5 rounded-full bg-amber-500/20 text-amber-500 flex items-center justify-center text-[10px] font-bold">1</span>

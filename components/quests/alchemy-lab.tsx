@@ -587,7 +587,7 @@ export function AlchemyLab() {
                 {/* Cauldron base flame */}
                 <div className="absolute -bottom-4 flex justify-center w-full">
                   <Flame className="w-10 h-10 text-orange-600 animate-pulse" />
-                  <Flame className="w-8 h-8 text-yellow-500  -ml-2" />
+                  <Flame className="w-8 h-8 text-yellow-500 -ml-2" />
                 </div>
               </div>
 
@@ -637,7 +637,7 @@ export function AlchemyLab() {
                     exit={{ opacity: 0, scale: 0.8 }}
                     className="absolute inset-0 bg-black/95 flex flex-col items-center justify-center p-6 z-20"
                   >
-                    <div className="p-6 rounded-full bg-emerald-500/10 border-2 border-emerald-500 text-emerald-400 text-5xl mb-4 ">
+                    <div className="p-6 rounded-full bg-emerald-500/10 border-2 border-emerald-500 text-emerald-400 text-5xl mb-4">
                       {brewedPotion.emoji}
                     </div>
                     <h3 className="font-serif text-xl font-bold text-white mb-1">
@@ -668,7 +668,7 @@ export function AlchemyLab() {
                     exit={{ opacity: 0, scale: 0.8 }}
                     className="absolute inset-0 bg-black/95 flex flex-col items-center justify-center p-6 z-20 text-center"
                   >
-                    <div className="p-6 rounded-full bg-red-500/10 border-2 border-red-500 text-red-400 text-5xl mb-4 ">
+                    <div className="p-6 rounded-full bg-red-500/10 border-2 border-red-500 text-red-400 text-5xl mb-4">
                       💥
                     </div>
                     <h3 className="font-serif text-xl font-bold text-white mb-1">Brewing Failed!</h3>
@@ -691,11 +691,11 @@ export function AlchemyLab() {
           {/* COMPANION PET PANEL */}
           {guardian && (
             <div className="p-4 bg-zinc-950/70 border border-amber-900/30 rounded-3xl flex items-center gap-4 relative w-full">
-              <div className="text-5xl select-none  flex-shrink-0" style={{ animationDuration: '3s' }}>
+              <div className="text-5xl select-none flex-shrink-0" style={{ animationDuration: '3s' }}>
                 {guardian.emoji}
               </div>
               <div className="flex-1 min-w-0">
-                <span className="text-[9px] uppercase tracking-wider font-extrabold text-zinc-500">{guardian.name} (Lvl {guardian.level})</span>
+                <span className="text-[9px] tracking-wider font-extrabold text-zinc-500">{guardian.name} (Lvl {guardian.level})</span>
                 <div className="relative mt-1 bg-zinc-900/50 border border-white/5 p-3 rounded-2xl text-xs font-serif italic text-zinc-300">
                   <div className="absolute left-4 -top-1.5 w-3 h-3 bg-zinc-900/50 border-l border-t border-white/5 transform rotate-45" />
                   &ldquo;{petSpeech}&rdquo;
@@ -751,7 +751,7 @@ export function AlchemyLab() {
                         <div className="space-y-1">
                           <p className="font-bold text-sm text-amber-400">{prettyName}</p>
                           <p className="text-xs text-zinc-300 leading-normal">{prettyDesc}</p>
-                          <p className="text-[10px] text-zinc-500 font-bold uppercase tracking-wider">{compItem?.rarity || item.rarity} Reagent</p>
+                          <p className="text-[10px] text-zinc-500 font-bold tracking-wider">{compItem?.rarity || item.rarity} Reagent</p>
                         </div>
                       </TooltipContent>
                     </Tooltip>

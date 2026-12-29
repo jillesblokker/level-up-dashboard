@@ -437,7 +437,7 @@ export function TileInventory({ tiles, selectedTile, onSelectTile, onUpdateTiles
       <Tabs value={activeTab} onValueChange={value => setActiveTab(value as 'place' | 'buy' | 'guide')} className="w-full h-full flex flex-col">
         <div className="px-6 pt-4 pb-2 shrink-0">
           <TabsList
-            className="flex h-12 bg-zinc-950  border border-amber-900/30 rounded-xl p-1.5 w-full overflow-x-auto overflow-y-hidden"
+            className="flex h-12 bg-zinc-950 border border-amber-900/30 rounded-xl p-1.5 w-full overflow-x-auto overflow-y-hidden"
             style={{ WebkitOverflowScrolling: 'touch', scrollbarWidth: 'none', msOverflowStyle: 'none', touchAction: 'pan-x' }}
           >
             <TabsTrigger
@@ -563,7 +563,7 @@ export function TileInventory({ tiles, selectedTile, onSelectTile, onUpdateTiles
                                   {/* Prestige I Wonder Ribbon */}
                                   {(tile.type === 'floating_island' || tile.id === 'crystal_cascades') && (
                                     <div className="absolute top-2 left-2 z-10">
-                                      <span className="text-[9px] font-mono font-extrabold uppercase px-2 py-0.5 rounded-full bg-purple-950/90 text-purple-300 border border-purple-400/60 shadow-[0_0_10px_rgba(168,85,247,0.4)] flex items-center gap-1">
+                                      <span className="text-[9px] font-mono font-extrabold px-2 py-0.5 rounded-full bg-purple-950/90 text-purple-300 border border-purple-400/60 shadow-[0_0_10px_rgba(168,85,247,0.4)] flex items-center gap-1">
                                         👑 Prestige I
                                       </span>
                                     </div>
@@ -1015,7 +1015,7 @@ export function TileInventory({ tiles, selectedTile, onSelectTile, onUpdateTiles
                       }
                       toast.success("Opening Grand Apotheca Glasshouse...");
                     }}
-                    className="font-bold text-xs px-5 py-2 rounded-xl shadow-md gap-2 uppercase tracking-wider"
+                    className="font-bold text-xs px-5 py-2 rounded-xl shadow-md gap-2 tracking-wider"
                   >
                     🧪 Brew Botanical Potions in Apotheca ✨
                   </Button>

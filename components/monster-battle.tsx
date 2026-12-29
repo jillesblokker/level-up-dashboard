@@ -789,7 +789,7 @@ export function MonsterBattle({ isOpen, onClose, monsterType, onBattleComplete }
             {/* SEQUENCE PLAYBACK BANNER */}
             {roundReady && gameState === 'playing' && isShowingSequence && showingStep && (
               <div className="p-3 bg-amber-950/50 border border-amber-500/50 rounded-xl text-center space-y-1 shadow-[0_0_20px_rgba(245,158,11,0.3)] animate-in fade-in zoom-in-95 duration-200">
-                <span className="text-[11px] font-mono uppercase tracking-wider text-amber-400 font-bold">
+                <span className="text-[11px] font-mono tracking-wider text-amber-400 font-bold">
                   Step {showingStep.step} of {showingStep.total}
                 </span>
                 <div className="flex items-center justify-center gap-2 font-serif font-bold text-base sm:text-lg text-white">
@@ -881,7 +881,7 @@ export function MonsterBattle({ isOpen, onClose, monsterType, onBattleComplete }
 
           {/* COMBAT LOG */}
           <div className="bg-zinc-950/90 border border-zinc-800 rounded-xl p-3 space-y-1 min-h-[76px] max-h-[110px] overflow-y-auto text-xs font-mono custom-scrollbar">
-            <div className="text-[10px] text-amber-400 font-bold uppercase tracking-wider flex items-center justify-between border-b border-zinc-800/80 pb-1 mb-1 font-serif">
+            <div className="text-[10px] text-amber-400 font-bold tracking-wider flex items-center justify-between border-b border-zinc-800/80 pb-1 mb-1 font-serif">
               <span>⚔️ Battle combat log</span>
               <span className="text-zinc-500 text-[9px]">Round {currentRound}/5</span>
             </div>

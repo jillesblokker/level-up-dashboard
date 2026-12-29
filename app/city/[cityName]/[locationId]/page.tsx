@@ -611,7 +611,7 @@ function CityLocationPageInner() {
   if (!mounted || !params) {
     return (
       <div className="flex min-h-screen bg-black items-center justify-center">
-        <div className="text-amber-500 animate-pulse font-medieval tracking-widest uppercase">Approaching the City Gates...</div>
+        <div className="text-amber-500 animate-pulse font-medieval tracking-widest">Approaching the City Gates...</div>
       </div>
     )
   }
@@ -824,10 +824,10 @@ function CityLocationPageInner() {
           </Link>
 
           {/* Current Gold HUD */}
-          <div className="flex items-center gap-3 bg-zinc-950 border border-amber-900/50 p-2.5 px-4 rounded-xl shadow-lg ">
+          <div className="flex items-center gap-3 bg-zinc-950 border border-amber-900/50 p-2.5 px-4 rounded-xl shadow-lg">
             <Coins className="h-5 w-5 text-amber-400 animate-pulse" />
             <div className="text-right">
-              <p className="text-[10px] text-zinc-500 font-bold uppercase tracking-wider">{getPurseName(playerLevel)}</p>
+              <p className="text-[10px] text-zinc-500 font-bold tracking-wider">{getPurseName(playerLevel)}</p>
               <p className="text-base font-serif font-bold text-amber-200" title={`${goldBalance.toLocaleString()} Gold`}>
                 {formatGold(goldBalance)} <span className="text-xs text-amber-600">Gold</span>
               </p>
@@ -1107,7 +1107,7 @@ function CityLocationPageInner() {
                                 </span>
                               </div>
                             </div>
-                            <Badge className="bg-amber-950/80 border-amber-900/50 text-amber-400 text-[10px] font-bold uppercase tracking-widest px-2.5">
+                            <Badge className="bg-amber-950/80 border-amber-900/50 text-amber-400 text-[10px] font-bold tracking-widest px-2.5">
                               Owned: {owned}
                             </Badge>
                           </div>
@@ -1116,7 +1116,7 @@ function CityLocationPageInner() {
                         
                         <CardContent className="p-4 pt-2 flex-1 flex flex-col justify-end space-y-4">
                           <div className="space-y-2 bg-zinc-950 border border-amber-900/10 p-3 rounded-xl">
-                            <div className="flex justify-between items-center text-xs text-zinc-500 font-bold uppercase tracking-wider">
+                            <div className="flex justify-between items-center text-xs text-zinc-500 font-bold tracking-wider">
                               <span>Quantity</span>
                               <span className="text-amber-400 font-mono text-sm font-bold bg-amber-950/60 px-2 py-0.5 rounded border border-amber-800/30">{qty}</span>
                             </div>
@@ -1144,14 +1144,14 @@ function CityLocationPageInner() {
                             <Button
                               onClick={() => handleBuyMaterial(material)}
                               disabled={!isQtyValid || goldBalance < (qty * getDailyPrice(material.buyPrice, material.id))}
-                              className="bg-amber-950 hover:bg-amber-900 text-amber-200 border border-amber-800/40 rounded-xl py-5 font-bold uppercase text-[11px] tracking-wider transition-all"
+                              className="bg-amber-950 hover:bg-amber-900 text-amber-200 border border-amber-800/40 rounded-xl py-5 font-bold text-[11px] tracking-wider transition-all"
                             >
                               Buy ({qty * getDailyPrice(material.buyPrice, material.id)}g)
                             </Button>
                             <Button
                               onClick={() => handleSellMaterial(material)}
                               disabled={!isQtyValid || owned < qty}
-                              className="bg-zinc-900 hover:bg-zinc-800 text-zinc-300 border border-zinc-800 rounded-xl py-5 font-bold uppercase text-[11px] tracking-wider transition-all"
+                              className="bg-zinc-900 hover:bg-zinc-800 text-zinc-300 border border-zinc-800 rounded-xl py-5 font-bold text-[11px] tracking-wider transition-all"
                             >
                               Sell ({qty * getDailyPrice(material.sellPrice, material.id)}g)
                             </Button>
@@ -1173,7 +1173,7 @@ function CityLocationPageInner() {
                         <div className="w-14 h-14 bg-amber-950/50 border border-amber-900/30 rounded-full flex items-center justify-center mx-auto mb-4 text-2xl text-amber-400 group-hover:scale-110 transition-transform duration-300 shadow-inner">
                           <Package className="w-6 h-6" />
                         </div>
-                        <Badge className="bg-amber-950 text-amber-500 border border-amber-900/30 text-[9px] font-bold tracking-widest px-2 uppercase mb-2">
+                        <Badge className="bg-amber-950 text-amber-500 border border-amber-900/30 text-[9px] font-bold tracking-widest px-2 mb-2">
                           {pack.shortLabel}
                         </Badge>
                         <CardTitle className="text-amber-200 text-xl font-serif">{pack.title}</CardTitle>
@@ -1188,12 +1188,12 @@ function CityLocationPageInner() {
                         <div className="flex items-center justify-center gap-1.5">
                           <Coins className="w-4 h-4 text-amber-400" />
                           <span className="font-serif font-bold text-amber-200 text-lg">{pack.price}</span>
-                          <span className="text-zinc-500 text-xs uppercase tracking-wider font-bold">Gold</span>
+                          <span className="text-zinc-500 text-xs tracking-wider font-bold">Gold</span>
                         </div>
                         <Button
                           onClick={() => handleBuyPack(pack)}
                           disabled={goldBalance < pack.price}
-                          className="w-full bg-gradient-to-r from-amber-800 to-amber-950 text-amber-100 hover:from-amber-700 hover:to-amber-900 border border-amber-700/50 rounded-xl py-6 font-bold uppercase tracking-wider text-xs shadow-lg shadow-amber-950/20"
+                          className="w-full bg-gradient-to-r from-amber-800 to-amber-950 text-amber-100 hover:from-amber-700 hover:to-amber-900 border border-amber-700/50 rounded-xl py-6 font-bold tracking-wider text-xs shadow-lg shadow-amber-950/20"
                         >
                           Purchase Pack
                         </Button>
@@ -1305,7 +1305,7 @@ function CityLocationPageInner() {
               {location.description}
             </p>
             <div className="pt-8 flex flex-col items-center gap-1">
-              <span className="text-amber-500/30 font-medieval text-xs tracking-widest uppercase">The builders are hard at work</span>
+              <span className="text-amber-500/30 font-medieval text-xs tracking-widest">The builders are hard at work</span>
               <div className="w-32 h-1 bg-amber-900/20 rounded-full overflow-hidden">
                 <div className="h-full bg-amber-700/40 w-1/3 animate-pulse" />
               </div>
@@ -1348,7 +1348,7 @@ export default function CityLocationPage() {
   return (
     <Suspense fallback={
       <div className="flex min-h-screen bg-black items-center justify-center">
-        <div className="text-amber-500 animate-pulse font-medieval tracking-widest uppercase">Approaching the City Gates...</div>
+        <div className="text-amber-500 animate-pulse font-medieval tracking-widest">Approaching the City Gates...</div>
       </div>
     }>
       <CityLocationPageInner />
