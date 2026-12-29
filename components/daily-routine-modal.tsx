@@ -147,22 +147,22 @@ export function DailyRoutineModal({
             </div>
 
             {/* Yesterday's Stats Grid */}
-            <div className="grid grid-cols-4 gap-2 text-center bg-zinc-950/90 p-3 rounded-xl border border-amber-900/30">
-              <div className="p-1">
-                <div className="text-[9px] text-zinc-400 font-bold">Habits</div>
-                <div className="font-medieval text-sm text-amber-300 mt-0.5">⚔️ {yesterdayStats.questsCompleted}</div>
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center bg-zinc-950/90 p-3 rounded-xl border border-amber-900/30">
+              <div className="p-1.5 rounded-lg bg-zinc-900/60 sm:bg-transparent">
+                <div className="text-[10px] text-zinc-400 font-bold">Habits</div>
+                <div className="font-medieval text-sm text-amber-300 mt-0.5">{yesterdayStats.questsCompleted}</div>
               </div>
-              <div className="p-1 border-x border-amber-900/30">
-                <div className="text-[9px] text-zinc-400 font-bold">Streak</div>
-                <div className="font-medieval text-sm text-orange-400 mt-0.5">🔥 {yesterdayStats.streak}d</div>
+              <div className="p-1.5 rounded-lg bg-zinc-900/60 sm:bg-transparent sm:border-x sm:border-amber-900/30">
+                <div className="text-[10px] text-zinc-400 font-bold">Streak</div>
+                <div className="font-medieval text-sm text-orange-400 mt-0.5">{yesterdayStats.streak}d</div>
               </div>
-              <div className="p-1 border-r border-amber-900/30">
-                <div className="text-[9px] text-zinc-400 font-bold">Gold</div>
-                <div className="font-medieval text-sm text-amber-300 mt-0.5">🪙 +{yesterdayStats.goldEarned}</div>
+              <div className="p-1.5 rounded-lg bg-zinc-900/60 sm:bg-transparent sm:border-r sm:border-amber-900/30">
+                <div className="text-[10px] text-zinc-400 font-bold">Gold</div>
+                <div className="font-medieval text-sm text-amber-300 mt-0.5">+{yesterdayStats.goldEarned}</div>
               </div>
-              <div className="p-1">
-                <div className="text-[9px] text-zinc-400 font-bold">XP</div>
-                <div className="font-medieval text-sm text-blue-300 mt-0.5">⭐ +{yesterdayStats.xpEarned || (yesterdayStats.questsCompleted * 15)}</div>
+              <div className="p-1.5 rounded-lg bg-zinc-900/60 sm:bg-transparent">
+                <div className="text-[10px] text-zinc-400 font-bold">XP</div>
+                <div className="font-medieval text-sm text-blue-300 mt-0.5">+{yesterdayStats.xpEarned || (yesterdayStats.questsCompleted * 15)}</div>
               </div>
             </div>
 

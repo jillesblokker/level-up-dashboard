@@ -460,7 +460,7 @@ export function DragonHatcheryCard({ habitsCompletedTodayHint }: DragonHatcheryC
               </div>
 
               {/* 4 Stage Steps */}
-              <div className="grid grid-cols-4 gap-2 pt-1">
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1">
                 {[
                   { st: 1, label: "Dormant", day: "Day 0" },
                   { st: 2, label: "Runic", day: "Day 2" },
@@ -504,7 +504,7 @@ export function DragonHatcheryCard({ habitsCompletedTodayHint }: DragonHatcheryC
                   <ArrowRight className="w-3 h-3" />
                 </Link>
               </div>
-              <div className="grid grid-cols-4 gap-2">
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                 {BREED_ORDER.map((bId) => {
                   const bInfo = DRAGON_BREEDS[bId];
                   const unlocked = state.hatchedBreeds.includes(bId);

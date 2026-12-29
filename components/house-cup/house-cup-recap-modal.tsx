@@ -169,7 +169,7 @@ export function HouseCupRecapModal({ isOpen, onClose, type = 'monthly' }: HouseC
                   Month {currentMonthIdx + 1} / 12
                 </span>
               </div>
-              <div className="grid grid-cols-6 gap-1.5 text-[11px] font-mono text-center">
+              <div className="grid grid-cols-3 sm:grid-cols-6 gap-1.5 text-[11px] font-mono text-center">
                 {months.map((m, i) => {
                   const isCurrent = i === currentMonthIdx;
                   const isPast = i < currentMonthIdx;

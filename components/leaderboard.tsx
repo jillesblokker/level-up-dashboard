@@ -105,7 +105,7 @@ export function Leaderboard() {
   };
 
   return (
-    <Card className="w-full bg-zinc-950 border-amber-900/50 text-amber-100 flex flex-col h-full min-h-[500px]">
+    <Card className="w-full bg-zinc-950 border-amber-900/50 text-amber-100 flex flex-col">
       <CardHeader className="p-4 sm:p-6">
         <div className="flex items-center justify-between">
           <div>
@@ -131,7 +131,7 @@ export function Leaderboard() {
             <TabsTrigger value="quests_monthly_alliance" className="flex-shrink-0 text-[11px] sm:text-xs px-3 py-2 leading-none">{TEXT_CONTENT.leaderboard.tabs.allies}</TabsTrigger>
           </TabsList>
 
-          <div className="mt-4 flex-grow relative min-h-[300px] flex flex-col justify-between">
+          <div className="mt-4 flex-grow relative flex flex-col justify-between">
             {loading ? (
               <div className="flex flex-col items-center justify-center text-amber-500/50 space-y-3 py-12">
                 <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-amber-500"></div>
@@ -147,7 +147,7 @@ export function Leaderboard() {
               </div>
             ) : (
               <div className="space-y-4">
-                <ScrollArea className={cn("pr-1 transition-all duration-300", showAll ? "h-[500px]" : "h-auto")}>
+                <ScrollArea className={cn("pr-1 transition-all duration-300", showAll ? "max-h-[60dvh]" : "h-auto")}>
                   <AnimatePresence mode="popLayout">
                     <div className="space-y-2">
                       {displayedEntries.map((entry) => (

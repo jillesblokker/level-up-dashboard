@@ -367,18 +367,18 @@ export function MorningFocusCard({
               </span>
             </div>
             {/* Unified daily world impact summary */}
-            <div className="grid grid-cols-3 gap-1.5 pt-1 border-t border-amber-500/20 text-[10px] font-mono text-zinc-200">
-              <span className="inline-flex items-center justify-center gap-1 rounded-md bg-zinc-950/70 border border-amber-900/40 px-1.5 py-1 truncate">
+            <div className="flex flex-wrap items-center gap-1.5 pt-1 border-t border-amber-500/20 text-[11px] font-mono text-zinc-200">
+              <span className="inline-flex items-center gap-1 rounded-md bg-zinc-950/70 border border-amber-900/40 px-2 py-1">
                 <Flame className="w-3 h-3 text-orange-400 shrink-0" />
-                <span className="truncate">Egg warmed</span>
+                <span>Egg warmed</span>
               </span>
-              <span className="inline-flex items-center justify-center gap-1 rounded-md bg-zinc-950/70 border border-amber-900/40 px-1.5 py-1 truncate">
+              <span className="inline-flex items-center gap-1 rounded-md bg-zinc-950/70 border border-amber-900/40 px-2 py-1">
                 <Wind className="w-3 h-3 text-sky-300 shrink-0" />
-                <span className="truncate">Ether +{completedCount}</span>
+                <span>Ether +{completedCount}</span>
               </span>
-              <span className="inline-flex items-center justify-center gap-1 rounded-md bg-zinc-950/70 border border-amber-900/40 px-1.5 py-1 truncate">
+              <span className="inline-flex items-center gap-1 rounded-md bg-zinc-950/70 border border-amber-900/40 px-2 py-1">
                 <Swords className="w-3 h-3 text-amber-300 shrink-0" />
-                <span className="truncate">Titan struck</span>
+                <span>Titan struck</span>
               </span>
             </div>
           </div>

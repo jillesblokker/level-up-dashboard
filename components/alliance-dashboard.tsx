@@ -348,7 +348,7 @@ export function AllianceDashboard({ onEnterRaid }: { onEnterRaid?: () => void } 
             <AllianceTreasuryCard />
 
             {alliances.length === 0 ? (
-                <Card className="border-amber-900/40 bg-zinc-950 h-full flex flex-col justify-center min-h-[500px] relative overflow-hidden group">
+                <Card className="border-amber-900/40 bg-zinc-950 flex flex-col justify-center py-8 relative overflow-hidden group">
                     <div className="absolute inset-0 bg-gradient-to-br from-amber-900/5 to-black pointer-events-none" />
                     <CardHeader className="relative z-10 pb-2">
                         <CardTitle className="flex items-center justify-center gap-2 text-amber-500/80 font-medieval text-2xl">

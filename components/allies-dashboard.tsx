@@ -135,7 +135,7 @@ function AllyDashboardCard({
           </div>
 
           {/* Stats Grid */}
-          <div className="grid grid-cols-4 divide-x divide-amber-900/30 border-y border-amber-900/40 bg-zinc-950/80">
+          <div className="grid grid-cols-2 sm:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-amber-900/30 border-y border-amber-900/40 bg-zinc-950/80">
             <div className="p-2.5 text-center">
               <div className="text-[9px]  tracking-widest text-amber-400/60 font-bold">Level</div>
               <div className="font-medieval text-base text-amber-200 flex items-center justify-center gap-1 mt-0.5">
@@ -216,7 +216,7 @@ function AllyDashboardCard({
 
           <div className="space-y-2.5 bg-zinc-950/90 p-3 rounded-xl border border-amber-900/40">
             {/* Row 1: Might, Knowledge, Honor, Castle */}
-            <div className="grid grid-cols-4 gap-2">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
               {['might', 'knowledge', 'honor', 'castle'].map(catKey => {
                 const meta = CATEGORY_META[catKey];
                 if (!meta) return null;

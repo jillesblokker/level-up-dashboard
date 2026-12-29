@@ -643,29 +643,29 @@ export default function Page() {
           })()}
 
           <Tabs value={activeTab} onValueChange={(v) => setActiveTab(v as typeof activeTab)} className="w-full">
-            <TabsList className="w-full mb-8 md:hidden">
-              <TabsTrigger value="creatures">
+            <TabsList className="flex w-full mb-8 md:hidden overflow-x-auto flex-nowrap justify-start gap-1.5 mobile-scroll-hide">
+              <TabsTrigger value="creatures" className="shrink-0">
                 <Crosshair className="w-4 h-4" /><span>Creatures</span>
               </TabsTrigger>
-              <TabsTrigger value="mythic">
+              <TabsTrigger value="mythic" className="shrink-0">
                 <Sparkles className="w-4 h-4" /><span>Mystery cards</span>
               </TabsTrigger>
-              <TabsTrigger value="alliance">
+              <TabsTrigger value="alliance" className="shrink-0">
                 <Users className="w-4 h-4" /><span>Alliance</span>
               </TabsTrigger>
-              <TabsTrigger value="monsters">
+              <TabsTrigger value="monsters" className="shrink-0">
                 <Sword className="w-4 h-4" /><span>Monsters</span>
               </TabsTrigger>
-              <TabsTrigger value="progress">
+              <TabsTrigger value="progress" className="shrink-0">
                 <Trophy className="w-4 h-4" /><span>Progress</span>
               </TabsTrigger>
-              <TabsTrigger value="mastery">
+              <TabsTrigger value="mastery" className="shrink-0">
                 <Award className="w-4 h-4" /><span>Masteries</span>
               </TabsTrigger>
               {hasRunes && (
                 <TabsTrigger
                   value="runes"
-                  className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-amber-600 data-[state=active]:to-amber-500 data-[state=active]:text-black text-amber-300 border border-amber-500/40 font-bold animate-in fade-in zoom-in-95 duration-500"
+                  className="shrink-0 data-[state=active]:bg-gradient-to-r data-[state=active]:from-amber-600 data-[state=active]:to-amber-500 data-[state=active]:text-black text-amber-300 border border-amber-500/40 font-bold animate-in fade-in zoom-in-95 duration-500"
                 >
                   <Sparkles className="w-4 h-4 text-amber-400" />
                   <span>Codex of runes ({unlockedRunesCount}/{ALL_RUNES.length})</span>

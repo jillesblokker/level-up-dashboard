@@ -1253,13 +1253,13 @@ export function InventoryBagOverlay({ open, onClose }: InventoryBagOverlayProps)
         {/* Content */}
         <Tabs value={activeTab} onValueChange={setActiveTab} className="flex-1 flex flex-col min-h-0 overflow-hidden">
           <div className="px-4 sm:px-6 py-3 border-b border-white/5 bg-[#1a1d24] shrink-0">
-            <TabsList className="grid grid-cols-4 bg-[#0f1115] border border-white/5 p-1 rounded-xl shadow-inner">
-              <TabsTrigger value="equipped" className="rounded-lg data-[state=active]:bg-amber-600 data-[state=active]:text-white transition-all text-[11px] sm:text-xs font-bold">Equipped</TabsTrigger>
-              <TabsTrigger value="stored" className="rounded-lg data-[state=active]:bg-amber-600 data-[state=active]:text-white transition-all text-[11px] sm:text-xs font-bold">Stored</TabsTrigger>
-              <TabsTrigger value="forge" className="rounded-lg data-[state=active]:bg-orange-600 data-[state=active]:text-white transition-all text-[11px] sm:text-xs font-bold flex items-center gap-1 justify-center">
+            <TabsList className="flex sm:grid sm:grid-cols-4 w-full overflow-x-auto flex-nowrap mobile-scroll-hide gap-1 bg-zinc-950 border border-white/5 p-1 rounded-xl shadow-inner">
+              <TabsTrigger value="equipped" className="shrink-0 rounded-lg data-[state=active]:bg-amber-600 data-[state=active]:text-white transition-all text-xs font-bold">Equipped</TabsTrigger>
+              <TabsTrigger value="stored" className="shrink-0 rounded-lg data-[state=active]:bg-amber-600 data-[state=active]:text-white transition-all text-xs font-bold">Stored</TabsTrigger>
+              <TabsTrigger value="forge" className="shrink-0 rounded-lg data-[state=active]:bg-orange-600 data-[state=active]:text-white transition-all text-xs font-bold flex items-center gap-1 justify-center">
                 <Hammer className="w-3 h-3 shrink-0" /> Forge
               </TabsTrigger>
-              <TabsTrigger value="alchemy" className="rounded-lg data-[state=active]:bg-purple-600 data-[state=active]:text-white transition-all text-[11px] sm:text-xs font-bold flex items-center gap-1 justify-center">
+              <TabsTrigger value="alchemy" className="shrink-0 rounded-lg data-[state=active]:bg-purple-600 data-[state=active]:text-white transition-all text-xs font-bold flex items-center gap-1 justify-center">
                 <Zap className="w-3 h-3 text-purple-200 shrink-0" /> Alchemy
               </TabsTrigger>
             </TabsList>

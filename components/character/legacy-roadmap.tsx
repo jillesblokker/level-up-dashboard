@@ -32,8 +32,8 @@ const ROADMAP_DATA: Milestone[] = [
 
 export function LegacyRoadmap({ currentLevel, className }: LegacyRoadmapProps) {
   return (
-    <div className={cn("relative w-full overflow-hidden py-10", className)}>
-      <div className="relative flex justify-between items-start px-4 overflow-x-auto no-scrollbar gap-12 min-w-[1000px]">
+    <div className={cn("relative w-full overflow-x-auto mobile-scroll-hide py-10", className)}>
+      <div className="relative flex justify-between items-start px-4 gap-12 min-w-[820px]">
         {/* Background track line */}
         <div className="absolute top-[52px] left-[80px] right-[80px] h-[3px] bg-zinc-800 -translate-y-1/2 z-10 pointer-events-none" />
         

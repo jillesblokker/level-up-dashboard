@@ -1088,11 +1088,11 @@ export default function AlliesPage() {
 
                             {/* DETAILED STATS TABS */}
                             <Tabs defaultValue="overview" className="w-full">
-                                <TabsList className="grid w-full grid-cols-4 mb-8">
-                                    <TabsTrigger value="overview">Overview</TabsTrigger>
-                                    <TabsTrigger value="quests">Quests</TabsTrigger>
-                                    <TabsTrigger value="challenges">Challenges</TabsTrigger>
-                                    <TabsTrigger value="milestones">Milestones</TabsTrigger>
+                                <TabsList className="flex sm:grid w-full sm:grid-cols-4 overflow-x-auto flex-nowrap mobile-scroll-hide gap-1.5 mb-8">
+                                    <TabsTrigger value="overview" className="shrink-0">Overview</TabsTrigger>
+                                    <TabsTrigger value="quests" className="shrink-0">Quests</TabsTrigger>
+                                    <TabsTrigger value="challenges" className="shrink-0">Challenges</TabsTrigger>
+                                    <TabsTrigger value="milestones" className="shrink-0">Milestones</TabsTrigger>
                                 </TabsList>
 
                                 {/* OVERVIEW TAB */}

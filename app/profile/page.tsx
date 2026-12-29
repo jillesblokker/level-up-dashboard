@@ -637,35 +637,37 @@ export default function ProfilePage() {
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-6">
-              <div className="space-y-3">
-                <Label htmlFor="name" className="text-sm font-medium text-zinc-300">Display Name</Label>
-                <Input
-                  id="name"
-                  name="displayName"
-                  value={displayName}
-                  onChange={(e) => setDisplayName(e.target.value)}
-                  className="max-w-md"
-                  aria-label="display-name-input"
-                  autoComplete="name"
-                  placeholder="Enter your display name"
-                />
-              </div>
-
-              <div className="space-y-3">
-                <Label className="text-sm font-medium text-zinc-300">Email Address</Label>
-                <div className="bg-zinc-800/50 text-white rounded-md px-3 py-2 border border-amber-800/20 max-w-md">
-                  {user?.primaryEmailAddress?.emailAddress || user?.emailAddresses?.[0]?.emailAddress || ''}
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div className="space-y-3">
+                  <Label htmlFor="name" className="text-sm font-medium text-zinc-300">Display name</Label>
+                  <Input
+                    id="name"
+                    name="displayName"
+                    value={displayName}
+                    onChange={(e) => setDisplayName(e.target.value)}
+                    className="w-full"
+                    aria-label="display-name-input"
+                    autoComplete="name"
+                    placeholder="Enter your display name"
+                  />
                 </div>
-                <p className="text-sm text-zinc-400">Email address is managed by your authentication provider.</p>
+
+                <div className="space-y-3">
+                  <Label className="text-sm font-medium text-zinc-300">Email address</Label>
+                  <div className="bg-zinc-800/50 text-white rounded-md px-3 py-2 border border-amber-800/20 w-full break-all">
+                    {user?.primaryEmailAddress?.emailAddress || user?.emailAddresses?.[0]?.emailAddress || ''}
+                  </div>
+                  <p className="text-xs text-zinc-400">Managed by your authentication provider.</p>
+                </div>
               </div>
 
               {/* Ruler Title Preference (King vs Queen) */}
-              <div className="space-y-3 pt-2 max-w-md">
+              <div className="space-y-3 pt-2">
                 <Label className="text-sm font-medium text-amber-300 flex items-center gap-2">
                   <Crown className="w-4 h-4 text-amber-400" />
-                  Ruler Title Preference
+                  Ruler title preference
                 </Label>
-                <div className="grid grid-cols-2 gap-4">
+                <div className="grid grid-cols-2 gap-4 max-w-md">
                   <Button
                     type="button"
                     variant="outline"
@@ -711,10 +713,10 @@ export default function ProfilePage() {
             </CardHeader>
             <CardContent className="space-y-6">
               {avatarType === 'initial' ? (
-                <div className="space-y-6">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   <div className="space-y-3">
-                    <Label htmlFor="avatarBgColor" className="text-sm font-medium text-zinc-300">Background Color</Label>
-                    <div className="flex items-center gap-3 max-w-md">
+                    <Label htmlFor="avatarBgColor" className="text-sm font-medium text-zinc-300">Background color</Label>
+                    <div className="flex items-center gap-3 w-full">
                       <Input
                         id="avatarBgColor"
                         name="avatarBgColor"
@@ -740,8 +742,8 @@ export default function ProfilePage() {
                   </div>
 
                   <div className="space-y-3">
-                    <Label htmlFor="avatarTextColor" className="text-sm font-medium text-zinc-300">Text Color</Label>
-                    <div className="flex items-center gap-3 max-w-md">
+                    <Label htmlFor="avatarTextColor" className="text-sm font-medium text-zinc-300">Text color</Label>
+                    <div className="flex items-center gap-3 w-full">
                       <Input
                         id="avatarTextColor"
                         name="avatarTextColor"

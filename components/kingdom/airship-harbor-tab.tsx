@@ -1741,7 +1741,7 @@ export function AirshipHarborTab() {
                               </span>
                             )}
                           </div>
-                          <span className="text-[10px] font-bold text-white mt-1 truncate max-w-[70px]">{citizen.name}</span>
+                          <span className="text-[11px] font-bold text-white mt-1 text-center leading-tight line-clamp-2 max-w-[110px]">{citizen.name}</span>
                           <span className="text-[8px] text-zinc-400 font-mono capitalize">{citizen.type}</span>
                         </div>
                       );
@@ -1780,7 +1780,7 @@ export function AirshipHarborTab() {
                               </span>
                             )}
                           </div>
-                          <span className="text-[10px] font-bold text-white mt-1 truncate max-w-[70px]">{citizen.name}</span>
+                          <span className="text-[11px] font-bold text-white mt-1 text-center leading-tight line-clamp-2 max-w-[110px]">{citizen.name}</span>
                           <span className="text-[8px] text-zinc-400 font-mono capitalize">{citizen.type}</span>
                         </div>
                       );
@@ -1819,7 +1819,7 @@ export function AirshipHarborTab() {
                               </span>
                             )}
                           </div>
-                          <span className="text-[10px] font-bold text-white mt-1 truncate max-w-[70px]">{citizen.name}</span>
+                          <span className="text-[11px] font-bold text-white mt-1 text-center leading-tight line-clamp-2 max-w-[110px]">{citizen.name}</span>
                           <span className="text-[8px] text-zinc-400 font-mono capitalize">{citizen.type}</span>
                         </div>
                       );
@@ -1948,7 +1948,7 @@ export function AirshipHarborTab() {
           </DialogHeader>
 
           {/* Current Player Inventory Summary */}
-          <div className="grid grid-cols-4 gap-2 bg-black/60 p-3 rounded-2xl border border-white/5 text-[11px] font-mono text-center my-2">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 bg-black/60 p-3 rounded-2xl border border-white/5 text-[11px] font-mono text-center my-2">
             <div>
               <span className="text-zinc-500 block text-[9px]">Gold</span>
               <span className="text-amber-300 font-bold">{goldBalance} gold</span>

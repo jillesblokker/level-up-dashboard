@@ -264,9 +264,9 @@ export function RoyalTreasuryExchangeCard() {
             variant="outline"
             disabled={Boolean(busyId) || (stats.gems || 0) < 15}
             onClick={handleGemStreakFreeze}
-            className="w-full justify-between text-xs h-9 border-fuchsia-500/30 bg-zinc-950/80 hover:bg-fuchsia-950/40 text-zinc-100"
+            className="w-full justify-between text-xs min-h-[40px] h-auto py-2 whitespace-normal text-left border-fuchsia-500/30 bg-zinc-950/80 hover:bg-fuchsia-950/40 text-zinc-100"
           >
-            <span className="truncate">Streak freeze shield</span>
+            <span className="leading-snug">Streak freeze shield</span>
             <span className="font-mono text-[11px] text-fuchsia-300 shrink-0">15 gems</span>
           </Button>
           <Button
@@ -274,9 +274,9 @@ export function RoyalTreasuryExchangeCard() {
             variant="outline"
             disabled={Boolean(busyId) || (stats.gems || 0) < 20}
             onClick={handleGemFocusTonic}
-            className="w-full justify-between text-xs h-9 border-fuchsia-500/30 bg-zinc-950/80 hover:bg-fuchsia-950/40 text-zinc-100"
+            className="w-full justify-between text-xs min-h-[40px] h-auto py-2 whitespace-normal text-left border-fuchsia-500/30 bg-zinc-950/80 hover:bg-fuchsia-950/40 text-zinc-100"
           >
-            <span className="truncate">+15 focus points</span>
+            <span className="leading-snug">+15 focus points</span>
             <span className="font-mono text-[11px] text-fuchsia-300 shrink-0">20 gems</span>
           </Button>
           <Button
@@ -284,9 +284,9 @@ export function RoyalTreasuryExchangeCard() {
             variant="outline"
             disabled={Boolean(busyId) || (stats.gems || 0) < 25}
             onClick={handleGemMysticPack}
-            className="w-full justify-between text-xs h-9 border-fuchsia-500/30 bg-zinc-950/80 hover:bg-fuchsia-950/40 text-zinc-100"
+            className="w-full justify-between text-xs min-h-[40px] h-auto py-2 whitespace-normal text-left border-fuchsia-500/30 bg-zinc-950/80 hover:bg-fuchsia-950/40 text-zinc-100"
           >
-            <span className="inline-flex items-center gap-1 truncate">
+            <span className="inline-flex items-center gap-1 leading-snug">
               <Sparkles className="w-3 h-3 text-amber-300 shrink-0" />
               Mystic card pack
             </span>
@@ -305,9 +305,9 @@ export function RoyalTreasuryExchangeCard() {
             variant="outline"
             disabled={Boolean(busyId) || (stats.gold || 0) < 5000}
             onClick={handleGoldEssenceCrate}
-            className="w-full justify-between text-xs h-10 border-amber-500/30 bg-zinc-950/80 hover:bg-amber-950/40 text-zinc-100"
+            className="w-full justify-between text-xs min-h-[40px] h-auto py-2 whitespace-normal text-left border-amber-500/30 bg-zinc-950/80 hover:bg-amber-950/40 text-zinc-100"
           >
-            <span className="truncate">+480 mixed essences</span>
+            <span className="leading-snug">+480 mixed essences</span>
             <span className="font-mono text-[11px] text-amber-300 shrink-0">5,000g</span>
           </Button>
           <Button
@@ -315,9 +315,9 @@ export function RoyalTreasuryExchangeCard() {
             variant="outline"
             disabled={Boolean(busyId) || (stats.gold || 0) < 15000}
             onClick={handleGoldFocusVault}
-            className="w-full justify-between text-xs h-10 border-amber-500/30 bg-zinc-950/80 hover:bg-amber-950/40 text-zinc-100"
+            className="w-full justify-between text-xs min-h-[40px] h-auto py-2 whitespace-normal text-left border-amber-500/30 bg-zinc-950/80 hover:bg-amber-950/40 text-zinc-100"
           >
-            <span className="truncate">+20 FP &amp; +15 gems</span>
+            <span className="leading-snug">+20 FP &amp; +15 gems</span>
             <span className="font-mono text-[11px] text-amber-300 shrink-0">15,000g</span>
           </Button>
         </div>

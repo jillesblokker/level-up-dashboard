@@ -87,7 +87,7 @@ export const HeaderSection: React.FC<HeaderSectionProps> = ({
   return (
     <div
       className={cn(
-        "relative w-full h-[400px] md:h-[500px] lg:h-[700px] xl:h-[800px] 2xl:h-[900px] max-w-full overflow-hidden flex items-center justify-center",
+        "relative w-full aspect-[16/9] max-h-[460px] max-w-full overflow-hidden flex items-center justify-center",
         className
       )}
       style={style}
