@@ -342,7 +342,7 @@ export function ScratchCard({ cardData, isRevealed, onReveal, isWinner, isPairMa
   const colors = ['red', 'green', 'blue', 'white', 'black'];
   const colorName = colors[cardData.variantIndex] || 'red';
   const hasImage = cardData.number >= 1 && cardData.number <= 10;
-  const imagePath = hasImage ? `/images/Mythics/Mythic${cardData.number}${colorName}.webp?v=4` : null;
+  const imagePath = hasImage ? `/images/Mythics/Mythic${cardData.number}${colorName}.webp?v=5` : null;
 
   const getRarityGlowClass = () => {
     if (!revealed) return "ring-1 ring-amber-500/30 hover:ring-amber-400/60";

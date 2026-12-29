@@ -54,7 +54,7 @@ export type GamePhase =
 function getCreatureImage(id?: string, filename?: string, isMythic?: boolean): string {
   if (isMythic || id?.startsWith('mythic-') || filename?.startsWith('Mythic')) {
     const fn = (filename || (id ? `${id}.webp` : 'Mythic1red.webp')).replace(/\.png$/i, '.webp');
-    return `/images/Mythics/${fn}?v=4`;
+    return `/images/Mythics/${fn}?v=5`;
   }
   const fn = (filename || (id ? `${id}.webp` : '001.webp')).replace(/\.png$/i, '.webp');
   return `/images/creatures/${fn}`;

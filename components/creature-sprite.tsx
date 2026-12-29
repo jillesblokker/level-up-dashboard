@@ -56,7 +56,7 @@ export function CreatureSprite({ creature, isPlayerOnTile, tileSize, className, 
     const isAnimal = creature.id?.startsWith('9') || ['sheep.webp', 'horse.webp', 'penguin.webp', 'eagle.webp'].includes(creature.filename?.toLowerCase() || '');
 
     const primaryImagePath = isMythic 
-        ? `/images/Mythics/${resolveFilename(creature.filename)}?v=4` 
+        ? `/images/Mythics/${resolveFilename(creature.filename)}?v=5` 
         : isAnimal
         ? `/images/Animals/${resolveFilename(creature.filename)}`
         : `/images/creatures/${resolveFilename(creature.filename)}`;

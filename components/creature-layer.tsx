@@ -1239,7 +1239,7 @@ export function CreatureLayer({ grid, mapType, playerPosition, onCreatureClick }
                                     let fn = selectedCitizen.filename || (selectedCitizen.id ? `${selectedCitizen.id}.webp` : `${selectedCitizen.name}.webp`);
                                     if (fn.endsWith('.png')) fn = fn.replace(/\.png$/i, '.webp');
                                     else if (!fn.endsWith('.webp')) fn = `${fn}.webp`;
-                                    const imgSrc = selectedCitizen.isMythic ? `/images/Mythics/${fn}?v=4` : `/images/creatures/${fn}`;
+                                    const imgSrc = selectedCitizen.isMythic ? `/images/Mythics/${fn}?v=5` : `/images/creatures/${fn}`;
 
                                     return (
                                         <div className="w-24 h-24 relative">

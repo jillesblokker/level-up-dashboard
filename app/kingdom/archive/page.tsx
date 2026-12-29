@@ -282,7 +282,7 @@ export default function ArchiveOfTriumphsPage() {
                       <div className="w-32 h-32 mb-6 relative">
                         <div className="w-full h-full bg-zinc-700/50 rounded-full animate-pulse absolute inset-0 -z-10 blur-xl" />
                         <img 
-                          src={citizen.isMythic ? `/images/Mythics/${citizen.filename}?v=4` : `/images/creatures/${citizen.filename}`} 
+                          src={citizen.isMythic ? `/images/Mythics/${citizen.filename}?v=5` : `/images/creatures/${citizen.filename}`} 
                           alt={citizen.name} 
                           className="w-full h-full object-contain filter contrast-125 sepia-[0.3]" 
                           onError={(e) => { e.currentTarget.style.display = 'none' }}
