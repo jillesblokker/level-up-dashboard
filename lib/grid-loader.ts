@@ -269,6 +269,7 @@ export const numericToTileType: { [key: number]: TileType } = {
   124: 'mango',
   125: 'christmas',
   126: 'fifth',
+  127: 'sword-in-stone',
 }
 
 // Create the reverse mapping from TileType to numeric

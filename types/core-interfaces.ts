@@ -83,6 +83,7 @@ export type TileType =
   | 'whispering-canopy'
   | 'frostfire-obelisk'
   | 'fairy-ring'
+  | 'sword-in-stone'
   | 'settlement'
   | 'megapolis'
   | 'mystic-obelisk'

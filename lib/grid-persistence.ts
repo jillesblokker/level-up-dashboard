@@ -124,6 +124,7 @@ const tileTypeToNumeric: Record<string, number> = {
   mango: 124,
   christmas: 125,
   fifth: 126,
+  'sword-in-stone': 127,
 };
 
 // Convert numeric value back to tile type

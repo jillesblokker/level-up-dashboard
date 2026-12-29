@@ -56,6 +56,7 @@ const TravelingBardWidget = dynamic(() => import('@/components/traveling-bard-mo
 const KingdomSummaryModal = dynamic(() => import('@/components/kingdom-summary-modal').then(m => m.KingdomSummaryModal), { ssr: false });
 const StorybookModal = dynamic(() => import('@/components/storybook/storybook-modal').then(m => m.StorybookModal), { ssr: false });
 const SeasonalShrineModal = dynamic(() => import('@/components/realm/SeasonalShrineModal').then(m => m.SeasonalShrineModal), { ssr: false });
+const SwordInStoneModal = dynamic(() => import('@/components/realm/SwordInStoneModal').then(m => m.SwordInStoneModal), { ssr: false });
 import { ExpeditionLauncher } from '@/components/realm/ExpeditionLauncher';
 import { getRareTileByType, type RareTile } from '@/lib/rare-tiles-manager';
 import { getUserScopedItem, setUserScopedItem } from '@/lib/user-scoped-storage';
@@ -1088,6 +1089,7 @@ function RealmPageContent() {
     const [isPyramidClaiming, setIsPyramidClaiming] = useState(false);
     const [canopyEvent, setCanopyEvent] = useState<{ open: boolean; pact: any; availableHabits: any[]; loading: boolean } | null>(null);
     const [obeliskEvent, setObeliskEvent] = useState<{ open: boolean; alreadyCompleted: boolean; loading: boolean } | null>(null);
+    const [swordInStoneOpen, setSwordInStoneOpen] = useState(false);
     const [fairyRingEvent, setFairyRingEvent] = useState<{ open: boolean; rolled: boolean; rollResult?: number; rewardMessage?: string } | null>(null);
     const [activeShrine, setActiveShrine] = useState<RareTile | null>(null);
     const [isCanopyClaiming, setIsCanopyClaiming] = useState(false);
@@ -2335,6 +2337,11 @@ function RealmPageContent() {
                     setFairyRingEvent({ open: true, rolled: false });
                     break;
                 }
+                case 'sword-in-stone': {
+                    logger.debug("[Realm Landing] Stepped on sword-in-stone tile at:", characterPosition);
+                    setSwordInStoneOpen(true);
+                    break;
+                }
                 default: {
                     const shrine = getRareTileByType(currentTile.type);
                     if (shrine) {
@@ -2463,7 +2470,7 @@ function RealmPageContent() {
             return;
         }
 
-        if (targetTile.type === 'pyramid' || targetTile.type === 'sphinx-gates' || targetTile.type === 'whispering-canopy' || targetTile.type === 'frostfire-obelisk' || targetTile.type === 'fairy-ring') {
+        if (targetTile.type === 'pyramid' || targetTile.type === 'sphinx-gates' || targetTile.type === 'whispering-canopy' || targetTile.type === 'frostfire-obelisk' || targetTile.type === 'fairy-ring' || targetTile.type === 'sword-in-stone') {
             toast({
                 title: "Ancient Landmark",
                 description: "This ancient landmark is permanently rooted in the realm and cannot be destroyed!",
@@ -4314,6 +4321,7 @@ function RealmPageContent() {
                 </Dialog>
 
                 {/* Hidden Long-Press 3-Row Expansion Confirmation */}
+                <SwordInStoneModal open={swordInStoneOpen} onOpenChange={setSwordInStoneOpen} />
                 <Dialog open={showSecretExpandModal} onOpenChange={setShowSecretExpandModal}>
                     <DialogContent className="bg-zinc-950 border border-amber-600/40 text-amber-50 max-w-sm">
                         <DialogHeader>

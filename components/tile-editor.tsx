@@ -165,6 +165,8 @@ export function TileEditor({ tiles, onUpdateTiles, onSelectTile }: TileEditorPro
         return '/images/tiles/frostfire-obelisk-tile.webp'
       case 'fairy-ring':
         return '/images/tiles/fairy-ring-tile.webp'
+      case 'sword-in-stone':
+        return '/images/tiles/sword-in-stone-tile.webp'
       case 'newyear':
         return '/images/kingdom-tiles/FireworksStand.webp'
       case 'valentine':
