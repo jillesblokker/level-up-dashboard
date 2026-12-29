@@ -6,7 +6,7 @@ import { Tile } from '@/types/tiles';
 import { cn } from '@/lib/utils';
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Coins, LayoutGrid, Gem, Check, Castle, ScrollText, Lock, X, Hammer, Landmark, Sparkles, Crosshair, Snowflake, type LucideIcon } from "lucide-react";
+import { Coins, LayoutGrid, Gem, Check, Castle, ScrollText, Lock, X, Hammer, Landmark, Sparkles, Snowflake, type LucideIcon } from "lucide-react";
 import { AnimatedNumber } from "@/components/ui/animated-number";
 
 // ─── Types ───────────────────────────────────────────────────────────────────
@@ -44,7 +44,10 @@ interface KingdomPropertiesInventoryProps {
   userId?: string | null | undefined;
 }
 
-// Kingdom-only hub/navigation tiles that belong on the Kingdom header/hub rather than the buyable tile shop
+// Tiles excluded from the Kingdom city-builder shop:
+// - Kingdom-only navigation/hub tiles (already live on the Kingdom hub/header)
+// - Realm-only world wonders & macro landmarks (belong in /realm)
+// - Siege engines (belong in /realm on walkable battlefield terrain for Titan Raids)
 const EXCLUDED_SHOP_TILE_IDS = new Set([
   'daily-hub',
   'dailyhub',
@@ -62,6 +65,24 @@ const EXCLUDED_SHOP_TILE_IDS = new Set([
   'dungeon',
   'siege_workshop',
   'apotheca',
+  // Realm-only world wonders & landmarks
+  'crystal_cavern',
+  'floating_island',
+  'crystal_cascades',
+  'mystic-obelisk',
+  'golden-pantheon',
+  'astral_citadel_monument',
+  // Realm-only siege engines
+  'siege_catapult',
+  'siege_scorpion',
+  'siege_battering_ram',
+  'siege_trebuchet',
+  'siege_tower',
+  'siege_flame_ballista',
+  'siege_spring_cannon',
+  'siege_ether_mortar',
+  'siege_dragon_mortar',
+  'siege_astral_projector',
 ]);
 
 // Duplicate aliases in KINGDOM_TILES that shouldn't appear twice in the shop
@@ -70,7 +91,7 @@ const DUPLICATE_TILE_IDS = new Set([
   'astral_citadel',
 ]);
 
-type PropertyCategoryId = 'buildings' | 'leisure' | 'mystic' | 'siege' | 'seasonal';
+type PropertyCategoryId = 'buildings' | 'leisure' | 'mystic' | 'seasonal';
 
 interface PropertyCategoryDef {
   id: PropertyCategoryId;
@@ -82,7 +103,6 @@ const PROPERTY_CATEGORIES: PropertyCategoryDef[] = [
   { id: 'buildings', label: 'Buildings & roads', icon: Hammer },
   { id: 'leisure', label: 'Leisure & monuments', icon: Landmark },
   { id: 'mystic', label: 'Mystic & wilds', icon: Sparkles },
-  { id: 'siege', label: 'Siege engines', icon: Crosshair },
   { id: 'seasonal', label: 'Seasonal', icon: Snowflake },
 ];
 
@@ -91,13 +111,10 @@ function classifyPropertyTile(tile: PropertyTile): PropertyCategoryId {
   if (tile.isSeasonal || id.includes('winter') || id.includes('snowy') || id.includes('ice-sculpture') || id.includes('pumpkin') || id.includes('harvest') || id.includes('spring-park') || id.includes('solstice') || id.includes('fireworks') || id.includes('royal-forge')) {
     return 'seasonal';
   }
-  if (id.startsWith('siege_') || tile.category === 'siege') {
-    return 'siege';
-  }
   if (
     tile.category === 'mystic' ||
     tile.category === 'adventure' ||
-    ['zen-garden', 'crystal_cavern', 'floating_island', 'crystal_cascades', 'dragon-hatchery', 'dragon_den', 'kraken_cove', 'traveler-camp', 'mystic-obelisk', 'plank-labyrinth', 'fortune_teller', 'wizard', 'graveyard', 'ruins', 'oasis', 'jungle', 'coral_reef'].includes(id)
+    ['zen-garden', 'dragon-hatchery', 'dragon_den', 'kraken_cove', 'traveler-camp', 'plank-labyrinth', 'fortune_teller', 'wizard'].includes(id)
   ) {
     return 'mystic';
   }
@@ -105,7 +122,7 @@ function classifyPropertyTile(tile: PropertyTile): PropertyCategoryId {
     tile.category === 'entertainment' ||
     tile.category === 'prestige' ||
     tile.category === 'advanced' ||
-    ['castle', 'mansion', 'mayor', 'fountain', 'inn', 'tavern', 'jousting', 'archery', 'watchtower', 'library', 'temple', 'monastery', 'training-grounds', 'foodcourt', 'golden-pantheon', 'prison', 'hangman_station', 'astral_citadel_monument', 'scriptorium', 'jester_stage', 'falconer'].includes(id)
+    ['castle', 'mansion', 'mayor', 'fountain', 'inn', 'tavern', 'jousting', 'archery', 'watchtower', 'library', 'temple', 'monastery', 'training-grounds', 'foodcourt', 'prison', 'hangman_station', 'scriptorium', 'jester_stage', 'falconer'].includes(id)
   ) {
     return 'leisure';
   }
@@ -179,7 +196,6 @@ export function KingdomPropertiesInventory({
       buildings: [],
       leisure: [],
       mystic: [],
-      siege: [],
       seasonal: [],
     };
     shopTiles.forEach((tile) => {

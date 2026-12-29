@@ -162,6 +162,7 @@ export const initialInventory: Record<string, Tile> = {
     pyramid: { ...defaultTile('pyramid'), cost: 1000, owned: 0 },
     'whispering-well': { ...defaultTile('whispering-well'), cost: 1000, owned: 0 },
     'sphinx-gates': { ...defaultTile('sphinx-gates'), cost: 1000, owned: 0 },
+    'sword-in-stone': { ...defaultTile('sword-in-stone' as any), cost: 750, owned: 0 },
     settlement: { ...defaultTile('settlement'), cost: 300, owned: 0 },
     megapolis: { ...defaultTile('megapolis'), cost: 3000, owned: 0 },
     abbey: { ...defaultTile('abbey'), cost: 600, owned: 0 },
@@ -211,6 +212,7 @@ export const getTileImage = (type: TileType | string): string => {
     if (t === 'whispering-canopy') return '/images/tiles/whispering-canopy-tile.webp';
     if (t === 'frostfire-obelisk') return '/images/tiles/frostfire-obelisk-tile.webp';
     if (t === 'fairy-ring') return '/images/tiles/fairy-ring-tile.webp';
+    if (t === 'sword-in-stone') return '/images/tiles/sword-in-stone-tile.webp';
     if (t === 'newyear') return '/images/kingdom-tiles/FireworksStand.webp';
     if (t === 'valentine') return '/images/kingdom-tiles/ZenGardenSpring.webp';
     if (t === 'eastern') return '/images/kingdom-tiles/SpringPark.webp';

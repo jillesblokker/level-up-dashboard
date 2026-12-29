@@ -47,19 +47,16 @@ const allPossibleTiles: Tile[] = [
   { id: 'graveyard', name: 'Graveyard', type: 'graveyard', quantity: 0, cost: 150, connections: [], description: 'Spooky resting place', rotation: 0, revealed: true, isVisited: false, x: 0, y: 0, ariaLabel: 'Graveyard tile', image: '/images/tiles/graveyard-tile.webp' },
 
   // Landscape Districts (Level 25-50)
-  { id: 'town', name: 'Town District', type: 'town', quantity: 0, cost: 200, connections: [], description: 'Small landscape settlement', rotation: 0, revealed: true, isVisited: false, x: 0, y: 0, ariaLabel: 'Town tile', image: '/images/tiles/town-tile.webp' },
-  { id: 'city', name: 'City District', type: 'city', quantity: 0, cost: 400, connections: [], description: 'Large landscape settlement', rotation: 0, revealed: true, isVisited: false, x: 0, y: 0, ariaLabel: 'City tile', image: '/images/tiles/city-tile.webp' },
-  { id: 'settlement', name: 'Pioneer Settlement', type: 'settlement', quantity: 0, cost: 600, connections: [], description: 'A growing community of adventurous pioneers', rotation: 0, revealed: true, isVisited: false, x: 0, y: 0, ariaLabel: 'Settlement tile', image: '/images/tiles/settlement-tile.webp' },
+  { id: 'town', name: 'Town district', type: 'town', quantity: 0, cost: 200, connections: [], description: 'Small landscape settlement', rotation: 0, revealed: true, isVisited: false, x: 0, y: 0, ariaLabel: 'Town tile', image: '/images/tiles/town-tile.webp' },
+  { id: 'city', name: 'City district', type: 'city', quantity: 0, cost: 400, connections: [], description: 'Large landscape settlement', rotation: 0, revealed: true, isVisited: false, x: 0, y: 0, ariaLabel: 'City tile', image: '/images/tiles/city-tile.webp' },
+  { id: 'settlement', name: 'Pioneer settlement', type: 'settlement', quantity: 0, cost: 600, connections: [], description: 'A growing community of adventurous pioneers', rotation: 0, revealed: true, isVisited: false, x: 0, y: 0, ariaLabel: 'Settlement tile', image: '/images/tiles/settlement-tile.webp' },
   { id: 'megapolis', name: 'Megapolis', type: 'megapolis', quantity: 0, cost: 3000, connections: [], description: 'A grand fortress city landscape', rotation: 0, revealed: true, isVisited: false, x: 0, y: 0, ariaLabel: 'Megapolis tile', image: '/images/tiles/megapolis-tile.webp' },
-  { id: 'abbey', name: 'Silent Abbey', type: 'abbey', quantity: 0, cost: 600, connections: [], description: 'A silent gothic monastery sanctuary', rotation: 0, revealed: true, isVisited: false, x: 0, y: 0, ariaLabel: 'Silent Abbey tile', image: '/images/tiles/abbey-tile.webp' },
-  { id: 'coral_reef', name: 'Mermaid Coral Reef', type: 'coral_reef', quantity: 0, cost: 150, connections: [], description: 'A mermaid resting on a rock reef', rotation: 0, revealed: true, isVisited: false, x: 0, y: 0, ariaLabel: 'Mermaid tile', image: '/images/tiles/coral_reef-tile.webp' },
-  { id: 'granary', name: 'Granary', type: 'granary' as any, quantity: 0, cost: 450, connections: [], description: 'Silo storage for bumper harvests (+20% Farm yields)', rotation: 0, revealed: true, isVisited: false, x: 0, y: 0, ariaLabel: 'Granary tile', image: '/images/kingdom-tiles/granary.webp' },
-  { id: 'falconer', name: "Falconer's Mews", type: 'falconer' as any, quantity: 0, cost: 950, connections: [], description: 'Hunting eagles that scout borderlands', rotation: 0, revealed: true, isVisited: false, x: 0, y: 0, ariaLabel: "Falconer tile", image: '/images/kingdom-tiles/falconer.webp' },
-  { id: 'scriptorium', name: 'Scriptorium', type: 'scriptorium' as any, quantity: 0, cost: 2400, connections: [], description: 'Scholarly sanctuary where rare manuscripts are illuminated', rotation: 0, revealed: true, isVisited: false, x: 0, y: 0, ariaLabel: 'Scriptorium tile', image: '/images/kingdom-tiles/scriptorium.webp' },
-  { id: 'jester_stage', name: 'Jester Stage', type: 'jester_stage' as any, quantity: 0, cost: 1800, connections: [], description: 'Open-air theater lifting kingdom happiness and morale', rotation: 0, revealed: true, isVisited: false, x: 0, y: 0, ariaLabel: 'Jester stage tile', image: '/images/kingdom-tiles/jester_stage.webp' },
-  { id: 'serene_lake', name: 'Serene Lake', type: 'serene_lake' as any, quantity: 0, cost: 250, connections: [], description: 'A tranquil lake mirror', rotation: 0, revealed: true, isVisited: false, x: 0, y: 0, ariaLabel: 'Serene lake tile', image: '/images/kingdom-tiles/SereneLake.webp' },
-  { id: 'waterway_canal', name: 'Waterway Canal', type: 'waterway_canal' as any, quantity: 0, cost: 750, connections: [], description: 'A paved canal connecting districts', rotation: 0, revealed: true, isVisited: false, x: 0, y: 0, ariaLabel: 'Waterway canal tile', image: '/images/kingdom-tiles/WaterwayCanal.webp' },
-  { id: 'astral_citadel_monument', name: 'Astral Citadel', type: 'astral_citadel_monument' as any, quantity: 0, cost: 1500, connections: [], description: 'A soaring starlit monument', rotation: 0, revealed: true, isVisited: false, x: 0, y: 0, ariaLabel: 'Astral citadel tile', image: '/images/kingdom-tiles/AstralCitadelMonument.webp' },
+  { id: 'abbey', name: 'Silent abbey', type: 'abbey', quantity: 0, cost: 600, connections: [], description: 'A silent gothic monastery sanctuary', rotation: 0, revealed: true, isVisited: false, x: 0, y: 0, ariaLabel: 'Silent abbey tile', image: '/images/tiles/abbey-tile.webp' },
+  { id: 'coral_reef', name: 'Mermaid coral reef', type: 'coral_reef', quantity: 0, cost: 150, connections: [], description: 'A mermaid resting on a rock reef', rotation: 0, revealed: true, isVisited: false, x: 0, y: 0, ariaLabel: 'Mermaid tile', image: '/images/tiles/coral_reef-tile.webp' },
+  { id: 'astral_citadel_monument', name: 'Astral citadel', type: 'astral_citadel_monument' as any, quantity: 0, cost: 1500, connections: [], description: 'A soaring starlit monument', rotation: 0, revealed: true, isVisited: false, x: 0, y: 0, ariaLabel: 'Astral citadel tile', image: '/images/kingdom-tiles/AstralCitadelMonument.webp' },
+
+  // World Event Landmarks (Available at any level)
+  { id: 'sword-in-stone', name: 'Sword in the stone', type: 'sword-in-stone' as any, quantity: 0, cost: 750, connections: [], description: 'Visit once a day to attempt pulling the legendary royal sword Sunspire (1/1,000 chance)', rotation: 0, revealed: true, isVisited: false, x: 0, y: 0, ariaLabel: 'Sword in the stone tile', image: '/images/tiles/sword-in-stone-tile.webp' },
 
   // Ancient Ruins & Caverns (Level 50-75)
   { id: 'ruins', name: 'Ancient Ruins', type: 'ruins', quantity: 0, cost: 150, connections: [], description: 'Ancient mysterious ruins', rotation: 0, revealed: true, isVisited: false, x: 0, y: 0, ariaLabel: 'Ancient Ruins tile', image: '/images/tiles/ruins-tile.webp' },
@@ -90,23 +87,31 @@ const allPossibleTiles: Tile[] = [
 const tileCategories = [
   {
     id: 'foundation',
-    name: 'Terrain & Roads',
+    name: 'Terrain & roads',
     minLevel: 0,
     maxLevel: 25,
     description: 'Basic terrain, paths, and natural features',
-    tiles: ['grass', 'water', 'serene_lake', 'waterway_canal', 'forest', 'mountain', 'desert', 'ice', 'snow', 'cave', 'crossroad', 'straightroad', 'cornerroad', 'tsplitroad', 'farmland', 'jungle', 'oasis', 'graveyard']
+    tiles: ['grass', 'water', 'forest', 'mountain', 'desert', 'ice', 'snow', 'cave', 'crossroad', 'straightroad', 'cornerroad', 'tsplitroad', 'farmland', 'jungle', 'oasis', 'graveyard']
+  },
+  {
+    id: 'landmarks',
+    name: 'World landmarks',
+    minLevel: 0,
+    maxLevel: 100,
+    description: 'Legendary daily adventure landmarks on the Realm map',
+    tiles: ['sword-in-stone']
   },
   {
     id: 'settlement',
-    name: 'Landscape Districts & Properties',
+    name: 'Landscape districts',
     minLevel: 25,
     maxLevel: 50,
-    description: 'Macro settlement districts, properties, and sanctuaries',
-    tiles: ['settlement', 'town', 'city', 'megapolis', 'abbey', 'coral_reef', 'granary', 'falconer', 'scriptorium', 'jester_stage']
+    description: 'Macro settlement districts and sanctuaries',
+    tiles: ['settlement', 'town', 'city', 'megapolis', 'abbey', 'coral_reef']
   },
   {
     id: 'development',
-    name: 'Ancient Ruins & Caverns',
+    name: 'Ancient ruins & caverns',
     minLevel: 50,
     maxLevel: 75,
     description: 'Ancient ruins, crystal caves, and volcanic terrain',
@@ -114,7 +119,7 @@ const tileCategories = [
   },
   {
     id: 'advanced',
-    name: 'Mythic Sandbox Wonders',
+    name: 'Mythic sandbox wonders',
     minLevel: 75,
     maxLevel: 100,
     description: 'Floating islands, portals, and mythic landscape monuments',
@@ -130,7 +135,7 @@ const tileCategories = [
   },
   {
     id: 'rare',
-    name: 'Rare Event Tiles',
+    name: 'Rare event tiles',
     minLevel: 0,
     maxLevel: 100,
     description: 'Special seasonal event blueprints available during active seasonal months',
@@ -156,6 +161,7 @@ export function TileInventory({ tiles, selectedTile, onSelectTile, onUpdateTiles
   const [selectedCategory, setSelectedCategory] = useState<string>('foundation')
   const [userLevel, setUserLevel] = useState(1);
   const [rareTilesData, setRareTilesData] = useState<RareTile[]>([]);
+  const [failedImages, setFailedImages] = useState<Record<string, boolean>>({});
 
   // Determine user level safely
   const userLevelValue = userLevelProp || userLevel || 1;
@@ -551,11 +557,12 @@ export function TileInventory({ tiles, selectedTile, onSelectTile, onUpdateTiles
                               >
                                 <div className="w-16 h-16 shrink-0 relative rounded-lg overflow-hidden bg-zinc-950 border border-amber-900/30">
                                   <Image
-                                    src={getTileImage(tile.type)}
+                                    src={failedImages[tile.type] ? '/images/tiles/ruins-tile.webp' : getTileImage(tile.type)}
                                     alt={tile.name}
                                     fill
                                     sizes="64px"
                                     loading="lazy"
+                                    onError={() => setFailedImages(prev => ({ ...prev, [tile.type]: true }))}
                                     className={cn(
                                       "object-cover",
                                       userLevelValue < category.minLevel && "opacity-50 grayscale-[0.5]"
@@ -687,11 +694,12 @@ export function TileInventory({ tiles, selectedTile, onSelectTile, onUpdateTiles
                                 <div className="flex items-start gap-3.5">
                                   <div className="w-16 h-16 shrink-0 relative rounded-lg overflow-hidden bg-zinc-950 border border-amber-900/30">
                                     <Image
-                                      src={getTileImage(tile.type)}
+                                      src={failedImages[tile.type] ? '/images/tiles/ruins-tile.webp' : getTileImage(tile.type)}
                                       alt={tile.name}
                                       fill
                                       sizes="64px"
                                       loading="lazy"
+                                      onError={() => setFailedImages(prev => ({ ...prev, [tile.type]: true }))}
                                       className={cn(
                                         "object-cover",
                                         userLevelValue < category.minLevel && "opacity-50 grayscale-[0.5]"
