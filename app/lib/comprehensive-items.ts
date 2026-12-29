@@ -1267,7 +1267,7 @@ export const comprehensiveItems: ComprehensiveItem[] = [
   {
     id: 'sword-sunspire',
     name: 'Sunspire',
-    description: 'The mythic royal blade pulled from the ancient stone of Valoreth. Fewer than one in a thousand pulls ever stir its hilt.',
+    description: 'The legendary royal blade of Valoreth, drawn from the stone bearing the inscription: "The smallest spark can enlighten the darkest forest."',
     type: 'weapon',
     category: 'weapon',
     rarity: 'legendary',

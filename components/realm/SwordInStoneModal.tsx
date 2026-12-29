@@ -33,13 +33,15 @@ const DEFAULT_STATE: SwordInStoneState = {
   claimedOnAttempt: null,
 };
 
+const STONE_INSCRIPTION = 'The smallest spark can enlighten the darkest forest.';
+
 const STONE_HOLD_MESSAGES = [
   'The golden hilt warms beneath your palms, yet the ancient granite holds Sunspire fast. Return at dawn.',
-  'Moss trembles around the runes as you heave, but the blade does not yield today.',
-  'A faint chime rings through the clearing—not enough to free Sunspire, though the stone remembers your hand.',
+  'Moss trembles around the carved inscription as you heave, but the legendary blade does not yield today.',
+  'A faint chime rings through the clearing—not enough to free Sunspire, though the stone remembers your daily spark.',
   'You plant your boots and pull with all your might. The ancient seal remains unbroken for today.',
-  'Sunbeams catch the lion pommel for a heartbeat, then settle back into quiet stillness. Try again tomorrow.',
-  'The stone refuses to part with Sunspire today. Only steady persistence earns the right to test it again at dawn.',
+  'Sunbeams catch the pommel for a heartbeat, then settle back into quiet stillness. Try again tomorrow.',
+  'The stone refuses to part with Sunspire today. Steady persistence is the spark that wakes the blade.',
 ];
 
 interface SwordInStoneModalProps {
@@ -131,7 +133,7 @@ export function SwordInStoneModal({ open, onOpenChange }: SwordInStoneModalProps
         addToInventory('sword-sunspire', {
           name: 'Sunspire',
           description:
-            'The mythic royal blade pulled from the ancient stone of Valoreth. Fewer than one in a thousand pulls ever stir its hilt.',
+            'The legendary royal blade of Valoreth, drawn from the stone bearing the inscription: "The smallest spark can enlighten the darkest forest."',
           type: 'weapon',
           category: 'weapon',
           rarity: 'legendary',
@@ -172,9 +174,9 @@ export function SwordInStoneModal({ open, onOpenChange }: SwordInStoneModalProps
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="w-[94vw] sm:max-w-lg bg-zinc-950 border border-amber-500/40 text-zinc-100 rounded-2xl p-0 overflow-hidden shadow-2xl max-h-[88dvh] flex flex-col">
-        {/* 16:9 Scene Header */}
-        <div className="relative w-full aspect-[16/9] bg-zinc-900 border-b border-amber-900/40 overflow-hidden shrink-0">
+      <DialogContent className="w-[94vw] sm:max-w-lg bg-zinc-950 border border-amber-500/40 text-zinc-100 rounded-2xl !p-0 overflow-hidden shadow-2xl max-h-[90dvh] flex flex-col gap-0">
+        {/* 16:9 Scene Header — flush top framing */}
+        <div className="relative w-full aspect-[16/9] bg-zinc-900 border-b border-amber-900/35 overflow-hidden shrink-0">
           {!modalImgError ? (
             <Image
               src="/images/events/sword-in-stone-modal.webp"
@@ -182,26 +184,29 @@ export function SwordInStoneModal({ open, onOpenChange }: SwordInStoneModalProps
               fill
               sizes="(max-width: 640px) 94vw, 512px"
               className="object-cover"
+              unoptimized
               onError={() => setModalImgError(true)}
             />
           ) : (
-            <div className="absolute inset-0 flex flex-col items-center justify-center bg-gradient-to-b from-amber-950/35 via-zinc-900 to-zinc-950 text-amber-300/80 gap-2">
-              <Sword className="w-10 h-10" />
-              <span className="text-xs font-serif text-amber-200/80">Ancient clearing of Sunspire</span>
+            <div className="absolute inset-0 flex flex-col items-center justify-center bg-gradient-to-b from-amber-950/30 via-zinc-900 to-zinc-950 text-amber-300/80 gap-2 px-6 text-center">
+              <Sword className="w-9 h-9" />
+              <span className="text-xs font-serif italic text-amber-200/80">
+                &ldquo;{STONE_INSCRIPTION}&rdquo;
+              </span>
             </div>
           )}
-          <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-zinc-950 via-transparent to-zinc-950/30" />
-          <div className="absolute bottom-3 left-5 right-5 flex items-end justify-between gap-2">
-            <h2 className="font-serif font-bold text-xl sm:text-2xl text-amber-200 drop-shadow">
+          <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-zinc-950 via-transparent to-zinc-950/25" />
+          <div className="absolute bottom-3 left-5 right-5 flex items-baseline justify-between gap-3">
+            <h2 className="font-serif font-bold text-xl sm:text-2xl text-amber-200 drop-shadow min-w-0">
               Sword in the stone
             </h2>
-            <span className="text-xs font-mono text-amber-300/90 bg-zinc-950/80 border border-amber-500/30 px-2.5 py-0.5 rounded-full">
-              1 / 1,000 odds
+            <span className="text-xs font-mono text-amber-300/85 shrink-0">
+              1 in 1,000 chance
             </span>
           </div>
         </div>
 
-        <div className="p-5 sm:p-6 space-y-4 overflow-y-auto custom-scrollbar">
+        <div className="p-5 space-y-4 overflow-y-auto overflow-x-hidden">
           <DialogHeader className="sr-only">
             <DialogTitle>Sword in the stone</DialogTitle>
             <DialogDescription>
@@ -209,45 +214,54 @@ export function SwordInStoneModal({ open, onOpenChange }: SwordInStoneModalProps
             </DialogDescription>
           </DialogHeader>
 
-          {/* Legendary Reward Preview */}
-          <div className="rounded-xl bg-zinc-900/80 border border-amber-500/30 p-3.5 flex items-center gap-3.5">
-            <div className="relative w-16 h-16 rounded-xl bg-zinc-950 border border-amber-500/40 flex items-center justify-center shrink-0 overflow-hidden">
-              {!swordImgError ? (
-                <Image
-                  src="/images/items/sword/sword-sunspire.webp"
-                  alt="Sunspire"
-                  fill
-                  sizes="64px"
-                  className="object-contain p-1"
-                  onError={() => setSwordImgError(true)}
-                />
-              ) : (
-                <Sword className="w-7 h-7 text-amber-300" />
-              )}
+          {/* Legendary Sword Preview & Inscription */}
+          <div className="rounded-xl bg-zinc-900/75 border border-amber-900/35 p-3.5 space-y-3">
+            <div className="flex items-center gap-3.5">
+              <div className="relative w-16 h-16 rounded-xl bg-zinc-950 border border-amber-500/35 flex items-center justify-center shrink-0 overflow-hidden">
+                {!swordImgError ? (
+                  <Image
+                    src="/images/items/sword/sword-sunspire.webp"
+                    alt="Sunspire"
+                    fill
+                    sizes="64px"
+                    className="object-contain p-1"
+                    unoptimized
+                    onError={() => setSwordImgError(true)}
+                  />
+                ) : (
+                  <Sword className="w-7 h-7 text-amber-300" />
+                )}
+              </div>
+              <div className="min-w-0 flex-1 space-y-1">
+                <div className="flex items-baseline gap-2 flex-wrap">
+                  <span className="font-serif font-bold text-base text-amber-200">Sunspire</span>
+                  <span className="text-xs text-amber-400/90">Legendary royal sword</span>
+                </div>
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-mono text-zinc-200">
+                  <span className="inline-flex items-center gap-1 text-orange-300">
+                    <Sword className="w-3.5 h-3.5 shrink-0" />+32 ATK
+                  </span>
+                  <span className="inline-flex items-center gap-1 text-sky-300">
+                    <Shield className="w-3.5 h-3.5 shrink-0" />+10 DEF
+                  </span>
+                  <span className="inline-flex items-center gap-1 text-emerald-300">
+                    <Wind className="w-3.5 h-3.5 shrink-0" />+6 SPD
+                  </span>
+                </div>
+              </div>
             </div>
-            <div className="min-w-0 flex-1 space-y-1">
-              <div className="flex items-center gap-2 flex-wrap">
-                <span className="font-serif font-bold text-base text-amber-200">Sunspire</span>
-                <span className="text-[11px] font-mono text-amber-400">Legendary royal sword</span>
-              </div>
-              <div className="flex flex-wrap items-center gap-3 text-xs font-mono text-zinc-200">
-                <span className="inline-flex items-center gap-1 text-orange-300">
-                  <Sword className="w-3.5 h-3.5" />+32 ATK
-                </span>
-                <span className="inline-flex items-center gap-1 text-sky-300">
-                  <Shield className="w-3.5 h-3.5" />+10 DEF
-                </span>
-                <span className="inline-flex items-center gap-1 text-emerald-300">
-                  <Wind className="w-3.5 h-3.5" />+6 SPD
-                </span>
-              </div>
+
+            <div className="border-t border-amber-900/25 pt-2.5">
+              <p className="text-xs font-serif italic text-amber-200/85 leading-relaxed">
+                &ldquo;{STONE_INSCRIPTION}&rdquo;
+              </p>
             </div>
           </div>
 
           {alreadyClaimed ? (
-            <div className="rounded-xl bg-amber-950/35 border border-amber-400/50 p-4 text-center space-y-1.5">
+            <div className="rounded-xl bg-amber-950/30 border border-amber-500/40 p-3.5 text-center space-y-1">
               <div className="inline-flex items-center gap-1.5 font-serif font-bold text-amber-200">
-                <Crown className="w-4 h-4 text-amber-400" />
+                <Crown className="w-4 h-4 text-amber-400 shrink-0" />
                 <span>{justClaimed ? 'Sunspire is yours!' : 'The stone stands empty'}</span>
               </div>
               <p className="text-xs text-zinc-300 leading-relaxed">
@@ -256,48 +270,47 @@ export function SwordInStoneModal({ open, onOpenChange }: SwordInStoneModalProps
               </p>
             </div>
           ) : resultMessage ? (
-            <div className="rounded-xl bg-zinc-900/90 border border-amber-900/40 p-4 text-sm font-serif italic text-zinc-200 leading-relaxed">
+            <p className="text-sm font-serif italic text-zinc-200 leading-relaxed px-1">
               &ldquo;{resultMessage}&rdquo;
-            </div>
+            </p>
           ) : (
             <p className="text-sm text-zinc-300 leading-relaxed">
-              Embedded in ancient Valoreth granite, the royal blade <span className="text-amber-200 font-serif font-semibold">Sunspire</span> tests every sovereign once per day. Only the rarest pull frees it from the stone.
+              Lost since Valoreth&apos;s darkest winter, the legendary blade <span className="text-amber-200 font-serif font-semibold">Sunspire</span> answers only to steady daily persistence. Return each day to test your pull.
             </p>
           )}
 
-          <div className="flex items-center justify-between text-xs font-mono text-zinc-400 pt-1">
+          <div className="flex items-center justify-between text-xs font-mono text-zinc-400">
             <span>Lifetime pulls attempted</span>
             <span className="text-amber-300 font-semibold">{state.totalAttempts.toLocaleString()}</span>
           </div>
 
-          <div className="flex flex-col sm:flex-row gap-2.5 pt-1">
-            {!alreadyClaimed && (
-              <Button
-                type="button"
-                variant="default"
-                disabled={isPulling || alreadyPulledToday}
-                onClick={handlePull}
-                className="flex-1 h-11 rounded-xl"
-              >
-                <Sparkles className="w-4 h-4" />
-                <span>
-                  {isPulling
-                    ? 'Grasping the hilt...'
-                    : alreadyPulledToday
-                      ? 'Already tested today — return tomorrow'
-                      : 'Pull the sword'}
-                </span>
-              </Button>
-            )}
+          {alreadyClaimed ? (
             <Button
               type="button"
               variant="secondary"
               onClick={() => onOpenChange(false)}
-              className={alreadyClaimed ? 'w-full h-11 rounded-xl' : 'sm:w-auto h-11 rounded-xl'}
+              className="w-full min-h-[44px]"
             >
-              Close
+              Return to the realm
             </Button>
-          </div>
+          ) : (
+            <Button
+              type="button"
+              variant="default"
+              disabled={isPulling || alreadyPulledToday}
+              onClick={handlePull}
+              className="w-full min-h-[44px] whitespace-normal text-center"
+            >
+              <Sparkles className="w-4 h-4 shrink-0" />
+              <span>
+                {isPulling
+                  ? 'Grasping the hilt...'
+                  : alreadyPulledToday
+                    ? 'Already tested today — return tomorrow'
+                    : 'Pull the sword'}
+              </span>
+            </Button>
+          )}
         </div>
       </DialogContent>
     </Dialog>
