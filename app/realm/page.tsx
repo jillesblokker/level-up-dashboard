@@ -3012,7 +3012,7 @@ function RealmPageContent() {
                 </div>
                 {/* Overlay Inventory Panel */}
                 <Sheet open={showInventory} onOpenChange={setShowInventory} modal={false}>
-                    <SheetContent side="right" className="w-full sm:w-[500px] bg-zinc-900/95 border-zinc-700 p-0 overflow-hidden flex flex-col z-[50]">
+                    <SheetContent side="right" hideOverlay className="w-full sm:w-[440px] bg-zinc-900/95 border-zinc-700 p-0 overflow-hidden flex flex-col z-[50]">
                         <SheetHeader className="px-6 py-4 border-b border-zinc-800 bg-zinc-900 text-left shrink-0">
                             <SheetTitle className="text-2xl font-medieval text-amber-500 flex items-center gap-2">
                                 <span className="text-3xl"></span>

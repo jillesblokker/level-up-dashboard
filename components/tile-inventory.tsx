@@ -513,7 +513,7 @@ export function TileInventory({ tiles, selectedTile, onSelectTile, onUpdateTiles
 
               return (
                 <ScrollArea className="h-full w-full">
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 px-6 pb-24">
+                  <div className="grid grid-cols-1 gap-3 px-6 pb-24">
                     {categoryTiles.map((tile) => {
                       if (!tile) return null;
                       return (
@@ -522,10 +522,10 @@ export function TileInventory({ tiles, selectedTile, onSelectTile, onUpdateTiles
                             <TooltipTrigger asChild>
                               <Card
                                 className={cn(
-                                  "relative overflow-hidden transition-all duration-200 h-full flex flex-col",
-                                  selectedTile?.type === tile.type && "ring-2 ring-amber-500 shadow-lg",
+                                  "relative overflow-hidden transition-all duration-200 flex flex-row items-center gap-3.5 p-3 bg-zinc-900/70 border-amber-900/25",
+                                  selectedTile?.type === tile.type && "ring-2 ring-amber-500 border-amber-500/70",
                                   userLevelValue < category.minLevel && "opacity-75 border-amber-900/30",
-                                  userLevelValue >= category.minLevel && "cursor-pointer hover:ring-2 hover:ring-amber-500/50 hover:scale-105"
+                                  userLevelValue >= category.minLevel && "cursor-pointer hover:border-amber-600/60"
                                 )}
                                 onClick={() => {
                                   if (!tile.unlocked) {
@@ -549,75 +549,51 @@ export function TileInventory({ tiles, selectedTile, onSelectTile, onUpdateTiles
                                 }}
                                 aria-label={`Select ${tile.name} tile (Quantity: ${tile.quantity})`}
                               >
-                                <div className="aspect-square relative group">
+                                <div className="w-16 h-16 shrink-0 relative rounded-lg overflow-hidden bg-zinc-950 border border-amber-900/30">
                                   <Image
                                     src={getTileImage(tile.type)}
                                     alt={tile.name}
                                     fill
+                                    sizes="64px"
+                                    loading="lazy"
                                     className={cn(
-                                      "object-cover transition-transform duration-200 group-hover:scale-110",
+                                      "object-cover",
                                       userLevelValue < category.minLevel && "opacity-50 grayscale-[0.5]"
                                     )}
                                     unoptimized={true}
                                   />
-                                  {/* Prestige I Wonder Ribbon */}
-                                  {(tile.type === 'floating_island' || tile.id === 'crystal_cascades') && (
-                                    <div className="absolute top-2 left-2 z-10">
-                                      <span className="text-[9px] font-mono font-extrabold px-2 py-0.5 rounded-full bg-purple-950/90 text-purple-300 border border-purple-400/60 shadow-[0_0_10px_rgba(168,85,247,0.4)] flex items-center gap-1">
-                                        👑 Prestige I
-                                      </span>
-                                    </div>
-                                  )}
-
-                                  <div className="absolute top-2 right-2 bg-amber-500 text-black text-xs font-bold px-2 py-1 rounded-full shadow-lg z-10">
-                                    {tile.quantity}
-                                  </div>
-                                  {userLevelValue < category.minLevel && (
-                                    <div className="absolute inset-0 bg-zinc-950/60 backdrop-blur-[1px] flex flex-col items-center justify-center p-2 z-10 pointer-events-none">
-                                      <span className="text-amber-200 text-xs font-bold bg-zinc-900/90 border border-amber-500/40 px-3 py-1.5 rounded-full shadow-lg flex items-center gap-1.5 font-sans">
-                                        {tile.type === 'floating_island' || tile.id === 'crystal_cascades' ? '👑 Prestige I required' : `🔒 Lvl ${category.minLevel} required`}
-                                      </span>
-                                    </div>
-                                  )}
-                                  {category.id === 'rare' && !tile.unlocked && (
-                                    <div className="absolute inset-0 bg-zinc-950/60 flex items-center justify-center">
-                                      <span className="text-white text-xs font-bold bg-purple-600 px-3 py-1 rounded-full">
-                                        🔒 Seasonal event
-                                      </span>
-                                    </div>
-                                  )}
-                                  {tile.quantity === 0 && userLevelValue >= category.minLevel && category.id !== 'rare' && (
-                                    <div className="absolute inset-0 bg-zinc-950/40 flex items-center justify-center">
-                                      <span className="text-white text-xs font-bold bg-amber-500 px-3 py-1 rounded-full">
-                                        Buy more
-                                      </span>
-                                    </div>
-                                  )}
                                 </div>
-                                <div className="p-4 bg-background/95 flex-1 flex flex-col">
-                                  <div className="capitalize font-semibold text-sm mb-1">{tile.name}</div>
-                                  <div className="text-xs text-muted-foreground text-center">
-                                    <span className="text-amber-500 font-medium">{calculateEscalatingTileCost(tile.cost ?? 0, totalOwnedTiles).toLocaleString()} gold</span>
-                                    {(tile.cost ?? 0) > 0 && (
-                                      <div className="text-xs text-zinc-500 mt-1">
-                                        {(tile.cost ?? 0) <= 50 ? 'Budget' : (tile.cost ?? 0) <= 150 ? 'Standard' : (tile.cost ?? 0) <= 300 ? 'Premium' : 'Luxury'}
-                                      </div>
-                                    )}
+                                <div className="flex-1 min-w-0 flex flex-col gap-1">
+                                  <div className="flex items-baseline justify-between gap-2">
+                                    <div className="font-semibold text-sm text-zinc-100 break-words">{tile.name}</div>
+                                    <span className="text-xs font-mono text-amber-300 shrink-0">Owned {tile.quantity}</span>
                                   </div>
-                                  {tile.quantity === 0 && userLevelValue >= category.minLevel && (
-                                    <Button
-                                      variant="outline"
-                                      size="sm"
-                                      className="w-full mt-auto bg-amber-500/10 border-amber-500/20 hover:bg-amber-500/20 text-amber-400 hover:text-amber-300"
-                                      onClick={(e) => {
-                                        e.stopPropagation();
-                                        setActiveTab('buy');
-                                      }}
-                                      aria-label={`Switch to buy tab for ${tile.name}`}
-                                    >
-                                      Buy More
-                                    </Button>
+                                  {tile.description && (
+                                    <p className="text-xs text-zinc-400 leading-snug">{tile.description}</p>
                                   )}
+                                  <div className="flex items-center justify-between gap-2 mt-1">
+                                    <span className="text-xs font-mono text-amber-400">
+                                      {calculateEscalatingTileCost(tile.cost ?? 0, totalOwnedTiles).toLocaleString()} gold
+                                    </span>
+                                    {userLevelValue < category.minLevel ? (
+                                      <span className="text-xs text-amber-300/80">Level {category.minLevel} required</span>
+                                    ) : category.id === 'rare' && !tile.unlocked ? (
+                                      <span className="text-xs text-zinc-400">Seasonal event</span>
+                                    ) : tile.quantity === 0 ? (
+                                      <Button
+                                        variant="outline"
+                                        size="sm"
+                                        className="h-8 px-3 text-xs"
+                                        onClick={(e) => {
+                                          e.stopPropagation();
+                                          setActiveTab('buy');
+                                        }}
+                                        aria-label={`Switch to buy tab for ${tile.name}`}
+                                      >
+                                        Buy more
+                                      </Button>
+                                    ) : null}
+                                  </div>
                                 </div>
                               </Card>
                             </TooltipTrigger>
@@ -693,109 +669,99 @@ export function TileInventory({ tiles, selectedTile, onSelectTile, onUpdateTiles
 
               return (
                 <ScrollArea className="h-full w-full">
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 px-6 pb-24">
+                  <div className="grid grid-cols-1 gap-3 px-6 pb-24">
                     {categoryTiles.map((tile) => {
                       if (!tile) return null;
+                      const qty = buyQuantities[tile.type] || 1;
+                      const unitCost = calculateEscalatingTileCost(tile.cost ?? 0, totalOwnedTiles);
                       return (
                         <TooltipProvider key={tile.type}>
                           <Tooltip>
                             <TooltipTrigger asChild>
                               <Card
                                 className={cn(
-                                  "relative overflow-hidden transition-all duration-200 h-full flex flex-col",
-                                  (tile.quantity === 0 || userLevelValue < category.minLevel) && "opacity-80 border-zinc-800",
-                                  userLevelValue >= category.minLevel && "hover:scale-105",
-                                  tile.quantity === 0 && userLevelValue >= category.minLevel && "border-2 border-amber-500 shadow-lg"
+                                  "relative overflow-hidden transition-colors p-3.5 bg-zinc-900/70 border-amber-900/25 hover:border-amber-700/50",
+                                  userLevelValue < category.minLevel && "opacity-75"
                                 )}
                               >
-                                <div className="aspect-square relative group">
-                                  <Image
-                                    src={getTileImage(tile.type)}
-                                    alt={tile.name}
-                                    fill
-                                    className={cn(
-                                      "object-cover transition-transform duration-200 group-hover:scale-110",
-                                      userLevelValue < category.minLevel && "opacity-50 grayscale-[0.5]"
-                                    )}
-                                    unoptimized={true}
-                                  />
-                                  <div className="absolute top-2 right-2 bg-amber-500 text-black text-xs font-bold px-2 py-1 rounded-full shadow-lg">
-                                    {tile.quantity}
-                                  </div>
-                                  {userLevelValue < category.minLevel && (
-                                    <div className="absolute inset-0 bg-zinc-950/60 backdrop-blur-[1px] flex flex-col items-center justify-center p-2 z-10 pointer-events-none">
-                                      <span className="text-amber-200 text-xs font-bold bg-zinc-900/90 border border-amber-500/40 px-3 py-1.5 rounded-full shadow-lg flex items-center gap-1.5">
-                                        🔒 Lvl {category.minLevel} Required
-                                      </span>
-                                    </div>
-                                  )}
-                                  {tile.quantity === 0 && userLevelValue >= category.minLevel && category.id !== 'rare' && (
-                                    <span className="absolute top-2 left-2 bg-green-500 text-white text-xs font-bold px-2 py-1 rounded-full shadow-lg" aria-label="Buyable tile badge">
-                                      Buyable
-                                    </span>
-                                  )}
-                                  {category.id === 'rare' && !tile.unlocked && (
-                                    <div className="absolute inset-0 bg-zinc-950/60 flex items-center justify-center">
-                                      <span className="text-white text-xs font-bold bg-purple-600 px-3 py-1 rounded-full">
-                                        🔒 Seasonal Event
-                                      </span>
-                                    </div>
-                                  )}
-                                </div>
-                                <div className="p-4 bg-gradient-to-b from-zinc-900 via-zinc-950 to-amber-950/20 border-t border-amber-900/30 flex-1 flex flex-col justify-between">
-                                  <div>
-                                    <div className="capitalize font-serif font-bold text-sm text-zinc-100 mb-1">{tile.name}</div>
-                                    <div className="text-xs text-center mb-3">
-                                      <span className="inline-flex items-center justify-center gap-1 px-2.5 py-1 rounded-full bg-zinc-950 border border-amber-500/40 text-amber-300 font-bold font-mono text-xs shadow-sm">
-                                        {calculateEscalatingTileCost(tile.cost ?? 0, totalOwnedTiles).toLocaleString()} gold
-                                      </span>
-                                    </div>
-                                  </div>
-                                  <div className="flex gap-1.5 items-center justify-center mt-auto pt-2">
-                                    {/* Stepper (- qty +) */}
-                                    <div className="flex items-center bg-zinc-950 border border-amber-800/40 rounded-xl p-0.5 flex-1 min-h-[36px] justify-between">
-                                      <button
-                                        type="button"
-                                        disabled={userLevelValue < category.minLevel || (buyQuantities[tile.type] || 1) <= 1}
-                                        onClick={(e) => {
-                                          e.stopPropagation();
-                                          handleQuantityChange(tile.type, String(Math.max(1, (buyQuantities[tile.type] || 1) - 1)));
-                                        }}
-                                        className="w-7 h-7 flex items-center justify-center rounded-lg bg-zinc-900 hover:bg-zinc-800 text-amber-400 font-extrabold text-sm disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
-                                      >
-                                        -
-                                      </button>
-                                      <span className="font-mono text-xs font-bold text-amber-200 px-1">
-                                        {buyQuantities[tile.type] || 1}
-                                      </span>
-                                      <button
-                                        type="button"
-                                        disabled={userLevelValue < category.minLevel}
-                                        onClick={(e) => {
-                                          e.stopPropagation();
-                                          handleQuantityChange(tile.type, String((buyQuantities[tile.type] || 1) + 1));
-                                        }}
-                                        className="w-7 h-7 flex items-center justify-center rounded-lg bg-zinc-900 hover:bg-zinc-800 text-amber-400 font-extrabold text-sm disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
-                                      >
-                                        +
-                                      </button>
-                                    </div>
-
-                                    {/* Confirm Checkmark Button */}
-                                    <Button
-                                      type="button"
-                                      size="sm"
-                                      disabled={userLevelValue < category.minLevel}
-                                      onClick={(e) => handleBuyTile(tile, e)}
-                                      className="bg-emerald-600 hover:bg-emerald-500 text-white font-bold h-9 min-h-[36px] px-3 rounded-xl disabled:opacity-40 disabled:bg-zinc-800 disabled:text-zinc-400"
-                                    >
-                                      {userLevelValue < category.minLevel ? (
-                                        <span className="flex items-center gap-1 text-xs font-bold">🔒 Lvl {category.minLevel}</span>
-                                      ) : (
-                                        <Check className="w-4 h-4" />
+                                <div className="flex items-start gap-3.5">
+                                  <div className="w-16 h-16 shrink-0 relative rounded-lg overflow-hidden bg-zinc-950 border border-amber-900/30">
+                                    <Image
+                                      src={getTileImage(tile.type)}
+                                      alt={tile.name}
+                                      fill
+                                      sizes="64px"
+                                      loading="lazy"
+                                      className={cn(
+                                        "object-cover",
+                                        userLevelValue < category.minLevel && "opacity-50 grayscale-[0.5]"
                                       )}
-                                    </Button>
+                                      unoptimized={true}
+                                    />
                                   </div>
+                                  <div className="flex-1 min-w-0">
+                                    <div className="flex items-baseline justify-between gap-2">
+                                      <div className="font-semibold text-sm text-zinc-100 break-words">{tile.name}</div>
+                                      <span className="text-xs font-mono text-zinc-400 shrink-0">Owned {tile.quantity}</span>
+                                    </div>
+                                    {tile.description && (
+                                      <p className="text-xs text-zinc-400 mt-1 leading-snug">{tile.description}</p>
+                                    )}
+                                  </div>
+                                </div>
+
+                                <div className="mt-3 pt-3 border-t border-amber-900/20 flex items-center justify-between gap-3">
+                                  <span className="text-xs font-mono font-semibold text-amber-300">
+                                    {(unitCost * qty).toLocaleString()} gold
+                                  </span>
+
+                                  {userLevelValue < category.minLevel ? (
+                                    <span className="text-xs text-amber-300/80">Level {category.minLevel} required</span>
+                                  ) : category.id === 'rare' && !tile.unlocked ? (
+                                    <span className="text-xs text-zinc-400">Seasonal event</span>
+                                  ) : (
+                                    <div className="flex items-center gap-2 shrink-0">
+                                      <div className="flex items-center bg-zinc-950 border border-amber-900/40 rounded-lg p-0.5 h-9">
+                                        <button
+                                          type="button"
+                                          disabled={qty <= 1}
+                                          onClick={(e) => {
+                                            e.stopPropagation();
+                                            handleQuantityChange(tile.type, String(Math.max(1, qty - 1)));
+                                          }}
+                                          className="w-7 h-7 flex items-center justify-center rounded-md hover:bg-zinc-800 text-amber-300 font-bold text-sm disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+                                          aria-label="Decrease quantity"
+                                        >
+                                          -
+                                        </button>
+                                        <span className="font-mono text-xs font-bold text-amber-100 px-2 min-w-[24px] text-center">
+                                          {qty}
+                                        </span>
+                                        <button
+                                          type="button"
+                                          onClick={(e) => {
+                                            e.stopPropagation();
+                                            handleQuantityChange(tile.type, String(qty + 1));
+                                          }}
+                                          className="w-7 h-7 flex items-center justify-center rounded-md hover:bg-zinc-800 text-amber-300 font-bold text-sm transition-colors"
+                                          aria-label="Increase quantity"
+                                        >
+                                          +
+                                        </button>
+                                      </div>
+
+                                      <Button
+                                        type="button"
+                                        variant="default"
+                                        size="sm"
+                                        onClick={(e) => handleBuyTile(tile, e)}
+                                        className="h-9 px-3.5 shrink-0"
+                                        aria-label={`Buy ${tile.name}`}
+                                      >
+                                        <Check className="w-4 h-4 stroke-[2.5]" />
+                                      </Button>
+                                    </div>
+                                  )}
                                 </div>
                               </Card>
                             </TooltipTrigger>
