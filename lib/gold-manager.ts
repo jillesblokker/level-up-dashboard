@@ -252,11 +252,13 @@ export async function spendGold(amount: number, source: string, metadata?: any) 
     });
     window.dispatchEvent(goldSpendEvent);
 
-    // Show toast notification
-    toast({
-      title: "Gold spent 💰",
-      description: `-${amount} gold for ${cleanReason}`,
-    });
+    // Show toast notification unless caller explicitly suppresses it to avoid stacked duplicate toasts
+    if (!metadata?.silent) {
+      toast({
+        title: "Gold spent",
+        description: `-${amount} gold for ${cleanReason}`,
+      });
+    }
 
     return true;
   } catch (error) {

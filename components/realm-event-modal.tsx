@@ -97,35 +97,81 @@ const MermaidGame = ({ gameState, setGameState, setReward }: MinigameProps) => {
         }
     }
 
+    const notes = [
+        {
+            id: 'ruby',
+            label: 'Coral chime',
+            base: 'bg-rose-950/85 border-rose-500/45 text-rose-300 hover:border-rose-400/80 hover:bg-rose-900/70',
+            active: 'bg-rose-700/90 border-rose-300 text-white shadow-[0_0_22px_rgba(244,63,94,0.65)] scale-105',
+            rune: 'I',
+        },
+        {
+            id: 'sapphire',
+            label: 'Tide chime',
+            base: 'bg-sky-950/85 border-sky-500/45 text-sky-300 hover:border-sky-400/80 hover:bg-sky-900/70',
+            active: 'bg-sky-700/90 border-sky-300 text-white shadow-[0_0_22px_rgba(56,189,248,0.65)] scale-105',
+            rune: 'II',
+        },
+        {
+            id: 'emerald',
+            label: 'Kelp chime',
+            base: 'bg-emerald-950/85 border-emerald-500/45 text-emerald-300 hover:border-emerald-400/80 hover:bg-emerald-900/70',
+            active: 'bg-emerald-700/90 border-emerald-300 text-white shadow-[0_0_22px_rgba(52,211,153,0.65)] scale-105',
+            rune: 'III',
+        },
+        {
+            id: 'amber',
+            label: 'Pearl chime',
+            base: 'bg-amber-950/85 border-amber-500/45 text-amber-300 hover:border-amber-400/80 hover:bg-amber-900/70',
+            active: 'bg-amber-600/90 border-amber-200 text-white shadow-[0_0_22px_rgba(251,191,36,0.65)] scale-105',
+            rune: 'IV',
+        },
+    ]
+
     return (
-        <div className="flex flex-col items-center gap-6 py-4">
-            <div className="text-center italic mb-2">
-                {isUserTurn ? "Repeat the melody..." : "Listen closely..."}
+        <div className="flex flex-col items-center gap-5 py-3 w-full">
+            <div className="text-center font-serif italic text-sm text-zinc-300">
+                {gameState === 'intro'
+                    ? 'Watch the stained-glass chimes, then repeat the melody.'
+                    : isUserTurn
+                        ? `Repeat the melody (${userIndex}/${sequence.length})`
+                        : 'Listen closely...'}
             </div>
-            <div className="flex gap-4">
-                {colors.map((color, idx) => {
-                    // Highlight if currently playing or user clicked
+            <div className="grid grid-cols-4 gap-3 w-full max-w-[300px]">
+                {notes.map((note, idx) => {
                     const isActive = (!isUserTurn && sequence[playbackIndex] === idx)
                     return (
-                        <button
-                            key={idx}
+                        <div
+                            key={note.id}
+                            role="button"
+                            tabIndex={isUserTurn ? 0 : -1}
                             onClick={() => handleNoteClick(idx)}
-                            disabled={!isUserTurn}
-                            aria-label={`Play ${color} note`}
+                            onKeyDown={(e) => {
+                                if (isUserTurn && (e.key === 'Enter' || e.key === ' ')) {
+                                    e.preventDefault()
+                                    handleNoteClick(idx)
+                                }
+                            }}
+                            aria-label={`Play ${note.label}`}
+                            aria-disabled={!isUserTurn}
                             className={cn(
-                                "w-16 h-16 rounded-full transition-all duration-200 border-4 border-white/10",
-                                color === 'red' && "bg-red-500 hover:bg-red-400",
-                                color === 'blue' && "bg-blue-500 hover:bg-blue-400",
-                                color === 'green' && "bg-green-500 hover:bg-green-400",
-                                color === 'yellow' && "bg-yellow-500 hover:bg-yellow-400",
-                                isActive && "scale-110 brightness-150 ring-4 ring-white"
+                                "aspect-square rounded-xl border-2 transition-all duration-200 flex flex-col items-center justify-center gap-1 select-none shadow-inner min-h-[56px]",
+                                isUserTurn ? "cursor-pointer active:scale-95" : "cursor-default",
+                                isActive ? note.active : note.base
                             )}
-                        />
+                        >
+                            <Music className="w-4 h-4 opacity-90" />
+                            <span className="font-serif text-[11px] font-bold tracking-wider opacity-85">
+                                {note.rune}
+                            </span>
+                        </div>
                     )
                 })}
             </div>
             {gameState === 'intro' && (
-                <Button onClick={startGame} className="mt-4">Start Symphony</Button>
+                <Button variant="default" onClick={startGame} className="mt-2 min-w-[140px] min-h-[44px]">
+                    Start
+                </Button>
             )}
         </div>
     )
@@ -556,14 +602,14 @@ export function RealmEventModal({ isOpen, onClose, tileType, onWeatherChange }: 
 
     const getContent = () => {
         switch (tileType) {
-            case 'coral_reef': case 'mermaid': return { title: "Mermaid Cove", icon: Music, comp: MermaidGame, desc: "Siren's Symphony" }
-            case 'floating_island': case 'island': return { title: "Mystic Island", icon: CloudSun, comp: IslandGame, desc: "Storm Caller" }
-            case 'crystal_cavern': return { title: "Crystal Cavern", icon: Coins, comp: GeodeGame, desc: "Geode Breaker" }
-            case 'jungle': return { title: "Deep Jungle", icon: Trees, comp: VineGame, desc: "Vine Swing" }
-            case 'ruins': return { title: "Ancient Ruins", icon: Hammer, comp: RuinsGame, desc: "Excavation" }
-            case 'graveyard': return { title: "Graveyard", icon: Ghost, comp: GraveyardGame, desc: "Ghostly Wager" }
-            case 'oasis': return { title: "Hidden Oasis", icon: Droplets, comp: OasisGame, desc: "Mirage Well" }
-            case 'farmland': return { title: "Farmland", icon: Sprout, comp: FarmGame, desc: "Golden Harvest" }
+            case 'coral_reef': case 'mermaid': return { title: "Mermaid cove", icon: Music, comp: MermaidGame, desc: "Siren's symphony" }
+            case 'floating_island': case 'island': return { title: "Mystic island", icon: CloudSun, comp: IslandGame, desc: "Storm caller" }
+            case 'crystal_cavern': return { title: "Crystal cavern", icon: Coins, comp: GeodeGame, desc: "Geode breaker" }
+            case 'jungle': return { title: "Deep jungle", icon: Trees, comp: VineGame, desc: "Vine swing" }
+            case 'ruins': return { title: "Ancient ruins", icon: Hammer, comp: RuinsGame, desc: "Excavation" }
+            case 'graveyard': return { title: "Graveyard", icon: Ghost, comp: GraveyardGame, desc: "Ghostly wager" }
+            case 'oasis': return { title: "Hidden oasis", icon: Droplets, comp: OasisGame, desc: "Mirage well" }
+            case 'farmland': return { title: "Farmland", icon: Sprout, comp: FarmGame, desc: "Golden harvest" }
             default: return null
         }
     }
@@ -594,12 +640,12 @@ export function RealmEventModal({ isOpen, onClose, tileType, onWeatherChange }: 
                 <div className="absolute inset-0 bg-amber-500/5 opacity-40 pointer-events-none blur-[100px]" />
 
                 <div className="relative z-10 p-6 flex flex-col items-center">
-                    <DialogHeader className="w-full text-center items-center px-4 sm:px-6">
-                        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-zinc-900 border border-amber-500/30 text-xs font-bold tracking-widest mb-4 text-amber-500">
-                            <Icon className="w-3 h-3" />
-                            {content.title}
+                    <DialogHeader className="w-full text-center items-center px-4 sm:px-6 space-y-1.5">
+                        <div className="inline-flex items-center gap-1.5 text-xs font-medium text-amber-400/85">
+                            <Icon className="w-3.5 h-3.5" />
+                            <span>{content.title}</span>
                         </div>
-                        <DialogTitle className="text-3xl font-serif text-white tracking-tight mb-2 break-words">
+                        <DialogTitle className="text-2xl sm:text-3xl font-serif text-amber-200 tracking-tight text-center break-words">
                             {content.desc}
                         </DialogTitle>
                     </DialogHeader>

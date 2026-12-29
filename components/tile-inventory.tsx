@@ -377,7 +377,7 @@ export function TileInventory({ tiles, selectedTile, onSelectTile, onUpdateTiles
     const previousTiles = tiles;
 
     try {
-      const success = await spendGold(totalCost, `purchase-${quantity}-${tile.name || tile.type}-tiles`);
+      const success = await spendGold(totalCost, `purchase-${quantity}-${tile.name || tile.type}-tiles`, { silent: true });
       if (!success) return;
 
       // Optimistically update local inventory state immediately (0ms visual delay)
@@ -417,7 +417,7 @@ export function TileInventory({ tiles, selectedTile, onSelectTile, onUpdateTiles
         }
       }
 
-      toast.success(`Purchased ${quantity} ${tile.name || tile.type} tile(s)`);
+      toast.success(`Purchased ${quantity} ${tile.name || tile.type} ${quantity === 1 ? 'tile' : 'tiles'}`);
     } catch (error) {
       onUpdateTiles(previousTiles);
       logger.error('[Tile Inventory] Error updating tile inventory:', error);

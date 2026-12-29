@@ -4246,7 +4246,7 @@ function RealmPageContent() {
                         }
                     }}
                 >
-                    <DialogContent className="bg-zinc-950 border border-amber-600/40 text-amber-50 max-w-sm">
+                    <DialogContent className="bg-zinc-950 border border-amber-600/40 text-amber-50 w-[94vw] sm:max-w-md overflow-x-hidden">
                         {activeWanderingEncounter && (
                             <>
                                 <div className="flex flex-col items-center text-center gap-3 pt-1">
@@ -4260,8 +4260,8 @@ function RealmPageContent() {
                                             className="object-contain p-2"
                                         />
                                     </div>
-                                    <DialogHeader className="text-center items-center">
-                                        <span className="text-[11px] font-mono text-amber-400/85">
+                                    <DialogHeader className="text-center items-center w-full">
+                                        <span className="text-xs font-mono text-amber-400/85">
                                             {activeWanderingEncounter.subtitle}
                                         </span>
                                         <DialogTitle className="font-serif text-xl text-amber-200">
@@ -4274,16 +4274,18 @@ function RealmPageContent() {
                                 </div>
 
                                 {!encounterOutcome ? (
-                                    <div className="flex flex-col gap-2 pt-2">
+                                    <div className="flex flex-col gap-2.5 pt-2 w-full min-w-0">
                                         {activeWanderingEncounter.choices.map((choice) => (
                                             <Button
                                                 key={choice.id}
                                                 variant="outline"
                                                 onClick={() => handleResolveWanderingEncounter(choice)}
-                                                className="w-full h-auto py-3 px-4 border-amber-700/40 bg-zinc-900/80 hover:bg-amber-950/50 hover:border-amber-500/60 text-amber-100 font-serif text-sm justify-between text-left"
+                                                className="w-full min-w-0 h-auto min-h-[44px] py-3 px-4 whitespace-normal flex flex-col items-start gap-0.5 text-left"
                                             >
-                                                <span>{choice.label}</span>
-                                                <span className="text-[11px] font-sans text-amber-300/85 bg-amber-950/50 border border-amber-600/30 px-2 py-0.5 rounded-md shrink-0 ml-2">
+                                                <span className="font-serif text-sm text-amber-100 leading-snug break-words">
+                                                    {choice.label}
+                                                </span>
+                                                <span className="text-xs font-sans font-normal text-amber-400/80">
                                                     {choice.tag}
                                                 </span>
                                             </Button>
@@ -4305,13 +4307,14 @@ function RealmPageContent() {
                                             )}
                                         </div>
                                         <Button
+                                            variant="default"
                                             onClick={() => {
                                                 setActiveWanderingEncounter(null);
                                                 setEncounterOutcome(null);
                                             }}
-                                            className="w-full btn-rpg-emerald font-serif font-bold"
+                                            className="w-full min-h-[44px]"
                                         >
-                                            Continue exploring
+                                            Continue
                                         </Button>
                                     </div>
                                 )}
