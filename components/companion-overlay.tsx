@@ -307,7 +307,7 @@ export function CompanionOverlay() {
       const citizen = citizens.find(c => c.id === activePartnerId && c.id !== '000')
       if (citizen) {
         const img = citizen.isMythic 
-          ? `/images/Mythics/${citizen.filename}?v=2`
+          ? `/images/Mythics/${citizen.filename}?v=3`
           : `/images/creatures/${(citizen.filename || `${citizen.id}.webp`).replace(/\.png$/i, '.webp')}`
         return { name: citizen.name, image: img }
       }

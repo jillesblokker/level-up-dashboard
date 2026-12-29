@@ -760,7 +760,7 @@ export function AlchemyLabTab() {
                         <div className="space-y-2 mt-1">
                           <div className="relative w-12 h-12 flex items-center justify-center animate-bounce mb-1" style={{ animationDuration: '2s' }}>
                             <Image
-                              src={citizen.isMythic ? `/images/Mythics/${citizen.filename}?v=2` : `/images/creatures/${citizen.filename}`}
+                              src={citizen.isMythic ? `/images/Mythics/${citizen.filename}?v=3` : `/images/creatures/${citizen.filename}`}
                               alt={citizen.name}
                               fill
                               className="object-contain filter drop-shadow-[0_0_8px_rgba(16,185,129,0.4)] select-none pointer-events-none"
