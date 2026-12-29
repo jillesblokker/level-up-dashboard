@@ -187,7 +187,7 @@ export function PackOpeningModal({ packData, ownedPackId, onClose, onClaimed }: 
   // Color & Image for winner card
   const colors = ['red', 'green', 'blue', 'white', 'black'];
   const winnerColorName = colors[winnerCard?.variantIndex ?? 0] || 'red';
-  const winnerImagePath = winnerCard ? `/images/Mythics/Mythic${winnerCard.number}${winnerColorName}.webp?v=5` : null;
+  const winnerImagePath = winnerCard ? `/images/Mythics/Mythic${winnerCard.number}${winnerColorName}.webp?v=6` : null;
   const winnerCreatureName = winnerCard ? getMythicName(winnerCard.number, winnerCard.variantIndex) : 'Mythic card';
   const packArtwork = resolvePackArtwork(packData);
 

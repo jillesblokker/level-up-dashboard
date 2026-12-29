@@ -3146,7 +3146,7 @@ function RealmPageContent() {
                                         {activeExpedition.scoutFilename && (
                                             <Image
                                                 src={activeExpedition.scoutFilename.startsWith('Mythic')
-                                                    ? `/images/Mythics/${activeExpedition.scoutFilename}?v=5`
+                                                    ? `/images/Mythics/${activeExpedition.scoutFilename}?v=6`
                                                     : `/images/creatures/${activeExpedition.scoutFilename}`
                                                 }
                                                 alt={activeExpedition.scoutName}
@@ -4491,7 +4491,7 @@ function ExpeditionLauncher({
                                             )}>
                                                 <Image
                                                     src={scout.isMythic
-                                                        ? `/images/Mythics/${scout.filename}?v=5`
+                                                        ? `/images/Mythics/${scout.filename}?v=6`
                                                         : `/images/creatures/${scout.filename}`
                                                     }
                                                     alt={scout.name}

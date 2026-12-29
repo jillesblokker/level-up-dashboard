@@ -113,7 +113,7 @@ export function BarracksTab() {
       return '/images/placeholders/creature.webp';
     }
     if (c.isMythic || c.id?.startsWith('mythic-') || c.filename?.startsWith('Mythic')) {
-      return `/images/Mythics/${c.filename}?v=5`;
+      return `/images/Mythics/${c.filename}?v=6`;
     }
     return c.filename ? `/images/creatures/${c.filename.replace(/\.png$/i, '.webp')}` : '/images/placeholders/creature.webp';
   };
