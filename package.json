@@ -8,6 +8,7 @@
     "dev:custom": "node server.js",
     "build": "next build",
     "start": "next start",
+    "typecheck:app": "bash -c 'tsc --noEmit 2>&1 | grep -E \"^(app|components|lib|hooks|types)/\" && exit 1 || echo \"ZERO APP TS ERRORS\"'",
     "postinstall": "node scripts/generate-musical-audio.js",
     "lint": "next lint",
     "test": "jest",
