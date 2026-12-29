@@ -6,7 +6,7 @@ import { Tile } from '@/types/tiles';
 import { cn } from '@/lib/utils';
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Coins, LayoutGrid, Gem, Check, Castle, ScrollText, Lock, X, Hammer, Landmark, Sparkles, Snowflake, type LucideIcon } from "lucide-react";
+import { Coins, LayoutGrid, Gem, Check, Castle, ScrollText, Lock, X, ChevronDown } from "lucide-react";
 import { AnimatedNumber } from "@/components/ui/animated-number";
 
 // ─── Types ───────────────────────────────────────────────────────────────────
@@ -48,6 +48,7 @@ interface KingdomPropertiesInventoryProps {
 // - Kingdom-only navigation/hub tiles (already live on the Kingdom hub/header)
 // - Realm-only world wonders & macro landmarks (belong in /realm)
 // - Siege engines (belong in /realm on walkable battlefield terrain for Titan Raids)
+// Note: siege_workshop and apotheca ARE buyable/placeable Kingdom workshops so they stay included!
 const EXCLUDED_SHOP_TILE_IDS = new Set([
   'daily-hub',
   'dailyhub',
@@ -63,8 +64,6 @@ const EXCLUDED_SHOP_TILE_IDS = new Set([
   'hall_of_champions',
   'titan_watchtower',
   'dungeon',
-  'siege_workshop',
-  'apotheca',
   // Realm-only world wonders & landmarks
   'crystal_cavern',
   'floating_island',
@@ -85,48 +84,132 @@ const EXCLUDED_SHOP_TILE_IDS = new Set([
   'siege_astral_projector',
 ]);
 
-// Duplicate aliases in KINGDOM_TILES that shouldn't appear twice in the shop
-const DUPLICATE_TILE_IDS = new Set([
+// Duplicate aliases / duplicate-art shop twins hidden from the Buy shop (existing placed/owned tiles stay functional)
+const DUPLICATE_BUY_TILE_IDS = new Set([
   'zen_garden',
   'astral_citadel',
+  'market', // duplicate art of market-stalls (MarketStalls.webp, 400g)
+  'tavern', // duplicate art of inn (Inn.webp)
 ]);
 
-type PropertyCategoryId = 'buildings' | 'leisure' | 'mystic' | 'seasonal';
+type PropertyCategoryId =
+  | 'roads'
+  | 'workshops'
+  | 'markets'
+  | 'homes'
+  | 'martial'
+  | 'sanctuaries'
+  | 'seasonal';
 
 interface PropertyCategoryDef {
   id: PropertyCategoryId;
   label: string;
-  icon: LucideIcon;
 }
 
 const PROPERTY_CATEGORIES: PropertyCategoryDef[] = [
-  { id: 'buildings', label: 'Buildings & roads', icon: Hammer },
-  { id: 'leisure', label: 'Leisure & monuments', icon: Landmark },
-  { id: 'mystic', label: 'Mystic & wilds', icon: Sparkles },
-  { id: 'seasonal', label: 'Seasonal', icon: Snowflake },
+  { id: 'roads', label: 'Roads & waterways' },
+  { id: 'workshops', label: 'Workshops & resources' },
+  { id: 'markets', label: 'Markets & taverns' },
+  { id: 'homes', label: 'Homes & civic' },
+  { id: 'martial', label: 'Martial & defense' },
+  { id: 'sanctuaries', label: 'Sanctuaries & minigames' },
+  { id: 'seasonal', label: 'Seasonal' },
 ];
+
+const ROAD_TILE_IDS = new Set([
+  'crossroad',
+  'straightroad',
+  'cornerroad',
+  'tsplitroad',
+  'waterway_canal',
+  'serene_lake',
+]);
+
+const WORKSHOP_TILE_IDS = new Set([
+  'siege_workshop',
+  'apotheca',
+  'blacksmith',
+  'sawmill',
+  'stone-quarry',
+  'gold-mine',
+  'iron-mine',
+  'windmill',
+  'granary',
+  'vegetables',
+  'fisherman',
+  'stable',
+  'well',
+]);
+
+const MARKET_TILE_IDS = new Set([
+  'market',
+  'market-stalls',
+  'grocery',
+  'foodcourt',
+  'inn',
+  'tavern',
+  'jester_stage',
+]);
+
+const HOME_CIVIC_TILE_IDS = new Set([
+  'house',
+  'mansion',
+  'mayor',
+  'castle',
+  'fountain',
+  'pond',
+  'library',
+  'scriptorium',
+]);
+
+const MARTIAL_TILE_IDS = new Set([
+  'training-grounds',
+  'archery',
+  'jousting',
+  'watchtower',
+  'falconer',
+  'prison',
+]);
+
+const SANCTUARY_TILE_IDS = new Set([
+  'zen-garden',
+  'plank-labyrinth',
+  'fortune_teller',
+  'hangman_station',
+  'temple',
+  'monastery',
+  'wizard',
+  'traveler-camp',
+  'dragon-hatchery',
+  'dragon_den',
+  'kraken_cove',
+]);
 
 function classifyPropertyTile(tile: PropertyTile): PropertyCategoryId {
   const id = (tile.id || '').toLowerCase();
-  if (tile.isSeasonal || id.includes('winter') || id.includes('snowy') || id.includes('ice-sculpture') || id.includes('pumpkin') || id.includes('harvest') || id.includes('spring-park') || id.includes('solstice') || id.includes('fireworks') || id.includes('royal-forge')) {
+  if (
+    tile.isSeasonal ||
+    id.includes('winter') ||
+    id.includes('snowy') ||
+    id.includes('ice-sculpture') ||
+    id.includes('pumpkin') ||
+    id.includes('harvest') ||
+    id.includes('spring-park') ||
+    id.includes('solstice') ||
+    id.includes('fireworks') ||
+    id.includes('royal-forge') ||
+    id === 'bakery' ||
+    id === 'brewery'
+  ) {
     return 'seasonal';
   }
-  if (
-    tile.category === 'mystic' ||
-    tile.category === 'adventure' ||
-    ['zen-garden', 'dragon-hatchery', 'dragon_den', 'kraken_cove', 'traveler-camp', 'plank-labyrinth', 'fortune_teller', 'wizard'].includes(id)
-  ) {
-    return 'mystic';
-  }
-  if (
-    tile.category === 'entertainment' ||
-    tile.category === 'prestige' ||
-    tile.category === 'advanced' ||
-    ['castle', 'mansion', 'mayor', 'fountain', 'inn', 'tavern', 'jousting', 'archery', 'watchtower', 'library', 'temple', 'monastery', 'training-grounds', 'foodcourt', 'prison', 'hangman_station', 'scriptorium', 'jester_stage', 'falconer'].includes(id)
-  ) {
-    return 'leisure';
-  }
-  return 'buildings';
+  if (ROAD_TILE_IDS.has(id)) return 'roads';
+  if (WORKSHOP_TILE_IDS.has(id)) return 'workshops';
+  if (MARKET_TILE_IDS.has(id)) return 'markets';
+  if (HOME_CIVIC_TILE_IDS.has(id)) return 'homes';
+  if (MARTIAL_TILE_IDS.has(id)) return 'martial';
+  if (SANCTUARY_TILE_IDS.has(id)) return 'sanctuaries';
+  return 'workshops';
 }
 
 export function KingdomPropertiesInventory({
@@ -140,10 +223,9 @@ export function KingdomPropertiesInventory({
   tokens = 0,
   playerLevel = 1,
   grid = {},
-  inventoryItems = [],
 }: KingdomPropertiesInventoryProps) {
   const [activeTab, setActiveTab] = useState<'place' | 'buy'>('place');
-  const [selectedBuyCategory, setSelectedBuyCategory] = useState<PropertyCategoryId>('buildings');
+  const [selectedBuyCategory, setSelectedBuyCategory] = useState<PropertyCategoryId>('roads');
   const [selectedPlaceCategory, setSelectedPlaceCategory] = useState<PropertyCategoryId | 'all'>('all');
   const [playerGold, setPlayerGold] = useState(0);
 
@@ -173,17 +255,12 @@ export function KingdomPropertiesInventory({
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [open, onClose]);
 
-  const getOwnedQty = (itemId: string) => {
-    const match = (inventoryItems || []).find((i: any) => i.id === itemId);
-    return match ? (match.quantity || 0) : 0;
-  };
-
-  // Deduplicated shop catalog with Kingdom-only navigation hub tiles removed
+  // Deduplicated shop catalog with hub/realm/duplicate tiles removed
   const shopTiles = useMemo(() => {
     const seen = new Set<string>();
     return tiles.filter((tile) => {
       const id = (tile.id || '').toLowerCase();
-      if (!id || EXCLUDED_SHOP_TILE_IDS.has(id) || DUPLICATE_TILE_IDS.has(id)) return false;
+      if (!id || EXCLUDED_SHOP_TILE_IDS.has(id) || DUPLICATE_BUY_TILE_IDS.has(id)) return false;
       if (seen.has(id)) return false;
       seen.add(id);
       return true;
@@ -193,9 +270,12 @@ export function KingdomPropertiesInventory({
   // Group shop tiles by category so only the selected category mounts & loads images
   const shopTilesByCategory = useMemo(() => {
     const groups: Record<PropertyCategoryId, PropertyTile[]> = {
-      buildings: [],
-      leisure: [],
-      mystic: [],
+      roads: [],
+      workshops: [],
+      markets: [],
+      homes: [],
+      martial: [],
+      sanctuaries: [],
       seasonal: [],
     };
     shopTiles.forEach((tile) => {
@@ -209,13 +289,13 @@ export function KingdomPropertiesInventory({
     [shopTilesByCategory]
   );
 
-  // Owned placeable tiles (excluding hub navigation tiles)
+  // Owned placeable tiles (players can still place already-owned market/tavern tiles with zero regression)
   const ownedPlaceTiles = useMemo(() => {
     const seen = new Set<string>();
     return inventory.filter((item) => {
       if ((item.quantity || 0) <= 0) return false;
       const id = (item.id || item.type || '').toLowerCase();
-      if (!id || EXCLUDED_SHOP_TILE_IDS.has(id) || DUPLICATE_TILE_IDS.has(id)) return false;
+      if (!id || EXCLUDED_SHOP_TILE_IDS.has(id) || id === 'zen_garden' || id === 'astral_citadel') return false;
       const existsInCatalog = tiles.some((t) => t.id === item.id || t.id === item.type);
       if (!existsInCatalog) return false;
       if (seen.has(id)) return false;
@@ -223,6 +303,23 @@ export function KingdomPropertiesInventory({
       return true;
     });
   }, [inventory, tiles]);
+
+  const ownedPlaceCountsByCategory = useMemo(() => {
+    const counts: Record<PropertyCategoryId, number> = {
+      roads: 0,
+      workshops: 0,
+      markets: 0,
+      homes: 0,
+      martial: 0,
+      sanctuaries: 0,
+      seasonal: 0,
+    };
+    ownedPlaceTiles.forEach((item) => {
+      const catalogMatch = tiles.find((t) => t.id === item.id || t.id === item.type);
+      counts[classifyPropertyTile(catalogMatch || item)] += 1;
+    });
+    return counts;
+  }, [ownedPlaceTiles, tiles]);
 
   const filteredPlaceTiles = useMemo(() => {
     if (selectedPlaceCategory === 'all') return ownedPlaceTiles;
@@ -300,9 +397,9 @@ export function KingdomPropertiesInventory({
           </div>
         </div>
 
-        {/* Place / Buy Tabs */}
+        {/* Place / Buy Tabs + Category Dropdown */}
         <Tabs value={activeTab} onValueChange={(v) => setActiveTab(v as 'place' | 'buy')} className="flex-1 flex flex-col min-h-0 overflow-hidden">
-          <div className="px-4 sm:px-5 py-3 border-b border-amber-900/20 bg-zinc-900/50 shrink-0 space-y-2.5">
+          <div className="px-4 sm:px-5 py-3 border-b border-amber-900/20 bg-zinc-900/50 shrink-0 space-y-3">
             <TabsList className="grid grid-cols-2 bg-zinc-950 border border-amber-900/30 p-1 rounded-xl w-full">
               <TabsTrigger
                 value="place"
@@ -320,73 +417,47 @@ export function KingdomPropertiesInventory({
               </TabsTrigger>
             </TabsList>
 
-            {/* Category Filter Strip (lazy loads only the active category's tiles) */}
+            {/* Category Dropdown (lazy loads only the selected category's tiles) */}
             {activeTab === 'buy' && (
-              <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5 mobile-scroll-hide">
-                {visibleBuyCategories.map((cat) => {
-                  const Icon = cat.icon;
-                  const count = shopTilesByCategory[cat.id].length;
-                  const isActive = selectedBuyCategory === cat.id;
-                  return (
-                    <button
-                      key={cat.id}
-                      type="button"
-                      onClick={() => setSelectedBuyCategory(cat.id)}
-                      className={cn(
-                        "shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors min-h-[36px]",
-                        isActive
-                          ? "bg-amber-600/20 border-amber-500/60 text-amber-200"
-                          : "bg-zinc-950/80 border-zinc-800 text-zinc-400 hover:text-zinc-200 hover:border-zinc-700"
-                      )}
-                    >
-                      <Icon className="w-3.5 h-3.5 shrink-0" />
-                      <span className="whitespace-nowrap">{cat.label}</span>
-                      <span className="text-[11px] font-mono opacity-70">{count}</span>
-                    </button>
-                  );
-                })}
+              <div className="relative">
+                <select
+                  value={selectedBuyCategory}
+                  onChange={(e) => setSelectedBuyCategory(e.target.value as PropertyCategoryId)}
+                  aria-label="Select property category"
+                  className="w-full bg-zinc-950 border border-amber-900/40 hover:border-amber-500/60 text-zinc-100 rounded-lg px-3.5 py-2.5 pr-10 text-sm font-serif focus:outline-none focus:ring-2 focus:ring-amber-500/50 cursor-pointer appearance-none transition-colors min-h-[44px]"
+                >
+                  {visibleBuyCategories.map((cat) => (
+                    <option key={cat.id} value={cat.id} className="bg-zinc-950 text-zinc-100">
+                      {cat.label} ({shopTilesByCategory[cat.id].length})
+                    </option>
+                  ))}
+                </select>
+                <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-3 text-amber-400">
+                  <ChevronDown className="h-4 w-4" />
+                </div>
               </div>
             )}
 
             {activeTab === 'place' && ownedPlaceTiles.length > 0 && (
-              <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5 mobile-scroll-hide">
-                <button
-                  type="button"
-                  onClick={() => setSelectedPlaceCategory('all')}
-                  className={cn(
-                    "shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors min-h-[36px]",
-                    selectedPlaceCategory === 'all'
-                      ? "bg-amber-600/20 border-amber-500/60 text-amber-200"
-                      : "bg-zinc-950/80 border-zinc-800 text-zinc-400 hover:text-zinc-200 hover:border-zinc-700"
-                  )}
+              <div className="relative">
+                <select
+                  value={selectedPlaceCategory}
+                  onChange={(e) => setSelectedPlaceCategory(e.target.value as PropertyCategoryId | 'all')}
+                  aria-label="Filter owned properties"
+                  className="w-full bg-zinc-950 border border-amber-900/40 hover:border-amber-500/60 text-zinc-100 rounded-lg px-3.5 py-2.5 pr-10 text-sm font-serif focus:outline-none focus:ring-2 focus:ring-amber-500/50 cursor-pointer appearance-none transition-colors min-h-[44px]"
                 >
-                  All
-                </button>
-                {PROPERTY_CATEGORIES.filter((cat) =>
-                  ownedPlaceTiles.some((item) => {
-                    const match = tiles.find((t) => t.id === item.id || t.id === item.type);
-                    return classifyPropertyTile(match || item) === cat.id;
-                  })
-                ).map((cat) => {
-                  const Icon = cat.icon;
-                  const isActive = selectedPlaceCategory === cat.id;
-                  return (
-                    <button
-                      key={cat.id}
-                      type="button"
-                      onClick={() => setSelectedPlaceCategory(cat.id)}
-                      className={cn(
-                        "shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors min-h-[36px]",
-                        isActive
-                          ? "bg-amber-600/20 border-amber-500/60 text-amber-200"
-                          : "bg-zinc-950/80 border-zinc-800 text-zinc-400 hover:text-zinc-200 hover:border-zinc-700"
-                      )}
-                    >
-                      <Icon className="w-3.5 h-3.5 shrink-0" />
-                      <span className="whitespace-nowrap">{cat.label}</span>
-                    </button>
-                  );
-                })}
+                  <option value="all" className="bg-zinc-950 text-zinc-100">
+                    All owned ({ownedPlaceTiles.length})
+                  </option>
+                  {PROPERTY_CATEGORIES.filter((cat) => ownedPlaceCountsByCategory[cat.id] > 0).map((cat) => (
+                    <option key={cat.id} value={cat.id} className="bg-zinc-950 text-zinc-100">
+                      {cat.label} ({ownedPlaceCountsByCategory[cat.id]})
+                    </option>
+                  ))}
+                </select>
+                <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-3 text-amber-400">
+                  <ChevronDown className="h-4 w-4" />
+                </div>
               </div>
             )}
           </div>
@@ -397,12 +468,12 @@ export function KingdomPropertiesInventory({
               {filteredPlaceTiles.length === 0 ? (
                 <div className="flex flex-col items-center justify-center py-12 px-4 text-center text-zinc-400 border border-dashed border-amber-900/35 rounded-xl bg-zinc-950/80">
                   <Castle className="w-10 h-10 text-amber-500/60 mb-3" />
-                  <h3 className="text-base font-semibold text-amber-200 mb-1">No properties ready to place</h3>
+                  <h3 className="text-base font-semibold text-amber-200 mb-1">No properties ready</h3>
                   <p className="text-xs text-zinc-400 max-w-xs mb-4">
-                    Purchase buildings in the shop to expand your kingdom map.
+                    Buy buildings in the shop to expand your kingdom map.
                   </p>
                   <Button variant="default" size="sm" onClick={() => setActiveTab('buy')}>
-                    Browse properties
+                    Shop
                   </Button>
                 </div>
               ) : (
@@ -550,7 +621,7 @@ function TileCard({
       )}
     >
       <div className="flex items-start gap-3.5">
-        {/* Tile thumbnail — unoptimized + lazy so all images load reliably without optimizer timeouts */}
+        {/* Tile thumbnail — unoptimized + lazy so all images load reliably */}
         <div className="relative w-16 h-16 shrink-0 rounded-lg bg-zinc-950 border border-amber-900/30 overflow-hidden flex items-center justify-center p-1">
           <Image
             src={imageSrc}
@@ -678,7 +749,7 @@ function TileCard({
             onClick={onSelect}
             disabled={owned <= 0}
           >
-            {owned > 0 ? "Place property" : "None available"}
+            {owned > 0 ? "Place" : "Empty"}
           </Button>
         </div>
       )}
