@@ -90,36 +90,28 @@ const tileCategories = [
     name: 'Terrain & roads',
     minLevel: 0,
     maxLevel: 25,
-    description: 'Basic terrain, paths, and natural features',
-    tiles: ['grass', 'water', 'forest', 'mountain', 'desert', 'ice', 'snow', 'cave', 'crossroad', 'straightroad', 'cornerroad', 'tsplitroad', 'farmland', 'jungle', 'oasis', 'graveyard']
+    description: 'Natural biomes, paths, and terrain features',
+    tiles: ['grass', 'water', 'forest', 'mountain', 'desert', 'ice', 'snow', 'farmland', 'jungle', 'oasis', 'cave', 'lava', 'volcano', 'crossroad', 'straightroad', 'cornerroad', 'tsplitroad']
   },
   {
     id: 'landmarks',
-    name: 'World landmarks',
+    name: 'Landmarks & ruins',
     minLevel: 0,
     maxLevel: 100,
-    description: 'Legendary daily adventure landmarks on the Realm map',
-    tiles: ['sword-in-stone']
+    description: 'Interactive adventure landmarks, sanctuaries, and ancient sites',
+    tiles: ['sword-in-stone', 'coral_reef', 'abbey', 'ruins', 'graveyard', 'crystal_cavern']
   },
   {
     id: 'settlement',
-    name: 'Landscape districts',
+    name: 'Settlements',
     minLevel: 25,
     maxLevel: 50,
-    description: 'Macro settlement districts and sanctuaries',
-    tiles: ['settlement', 'town', 'city', 'megapolis', 'abbey', 'coral_reef']
-  },
-  {
-    id: 'development',
-    name: 'Ancient ruins & caverns',
-    minLevel: 50,
-    maxLevel: 75,
-    description: 'Ancient ruins, crystal caves, and volcanic terrain',
-    tiles: ['ruins', 'crystal_cavern', 'lava', 'volcano']
+    description: 'Macro settlements from pioneer camps to grand fortress cities',
+    tiles: ['settlement', 'town', 'city', 'megapolis']
   },
   {
     id: 'advanced',
-    name: 'Mythic sandbox wonders',
+    name: 'Mythic wonders',
     minLevel: 75,
     maxLevel: 100,
     description: 'Floating islands, portals, and mythic landscape monuments',
@@ -135,7 +127,7 @@ const tileCategories = [
   },
   {
     id: 'rare',
-    name: 'Rare event tiles',
+    name: 'Seasonal events',
     minLevel: 0,
     maxLevel: 100,
     description: 'Special seasonal event blueprints available during active seasonal months',
