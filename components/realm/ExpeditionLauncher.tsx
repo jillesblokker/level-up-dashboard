@@ -78,7 +78,7 @@ export function ExpeditionLauncher({
                         <Image
                           src={
                             scout.isMythic
-                              ? `/images/Mythics/${scout.filename}?v=6`
+                              ? `/images/Mythics/${scout.filename}?v=7`
                               : `/images/creatures/${scout.filename}`
                           }
                           alt={scout.name}

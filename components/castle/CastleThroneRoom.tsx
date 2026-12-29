@@ -1,12 +1,19 @@
 'use client';
 
-import React from 'react';
+import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
+import dynamic from 'next/dynamic';
 import { CastleRoomArtwork } from './CastleRoomArtwork';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Crown, ScrollText, Flame } from 'lucide-react';
 import { getLocalDateKey, type CastleState } from '@/lib/castle-service';
+
+const PetitionsTab = dynamic(
+  () => import('@/components/quests/petitions-tab').then((m) => m.PetitionsTab),
+  { ssr: false }
+);
 
 interface CastleThroneRoomProps {
   castleState: CastleState;
@@ -22,6 +29,7 @@ export function CastleThroneRoom({
   onInspectThrones,
 }: CastleThroneRoomProps) {
   const router = useRouter();
+  const [courtOpen, setCourtOpen] = useState(false);
 
   return (
     <div className="space-y-5">
@@ -79,7 +87,7 @@ export function CastleThroneRoom({
           <Button
             type="button"
             variant="default"
-            onClick={() => router.push('/kingdom')}
+            onClick={() => setCourtOpen(true)}
             className="w-full h-10 rounded-xl"
           >
             Hold royal court
@@ -125,6 +133,21 @@ export function CastleThroneRoom({
           )}
         </Card>
       </div>
+
+      {/* Interactive Royal Court Petitions Modal */}
+      <Dialog open={courtOpen} onOpenChange={setCourtOpen}>
+        <DialogContent className="w-[95vw] sm:max-w-4xl bg-zinc-950 border-amber-500/40 text-stone-100 max-h-[88dvh] overflow-y-auto custom-scrollbar p-4 sm:p-6 rounded-2xl">
+          <DialogHeader className="pb-2 border-b border-amber-900/30">
+            <DialogTitle className="font-serif text-xl text-amber-200 flex items-center gap-2">
+              <ScrollText className="w-5 h-5 text-amber-400" />
+              <span>Royal court &amp; petitions</span>
+            </DialogTitle>
+          </DialogHeader>
+          <div className="pt-2">
+            <PetitionsTab />
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

@@ -204,9 +204,7 @@ export function SettlementInteractiveScene({
               </p>
             )}
           </div>
-          <span className="hidden md:inline-block text-[11px] font-serif text-amber-200/85 bg-zinc-950/75 border border-amber-500/30 px-3 py-1 rounded-full backdrop-blur-sm shrink-0">
-            Tap any lantern orb to enter a shop
-          </span>
+          <span className="hidden" />
         </div>
       </div>
     </div>

@@ -4,7 +4,6 @@ import React, { useState } from 'react';
 import Image from 'next/image';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
-import { Frame } from 'lucide-react';
 
 export interface PaintingPlaque {
   characterName: string;
@@ -86,7 +85,6 @@ export function CastleRoomArtwork({
             className="group absolute -translate-x-1/2 -translate-y-1/2 z-20 flex items-center justify-center rounded-xl focus:outline-none cursor-pointer"
           >
             <span className="opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 transition-opacity duration-200 flex items-center gap-1.5 rounded-lg border border-amber-400/60 bg-zinc-950/90 px-2.5 py-1 text-xs font-serif text-amber-100 shadow-lg whitespace-nowrap">
-              <Frame className="w-3.5 h-3.5 text-amber-400 shrink-0" />
               <span>{painting.characterName}</span>
             </span>
           </button>
@@ -133,10 +131,9 @@ export function CastleRoomArtwork({
             <button
               type="button"
               onClick={() => setPaintingOpen(true)}
-              className="hidden sm:inline-flex pointer-events-auto items-center gap-1.5 px-2.5 py-1 rounded-lg bg-zinc-950/85 border border-amber-500/35 text-xs font-serif text-amber-200 hover:border-amber-400 transition-colors shrink-0"
+              className="hidden sm:inline-flex pointer-events-auto items-center gap-1.5 px-3 py-1 rounded-lg bg-zinc-950/85 border border-amber-500/35 text-xs font-serif text-amber-200 hover:border-amber-400 transition-colors shrink-0"
             >
-              <Frame className="w-3.5 h-3.5 text-amber-400" />
-              <span>Portrait: {painting.characterName}</span>
+              <span>Painting: {painting.characterName}</span>
             </button>
           )}
         </div>
@@ -148,13 +145,13 @@ export function CastleRoomArtwork({
           <DialogContent className="bg-zinc-950 border-amber-500/40 text-stone-100 max-w-md p-6 rounded-2xl">
             <DialogHeader className="space-y-1.5">
               <div className="text-xs font-mono text-amber-400">
-                Royal gallery plaque
+                Royal gallery painting
               </div>
               <DialogTitle className="font-serif text-xl text-amber-200">
                 {painting.paintingTitle}
               </DialogTitle>
               <DialogDescription className="text-xs text-stone-400">
-                Portrait of {painting.characterName}
+                Painting of {painting.characterName}
               </DialogDescription>
             </DialogHeader>
 
@@ -168,7 +165,7 @@ export function CastleRoomArtwork({
               onClick={() => setPaintingOpen(false)}
               className="w-full h-10 rounded-xl"
             >
-              Close plaque
+              Close painting
             </Button>
           </DialogContent>
         </Dialog>

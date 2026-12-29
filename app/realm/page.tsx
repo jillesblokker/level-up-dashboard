@@ -3147,7 +3147,7 @@ function RealmPageContent() {
                                         {activeExpedition.scoutFilename && (
                                             <Image
                                                 src={activeExpedition.scoutFilename.startsWith('Mythic')
-                                                    ? `/images/Mythics/${activeExpedition.scoutFilename}?v=6`
+                                                    ? `/images/Mythics/${activeExpedition.scoutFilename}?v=7`
                                                     : `/images/creatures/${activeExpedition.scoutFilename}`
                                                 }
                                                 alt={activeExpedition.scoutName}

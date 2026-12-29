@@ -275,7 +275,32 @@ export function hasEnoughGold(amount: number): boolean {
   }
 }
 
-// New function to log gold transactions to database
+const GOLD_LEDGER_LOCAL_KEY = 'thrivehaven_gold_ledger_v1';
+const GOLD_LEDGER_PREF_KEY = 'gold_transactions_ledger';
+
+export interface GoldLedgerEntry {
+  id: string;
+  transaction_type: 'gain' | 'spend';
+  amount: number;
+  balance_after: number;
+  source: string;
+  description: string;
+  created_at: string;
+}
+
+export function getLocalGoldLedger(): GoldLedgerEntry[] {
+  if (typeof window === 'undefined') return [];
+  try {
+    const raw = localStorage.getItem(GOLD_LEDGER_LOCAL_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+// Log gold transactions to local + cloud ledger so Treasury flow ledger stays populated
 async function logGoldTransaction(
   amount: number,
   balanceAfter: number,
@@ -284,6 +309,32 @@ async function logGoldTransaction(
   metadata?: any
 ) {
   try {
+    const absAmount = Math.abs(Math.round(amount));
+    if (absAmount > 0 && typeof window !== 'undefined') {
+      const cleanSource = formatCleanName(source.replace(/^[^:]+:/, '')) || source;
+      const entry: GoldLedgerEntry = {
+        id: `gl_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`,
+        transaction_type: transactionType,
+        amount: absAmount,
+        balance_after: Math.round(balanceAfter),
+        source: cleanSource,
+        description:
+          metadata?.description ||
+          (transactionType === 'gain'
+            ? `Earned from ${cleanSource.toLowerCase()}`
+            : `Spent on ${cleanSource.toLowerCase()}`),
+        created_at: new Date().toISOString(),
+      };
+      const next = [entry, ...getLocalGoldLedger()].slice(0, 100);
+      try {
+        localStorage.setItem(GOLD_LEDGER_LOCAL_KEY, JSON.stringify(next));
+      } catch {}
+      window.dispatchEvent(new CustomEvent('gold-ledger-update'));
+      import('@/lib/user-preferences-manager')
+        .then(({ setUserPreference }) => setUserPreference(GOLD_LEDGER_PREF_KEY, next))
+        .catch(() => {});
+    }
+
     const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort(), 2500);
 
@@ -300,7 +351,7 @@ async function logGoldTransaction(
         source,
         metadata
       }),
-    }).then(res => {
+    }).then(() => {
       clearTimeout(timeoutId);
     }).catch(() => {
       clearTimeout(timeoutId);

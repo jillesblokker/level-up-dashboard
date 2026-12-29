@@ -844,7 +844,7 @@ export default function Page() {
                           m => m.card_id === String(cardDef.number) && m.variant_id === String(variantIndex)
                         );
                         const isUnlocked = !!unlockedCard;
-                        const imagePath = `/images/Mythics/Mythic${cardDef.number}${colorName}.webp?v=6`;
+                        const imagePath = `/images/Mythics/Mythic${cardDef.number}${colorName}.webp?v=7`;
                         const variantLabel = `${colorName.charAt(0).toUpperCase() + colorName.slice(1)} edition`;
                         const overallIdx = (cardIdx * 5) + variantIndex;
 

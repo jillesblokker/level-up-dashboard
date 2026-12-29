@@ -138,13 +138,7 @@ export function DailyHubInteractiveScene({
             <h1 className="font-serif font-bold text-2xl sm:text-4xl text-amber-100 drop-shadow-[0_2px_10px_rgba(0,0,0,0.9)] leading-tight">
               {greeting}
             </h1>
-            <p className="hidden sm:block text-xs text-zinc-200/90 mt-1 max-w-xl drop-shadow">
-              The quiet hearth of Valoreth, where each morning&apos;s small habits push back the fog of The Unfinished.
-            </p>
           </div>
-          <span className="hidden md:inline-block text-[11px] font-serif text-amber-200/85 bg-zinc-950/75 border border-amber-500/30 px-3 py-1 rounded-full backdrop-blur-sm shrink-0">
-            Tap any lantern orb to begin your day
-          </span>
         </div>
       </div>
     </div>

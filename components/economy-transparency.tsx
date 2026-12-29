@@ -13,6 +13,8 @@ import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContai
 import { format } from 'date-fns'
 import { formatGold } from '@/lib/utils'
 import { unwrapApiResponse } from '@/lib/api-response-unwrapper'
+import { getLocalGoldLedger, type GoldLedgerEntry } from '@/lib/gold-manager'
+import { getUserPreference } from '@/lib/user-preferences-manager'
 
 interface EconomyTransaction {
   type: 'earned' | 'spent'
@@ -58,36 +60,61 @@ export function EconomyTransparency() {
     const loadEconomyData = async () => {
       setIsLoading(true)
       try {
-        const [statsRes, transRes] = await Promise.all([
-          fetch('/api/character-stats'),
-          fetch('/api/gold-transactions?limit=50')
+        const [statsRes, transRes, cloudLedger] = await Promise.all([
+          fetch('/api/character-stats').catch(() => null),
+          fetch('/api/gold-transactions?limit=50').catch(() => null),
+          getUserPreference('gold_transactions_ledger').catch(() => null),
         ])
 
-        if (statsRes.ok && transRes.ok) {
+        let currentGold = 0
+        if (statsRes && statsRes.ok) {
           const rawStats = await statsRes.json()
           const statsData = unwrapApiResponse<any>(rawStats) || rawStats
+          currentGold = statsData?.gold ?? statsData?.stats?.gold ?? 0
+        }
+
+        let apiTransactions: any[] = []
+        if (transRes && transRes.ok) {
           const rawTrans = await transRes.json()
           const transData = unwrapApiResponse<any>(rawTrans) || rawTrans
-          const transactions = Array.isArray(transData) ? transData : (transData?.data || rawTrans?.data || [])
-
-          const earned = transactions.filter((t: any) => t.transaction_type === 'gain').reduce((sum: number, t: any) => sum + t.amount, 0)
-          const spent = transactions.filter((t: any) => t.transaction_type === 'spend').reduce((sum: number, t: any) => sum + t.amount, 0)
-
-          setStats({
-            gold: statsData?.gold ?? statsData?.stats?.gold ?? 0,
-            totalEarned: earned,
-            totalSpent: spent,
-            netFlow: earned - spent
-          })
-
-          setAllTransactions(transactions.map((t: any) => ({
-            type: t.transaction_type === 'gain' ? 'earned' : 'spent',
-            amount: t.amount,
-            source: t.source || 'Unknown',
-            timestamp: new Date(t.created_at),
-            description: t.description || (t.transaction_type === 'gain' ? 'Income' : 'Expense')
-          })))
+          apiTransactions = Array.isArray(transData) ? transData : (transData?.data || rawTrans?.data || [])
         }
+
+        const localEntries: GoldLedgerEntry[] = getLocalGoldLedger()
+        const cloudEntries: GoldLedgerEntry[] = Array.isArray(cloudLedger) ? cloudLedger : []
+
+        // Merge & deduplicate by id (or timestamp+amount) so both local and cloud transactions appear immediately
+        const mergedMap = new Map<string, any>()
+        for (const item of [...localEntries, ...cloudEntries, ...apiTransactions]) {
+          if (!item) continue
+          const key = item.id || `${item.created_at}_${item.amount}_${item.source}`
+          if (!mergedMap.has(key)) mergedMap.set(key, item)
+        }
+        const transactions = Array.from(mergedMap.values()).sort(
+          (a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
+        )
+
+        const earned = transactions
+          .filter((t: any) => t.transaction_type === 'gain')
+          .reduce((sum: number, t: any) => sum + Math.abs(Number(t.amount) || 0), 0)
+        const spent = transactions
+          .filter((t: any) => t.transaction_type === 'spend')
+          .reduce((sum: number, t: any) => sum + Math.abs(Number(t.amount) || 0), 0)
+
+        setStats({
+          gold: currentGold,
+          totalEarned: earned,
+          totalSpent: spent,
+          netFlow: earned - spent
+        })
+
+        setAllTransactions(transactions.map((t: any) => ({
+          type: t.transaction_type === 'gain' ? 'earned' : 'spent',
+          amount: Math.abs(Number(t.amount) || 0),
+          source: t.source || 'Treasury',
+          timestamp: new Date(t.created_at),
+          description: t.description || (t.transaction_type === 'gain' ? 'Income' : 'Expense')
+        })))
       } catch (error) {
         logger.error('[Ledger] Error loading economy data:', error)
       } finally {
@@ -99,9 +126,11 @@ export function EconomyTransparency() {
 
     const handleStatsUpdate = () => loadEconomyData()
     window.addEventListener('character-stats-update', handleStatsUpdate)
+    window.addEventListener('gold-ledger-update', handleStatsUpdate)
 
     return () => {
       window.removeEventListener('character-stats-update', handleStatsUpdate)
+      window.removeEventListener('gold-ledger-update', handleStatsUpdate)
     }
   }, [])
 
