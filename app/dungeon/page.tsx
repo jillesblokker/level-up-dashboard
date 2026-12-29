@@ -174,7 +174,7 @@ function getCreatureImage(id?: string, filename?: string, isMythic?: boolean): s
     // For mythic creatures, use filename or mythic-prefixed id
     const mythFn = filename || (id ? (id.startsWith('mythic-') ? id.replace(/^mythic-/, '') : id) : 'Mythic1red');
     const cleanMyth = mythFn.replace(/\.(png|jpg|jpeg|webp)$/i, '');
-    return `/images/Mythics/${cleanMyth}.webp?v=3`;
+    return `/images/Mythics/${cleanMyth}.webp?v=4`;
   }
 
   // Mastery tier creatures (022-029) use their full carved-stone collector card in battle

@@ -106,7 +106,7 @@ export function getCitizenImageSrc(citizen: Citizen): string {
   const isMythic = citizen.isMythic || citizen.id?.startsWith('mythic-') || citizen.filename?.startsWith('Mythic');
   if (isMythic && citizen.filename) {
     const fn = citizen.filename.replace(/\.png$/i, '.webp');
-    return `/images/Mythics/${fn}?v=3`;
+    return `/images/Mythics/${fn}?v=4`;
   }
 
   // Animal companion citizens
