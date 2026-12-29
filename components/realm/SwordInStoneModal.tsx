@@ -291,7 +291,7 @@ export function SwordInStoneModal({ open, onOpenChange }: SwordInStoneModalProps
               onClick={() => onOpenChange(false)}
               className="w-full min-h-[44px]"
             >
-              Return to the realm
+              Done
             </Button>
           ) : (
             <Button
@@ -299,15 +299,15 @@ export function SwordInStoneModal({ open, onOpenChange }: SwordInStoneModalProps
               variant="default"
               disabled={isPulling || alreadyPulledToday}
               onClick={handlePull}
-              className="w-full min-h-[44px] whitespace-normal text-center"
+              className="w-full min-h-[44px]"
             >
               <Sparkles className="w-4 h-4 shrink-0" />
               <span>
                 {isPulling
-                  ? 'Grasping the hilt...'
+                  ? 'Pulling...'
                   : alreadyPulledToday
-                    ? 'Already tested today — return tomorrow'
-                    : 'Pull the sword'}
+                    ? 'Return tomorrow'
+                    : 'Pull sword'}
               </span>
             </Button>
           )}
