@@ -223,6 +223,38 @@ const NAMED_CITIZEN_LORE_LINES: Record<string, { idle: string; work: string }> =
     idle: "Crackling gently by the watchtower—ready whenever you enter the Dungeon Keep.",
     work: "Keeping the airship telegraph and workshop humming with fresh Ether.",
   },
+  mighty: {
+    idle: "Warming up in the courtyard—good form beats rushing every single time.",
+    work: "Hauling heavy timber and stone like a proper Tier I champion.",
+  },
+  knowl: {
+    idle: "Polishing my spectacles between chapters in the Royal Library.",
+    work: "Cataloguing blueprints and district ledgers with owl-eyed precision.",
+  },
+  honory: {
+    idle: "Standing watch beneath the banners—every quiet promise counts.",
+    work: "Keeping the district morale high and every oath honored on time.",
+  },
+  castelo: {
+    idle: "Checking the mortar and the treasury keys—everything in its proper place.",
+    work: "Overseeing Valoreth's walls and stores with architectural precision.",
+  },
+  crafty: {
+    idle: "Tuning the anvil and labeling fresh potion vials by the hearth.",
+    work: "Forging clean tools and brewing steady supplies for the kingdom.",
+  },
+  vitality: {
+    idle: "Stretching on the ridge path—nothing beats fresh morning air.",
+    work: "Running deliveries across Valoreth without even breaking a sweat.",
+  },
+  wenessy: {
+    idle: "Steeping quietly in the warm spring—unhurried minds build lasting kingdoms.",
+    work: "Bringing calm focus and steady rhythm to the whole district.",
+  },
+  exploro: {
+    idle: "Scanning the horizon with my spyglass for uncharted islands.",
+    work: "Scouting trade routes and frontier supplies for the airship harbor.",
+  },
 };
 
 export function getCitizenDistrictGreeting(citizen: Citizen): string {
@@ -646,6 +678,21 @@ export const useCitizensStore = create<CitizensStore>((set, get) => ({
         const { useCreatureStore } = await import('./creatureStore');
         const discovered = useCreatureStore.getState().discoveredCreatures || [];
         discovered.forEach((id) => unlockedAchievementIds.add(id));
+      } catch {}
+
+      // Unlock Mastery tier creatures (022-029) whenever their attribute has ascended at least Tier 1
+      try {
+        const { MASTERY_CREATURES } = await import('@/lib/mastery-engine');
+        const rawMastery = await getUserPreference('mastery_sub_stats_v1');
+        if (Array.isArray(rawMastery)) {
+          rawMastery.forEach((sub: any) => {
+            const attrId = sub?.parentAttributeId as keyof typeof MASTERY_CREATURES | undefined;
+            const history = Array.isArray(sub?.tierHistory) ? sub.tierHistory : [];
+            if (attrId && history.length > 0 && MASTERY_CREATURES[attrId]) {
+              unlockedAchievementIds.add(MASTERY_CREATURES[attrId].id);
+            }
+          });
+        }
       } catch {}
 
       // 2. Get unlocked mythic cards

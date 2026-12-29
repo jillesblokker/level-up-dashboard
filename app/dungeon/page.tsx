@@ -177,6 +177,11 @@ function getCreatureImage(id?: string, filename?: string, isMythic?: boolean): s
     return `/images/Mythics/${cleanMyth}.webp?v=2`;
   }
 
+  // Mastery tier creatures (022-029) use their full carved-stone collector card in battle
+  if (id && /^02[2-9]$/.test(id)) {
+    return `/images/creatures/${id}.webp`;
+  }
+
   // Named transparent cutouts if filename matches a known cutout (e.g. EmberDrake.webp)
   if (filename) {
     const stem = filename.replace(/\.(png|jpg|jpeg|webp)$/i, '');
@@ -199,10 +204,11 @@ function getCreatureImage(id?: string, filename?: string, isMythic?: boolean): s
 }
 
 const NAMED_CREATURE_CUTOUTS = new Set([
-  'Blizzey', 'Boulty', 'Buldour', 'Crypto', 'Divero', 'Dolphio', 'Drakon',
-  'EmberDrake', 'Embera', 'Fireon', 'Flamio', 'Flippur', 'GroveFox', 'Hailey',
-  'Icey', 'Leaf', 'Montano', 'Necrion', 'Oaky', 'Rockie', 'SageOwl', 'Seqoio',
-  'Shello', 'Sparky', 'SpiritSprite', 'Turtlo', 'Turtoisy', 'Valerion', 'Voulty', 'Vulcana',
+  'Blizzey', 'Boulty', 'Buldour', 'Castelo', 'Crafty', 'Crypto', 'Divero', 'Dolphio', 'Drakon',
+  'EmberDrake', 'Embera', 'Exploro', 'Fireon', 'Flamio', 'Flippur', 'GroveFox', 'Hailey',
+  'Honory', 'Icey', 'Knowl', 'Leaf', 'Mighty', 'Montano', 'Necrion', 'Oaky', 'Rockie',
+  'SageOwl', 'Seqoio', 'Shello', 'Sparky', 'SpiritSprite', 'Turtlo', 'Turtoisy',
+  'Valerion', 'Vitality', 'Voulty', 'Vulcana', 'Wenessy',
 ]);
 
 function getCreatureAvatarImage(creature: { id?: string; name?: string; filename?: string; isMythic?: boolean }): string {

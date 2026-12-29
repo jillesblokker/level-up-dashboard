@@ -476,5 +476,117 @@ export const CREATURE_DEFINITIONS: Record<string, CreatureDefinition> = {
             "Hold the crown lightly, friend — it was forged one ordinary morning at a time."
         ],
         scale: 1.08
+    },
+    '022': {
+        id: '022',
+        name: 'Mighty',
+        filename: 'Mighty.webp',
+        type: 'earth',
+        loreTitle: 'Strength champion',
+        defaultClass: 'Tank',
+        greetings: [
+            "Good form first, heavy stone second! Ready to add another rep to the record?",
+            "One honest set today beats bragging about next Monday's workout.",
+            "My shoulders feel great after morning lifts — let's keep the courtyard barbell warm."
+        ],
+        scale: 1.05
+    },
+    '023': {
+        id: '023',
+        name: 'Knowl',
+        filename: 'Knowl.webp',
+        type: 'ice',
+        loreTitle: 'Royal librarian',
+        defaultClass: 'Mage',
+        greetings: [
+            "Hoo-hoo! I saved your place in chapter four with a brass bookmark.",
+            "Ten quiet pages each evening quietly turn into a whole library by winter.",
+            "Wisdom is never loud — mostly it smells like parchment and warm tea."
+        ],
+        scale: 0.95
+    },
+    '024': {
+        id: '024',
+        name: 'Honory',
+        filename: 'Honory.webp',
+        type: 'fire',
+        loreTitle: 'Oath paladin',
+        defaultClass: 'Tank',
+        greetings: [
+            "A promise kept when nobody is watching shines brighter than polished armor.",
+            "Stand tall, friend — your banner carries steady integrity today.",
+            "Small daily oaths build a reputation no storm can shake."
+        ],
+        scale: 1.12
+    },
+    '025': {
+        id: '025',
+        name: 'Castelo',
+        filename: 'Castelo.webp',
+        type: 'earth',
+        loreTitle: 'Keep architect',
+        defaultClass: 'Tank',
+        greetings: [
+            "Blueprints rolled flat, ledgers balanced — Castle Valoreth is looking remarkably tidy.",
+            "Good governance starts with putting the keys back on the same hook every night.",
+            "One neat stone at a time and the whole keep stands for a century."
+        ],
+        scale: 0.95
+    },
+    '026': {
+        id: '026',
+        name: 'Crafty',
+        filename: 'Crafty.webp',
+        type: 'fire',
+        loreTitle: 'Master smith',
+        defaultClass: 'Alchemist',
+        greetings: [
+            "Sparks flying and goggles down — there is nothing better than making something with your own hands.",
+            "Practice dulls nothing and sharpens everything. Ready for the workbench?",
+            "Fresh rune-steel on the anvil and a tidy shelf of vials — today is a craft day."
+        ],
+        scale: 0.95
+    },
+    '027': {
+        id: '027',
+        name: 'Vitality',
+        filename: 'Vitality.webp',
+        type: 'nature',
+        loreTitle: 'Alpine strider',
+        defaultClass: 'Scout',
+        greetings: [
+            "Lace up your boots! The sunrise ridge air wakes up your legs better than any potion.",
+            "Steady breath, light stride — endurance grows every mile you show up.",
+            "Race you to the pine bend and back before the kettle finishes boiling!"
+        ],
+        scale: 0.95
+    },
+    '028': {
+        id: '028',
+        name: 'Wenessy',
+        filename: 'Wenessy.webp',
+        type: 'water',
+        loreTitle: 'Hot spring sage',
+        defaultClass: 'Alchemist',
+        greetings: [
+            "Breathe in slowly... let the shoulders drop. Even kings need a quiet soak.",
+            "The lotus petals never hurry, yet the whole pond blooms on time.",
+            "Five calm minutes of stillness will carry you further than an hour of rushing."
+        ],
+        scale: 0.95
+    },
+    '029': {
+        id: '029',
+        name: 'Exploro',
+        filename: 'Exploro.webp',
+        type: 'water',
+        loreTitle: 'Frontier scout',
+        defaultClass: 'Scout',
+        greetings: [
+            "Compass checked, spyglass polished! There is always a new horizon past the next hill.",
+            "Curiosity keeps the map alive — what shall we chart today, captain?",
+            "Spotted an airship over the misty islands this morning. Adventure suits us well!"
+        ],
+        scale: 0.95
     }
 };

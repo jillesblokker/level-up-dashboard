@@ -131,6 +131,28 @@ export const MASTERY_CARD_IMAGES: Record<CoreAttributeId, string> = {
   exploration: '/images/achievements/mastery-exploration.webp',
 };
 
+export interface MasteryCreatureInfo {
+  id: string;
+  name: string;
+  spriteStem: string;
+  attributeId: CoreAttributeId;
+}
+
+export const MASTERY_CREATURES: Record<CoreAttributeId, MasteryCreatureInfo> = {
+  might: { id: '022', name: 'Mighty', spriteStem: 'Mighty', attributeId: 'might' },
+  knowledge: { id: '023', name: 'Knowl', spriteStem: 'Knowl', attributeId: 'knowledge' },
+  honor: { id: '024', name: 'Honory', spriteStem: 'Honory', attributeId: 'honor' },
+  castle: { id: '025', name: 'Castelo', spriteStem: 'Castelo', attributeId: 'castle' },
+  craft: { id: '026', name: 'Crafty', spriteStem: 'Crafty', attributeId: 'craft' },
+  vitality: { id: '027', name: 'Vitality', spriteStem: 'Vitality', attributeId: 'vitality' },
+  wellness: { id: '028', name: 'Wenessy', spriteStem: 'Wenessy', attributeId: 'wellness' },
+  exploration: { id: '029', name: 'Exploro', spriteStem: 'Exploro', attributeId: 'exploration' },
+};
+
+export const MASTERY_CREATURE_IDS = new Set<string>(
+  Object.values(MASTERY_CREATURES).map((c) => c.id)
+);
+
 /**
  * Convert a positive integer tier into a Roman numeral (e.g. 1 -> "I", 4 -> "IV").
  */

@@ -6,6 +6,7 @@ import {
   ATTRIBUTE_META,
   CORE_ATTRIBUTE_IDS,
   MASTERY_CARD_IMAGES,
+  MASTERY_CREATURES,
   collectAllMasteryTrophies,
   computeMasteryLevel,
   toRoman,
@@ -118,6 +119,7 @@ export function MasteryTrophyShelf({
       return {
         attrId,
         label: meta.label,
+        creatureName: MASTERY_CREATURES[attrId].name,
         imageSrc: MASTERY_CARD_IMAGES[attrId],
         unlocked,
         highestTier,
@@ -192,8 +194,8 @@ export function MasteryTrophyShelf({
 
           const lockedHint =
             card.activeTrackCount > 0 && card.bestTrackName
-              ? `Reach 100/100 on "${card.bestTrackName}" and ascend to unlock Tier I.`
-              : `Create a ${card.label.toLowerCase()} mastery track on your Character page and ascend to Tier I.`;
+              ? `Reach 100/100 on "${card.bestTrackName}" and ascend to unlock ${card.creatureName} (Tier I) as a citizen & fighter.`
+              : `Create a ${card.label.toLowerCase()} mastery track on your Character page and ascend to Tier I to recruit ${card.creatureName}.`;
 
           const customBackBody = card.unlocked ? (
             <div className="flex flex-col gap-2 min-h-0">
@@ -241,7 +243,7 @@ export function MasteryTrophyShelf({
             <CollectorCard
               key={cardId}
               id={cardId}
-              title={card.unlocked ? `${card.label} · Tier ${tierRoman}` : card.label}
+              title={card.unlocked ? `${card.creatureName} · Tier ${tierRoman}` : `${card.creatureName} (${card.label})`}
               imageSrc={card.imageSrc}
               unlocked={card.unlocked}
               isFlipped={isFlipped}
@@ -249,7 +251,7 @@ export function MasteryTrophyShelf({
               priority={idx < 4}
               conditionText={
                 card.unlocked
-                  ? `${card.trophies.length} ${card.trophies.length === 1 ? 'tier' : 'tiers'} ascended`
+                  ? `${card.label} · ${card.trophies.length} ${card.trophies.length === 1 ? 'tier' : 'tiers'} ascended`
                   : `Ascend any ${card.label.toLowerCase()} track to Tier I`
               }
               discoveryHint={lockedHint}
@@ -265,9 +267,9 @@ export function MasteryTrophyShelf({
                 onInspect
                   ? () =>
                       onInspect({
-                        title: `${card.label} mastery · Tier ${tierRoman}`,
+                        title: `${card.creatureName} · Tier ${tierRoman}`,
                         imageSrc: card.imageSrc,
-                        subtitle: `${card.trophies.length} ${card.trophies.length === 1 ? 'tier' : 'tiers'} ascended in ${card.label}`,
+                        subtitle: `${card.label} mastery · ${card.trophies.length} ${card.trophies.length === 1 ? 'tier' : 'tiers'} ascended`,
                         topOverlay: <MasteryTierCrest tier={card.highestTier} size="inspector" />,
                       })
                   : undefined

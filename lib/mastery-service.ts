@@ -258,6 +258,17 @@ export function useMasterySystem() {
       next[idx] = updated;
       setSubStats(next);
       await saveMasterySubStats(next);
+      // Immediately recruit this attribute's Mastery creature into Citizens & Dungeon fighters
+      try {
+        const [{ MASTERY_CREATURES }, { useCitizensStore }] = await Promise.all([
+          import('@/lib/mastery-engine'),
+          import('@/stores/citizensStore'),
+        ]);
+        const creatureInfo = MASTERY_CREATURES[updated.parentAttributeId];
+        if (creatureInfo) {
+          await useCitizensStore.getState().addCitizenById(creatureInfo.id);
+        }
+      } catch {}
       return updated;
     },
     [subStats]
