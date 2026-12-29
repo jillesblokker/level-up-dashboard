@@ -291,6 +291,21 @@ export function getSeasonalGroundVariant(season: KingdomSeason, row: number = 0,
   return variants[idx]!;
 }
 
+/**
+ * Kingdom tiles whose artwork is a single canonical transparent cutout rendered
+ * directly over the active seasonal Vacant ground tile (zero square seams,
+ * automatic seasonal adaptation without 4x seasonal building duplicates).
+ * Add tile IDs here as each asset is converted in Phase 2.
+ */
+export const TRANSPARENT_OVERLAY_TILES = new Set<string>([
+  'traveler-camp',
+]);
+
+export function isTransparentOverlayTile(baseType: string): boolean {
+  const type = (baseType || '').toLowerCase();
+  return TRANSPARENT_OVERLAY_TILES.has(type) || (type.startsWith('siege_') && type !== 'siege_workshop');
+}
+
 export function getSeasonalTileImageOverride(
   baseType: string,
   season: KingdomSeason,
@@ -301,6 +316,12 @@ export function getSeasonalTileImageOverride(
 
   if (type === 'vacant' || type === 'empty' || type === 'grass') {
     return { src: getSeasonalGroundVariant(season, row, col), isNativeSeasonArt: true };
+  }
+
+  // Canonical transparent building cutouts sit over the seasonal ground tile directly
+  // rather than swapping to legacy per-season building variants.
+  if (isTransparentOverlayTile(type)) {
+    return null;
   }
 
   if (season === 'winter') {

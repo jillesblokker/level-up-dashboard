@@ -37,6 +37,7 @@ import {
   getSeasonalTileImageOverride,
   getSeasonalGroundVariant,
   resolveKingdomSeason,
+  isTransparentOverlayTile,
 } from '@/lib/kingdom-seasons'
 
 function getLocalTodayKey(now: Date): string {
@@ -148,7 +149,8 @@ export const KingdomTileItem = React.memo(({
     : (libraryTile?.image || tile.image || '');
   const actualImage = seasonalOverride?.src || fallbackImage;
   const isNativeSeasonArt = Boolean(seasonalOverride?.isNativeSeasonArt);
-  const needsGroundBase = type === 'traveler-camp' || type.startsWith('siege_') || !actualImage;
+  const isTransparentOverlay = isTransparentOverlayTile(type);
+  const needsGroundBase = isTransparentOverlay || !actualImage;
 
   // Deterministic per-tile seed so seasonal props never flicker
   const tileSeed = (x * 13 + y * 29) % 12;
@@ -234,8 +236,8 @@ export const KingdomTileItem = React.memo(({
             className={cn(
               "transition-transform duration-300 group-hover:scale-[1.03]",
               needsGroundBase ? "object-contain p-1" : "object-cover",
-              !isNativeSeasonArt && season === 'autumn' && "sepia-[0.22] saturate-[1.15] hue-rotate-[-10deg]",
-              !isNativeSeasonArt && season === 'spring' && "saturate-[1.14] brightness-[1.03] hue-rotate-[8deg]"
+              !isTransparentOverlay && !isNativeSeasonArt && season === 'autumn' && "sepia-[0.22] saturate-[1.15] hue-rotate-[-10deg]",
+              !isTransparentOverlay && !isNativeSeasonArt && season === 'spring' && "saturate-[1.14] brightness-[1.03] hue-rotate-[8deg]"
             )}
             unoptimized={true}
           />
