@@ -40,8 +40,15 @@ export function ChroniclesCard({ currentLevel, hideChronicleLink = false }: Chro
     // Determine the highest unlocked chapter based on level
     const latestUnlockedChapter = useMemo(() => getCurrentChapter(currentLevel), [currentLevel])
 
-    // State for the currently viewed chapter (default to the latest unlocked)
+    // State for the currently viewed chapter (default to the latest unlocked & sync when level loads)
     const [viewedChapterId, setViewedChapterId] = useState<string>(latestUnlockedChapter.id.toString())
+    const hasManuallySelectedChapter = useRef<boolean>(false)
+
+    useEffect(() => {
+        if (!hasManuallySelectedChapter.current) {
+            setViewedChapterId(latestUnlockedChapter.id.toString())
+        }
+    }, [latestUnlockedChapter.id])
     const [allFillerEpisodes, setAllFillerEpisodes] = useState<any[]>([])
     const [archivedChampions, setArchivedChampions] = useState<ArchivedChampion[]>([])
     const [showFiller, setShowFiller] = useState<boolean>(true)

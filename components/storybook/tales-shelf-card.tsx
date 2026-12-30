@@ -485,12 +485,9 @@ export function TalesShelfCard({ className }: { className?: string } = {}) {
       </p>
       <div className="flex flex-col items-center gap-2.5 pt-1">
         <Link href="/realm">
-          <Button
-            className="btn-rpg-emerald !text-white font-serif font-bold text-xs px-5 gap-1.5 shadow-md"
-            style={{ color: '#ffffff' }}
-          >
-            <Compass className="w-4 h-4 !text-white" stroke="#ffffff" style={{ color: '#ffffff', stroke: '#ffffff' }} />
-            <span className="!text-white" style={{ color: '#ffffff' }}>Explore the realm</span>
+          <Button variant="default" className="font-serif font-bold text-xs px-5 gap-1.5 min-h-[40px]">
+            <Compass className="w-4 h-4" />
+            <span>Open realm</span>
           </Button>
         </Link>
 
@@ -626,9 +623,6 @@ export function TalesShelfCard({ className }: { className?: string } = {}) {
             {discoveredCount} / {STORY_ADVENTURES.length} discovered
           </Badge>
         </div>
-        <CardDescription className="text-xs text-zinc-400 font-sans">
-          Meet wandering creatures across your Realm to discover their stories. Every tale you experience is bound onto these pages in the order you find them.
-        </CardDescription>
 
         {/* Chapter Switcher (Discovered tales in your order + 1 Unwritten pages entry at the back) */}
         <div className="flex items-center gap-2 pt-1">

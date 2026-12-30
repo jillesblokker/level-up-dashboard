@@ -109,9 +109,20 @@ export function generateRealmTaleSpawns(
 ): RealmTaleCreatureSpawn[] {
   if (!Array.isArray(grid) || grid.length === 0) return [];
 
-  const undiscovered = STORY_ADVENTURES.filter(
-    (s) => !completedStoryIds.includes(s.id) && s.spawnCadence !== 'animal'
-  );
+  // Read player level safely on client so Level-50 spoiler tales stay gated until reached
+  let playerLevel = 1;
+  if (typeof window !== 'undefined') {
+    try {
+      const rawStats = JSON.parse(localStorage.getItem('character-stats') || '{}');
+      playerLevel = Number(rawStats?.level || 1);
+    } catch {}
+  }
+
+  const undiscovered = STORY_ADVENTURES.filter((s) => {
+    if (completedStoryIds.includes(s.id) || s.spawnCadence === 'animal') return false;
+    if (s.id === 'story-valandriel-charter' && playerLevel < 50) return false;
+    return true;
+  });
   if (undiscovered.length === 0) return [];
 
   const blocked = new Set(avoidCoords.map((p) => `${p.x},${p.y}`));

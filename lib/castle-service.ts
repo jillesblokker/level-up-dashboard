@@ -32,7 +32,7 @@ export const CASTLE_ROOM_UNLOCKS: Record<
     chapterId: 1,
     chapterTitle: 'Act I: The spark in the throne hall',
     requiredLevel: 1,
-    restorationLore: 'You and Queen Valandriel hold the twin thrones from the beginning of restoration.',
+    restorationLore: 'The royal hall stands ready from the first spark, holding the seat of Valoreth while you reclaim the Seven Keys.',
   },
   kitchen: {
     room: 'kitchen',

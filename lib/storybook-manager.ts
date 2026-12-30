@@ -188,6 +188,7 @@ export async function resolveStoryAdventure(
   story: StoryAdventure,
   choice: StoryChoice
 ): Promise<CompletedStoryRecord> {
+  const wasAlreadyCompleted = isStoryCompleted(story.id);
   const evaluated = evaluateStoryChoiceOutcome(choice);
 
   const record: CompletedStoryRecord = {
@@ -201,22 +202,25 @@ export async function resolveStoryAdventure(
     lessonMoral: evaluated.lessonMoral,
     completedAt: new Date().toISOString(),
     virtueType: choice.virtueType,
-    virtuePoints: evaluated.virtuePoints,
-    goldReward: evaluated.goldDelta,
+    virtuePoints: wasAlreadyCompleted ? 0 : evaluated.virtuePoints,
+    goldReward: wasAlreadyCompleted ? 0 : evaluated.goldDelta,
   };
 
   try {
-    if (evaluated.goldDelta > 0) {
-      await gainGold(evaluated.goldDelta, `storybook-${story.id}`, { silent: true });
-    } else if (evaluated.goldDelta < 0) {
-      await spendGold(Math.abs(evaluated.goldDelta), `storybook-${story.id}`).catch(() => {});
-    }
+    // Only grant gold & House Cup virtues on first-time completion (replays are strictly for reading)
+    if (!wasAlreadyCompleted) {
+      if (evaluated.goldDelta > 0) {
+        await gainGold(evaluated.goldDelta, `storybook-${story.id}`, { silent: true });
+      } else if (evaluated.goldDelta < 0) {
+        await spendGold(Math.abs(evaluated.goldDelta), `storybook-${story.id}`, { silent: true }).catch(() => {});
+      }
 
-    if (evaluated.virtuePoints > 0) {
-      const currentVirtues: Record<string, number> =
-        ((await getUserPreference('house_cup_virtues')) as Record<string, number> | null) || {};
-      currentVirtues[choice.virtueType] = (currentVirtues[choice.virtueType] || 0) + evaluated.virtuePoints;
-      await setUserPreference('house_cup_virtues', currentVirtues);
+      if (evaluated.virtuePoints > 0) {
+        const currentVirtues: Record<string, number> =
+          ((await getUserPreference('house_cup_virtues')) as Record<string, number> | null) || {};
+        currentVirtues[choice.virtueType] = (currentVirtues[choice.virtueType] || 0) + evaluated.virtuePoints;
+        await setUserPreference('house_cup_virtues', currentVirtues);
+      }
     }
 
     if (typeof window !== 'undefined') {
