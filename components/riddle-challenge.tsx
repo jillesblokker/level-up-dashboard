@@ -85,6 +85,18 @@ export function RiddleChallenge({ onEarnXp, onSpendGold, gold = 1000 }: RiddleCh
         xpEarned: prev.xpEarned + xpAmount,
       }))
 
+      // Persist lifetime solved riddles counter so /riddles & Scholar Titles update immediately
+      try {
+        const rawStats = localStorage.getItem('riddle-stats')
+        const parsed = rawStats ? JSON.parse(rawStats) : {}
+        const nextTotal = Number(parsed?.totalSolved || parsed?.solved || 0) + 1
+        localStorage.setItem(
+          'riddle-stats',
+          JSON.stringify({ ...parsed, totalSolved: nextTotal, solved: nextTotal })
+        )
+        window.dispatchEvent(new Event('character-stats-update'))
+      } catch {}
+
       // Daily Sphinx Riddle bonus (1/day strict local date): +10 Knowledge virtue + 1 Scholar parchment
       const todayKey = getLocalDateKey()
       const lastDate = typeof window !== 'undefined' ? localStorage.getItem('sphinx_daily_riddle_date') : null
