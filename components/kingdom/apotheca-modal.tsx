@@ -200,8 +200,8 @@ export function ApothecaModal({ open, onOpenChange, onComplete }: ApothecaModalP
       await addToCharacterStat('focus_points', -5, 'focus-double-brew')
       await addToCharacterStat('gold', 300, 'focus-double-brew-gold')
       toast({
-        title: "Double brew",
-        description: "Spent 5 focus points. Granted +300 gold & double potion effect.",
+        title: "Focus transmuted",
+        description: "Spent 5 focus points and transmuted +300 gold.",
       })
       await fetchFreshCharacterStats()
       if (onComplete) onComplete()
@@ -307,11 +307,11 @@ export function ApothecaModal({ open, onOpenChange, onComplete }: ApothecaModalP
                     </div>
                     <div>
                       <div className="text-xs font-bold text-zinc-100 group-hover:text-emerald-200">Drink decoction</div>
-                      <div className="text-[10px] text-zinc-400">Claim free daily elixir perk</div>
+                      <div className="text-xs text-zinc-400">Claim free daily elixir</div>
                     </div>
                   </div>
-                  <span className="text-[10px] font-mono font-bold text-emerald-400 bg-emerald-950/60 border border-emerald-500/30 px-2 py-0.5 rounded">
-                    Free daily
+                  <span className="text-xs font-mono font-bold text-emerald-400 bg-emerald-950/60 border border-emerald-500/30 px-2 py-0.5 rounded">
+                    1 / day
                   </span>
                 </button>
 

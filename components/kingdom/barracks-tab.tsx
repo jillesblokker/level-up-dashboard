@@ -193,10 +193,10 @@ export function BarracksTab() {
       return;
     }
 
-    const goldCost = 50 * level;
+    const goldCost = Math.round(100 * Math.pow(level, 1.25));
     if (playerGold < goldCost) {
       toast({
-        title: "Insufficient Gold 🪙",
+        title: "Insufficient gold",
         description: `Training requires ${goldCost}g. You currently have ${playerGold}g.`,
         variant: "destructive"
       });
@@ -463,7 +463,7 @@ export function BarracksTab() {
               const c = selectedCitizen;
               const lvl = c.level || 1;
               const nextLvl = Math.min(10, lvl + 1);
-              const goldCost = 50 * lvl;
+              const goldCost = Math.round(100 * Math.pow(lvl, 1.25));
               const currentXP = c.experience || 0;
               const targetXP = lvl * 100;
               const isSlotted = combatSupporters.includes(c.id);
@@ -480,7 +480,7 @@ export function BarracksTab() {
               const imgSrc = getCitizenImageSrc(c);
 
               return (
-                <Card className="bg-[#0b0d10] border border-amber-900/30 rounded-2xl p-6 shadow-2xl relative overflow-hidden flex flex-col justify-between space-y-6">
+                <Card className="surface-card rounded-2xl p-6 shadow-2xl relative overflow-hidden flex flex-col justify-between space-y-6">
                   
                   {/* Background flare */}
                   <div className="absolute -top-16 -right-16 w-48 h-48 bg-amber-500/10 blur-3xl rounded-full pointer-events-none" />
@@ -518,7 +518,7 @@ export function BarracksTab() {
                               {elem.icon} {elem.label} Habitat
                             </span>
                             <span className="text-xs text-emerald-400 font-bold bg-emerald-950/30 px-2 py-0.5 rounded border border-emerald-500/20">
-                              ❤️ Affection: {c.affection || 0}% (+{((c.affection || 0) * 0.5).toFixed(1)}% Gold Yield)
+                              Affection: {c.affection || 0}% (+{Math.floor((c.affection || 0) / 10)}% gold yield)
                             </span>
                           </div>
                         </div>
@@ -529,14 +529,11 @@ export function BarracksTab() {
                         <Button
                           size="sm"
                           disabled={isLocked}
-                          variant={isSlotted ? "destructive" : "secondary"}
+                          variant={isSlotted ? "destructive" : "default"}
                           onClick={() => toggleSupporter(user!.id, c.id)}
-                          className={cn(
-                            "h-9 text-xs font-bold transition-all px-4 shadow-md",
-                            !isSlotted && !isLocked && "bg-emerald-600 hover:bg-emerald-500 text-white"
-                          )}
+                          className="min-h-[40px] text-xs font-bold px-4"
                         >
-                          {isLocked ? "Away ⛵" : isSlotted ? "❌ Remove from Round Table" : "⚔️ Add to Round Table"}
+                          {isLocked ? "Away" : isSlotted ? "Unassign" : "Assign"}
                         </Button>
                       </div>
                     </div>
@@ -576,29 +573,33 @@ export function BarracksTab() {
                       )}
                     </div>
 
-                    {/* Citizen RPG Equipment Slots Overlay */}
+                    {/* Citizen RPG Equipment Slots (live loadout) */}
                     <div className="p-3.5 bg-zinc-950/80 border border-zinc-800 rounded-xl space-y-2">
                       <h5 className="text-xs font-bold text-amber-400 flex items-center gap-1.5">
-                        <Sword className="w-3 h-3 text-amber-400" /> Citizen equipment slots
+                        <Sword className="w-3.5 h-3.5 text-amber-400" /> Equipped gear
                       </h5>
                       <div className="grid grid-cols-2 gap-3">
                         <div className="p-2.5 rounded-xl bg-zinc-900/90 border border-amber-500/30 flex items-center gap-2.5">
-                          <div className="w-10 h-10 rounded-lg bg-zinc-950 border border-amber-500/40 flex items-center justify-center text-lg shrink-0">
-                            ⚔️
+                          <div className="w-9 h-9 rounded-lg bg-zinc-950 border border-amber-500/40 flex items-center justify-center shrink-0">
+                            <Sword className="w-4 h-4 text-amber-400" />
                           </div>
-                          <div>
-                            <span className="text-xs text-zinc-400 font-bold block">Weapon slot</span>
-                            <span className="text-xs text-amber-300 font-bold">Vanguard Blade (+15 ATK)</span>
+                          <div className="min-w-0">
+                            <span className="text-xs text-zinc-400 font-semibold block">Weapon</span>
+                            <span className="text-xs text-amber-200 font-bold truncate block">
+                              {(c as any).equipment?.weapon || 'None equipped'}
+                            </span>
                           </div>
                         </div>
 
                         <div className="p-2.5 rounded-xl bg-zinc-900/90 border border-blue-500/30 flex items-center gap-2.5">
-                          <div className="w-10 h-10 rounded-lg bg-zinc-950 border border-blue-500/40 flex items-center justify-center text-lg shrink-0">
-                            🛡️
+                          <div className="w-9 h-9 rounded-lg bg-zinc-950 border border-blue-500/40 flex items-center justify-center shrink-0">
+                            <Shield className="w-4 h-4 text-blue-400" />
                           </div>
-                          <div>
-                            <span className="text-xs text-zinc-400 font-bold block ">Armor Slot</span>
-                            <span className="text-xs text-blue-300 font-bold">Apprentice Cuirass (+20 DEF)</span>
+                          <div className="min-w-0">
+                            <span className="text-xs text-zinc-400 font-semibold block">Armor</span>
+                            <span className="text-xs text-blue-200 font-bold truncate block">
+                              {(c as any).equipment?.armor || 'None equipped'}
+                            </span>
                           </div>
                         </div>
                       </div>

@@ -18,17 +18,35 @@ export async function POST(request: NextRequest) {
     }
 
     const body = await request.json();
-    const { action, tradeItem, brewId } = body; // 'get_status' | 'drink_brew' | 'botanical_trade'
+    const { action, tradeItem, brewId, localDate } = body; // 'get_status' | 'drink_brew' | 'botanical_trade'
 
-    const today = new Date().toISOString().slice(0, 10);
+    const today = (typeof localDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(localDate))
+      ? localDate
+      : new Date().toISOString().slice(0, 10);
+
+    // Check 1/day brew claim guard in user_preferences
+    const { data: lastBrewPref } = await supabaseServer
+      .from('user_preferences')
+      .select('preference_value')
+      .eq('user_id', userId)
+      .eq('preference_key', 'apotheca_last_brew_date')
+      .maybeSingle();
+    const alreadyClaimedToday = lastBrewPref?.preference_value === today;
 
     if (action === 'get_status') {
       const dateHash = today.split('-').reduce((acc, part) => acc + parseInt(part, 10), 0);
       const brew = DECOCTIONS[dateHash % DECOCTIONS.length]!;
-      return NextResponse.json({ brew, today, availableBrews: DECOCTIONS });
+      return NextResponse.json({ brew, today, availableBrews: DECOCTIONS, alreadyClaimedToday });
     }
 
     if (action === 'drink_brew') {
+      if (alreadyClaimedToday) {
+        return new NextResponse(
+          JSON.stringify({ error: 'Daily decoction already claimed today. Return tomorrow.' }),
+          { status: 400 }
+        );
+      }
+
       let brew = DECOCTIONS.find(d => d.id === brewId);
       if (!brew) {
         const dateHash = today.split('-').reduce((acc, part) => acc + parseInt(part, 10), 0);
@@ -43,9 +61,18 @@ export async function POST(request: NextRequest) {
         await grantReward({ userId, type: 'gems', amount: brew.amount, context: 'apotheca-brew' });
       }
 
+      // Persist strict 1/day claim date
+      await supabaseServer
+        .from('user_preferences')
+        .upsert(
+          { user_id: userId, preference_key: 'apotheca_last_brew_date', preference_value: today },
+          { onConflict: 'user_id,preference_key' }
+        );
+
       return NextResponse.json({
         success: true,
         brew,
+        alreadyClaimedToday: true,
         message: `Drank ${brew.name}! ${brew.effect}.`
       });
     } else if (action === 'botanical_trade') {

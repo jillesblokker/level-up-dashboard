@@ -99,6 +99,7 @@ export function CitizensTab() {
   const holdRoyalFeast = useCitizensStore(state => state.holdRoyalFeast);
   const assignDistrictRole = useCitizensStore(state => state.assignDistrictRole);
   const autoAssignAllIdleCitizens = useCitizensStore(state => state.autoAssignAllIdleCitizens);
+  const harvestCitizen = useCitizensStore(state => state.harvestCitizen);
 
   const [citizenFilter, setCitizenFilter] = useState<"all" | "active" | "inactive" | "favorites">("all");
   const [speciesFilter, setSpeciesFilter] = useState<string>("all");
@@ -1238,9 +1239,25 @@ export function CitizensTab() {
                         {isHungry ? (
                           <span className="text-zinc-500">Requires Feed</span>
                         ) : isReadyToHarvest ? (
-                          <span className="text-emerald-400 font-semibold flex items-center gap-1 animate-pulse">
-                            Collect taxes
-                          </span>
+                          <Button
+                            size="sm"
+                            variant="default"
+                            className="h-7 px-2.5 text-xs font-semibold"
+                            onClick={async (e) => {
+                              e.stopPropagation();
+                              if (!user?.id) return;
+                              const harvested = await harvestCitizen(user.id, citizen.id);
+                              if (harvested) {
+                                toast({
+                                  title: "Taxes collected",
+                                  description: `${citizen.name} delivered daily taxes to your treasury.`,
+                                });
+                                window.dispatchEvent(new Event('character-stats-update'));
+                              }
+                            }}
+                          >
+                            Collect
+                          </Button>
                         ) : (
                           <span className="text-zinc-500 flex items-center gap-1">
                             <Clock className="w-3 h-3 text-zinc-600" /> {harvestRemaining}

@@ -929,7 +929,7 @@ export function AirshipHarborTab() {
       await Promise.all(
         voyageRegion.rewards.map(item => {
           const extraQty = (hasBonusCargo ? 1 : 0) + vesselCargoBonus;
-          return fetch('/api/inventory', {
+          return fetchWithAuth('/api/inventory', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
@@ -944,7 +944,7 @@ export function AirshipHarborTab() {
 
       // 2. Add bonus gold if gold tube was pressurized
       if (hasBonusGold) {
-        addToCharacterStat('gold', 150, 'airship-vacuum-tube');
+        await addToCharacterStat('gold', 150, 'airship-vacuum-tube');
       }
 
       // 3. Unlock 3 citizens & grant expedition XP + affection
