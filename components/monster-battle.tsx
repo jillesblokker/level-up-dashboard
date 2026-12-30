@@ -528,9 +528,8 @@ export function MonsterBattle({ isOpen, onClose, monsterType, onBattleComplete }
     setGameState('won')
     setMonsterHp(0)
 
-    // Apply currency and XP
+    // Apply currency and XP (single gold award)
     gainGold(earnedGold, 'monster-battle-win')
-    addToCharacterStat('gold', earnedGold, 'monster-battle-win')
     addToCharacterStat('experience', earnedXP, 'monster-battle-win')
 
     // Track quest progress

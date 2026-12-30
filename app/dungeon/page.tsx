@@ -605,10 +605,10 @@ export default function DungeonPage() {
         });
         if (resQuests.ok) {
           const quests = await resQuests.json();
-          // Filter today's completed quests
-          const today = new Date().toISOString().split('T')[0];
+          // Filter today's completed quests (local calendar date)
+          const today = getLocalDateKey();
           const todaysCompleted = quests.filter((q: any) =>
-            q.completed && q.date && q.date.startsWith(today)
+            q.completed && (!q.date || q.date.startsWith(today))
           );
 
           const buffs: Record<string, number> = {
@@ -782,7 +782,7 @@ export default function DungeonPage() {
 
   // Load Daily Limit
   useEffect(() => {
-    const today = new Date().toISOString().split('T')[0];
+    const today = getLocalDateKey();
     const storageKey = 'dungeon_daily_limit';
     const storage = localStorage.getItem(storageKey);
     let data = storage ? JSON.parse(storage) : { date: today, count: 0 };
@@ -851,7 +851,7 @@ export default function DungeonPage() {
   }, [run?.currentRoom, run?.currentEncounter.type]);
 
   const startRun = () => {
-    const today = new Date().toISOString().split('T')[0];
+    const today = getLocalDateKey();
     const storageKey = 'dungeon_daily_limit';
     const storage = localStorage.getItem(storageKey);
     let data = storage ? JSON.parse(storage) : { date: today, count: 0 };
@@ -869,6 +869,11 @@ export default function DungeonPage() {
     data.count++;
     localStorage.setItem(storageKey, JSON.stringify(data));
     setDailyCount(data.count);
+    setPetStrikerUsed(false);
+
+    // Wire Wellness + Vitality habit HP bonus (up to +25% maxHp, matching pre-run display)
+    const wellnessHabits = (habitCategoryCounts['wellness'] || 0) + (habitCategoryCounts['vitality'] || 0);
+    const wellnessHpMult = 1 + Math.min(0.25, wellnessHabits * 0.05);
 
     // TACTICAL SQUAD: Use the player's chosen 3-being squad (falling back to 3 distinct elemental types)
     const chosenCreatures = selectedSquadIds
@@ -883,12 +888,13 @@ export default function DungeonPage() {
 
     for (const creature of squadSource) {
       const scaled = getScaledFighterStats(creature);
-      const persistentHp = typeof savedHpMap[creature.id] === 'number' ? (savedHpMap[creature.id] as number) : scaled.maxHp;
+      const boostedMaxHp = Math.round(scaled.maxHp * wellnessHpMult);
+      const persistentHp = typeof savedHpMap[creature.id] === 'number' ? (savedHpMap[creature.id] as number) : boostedMaxHp;
       party.push({
         ...creature,
         stats: { atk: scaled.atk, def: scaled.def, spd: scaled.spd },
-        hp: Math.min(scaled.maxHp, Math.max(0, persistentHp)),
-        maxHp: scaled.maxHp
+        hp: Math.min(boostedMaxHp, Math.max(0, persistentHp)),
+        maxHp: boostedMaxHp
       });
     }
 
@@ -1692,16 +1698,24 @@ export default function DungeonPage() {
         };
       });
 
-      // If Riposte/Confusion/Thorns finished off the enemy, advance cleanly!
+      // If Riposte/Confusion/Thorns finished off the enemy, award full room loot & bounties!
       if (monsterHpAfterReflect <= 0) {
         setTimeout(() => {
           setIsEnemyFainting(true);
           setTimeout(() => {
             setIsEnemyFainting(false);
             setIsProcessing(false);
+            const squadAvgLv = Math.max(1, Math.round(updatedParty.reduce((s, m) => s + (m.level || 1), 0) / Math.max(1, updatedParty.length)));
+            const dropped = generateLoot(run.currentRoom, squadAvgLv);
             const scaledGold = Math.round((30 + run.currentRoom * 15) * (run.rewardMultiplier || 1));
-            const roomLoot: Loot = { type: 'gold', amount: scaledGold, name: 'Gold Coins' };
+            const roomLoot: Loot = dropped || { type: 'gold', amount: scaledGold, name: 'Gold Coins' };
             const updatedLoot = [...run.lootCollected, roomLoot];
+            if (run.currentEncounter.creatureId) {
+              const defeatedDef = CREATURE_DATA[run.currentEncounter.creatureId];
+              if (defeatedDef) {
+                recordBountyKill(defeatedDef.type);
+              }
+            }
             advanceFloorRoom(run, updatedParty, updatedLoot, false);
           }, 800);
         }, 700);
@@ -1940,7 +1954,7 @@ export default function DungeonPage() {
   const flee = () => {
     if (!run) return;
     // Fleeing is a safe retreat that does NOT consume a daily attempt!
-    const today = new Date().toISOString().split('T')[0];
+    const today = getLocalDateKey();
     const storageKey = 'dungeon_daily_limit';
     const storage = localStorage.getItem(storageKey);
     if (storage) {
@@ -2199,11 +2213,11 @@ export default function DungeonPage() {
           <div id="dungeon-deploy-panel" className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
 
             {/* Card 1: Habit Combat Multipliers */}
-            <div className="lg:col-span-7 bg-[#0e1217]/85 border border-white/10 rounded-2xl p-5 sm:p-6 shadow-xl flex flex-col justify-between space-y-4">
+            <div className="lg:col-span-7 surface-card rounded-2xl p-5 sm:p-6 shadow-xl flex flex-col justify-between space-y-4">
               <div className="space-y-3">
                 <div className="flex items-center justify-between border-b border-white/5 pb-3">
-                  <h2 className="text-sm sm:text-base font-serif font-bold text-white">Active habit combat multipliers</h2>
-                  <span className="text-[11px] font-mono text-amber-300 bg-amber-950/50 border border-amber-500/30 px-2 py-0.5 rounded-md">
+                  <h2 className="text-sm sm:text-base font-serif font-bold text-white">Habit combat bonuses</h2>
+                  <span className="text-xs font-mono text-amber-300 bg-amber-950/50 border border-amber-500/30 px-2 py-0.5 rounded-md">
                     Today&apos;s buffs
                   </span>
                 </div>
@@ -2240,7 +2254,7 @@ export default function DungeonPage() {
                   <div className="bg-zinc-950/90 p-4 rounded-xl border border-yellow-500/30 text-center space-y-1.5 hover:border-yellow-500/50 transition-colors shadow-sm">
                     <div className="text-sm font-serif font-semibold text-zinc-100">Honor</div>
                     <div className="font-mono text-sm font-bold text-amber-300">
-                      +{Math.min(25, (habitCategoryCounts['honor'] || 0) * 5)}% def
+                      +{Math.min(25, (habitCategoryCounts['honor'] || 0) * 5)}% DEF
                     </div>
                     <span className="text-xs text-zinc-500 font-mono block">
                       {habitCategoryCounts['honor'] || 0} completed today
@@ -2369,7 +2383,7 @@ export default function DungeonPage() {
                       }
 
                       await addToCharacterStat('focus_points', -5, 'buy-extra-dungeon-run');
-                      const today = new Date().toISOString().split('T')[0];
+                      const today = getLocalDateKey();
                       const newCount = Math.max(0, dailyCount - 1);
                       setDailyCount(newCount);
                       localStorage.setItem('dungeon_daily_limit', JSON.stringify({ date: today, count: newCount }));
@@ -2383,7 +2397,7 @@ export default function DungeonPage() {
                     size="lg"
                     className="w-full h-11 rounded-xl"
                   >
-                    Spend 5 focus points for +1 extra attempt
+                    Add run (5 focus)
                   </Button>
                 )}
               </div>
@@ -2987,7 +3001,7 @@ export default function DungeonPage() {
                                         className={cn(
                                           "relative w-16 h-16 rounded-2xl border-2 p-1.5 flex items-center justify-center transition-all bg-[#f4ead5]/10",
                                           isFainted
-                                            ? "border-zinc-700 grayscale bg-zinc-900/80"
+                                            ? "border-zinc-700 bg-zinc-900/90"
                                             : isSelected
                                               ? "border-amber-400 ring-2 ring-amber-400/50 bg-amber-950/35 shadow-lg shadow-amber-950/50"
                                               : "border-amber-500/30 hover:border-amber-400/80"
@@ -3152,20 +3166,47 @@ export default function DungeonPage() {
                                   ...prev
                                 ]);
 
+                                const updatedParty = run.party.map(m => {
+                                  if (petHeal > 0 && selectedCreature && m.id === selectedCreature.id && m.hp > 0) {
+                                    return { ...m, hp: Math.min(m.maxHp, m.hp + petHeal) };
+                                  }
+                                  return m;
+                                });
+                                if (petHeal > 0) savePersistentPartyHp(updatedParty);
+                                const nextTeamHp = updatedParty.reduce((sum, m) => sum + m.hp, 0);
+
                                 setRun(prev => {
                                   if (!prev) return prev;
-                                  const nextHp = petHeal > 0
-                                    ? Math.min(prev.maxHp || 100, (prev.currentHp || 0) + petHeal)
-                                    : prev.currentHp;
                                   return {
                                     ...prev,
-                                    currentHp: nextHp,
+                                    party: updatedParty,
+                                    currentHp: nextTeamHp,
                                     currentEncounter: {
                                       ...prev.currentEncounter,
                                       hp: newMonsterHp
                                     }
                                   };
                                 });
+
+                                // If pet strike finishes off the monster, advance room cleanly!
+                                if (newMonsterHp <= 0) {
+                                  setIsEnemyFainting(true);
+                                  setTimeout(() => {
+                                    setIsEnemyFainting(false);
+                                    const squadAvgLv = Math.max(1, Math.round(updatedParty.reduce((s, m) => s + (m.level || 1), 0) / Math.max(1, updatedParty.length)));
+                                    const dropped = generateLoot(run.currentRoom, squadAvgLv);
+                                    const scaledGold = Math.round((30 + run.currentRoom * 15) * (run.rewardMultiplier || 1));
+                                    const roomLoot: Loot = dropped || { type: 'gold', amount: scaledGold, name: 'Gold Coins' };
+                                    const updatedLoot = [...run.lootCollected, roomLoot];
+                                    if (run.currentEncounter.creatureId) {
+                                      const defeatedDef = CREATURE_DATA[run.currentEncounter.creatureId];
+                                      if (defeatedDef) {
+                                        recordBountyKill(defeatedDef.type);
+                                      }
+                                    }
+                                    advanceFloorRoom(run, updatedParty, updatedLoot, false);
+                                  }, 800);
+                                }
                               }}
                               className="w-full h-11 rounded-xl"
                             >
@@ -3178,9 +3219,9 @@ export default function DungeonPage() {
                               type="button"
                               onClick={flee}
                               variant="ghost"
-                              className="text-xs font-sans text-zinc-400 hover:text-amber-300 h-8 px-3 rounded-lg"
+                              className="text-xs font-sans text-zinc-400 hover:text-amber-300 min-h-[44px] px-4 rounded-lg"
                             >
-                              Safe retreat (preserves daily entry attempt)
+                              Retreat
                             </Button>
                           </div>
                         </div>
