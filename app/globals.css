@@ -750,12 +750,14 @@ button:focus-visible,
   88% { transform: rotate(1.2deg); }
 }
 
-.hover-egg-wobble {
+.hover-egg-wobble,
+.hover-chest-wobble {
   transform-origin: 50% 78%;
   transition: transform 200ms ease-out;
 }
 
-.hover-egg-wobble:hover {
+.hover-egg-wobble:hover,
+.hover-chest-wobble:hover {
   animation: egg-wobble 650ms ease-in-out both;
 }
 
@@ -769,7 +771,8 @@ button:focus-visible,
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .hover-egg-wobble:hover {
+  .hover-egg-wobble:hover,
+  .hover-chest-wobble:hover {
     animation: none;
   }
   .hover-whelp-scale:hover {

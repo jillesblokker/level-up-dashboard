@@ -251,23 +251,34 @@ export function MorningFocusCard({
         const glowClass = ELEMENT_GLOW_CLASSES[activePartner.type] || "border-amber-700/50 shadow-md";
 
         return (
-          <div className={`p-3.5 rounded-xl bg-zinc-950/90 border flex flex-col justify-between flex-1 gap-3 relative z-10 transition-all ${glowClass}`}>
-            <div className="flex items-center gap-2.5">
-              <div className="relative w-10 h-10 rounded-full overflow-hidden border border-amber-500/50 bg-black shrink-0">
-                <NextImage src={`/images/creatures/${activePartner.filename}`} alt={activePartner.name} fill className="object-contain p-1" />
-              </div>
-              <div className="flex-1 min-w-0 space-y-1">
-                <div className="flex items-center justify-between gap-2">
-                  <h4 className="font-serif font-bold text-xs text-amber-200 truncate">{activePartner.name} · Lv {bondLevel}</h4>
-                  <span className="font-mono text-[10px] text-amber-400 shrink-0">{bondProgress}/100</span>
-                </div>
-                <div className="h-1.5 w-full bg-zinc-900 rounded-full overflow-hidden">
-                  <div className="h-full bg-amber-500 transition-all duration-700" style={{ width: `${bondProgress}%` }} />
-                </div>
+          <div className={`p-4 rounded-xl bg-zinc-950/90 border flex flex-col justify-between flex-1 gap-3 relative z-10 transition-all overflow-hidden ${glowClass}`}>
+            {/* Centered Companion Avatar filling available vertical space */}
+            <div className="flex-1 w-full flex items-center justify-center p-2 min-h-[120px] relative overflow-hidden">
+              <div className="relative w-28 h-28 sm:w-36 sm:h-36 rounded-full overflow-hidden border-2 border-amber-500/45 bg-zinc-950 shadow-[0_8px_24px_rgba(0,0,0,0.65)] p-2">
+                <NextImage
+                  src={`/images/creatures/${activePartner.filename}`}
+                  alt={activePartner.name}
+                  fill
+                  sizes="144px"
+                  className="object-contain p-2 hover-whelp-scale"
+                  unoptimized
+                />
               </div>
             </div>
+
+            {/* Companion Name + Bond Progress Bar below avatar */}
+            <div className="space-y-1.5 shrink-0">
+              <div className="flex items-center justify-between gap-2">
+                <h4 className="font-serif font-bold text-sm text-amber-200 truncate">{activePartner.name} · Lv {bondLevel}</h4>
+                <span className="font-mono text-xs text-amber-400 shrink-0">{bondProgress}/100</span>
+              </div>
+              <div className="h-1.5 w-full bg-zinc-900 rounded-full overflow-hidden">
+                <div className="h-full bg-amber-500 transition-all duration-700" style={{ width: `${bondProgress}%` }} />
+              </div>
+            </div>
+
             {/* Living Companion Dispatch */}
-            <div className="flex items-start justify-between gap-2 pt-1.5 border-t border-white/5">
+            <div className="flex items-start justify-between gap-2 pt-2 border-t border-white/5 shrink-0">
               <div className="min-w-0 space-y-1">
                 <p className="text-[11px] text-zinc-300 italic leading-snug">
                   &ldquo;{activeNudge ? activeNudge.text : companionLine}&rdquo;

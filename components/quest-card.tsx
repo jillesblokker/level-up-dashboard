@@ -124,7 +124,7 @@ export default function QuestCard({
     <>
       <Card
         className={cn(
-          "relative overflow-hidden transition-all duration-500 ease-in-out cursor-pointer group rounded-2xl",
+          "relative h-full flex flex-col overflow-hidden transition-all duration-500 ease-in-out cursor-pointer group rounded-2xl",
           status === 'completed'
             ? "bg-gradient-to-br from-emerald-950/90 via-zinc-950 to-emerald-900/70 border-2 border-emerald-500/70 shadow-lg shadow-emerald-950/50 text-emerald-50"
             : "bg-gradient-to-br from-zinc-900 via-zinc-950 to-amber-950/30 border-2 border-amber-800/40 hover:border-amber-400/60 hover:shadow-xl hover:shadow-amber-500/10",
@@ -272,7 +272,7 @@ export default function QuestCard({
         )}
 
         {/* Card Header */}
-        <CardHeader className="pb-3 pt-5 pr-14">
+        <CardHeader className="pb-3 pt-5 pr-14 flex-1">
           <div className="flex items-start justify-between gap-2">
             <div className="flex-1 min-w-0">
               <CardTitle className="text-lg font-bold text-white line-clamp-2 leading-tight">
@@ -307,7 +307,7 @@ export default function QuestCard({
           </div>
         </CardHeader>
 
-        <CardContent className="space-y-3.5">
+        <CardContent className="space-y-3.5 mt-auto flex flex-col">
           {/* Difficulty Tag (optional — hidden on Daily Hub) */}
           {!hideDifficulty && (
             <div className="flex items-center gap-2">
@@ -318,18 +318,15 @@ export default function QuestCard({
             </div>
           )}
 
-          {/* Progress Section */}
-          <div className="space-y-2">
-            <div className="flex items-center justify-between text-sm">
-              <span className="text-zinc-400">Progress</span>
-              <span className="text-amber-400 font-semibold">
-                {progress} / {maxProgress}
-              </span>
-            </div>
+          {/* Inline Progress Bar + Ratio */}
+          <div className="flex items-center gap-3">
             <Progress
               value={progressPercentage}
-              className="h-2 bg-zinc-700"
+              className="h-2 flex-1 bg-zinc-700"
             />
+            <span className="text-xs font-mono text-amber-400 font-semibold shrink-0 tabular-nums">
+              {progress} / {maxProgress}
+            </span>
           </div>
 
           {/* Time Remaining */}

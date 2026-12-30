@@ -1187,6 +1187,7 @@ export function DailyHubClient() {
                                                     initial={{ opacity: 0, y: 15 }}
                                                     animate={{ opacity: 1, y: 0 }}
                                                     transition={{ delay: 0.05 * index }}
+                                                    className="h-full"
                                                 >
                                                     <QuestCard
                                                         title={quest.name}
@@ -1790,7 +1791,7 @@ function DailyChestStatusWidget() {
             </div>
 
             {/* Centered hero chest showcase filling available vertical space */}
-            <div className="flex-1 w-full flex items-center justify-center p-2 relative min-h-[140px]">
+            <div className="flex-1 w-full flex items-center justify-center p-3 relative min-h-[140px] overflow-hidden">
                 <div
                     className={cn(
                         "absolute w-40 h-40 rounded-full blur-3xl pointer-events-none",
@@ -1799,15 +1800,15 @@ function DailyChestStatusWidget() {
                 />
                 <div
                     className={cn(
-                        "relative w-full h-full min-h-[128px] max-w-[200px] max-h-[200px] aspect-square transition-transform duration-300",
-                        isReady ? "hover:scale-105" : "opacity-80"
+                        "relative w-full h-full min-h-[128px] max-w-[190px] max-h-[190px] aspect-square p-2 hover-chest-wobble cursor-pointer",
+                        !isReady && "opacity-85"
                     )}
                 >
                     <NextImage
                         src="/images/items/artifacts/royal-pot-chest.webp"
                         alt="Daily treasure chest"
                         fill
-                        sizes="200px"
+                        sizes="190px"
                         className="object-contain drop-shadow-[0_14px_24px_rgba(0,0,0,0.7)]"
                     />
                 </div>
@@ -1816,17 +1817,13 @@ function DailyChestStatusWidget() {
             {/* Bottom row: Side-by-side actions (stacked on narrow mobile) */}
             <div className="flex flex-col sm:flex-row items-stretch gap-2.5 w-full pt-3 border-t border-amber-900/25">
                 <Button
+                    variant={isReady ? "default" : "secondary"}
                     size="sm"
                     onClick={handleClaim}
                     disabled={!isReady || isClaiming}
-                    className={cn(
-                        "flex-1 h-10 text-xs font-bold tracking-wide rounded-xl px-4 flex items-center justify-center gap-1.5 transition-all",
-                        isReady
-                            ? "btn-primary-cta shadow-[0_0_15px_rgba(245,158,11,0.3)] cursor-pointer"
-                            : "bg-zinc-900 border border-zinc-800 text-zinc-500 cursor-not-allowed opacity-70 hover:bg-zinc-900"
-                    )}
+                    className="flex-1 h-10 text-xs"
                 >
-                    {isClaiming ? "Claiming..." : isReady ? "Claim chest" : `Resets in ${timeUntilReset}`}
+                    {isClaiming ? "Claiming..." : isReady ? "Claim" : `Resets in ${timeUntilReset}`}
                 </Button>
 
                 <Link href="/market?tab=mystic-shop" className="flex-1">

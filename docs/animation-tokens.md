@@ -17,6 +17,7 @@
 | Class / Keyframe | Where Used | Trigger | Duration | Easing | Transform / Rotation / Scale | Transform Origin | Container Rule |
 |---|---|---|---|---|---|---|---|
 | `.hover-egg-wobble` (`@keyframes egg-wobble`) | Dragon Hatchery egg (`DragonHatcheryCard`) | `:hover` | `650ms` | `ease-in-out` | `0deg → -3.5deg → +3.2deg → -2deg → +1.2deg → 0deg` | `50% 78%` | Parent must have `overflow-hidden` + `p-3` breathing room so egg never clips |
+| `.hover-chest-wobble` (`@keyframes egg-wobble`) | Daily Chest (`DailyChestStatusWidget`) & Guardian Bounty (`HabitGuardian`) | `:hover` | `650ms` | `ease-in-out` | `0deg → -3.5deg → +3.2deg → -2deg → +1.2deg → 0deg` | `50% 78%` | Parent must have `overflow-hidden` + `p-2` breathing room |
 | `.hover-whelp-scale` | Hatched dragon whelp (`DragonHatcheryCard`) | `:hover` | `240ms` | `cubic-bezier(0.22, 1, 0.36, 1)` | `scale(1.05)` | `50% 60%` | Parent must have `overflow-hidden` + `p-3` breathing room |
 | `particle-burst-fly` | Quest completion wax seal (`QuestCard`) | Click | `400ms` | `cubic-bezier(0.25, 1, 0.5, 1)` | Radial burst `20px` | `50% 50%` | Contained inside checkbox slot |
 | Quest reward drift | Quest completion floating `+gold / +XP` (`QuestCard`) | Click | `750ms` | `ease-out` | Slide up from bottom | — | `pointer-events-none` |

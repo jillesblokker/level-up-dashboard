@@ -633,25 +633,40 @@ export function HabitGuardian({ favoritedQuests }: HabitGuardianProps) {
                 </p>
               </div>
 
-              <TreasureChestVisual
-                state={bountyClaimedToday ? 'claimed' : allHabitsCompleted ? 'ready' : 'locked'}
-                rarity={getGuardianRarity(guardianState.level || 1)}
-                tierLabel={`Level ${guardianState.level} ${getGuardianRarity(guardianState.level || 1)} bounty`}
-                className="w-full"
+              <div
+                role="button"
+                tabIndex={allHabitsCompleted && !bountyClaimedToday ? 0 : -1}
                 onClick={claimBounty}
-              />
+                onKeyDown={(e) => {
+                  if ((e.key === 'Enter' || e.key === ' ') && allHabitsCompleted && !bountyClaimedToday) {
+                    e.preventDefault();
+                    claimBounty();
+                  }
+                }}
+                className="relative w-32 h-32 p-2 overflow-hidden flex items-center justify-center cursor-pointer"
+              >
+                <div className="relative w-full h-full hover-chest-wobble">
+                  <Image
+                    src="/images/items/artifacts/royal-pot-chest.webp"
+                    alt="Guardian golden chest"
+                    fill
+                    sizes="128px"
+                    className={`object-contain drop-shadow-[0_10px_20px_rgba(0,0,0,0.7)] ${
+                      bountyClaimedToday ? 'opacity-65' : allHabitsCompleted ? '' : 'opacity-80'
+                    }`}
+                    unoptimized
+                  />
+                </div>
+              </div>
 
               {!bountyClaimedToday && (
                 <Button
+                  variant={allHabitsCompleted ? "default" : "secondary"}
                   disabled={!allHabitsCompleted || isCollecting}
                   onClick={claimBounty}
-                  className={`w-full max-w-[200px] transition-all font-bold  tracking-wider text-xs ${
-                    allHabitsCompleted
-                      ? "bg-amber-500 hover:bg-amber-400 text-amber-950 shadow-[0_0_20px_rgba(245,158,11,0.5)]"
-                      : "bg-zinc-900 text-zinc-600 border border-zinc-800 cursor-not-allowed"
-                  }`}
+                  className="w-full max-w-[200px]"
                 >
-                  {isCollecting ? "Claiming..." : allHabitsCompleted ? "Claim bounty loot" : "Locked"}
+                  {isCollecting ? "Claiming..." : allHabitsCompleted ? "Claim" : "Locked"}
                 </Button>
               )}
             </div>
