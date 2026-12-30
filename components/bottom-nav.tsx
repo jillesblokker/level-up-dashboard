@@ -2,24 +2,49 @@
 
 import Link from "next/link"
 import { usePathname, useRouter } from "next/navigation"
-import { Crown, Compass, MapIcon, User, Users, LayoutGrid, X, Trophy, Shield, Sword, ShoppingBag, Sun, Ship, BookOpen, Globe, Bell, Settings, Backpack, Scroll, Puzzle } from "lucide-react"
+import { useUser } from "@clerk/nextjs"
+import { Crown, Compass, MapIcon, User, Users, LayoutGrid, X, Trophy, Shield, ShieldAlert, Sword, ShoppingBag, Sun, Ship, BookOpen, Globe, Bell, Settings, Backpack, Puzzle, Castle, Vault, Volume2, VolumeX, LogOut } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { notificationService } from "@/lib/notification-service"
 import { NotificationCenter } from "@/components/notification-center"
 import { useState, useEffect } from "react"
-import { useNavigationAudio } from "@/components/audio-provider"
+import { useNavigationAudio, useAudioContext } from "@/components/audio-provider"
+import { soundManager } from "@/lib/sound-manager"
 import { useHaptics, HapticPatterns } from "@/lib/haptics"
+import { HeroStatusHud, useHeroHudData } from "@/components/hero-status-hud"
+import { logout } from "@/app/actions/auth"
 
 export function BottomNav() {
     const pathname = usePathname()
     const router = useRouter()
+    const { user } = useUser()
     const [unreadCount, setUnreadCount] = useState(0)
     const [isMoreOpen, setIsMoreOpen] = useState(false)
     const [isUnpackOpen, setIsUnpackOpen] = useState(false)
     const [touchStartY, setTouchStartY] = useState<number | null>(null)
     const [dragOffset, setDragOffset] = useState(0)
     const { onPageChange } = useNavigationAudio()
+    const { settings, setSettings, toggleMusic } = useAudioContext()
     const { trigger } = useHaptics()
+    const hud = useHeroHudData(isMoreOpen)
+
+    const isAdmin =
+        (user?.publicMetadata as Record<string, unknown> | undefined)?.['role'] === 'admin' ||
+        user?.primaryEmailAddress?.emailAddress?.toLowerCase() === 'jillesblokker@gmail.com'
+    const audioOn = Boolean(settings.musicEnabled || settings.sfxEnabled)
+
+    const handleToggleAudio = () => {
+        const nextState = !audioOn
+        toggleMusic()
+        setSettings((prev: any) => ({
+            ...prev,
+            musicEnabled: nextState,
+            sfxEnabled: nextState,
+        }))
+        localStorage.setItem('medieval-sounds-enabled', String(nextState))
+        soundManager.setEnabled(nextState)
+        window.dispatchEvent(new CustomEvent('sound-settings-changed', { detail: { enabled: nextState } }))
+    }
 
     useEffect(() => {
         // Initial count
@@ -70,18 +95,19 @@ export function BottomNav() {
         badge?: number | string | undefined
     }> = [
         { href: "/character", label: "Character", icon: Shield, color: "text-amber-400 border-amber-500/30 bg-amber-950/40" },
+        { href: "/castle", label: "Castle", icon: Castle, color: "text-amber-300 border-amber-500/30 bg-amber-950/40" },
         { href: "/dungeon", label: "Dungeon", icon: Sword, color: "text-purple-400 border-purple-500/30 bg-purple-950/40" },
+        { href: "/inventory", label: "Royal vault", icon: Vault, color: "text-amber-400 border-amber-500/30 bg-amber-950/40" },
         { href: "/market", label: "Market", icon: ShoppingBag, color: "text-emerald-400 border-emerald-500/30 bg-emerald-950/40" },
-        { href: "/profile", label: "Profile", icon: User, color: "text-amber-300 border-amber-500/30 bg-amber-950/40" },
         { href: "/achievements", label: "Achievements", icon: Trophy, color: "text-yellow-400 border-yellow-500/30 bg-yellow-950/40" },
         { href: "/kingdom?tab=airship", label: "Airship", icon: Ship, color: "text-cyan-400 border-cyan-500/30 bg-cyan-950/40" },
         { href: "/tales", label: "Chronicle", icon: BookOpen, color: "text-blue-400 border-blue-500/30 bg-blue-950/40" },
+        { href: "/riddles", label: "Riddles", icon: Puzzle, color: "text-pink-400 border-pink-500/30 bg-pink-950/40" },
         { href: "/worldmap", label: "World map", icon: Globe, color: "text-indigo-400 border-indigo-500/30 bg-indigo-950/40" },
         { action: () => window.dispatchEvent(new CustomEvent('open-inventory-bag')), label: "Bag", icon: Backpack, color: "text-amber-400 border-amber-500/30 bg-amber-950/40" },
         { action: () => window.dispatchEvent(new CustomEvent('open-notification-center')), label: "Notifications", icon: Bell, color: "text-amber-400 border-amber-500/30 bg-amber-950/40", badge: unreadCount > 0 ? unreadCount : undefined },
-        { href: "/quests?tab=recovery", label: "Streak recovery", icon: Shield, color: "text-cyan-400 border-cyan-500/30 bg-cyan-950/40" },
-        { href: "/riddles", label: "Riddles", icon: Puzzle, color: "text-pink-400 border-pink-500/30 bg-pink-950/40" },
-        { href: "/settings", label: "Settings", icon: Settings, color: "text-zinc-400 border-zinc-500/30 bg-zinc-900/60" },
+        { href: "/profile", label: "Profile", icon: User, color: "text-amber-300 border-amber-500/30 bg-amber-950/40" },
+        { href: "/settings", label: "Settings", icon: Settings, color: "text-zinc-300 border-zinc-500/30 bg-zinc-900/60" },
     ]
 
     const secondaryPaths: string[] = secondaryDestinations
@@ -137,27 +163,25 @@ export function BottomNav() {
                         <div className="w-12 h-1.5 bg-amber-500/40 rounded-full mx-auto cursor-grab active:cursor-grabbing mb-0.5" />
 
                         {/* Modal Header */}
-                        <div className="flex items-center justify-between pb-2.5 border-b border-zinc-800">
+                        <div className="flex items-center justify-between pb-2 border-b border-zinc-800">
                             <div className="flex items-center gap-2">
-                                <span className="text-xl">🧭</span>
-                                <div>
-                                    <h3 className="font-serif font-bold text-base text-amber-300 leading-none">
-                                        Realm destinations
-                                    </h3>
-                                    <p className="text-[11px] text-zinc-400 mt-0.5">
-                                        Fast travel to any kingdom district
-                                    </p>
-                                </div>
+                                <Compass className="w-5 h-5 text-amber-400 shrink-0" />
+                                <h3 className="font-serif font-bold text-base text-amber-200 leading-none">
+                                    Hero & realm
+                                </h3>
                             </div>
                             <button
                                 type="button"
                                 onClick={() => setIsMoreOpen(false)}
-                                className="p-1.5 rounded-full hover:bg-white/10 text-zinc-400 hover:text-white transition-colors"
+                                className="p-2 rounded-full hover:bg-white/10 text-zinc-400 hover:text-white transition-colors min-w-[36px] min-h-[36px] flex items-center justify-center"
                                 aria-label="Close destinations menu"
                             >
                                 <X className="w-5 h-5" />
                             </button>
                         </div>
+
+                        {/* On-Demand Hero Status HUD + Swipeable Active Buffs Carousel */}
+                        <HeroStatusHud hud={hud} onNavigate={() => setIsMoreOpen(false)} />
 
                         {/* Destinations Grid */}
                         <div className="grid grid-cols-2 gap-2.5 pt-1">
@@ -201,6 +225,37 @@ export function BottomNav() {
                                     </button>
                                 )
                             })}
+                        </div>
+
+                        {/* Quick Account & Controls Row (Audio, Admin, Log out) */}
+                        <div className="pt-2 border-t border-zinc-800 flex items-center gap-2 flex-wrap">
+                            <button
+                                type="button"
+                                onClick={handleToggleAudio}
+                                className="flex-1 min-h-[44px] inline-flex items-center justify-center gap-2 px-3 py-2 rounded-xl bg-zinc-900 border border-zinc-800 text-xs font-medium text-zinc-200 hover:border-amber-500/40"
+                            >
+                                {audioOn ? <Volume2 className="w-4 h-4 text-amber-400" /> : <VolumeX className="w-4 h-4 text-zinc-400" />}
+                                <span>Audio: {audioOn ? 'On' : 'Off'}</span>
+                            </button>
+                            {isAdmin && (
+                                <Link
+                                    href="/admin"
+                                    onClick={() => setIsMoreOpen(false)}
+                                    className="flex-1 min-h-[44px] inline-flex items-center justify-center gap-2 px-3 py-2 rounded-xl bg-zinc-900 border border-amber-500/30 text-xs font-medium text-amber-200 hover:border-amber-400/60"
+                                >
+                                    <ShieldAlert className="w-4 h-4 text-amber-400" />
+                                    <span>Admin</span>
+                                </Link>
+                            )}
+                            <form action={logout} className="flex-1">
+                                <button
+                                    type="submit"
+                                    className="w-full min-h-[44px] inline-flex items-center justify-center gap-2 px-3 py-2 rounded-xl bg-zinc-900 border border-red-900/50 text-xs font-medium text-red-300 hover:bg-red-950/40"
+                                >
+                                    <LogOut className="w-4 h-4 text-red-400" />
+                                    <span>Log out</span>
+                                </button>
+                            </form>
                         </div>
                     </div>
                 </div>
@@ -272,9 +327,11 @@ export function BottomNav() {
                         )}>
                             More
                         </span>
-                        {unreadCount > 0 && !isSecondaryActive && (
+                        {unreadCount > 0 && !isSecondaryActive ? (
                             <span className="absolute top-0.5 right-2 w-2 h-2 rounded-full bg-red-500 animate-pulse" />
-                        )}
+                        ) : hud.buffs.length > 0 && !isSecondaryActive ? (
+                            <span className="absolute top-0.5 right-2 w-2 h-2 rounded-full bg-amber-400" />
+                        ) : null}
                     </button>
                 </div>
             </nav>
