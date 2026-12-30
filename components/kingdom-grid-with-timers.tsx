@@ -1954,10 +1954,12 @@ export function KingdomGridWithTimers({
       const activeTimer = tileTimers.find(t => t.x === x && t.y === y);
       const isReady = activeTimer ? (activeTimer.isReady || Date.now() >= activeTimer.endTime) : false;
 
-      const isMinigameTile = tile.type?.toLowerCase() === 'well' || 
+      const isMinigameTile = tile.type?.toLowerCase() === 'well' ||
         String(tile.type || '').toLowerCase().includes('well') ||
-        tile.type?.toLowerCase() === 'catapult' || 
-        tile.type?.toLowerCase() === 'arena';
+        tile.type?.toLowerCase() === 'catapult' ||
+        tile.type?.toLowerCase() === 'arena' ||
+        tile.type?.toLowerCase() === 'jousting' ||
+        tile.type?.toLowerCase() === 'winter-fountain';
 
       if (isReady && !isMinigameTile) {
         collectPropertyTile(x, y, tile);

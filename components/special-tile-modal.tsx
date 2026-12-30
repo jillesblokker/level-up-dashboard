@@ -186,13 +186,19 @@ export function SpecialTileModal({ isOpen, onClose, tile, timer, onCollect }: Sp
                   typeLower === 'tourney' || 
                   typeLower.includes('joust')
 
-  const isCatapult = typeLower === 'catapult' || 
-                     typeLower === 'siege_catapult' || 
-                     typeLower === 'siege_workshop' || 
-                     typeLower.includes('catapult') || 
+  const isCatapult = typeLower === 'catapult' ||
+                     typeLower === 'siege_catapult' ||
+                     typeLower === 'siege_workshop' ||
+                     typeLower.includes('catapult') ||
                      typeLower.includes('siege')
 
-  const hasSpecialAction = isWell || isArena || isCatapult
+  const isWinterFountain = typeLower === 'winter-fountain' ||
+                           typeLower === 'winter_fountain' ||
+                           typeLower === 'christmas' ||
+                           String(tile?.name || '').toLowerCase().includes('winter fountain') ||
+                           String(tile?.name || '').toLowerCase().includes('yule fountain')
+
+  const hasSpecialAction = isWell || isArena || isCatapult || isWinterFountain
 
   return (
     <Dialog open={isOpen} onOpenChange={(open) => { if (!open) onClose(); }}>
@@ -342,43 +348,53 @@ export function SpecialTileModal({ isOpen, onClose, tile, timer, onCollect }: Sp
             <div className="w-full flex flex-col sm:flex-row gap-2 sm:gap-2.5">
               {isWell && (
                 <Button
-                  variant="outline"
+                  variant="secondary"
                   onClick={() => {
                     onClose();
                     window.dispatchEvent(new CustomEvent('open-sewer-minigame'));
                   }}
-                  className="flex-1 bg-gradient-to-r from-cyan-950 to-amber-950/80 hover:from-cyan-900 hover:to-amber-900 border-amber-500/40 text-amber-200 rounded-xl py-3 font-serif font-semibold shadow-md flex items-center justify-center gap-1.5 text-xs sm:text-sm"
+                  className="flex-1 min-h-[44px]"
                 >
-                  <span>Enter sewers</span>
-                  <Sparkles className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+                  <span>Sewers</span>
                 </Button>
               )}
 
               {isArena && (
                 <Button
-                  variant="outline"
+                  variant="secondary"
                   onClick={() => {
                     onClose();
                     window.dispatchEvent(new CustomEvent('open-jousting-minigame'));
                   }}
-                  className="flex-1 bg-gradient-to-r from-amber-950 to-red-950/80 hover:from-amber-900 hover:to-red-900 border-amber-500/40 text-amber-200 rounded-xl py-3 font-serif font-semibold shadow-md flex items-center justify-center gap-1.5 text-xs sm:text-sm"
+                  className="flex-1 min-h-[44px]"
                 >
-                  <span>Enter jousting tournament</span>
-                  <Sparkles className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+                  <span>Joust</span>
                 </Button>
               )}
 
               {isCatapult && (
                 <Button
-                  variant="outline"
+                  variant="secondary"
                   onClick={() => {
                     onClose();
                     window.dispatchEvent(new CustomEvent('open-catapult-siege-minigame'));
                   }}
-                  className="flex-1 bg-gradient-to-r from-red-950 to-orange-950/80 hover:from-red-900 hover:to-orange-900 border-orange-500/40 text-orange-200 rounded-xl py-3 font-serif font-semibold shadow-md flex items-center justify-center gap-1.5 text-xs sm:text-sm"
+                  className="flex-1 min-h-[44px]"
                 >
-                  <span>Command catapult siege</span>
-                  <Sparkles className="w-3.5 h-3.5 text-orange-400 shrink-0" />
+                  <span>Catapult siege</span>
+                </Button>
+              )}
+
+              {isWinterFountain && (
+                <Button
+                  variant="secondary"
+                  onClick={() => {
+                    onClose();
+                    window.dispatchEvent(new CustomEvent('open-penguin-minigame'));
+                  }}
+                  className="flex-1 min-h-[44px]"
+                >
+                  <span>Ice slide</span>
                 </Button>
               )}
 
@@ -386,7 +402,7 @@ export function SpecialTileModal({ isOpen, onClose, tile, timer, onCollect }: Sp
                 variant="outline"
                 onClick={onClose}
                 className={cn(
-                  "bg-zinc-900 hover:bg-zinc-800 border-zinc-700 text-zinc-300 hover:text-white rounded-xl py-3 font-serif font-semibold text-xs sm:text-sm",
+                  "min-h-[44px]",
                   hasSpecialAction ? "flex-1" : "w-full"
                 )}
               >

@@ -339,12 +339,25 @@ export function SeasonalShrineModal({ shrine, onClose }: SeasonalShrineModalProp
           </div>
         </div>
 
-        <DialogFooter>
+        <DialogFooter className="flex flex-col sm:flex-row gap-2">
+          {shrine.type === 'christmas' && (
+            <Button
+              type="button"
+              variant="secondary"
+              onClick={() => {
+                onClose();
+                window.dispatchEvent(new CustomEvent('open-penguin-minigame'));
+              }}
+              className="w-full sm:flex-1 min-h-[44px]"
+            >
+              Ice slide
+            </Button>
+          )}
           <Button
             type="button"
             variant="ghost"
             onClick={onClose}
-            className="w-full text-xs text-slate-400 hover:text-white"
+            className="w-full sm:flex-1 min-h-[44px] text-xs text-slate-400 hover:text-white"
           >
             Close
           </Button>

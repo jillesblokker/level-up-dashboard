@@ -2343,6 +2343,10 @@ function RealmPageContent() {
                     break;
                 }
                 default: {
+                    if (currentTile.placedSiegeEngine || currentTile.type?.startsWith('siege_')) {
+                        setCatapultModalOpen(true);
+                        break;
+                    }
                     const shrine = getRareTileByType(currentTile.type);
                     if (shrine) {
                         setActiveShrine(shrine);
