@@ -203,20 +203,6 @@ export const CREATURE_DEFINITIONS: Record<string, CreatureDefinition> = {
     },
     '014': {
         id: '014',
-        name: 'Hailey',
-        filename: 'Hailey.webp',
-        type: 'ice',
-        loreTitle: 'Frostweaver',
-        defaultClass: 'Mage',
-        greetings: [
-            "Even a snowflake is just water that took a moment to organize itself.",
-            "One quiet hour of focus beats three weeks of putting things off.",
-            "Steady hand, calm pace — magic really hates being yelled at."
-        ],
-        scale: 0.9
-    },
-    '015': {
-        id: '015',
         name: 'Blizzey',
         filename: 'Blizzey.webp',
         type: 'ice',
@@ -228,6 +214,20 @@ export const CREATURE_DEFINITIONS: Record<string, CreatureDefinition> = {
             "Cold air wakes your brain right up — as long as someone remembered warm socks."
         ],
         scale: 1.1
+    },
+    '015': {
+        id: '015',
+        name: 'Hailey',
+        filename: 'Hailey.webp',
+        type: 'ice',
+        loreTitle: 'Frostweaver',
+        defaultClass: 'Mage',
+        greetings: [
+            "Even a snowflake is just water that took a moment to organize itself.",
+            "One quiet hour of focus beats three weeks of putting things off.",
+            "Steady hand, calm pace — magic really hates being yelled at."
+        ],
+        scale: 0.9
     },
 
     // Electric Creatures
@@ -349,20 +349,6 @@ export const CREATURE_DEFINITIONS: Record<string, CreatureDefinition> = {
     },
     '105': {
         id: '105',
-        name: 'Turtlo',
-        filename: 'Turtlo.webp',
-        type: 'water',
-        loreTitle: 'Aegis defender',
-        defaultClass: 'Tank',
-        greetings: [
-            "Steady yourself, friend. A good shield knows when to march and when to rest.",
-            "Inside this shell, urgent panics sound pleasantly quiet.",
-            "Kindness mixed with stubborn patience almost never loses to time."
-        ],
-        scale: 1.0
-    },
-    '106': {
-        id: '106',
         name: 'Turtoisy',
         filename: 'Turtoisy.webp',
         type: 'water',
@@ -374,6 +360,20 @@ export const CREATURE_DEFINITIONS: Record<string, CreatureDefinition> = {
             "Seven virtues are great, but knowing when to turn off the lamp is the eighth."
         ],
         scale: 1.2
+    },
+    '106': {
+        id: '106',
+        name: 'Turtlo',
+        filename: 'Turtlo.webp',
+        type: 'water',
+        loreTitle: 'Aegis defender',
+        defaultClass: 'Tank',
+        greetings: [
+            "Steady yourself, friend. A good shield knows when to march and when to rest.",
+            "Inside this shell, urgent panics sound pleasantly quiet.",
+            "Kindness mixed with stubborn patience almost never loses to time."
+        ],
+        scale: 1.0
     },
 
     // Special/Monster Creatures

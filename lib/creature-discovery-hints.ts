@@ -8,6 +8,8 @@ export interface CreatureDiscoveryHint {
 }
 
 export const CREATURE_DISCOVERY_HINTS: Record<string, CreatureDiscoveryHint> = {
+  // Starter companion
+  '000': { id: '000', name: 'Necrion', hint: 'Your loyal guide awaits from the very first morning in Valoreth.', solution: 'Unlocked automatically as your starter companion.', revealCost: 0, lore: 'The quiet keeper who stands beside every new sovereign of Valoreth.' },
   // Fire creatures (clearing forests)
   '001': { id: '001', name: 'Flamio', hint: 'Where timber falls to the axe, a tiny ember wakes.', solution: 'Clear 1 forest tile in your realm.', revealCost: 100, lore: 'A fiery creature awakened when woodlands are cleared.' },
   '002': { id: '002', name: 'Embera', hint: 'Cleared groves feed a bolder, restless flame.', solution: 'Clear 5 forest tiles in your realm.', revealCost: 250, lore: 'A stronger fire spirit drawn to the sparks of cleared forests.' },

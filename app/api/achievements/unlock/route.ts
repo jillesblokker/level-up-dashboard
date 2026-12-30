@@ -1,5 +1,6 @@
 import { logger } from "@/lib/logger";
 import { NextRequest, NextResponse } from 'next/server';
+import { CREATURE_DEFINITIONS } from '@/lib/creature-mapping';
 import { auth } from '@clerk/nextjs/server';
 import { supabaseServer } from '../../../../lib/supabase/server-client';
 import { Database } from '@/types/supabase';
@@ -54,11 +55,12 @@ export async function POST(request: Request) {
 
     // Insert new achievement unlock into Supabase
     logger.debug('[ACHIEVEMENTS][UNLOCK] Inserting new achievement unlock...');
+    const resolvedName = CREATURE_DEFINITIONS[achievementId]?.name || achievementId;
     const { error: insertError } = await supabaseServer.from('achievements').insert([
       {
         user_id: userId,
         achievement_id: achievementId,
-        achievement_name: achievementId, // You may want to look up the name elsewhere
+        achievement_name: resolvedName,
         unlocked_at: new Date().toISOString(),
         created_at: new Date().toISOString(),
         updated_at: new Date().toISOString(),

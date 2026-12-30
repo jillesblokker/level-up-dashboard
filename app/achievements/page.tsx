@@ -444,6 +444,7 @@ export default function Page() {
 
   const isCreatureUnlocked = (creatureId: string, allOtherUnlocked = false) => {
     if (showAllUnlocked) return true;
+    if (creatureId === '000') return true; // Starter companion Necrion is always unlocked
     const isDiscovered = (discoveredCreatures || []).includes(creatureId);
     if (creatureId === '019') {
       const localUnlocked = typeof window !== 'undefined' && localStorage.getItem('thrivehaven_crypto_unlocked') === 'true';
@@ -690,13 +691,15 @@ export default function Page() {
                   <div className="text-right hidden sm:block">
                     <div className="text-lg font-bold text-amber-500 leading-none">{unlockedCreaturesCount} <span className="text-sm text-muted-foreground font-normal">/ {totalCreatures}</span></div>
                   </div>
-                  <button
-                    type="button"
-                    className="text-xs text-amber-400 hover:text-amber-300 underline underline-offset-4 transition-colors"
-                    onClick={() => setShowAllUnlocked((prev) => !prev)}
-                  >
-                    {showAllUnlocked ? TEXT_CONTENT.achievements.ui.hideUnlocked : TEXT_CONTENT.achievements.ui.showUnlocked}
-                  </button>
+                  {process.env.NODE_ENV !== 'production' && (
+                    <button
+                      type="button"
+                      className="text-xs text-amber-400 hover:text-amber-300 underline underline-offset-4 transition-colors"
+                      onClick={() => setShowAllUnlocked((prev) => !prev)}
+                    >
+                      {showAllUnlocked ? TEXT_CONTENT.achievements.ui.hideUnlocked : TEXT_CONTENT.achievements.ui.showUnlocked}
+                    </button>
+                  )}
                 </div>
               </div>
               <Progress value={creatureProgress} className="h-2.5 bg-secondary/30" indicatorClassName="bg-gradient-to-r from-amber-600 to-amber-400" />
@@ -1257,9 +1260,9 @@ function DeckCompletionCelebration({
         size="sm"
         variant="outline"
         onClick={() => setCelebratingDeck(null)}
-        className="border-amber-500/50 text-amber-200 hover:bg-amber-950/60 shrink-0"
+        className="border-amber-500/50 text-amber-200 hover:bg-amber-950/60 shrink-0 min-h-[40px]"
       >
-        Celebrate &amp; close
+        Close
       </Button>
     </div>
   );

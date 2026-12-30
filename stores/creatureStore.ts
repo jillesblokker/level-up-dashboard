@@ -536,12 +536,12 @@ const initialCreatures: Creature[] = [
     id: '111',
     number: '#111',
     name: 'Master Strategist',
-    description: 'A wise companion that appears when you send 10 quests to challenge your allies.',
+    description: 'A wise companion that appears when you send 5 quests to challenge your allies.',
     image: '/images/achievements/111.webp',
     category: 'social',
     discovered: false,
     stats: { hp: 90, attack: 18, defense: 18, speed: 22, type: 'Social' },
-    requirement: 'Send 10 quests to friends'
+    requirement: 'Send 5 quests to friends'
   }
 ];
 
@@ -549,7 +549,7 @@ export const useCreatureStore = create<CreatureStore>()(
   persist(
     (set, get) => ({
       creatures: initialCreatures,
-      discoveredCreatures: [],
+      discoveredCreatures: ['000'],
       discoverCreature: (creatureId: string) => {
         const creature = get().getCreature(creatureId);
         if (creature && !get().isCreatureDiscovered(creatureId)) {
