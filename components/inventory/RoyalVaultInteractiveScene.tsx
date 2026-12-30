@@ -14,7 +14,7 @@ import {
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 
-export type VaultCategoryFilter = 'all' | 'gear' | 'potions' | 'materials' | 'relics';
+export type VaultCategoryFilter = 'all' | 'gear' | 'food' | 'potions' | 'materials' | 'relics';
 
 interface VaultHotspot {
   id: Exclude<VaultCategoryFilter, 'all'>;
