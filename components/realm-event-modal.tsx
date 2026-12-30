@@ -32,42 +32,59 @@ interface MinigameProps {
 
 // --- MINIGAMES (Defined outside to prevent re-creation/remounting bugs) ---
 
-// 1. Mermaid: Siren's Symphony
+// 1. Mermaid: Siren's Symphony — 3-Round Crescendo (4 → 6 → 8 notes)
+const SIREN_ROUNDS = [
+    { round: 1, length: 4, xp: 120, gold: 0, tempoMs: 750, title: 'Verse I · Gentle tide' },
+    { round: 2, length: 6, xp: 220, gold: 100, tempoMs: 650, title: 'Verse II · Rising swell' },
+    { round: 3, length: 8, xp: 350, gold: 220, tempoMs: 560, title: 'Verse III · Grand crescendo' },
+]
+
 const MermaidGame = ({ gameState, setGameState, setReward }: MinigameProps) => {
     const { toast } = useToast()
+    const [roundIdx, setRoundIdx] = useState(0)
     const [sequence, setSequence] = useState<number[]>([])
     const [playbackIndex, setPlaybackIndex] = useState(-1)
     const [userIndex, setUserIndex] = useState(0)
     const [isUserTurn, setIsUserTurn] = useState(false)
-    const colors = ['red', 'blue', 'green', 'yellow']
+    const [awaitingChoice, setAwaitingChoice] = useState(false)
 
     // Reset on mount/intro
     useEffect(() => {
         if (gameState === 'intro') {
+            setRoundIdx(0)
             setSequence([])
             setPlaybackIndex(-1)
             setUserIndex(0)
             setIsUserTurn(false)
+            setAwaitingChoice(false)
         }
     }, [gameState])
 
-    const startGame = () => {
-        const newSeq = Array(7).fill(0).map(() => Math.floor(Math.random() * 4))
+    const startRound = (idx: number) => {
+        const spec = SIREN_ROUNDS[idx] || SIREN_ROUNDS[0]!
+        const newSeq = Array(spec.length).fill(0).map(() => Math.floor(Math.random() * 4))
+        setRoundIdx(idx)
         setSequence(newSeq)
         setGameState('playing')
         setPlaybackIndex(0)
+        setUserIndex(0)
         setIsUserTurn(false)
+        setAwaitingChoice(false)
     }
+
+    const startGame = () => startRound(0)
+
+    const currentRoundSpec = SIREN_ROUNDS[roundIdx] || SIREN_ROUNDS[0]!
 
     // Playback logic
     useEffect(() => {
         let timer: NodeJS.Timeout
 
-        if (gameState === 'playing' && !isUserTurn && playbackIndex < sequence.length) {
+        if (gameState === 'playing' && !isUserTurn && !awaitingChoice && playbackIndex >= 0 && playbackIndex < sequence.length) {
             timer = setTimeout(() => {
                 setPlaybackIndex(prev => prev + 1)
-            }, 800)
-        } else if (playbackIndex >= sequence.length && !isUserTurn && sequence.length > 0) {
+            }, currentRoundSpec.tempoMs)
+        } else if (playbackIndex >= sequence.length && !isUserTurn && !awaitingChoice && sequence.length > 0) {
             setIsUserTurn(true)
             setUserIndex(0)
         }
@@ -75,25 +92,37 @@ const MermaidGame = ({ gameState, setGameState, setReward }: MinigameProps) => {
         return () => {
             if (timer) clearTimeout(timer)
         }
-    }, [playbackIndex, gameState, isUserTurn, sequence])
+    }, [playbackIndex, gameState, isUserTurn, awaitingChoice, sequence, currentRoundSpec.tempoMs])
+
+    const bankCurrentReward = (idx: number) => {
+        const spec = SIREN_ROUNDS[idx] || SIREN_ROUNDS[0]!
+        gainExperience(spec.xp, 'siren-symphony')
+        if (spec.gold > 0) gainGold(spec.gold, 'siren-symphony', { silent: true })
+        setReward(spec.gold > 0 ? `+${spec.xp} XP & +${spec.gold} gold` : `+${spec.xp} XP`)
+        setGameState('success')
+        toast({
+            title: "Harmony achieved",
+            description: spec.gold > 0 ? `Earned +${spec.xp} XP and +${spec.gold} gold.` : `Earned +${spec.xp} XP.`,
+        })
+    }
 
     const handleNoteClick = (colorIndex: number) => {
-        if (!isUserTurn) return
+        if (!isUserTurn || awaitingChoice) return
 
         if (colorIndex === sequence[userIndex]) {
             const next = userIndex + 1
             setUserIndex(next)
             if (next >= sequence.length) {
-                // Win!
-                gainExperience(200, 'siren-symphony')
-                setReward('+200 XP')
-                setGameState('success')
-                toast({ title: "Harmony Achieved!", description: "The siren smiles upon you." })
+                if (roundIdx >= SIREN_ROUNDS.length - 1) {
+                    bankCurrentReward(roundIdx)
+                } else {
+                    setIsUserTurn(false)
+                    setAwaitingChoice(true)
+                }
             }
         } else {
-            // Fail
             setGameState('fail')
-            toast({ title: "Discord!", description: "You got splashed with water!", variant: "destructive" })
+            toast({ title: "Discord", description: "A wave broke the melody — try again!", variant: "destructive" })
         }
     }
 
@@ -129,17 +158,23 @@ const MermaidGame = ({ gameState, setGameState, setReward }: MinigameProps) => {
     ]
 
     return (
-        <div className="flex flex-col items-center gap-5 py-3 w-full">
-            <div className="text-center font-serif italic text-sm text-zinc-300">
-                {gameState === 'intro'
-                    ? 'Watch the stained-glass chimes, then repeat the melody.'
-                    : isUserTurn
-                        ? `Repeat the melody (${userIndex}/${sequence.length})`
-                        : 'Listen closely...'}
+        <div className="flex flex-col items-center gap-4 py-3 w-full">
+            <div className="text-center space-y-1">
+                <div className="text-xs font-mono text-amber-300">{currentRoundSpec.title}</div>
+                <div className="font-serif italic text-sm text-zinc-300">
+                    {gameState === 'intro'
+                        ? 'Clear up to 3 verses — bank anytime or push to the crescendo.'
+                        : awaitingChoice
+                            ? `Verse ${currentRoundSpec.round} cleared! Push on or bank your reward.`
+                            : isUserTurn
+                                ? `Repeat the melody (${userIndex}/${sequence.length})`
+                                : 'Listen closely...'}
+                </div>
             </div>
+
             <div className="grid grid-cols-4 gap-3 w-full max-w-[300px]">
                 {notes.map((note, idx) => {
-                    const isActive = (!isUserTurn && sequence[playbackIndex] === idx)
+                    const isActive = (!isUserTurn && !awaitingChoice && sequence[playbackIndex] === idx)
                     return (
                         <div
                             key={note.id}
@@ -161,13 +196,32 @@ const MermaidGame = ({ gameState, setGameState, setReward }: MinigameProps) => {
                             )}
                         >
                             <Music className="w-4 h-4 opacity-90" />
-                            <span className="font-serif text-[11px] font-bold tracking-wider opacity-85">
+                            <span className="font-serif text-xs font-bold tracking-wider opacity-85">
                                 {note.rune}
                             </span>
                         </div>
                     )
                 })}
             </div>
+
+            {awaitingChoice && (
+                <div className="flex flex-col sm:flex-row gap-2 w-full max-w-[300px] pt-1">
+                    <Button
+                        variant="default"
+                        onClick={() => startRound(roundIdx + 1)}
+                        className="flex-1 min-h-[44px] text-xs"
+                    >
+                        Next verse
+                    </Button>
+                    <Button
+                        variant="outline"
+                        onClick={() => bankCurrentReward(roundIdx)}
+                        className="flex-1 min-h-[44px] text-xs"
+                    >
+                        Bank (+{currentRoundSpec.xp} XP)
+                    </Button>
+                </div>
+            )}
             {gameState === 'intro' && (
                 <Button variant="default" onClick={startGame} className="mt-2 min-w-[140px] min-h-[44px]">
                     Start

@@ -208,6 +208,21 @@ function CityLocationPageInner() {
   const scaledReagents = useMemo(() => getSettlementStock(REAGENT_ITEMS, cityName, 'reagents', todayKey).map(item => ({ ...item, cost: getScaledCost(item.cost) })), [cityName, todayKey, getScaledCost]);
   const scaledStables = useMemo(() => getSettlementStock(STABLE_ITEMS, cityName, 'mounts', todayKey).map(item => ({ ...item, cost: getScaledCost(item.cost) })), [cityName, todayKey, getScaledCost]);
 
+  // Daily Featured Bargain (25% off 1 deterministic item per settlement + day)
+  const dailyBargain = useMemo(() => {
+    const pool = [...scaledScrolls, ...scaledPotions, ...scaledArtifacts, ...scaledReagents];
+    if (pool.length === 0) return null;
+    const seedStr = `${cityName}|bargain|${todayKey}`;
+    let h = 0;
+    for (let i = 0; i < seedStr.length; i++) h = (h * 31 + seedStr.charCodeAt(i)) >>> 0;
+    const picked = pool[h % pool.length]!;
+    return {
+      ...picked,
+      originalCost: picked.cost,
+      cost: Math.max(10, Math.round(picked.cost * 0.75)),
+    };
+  }, [cityName, todayKey, scaledScrolls, scaledPotions, scaledArtifacts, scaledReagents]);
+
   // Initialize/retrieve daily rolls limit
   useEffect(() => {
     if (typeof window !== "undefined") {
@@ -1006,13 +1021,37 @@ function CityLocationPageInner() {
           </div>
         ) : locationId === 'marketplace' ? (
           <div className="space-y-8 animate-in fade-in duration-500">
-            <div className="border border-amber-900/10 bg-gradient-to-br from-zinc-950 to-zinc-900/50 rounded-3xl p-6 md:p-8 relative overflow-hidden mb-8 shadow-2xl">
+            <div className="border border-amber-900/10 bg-gradient-to-br from-zinc-950 to-zinc-900/50 rounded-3xl p-6 md:p-8 relative overflow-hidden mb-6 shadow-2xl">
               <div className="absolute top-0 right-0 p-8 text-amber-500/10 pointer-events-none">
                 <ShoppingBag className="w-40 h-40" />
               </div>
               <h2 className="text-3xl font-serif text-amber-400 mb-2">Grand City Bazaar</h2>
-              <p className="text-zinc-400 max-w-2xl font-serif">Trade construction supplies, purchase ancient magic relics, or try your luck with premium reward packs.</p>
+              <p className="text-zinc-400 max-w-2xl font-serif">Trade construction supplies, purchase ancient magic relics, or try your luck with reward packs.</p>
             </div>
+
+            {dailyBargain && (
+              <div className="surface-card border border-amber-500/45 rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div className="space-y-1 min-w-0">
+                  <div className="text-xs font-mono text-amber-400">Daily merchant bargain · 25% off</div>
+                  <div className="font-serif font-bold text-lg text-amber-100 truncate">{dailyBargain.name}</div>
+                  <p className="text-xs text-zinc-400 line-clamp-1">{dailyBargain.description}</p>
+                </div>
+                <div className="flex items-center gap-3 shrink-0">
+                  <div className="text-right">
+                    <div className="text-xs line-through text-zinc-500 font-mono">{formatGold(dailyBargain.originalCost)}g</div>
+                    <div className="text-base font-bold text-amber-300 font-mono">{formatGold(dailyBargain.cost)}g</div>
+                  </div>
+                  <Button
+                    variant="default"
+                    disabled={goldBalance < dailyBargain.cost}
+                    onClick={() => handleItemPurchase(dailyBargain)}
+                    className="min-h-[44px] px-5 text-xs"
+                  >
+                    Buy deal
+                  </Button>
+                </div>
+              </div>
+            )}
 
             <Tabs defaultValue="wares" className="w-full">
               <TabsList className="mb-6">
@@ -1367,19 +1406,26 @@ function CityLocationPageInner() {
             </div>
           </div>
         ) : (
-          <div className="flex flex-col items-center justify-center p-20 border border-dashed border-amber-900/30 rounded-3xl bg-amber-950/5 text-center space-y-6">
-            <div className="p-6 bg-amber-900/10 rounded-full">
-              <TavernBannerIcon className="w-12 h-12 text-amber-900/40" />
+          <div className="surface-card border border-amber-900/30 rounded-3xl p-6 sm:p-10 text-center space-y-6">
+            <div className="w-14 h-14 mx-auto rounded-2xl bg-amber-950/50 border border-amber-500/35 flex items-center justify-center">
+              <TavernBannerIcon className="w-7 h-7 text-amber-400" />
             </div>
-            <h2 className="text-3xl font-medieval text-amber-500">{location.name}</h2>
-            <p className="text-zinc-500 max-w-sm font-serif leading-relaxed italic">
-              {location.description}
-            </p>
-            <div className="pt-8 flex flex-col items-center gap-1">
-              <span className="text-amber-500/30 font-medieval text-xs tracking-widest">The builders are hard at work</span>
-              <div className="w-32 h-1 bg-amber-900/20 rounded-full overflow-hidden">
-                <div className="h-full bg-amber-700/40 w-1/3 animate-pulse" />
-              </div>
+            <div className="space-y-2">
+              <h2 className="text-2xl sm:text-3xl font-medieval text-amber-400">{location.name}</h2>
+              <p className="text-zinc-400 max-w-md mx-auto font-serif text-sm leading-relaxed">
+                {location.description}
+              </p>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 max-w-2xl mx-auto pt-2">
+              <Button variant="default" onClick={() => setRiddleOpen(true)} className="min-h-[44px] text-xs">
+                Town riddle
+              </Button>
+              <Button variant="secondary" onClick={() => setTarotOpen(true)} className="min-h-[44px] text-xs">
+                Fortune teller
+              </Button>
+              <Button variant="outline" onClick={() => setLabyrinthOpen(true)} className="min-h-[44px] text-xs">
+                Plank labyrinth
+              </Button>
             </div>
           </div>
         )}
