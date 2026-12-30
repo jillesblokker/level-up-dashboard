@@ -5,7 +5,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { useUser } from '@clerk/nextjs';
 import { getInventory, removeFromInventory, type InventoryItem } from '@/lib/inventory-manager';
-import { getItemById } from '@/app/lib/comprehensive-items';
+import { comprehensiveItems, getItemById, type ComprehensiveItem } from '@/app/lib/comprehensive-items';
 import { gainGold } from '@/lib/gold-manager';
 import { addToCharacterStat } from '@/lib/character-stats-service';
 import { toast } from '@/components/ui/use-toast';
@@ -60,10 +60,90 @@ const FILTER_LABELS: Array<{ id: VaultCategoryFilter; label: string }> = [
   { id: 'relics', label: 'Relics & scrolls' },
 ];
 
+interface StackedVaultItem extends InventoryItem {
+  canonicalId: string;
+  sourceIds: string[];
+  catalogCost?: number | undefined;
+}
+
+function resolveCatalogItem(item: InventoryItem): ComprehensiveItem | undefined {
+  const rawId = String(item.id || '').trim();
+  if (!rawId && !item.name) return undefined;
+
+  // 1. Exact ID match
+  const exact = getItemById(rawId);
+  if (exact) return exact;
+
+  // 2. Strip trailing timestamp / instance suffix (e.g. "armor-blanko-1735123456-abc")
+  const lowerId = rawId.toLowerCase().replace(/\.(webp|png|jpg|jpeg)$/i, '');
+  const strippedId = lowerId.replace(/-\d{10,}(-[a-z0-9]+)?$/i, '').replace(/-\d+$/i, '');
+  const byStripped = comprehensiveItems.find(
+    (c) => c.id.toLowerCase() === lowerId || c.id.toLowerCase() === strippedId
+  );
+  if (byStripped) return byStripped;
+
+  // 3. Match by normalized name slug (e.g. "Armor Blanko" -> "armor-blanko", "Artifact Staffy" -> "artifact-staffy")
+  const nameSlug = String(item.name || '')
+    .toLowerCase()
+    .replace(/\.(webp|png|jpg|jpeg)$/i, '')
+    .replace(/\s+\+\d+$/i, '')
+    .trim()
+    .replace(/[^a-z0-9]+/g, '-');
+  const bySlug = comprehensiveItems.find(
+    (c) =>
+      c.id.toLowerCase() === nameSlug ||
+      c.name.toLowerCase() === String(item.name || '').toLowerCase().trim()
+  );
+  if (bySlug) return bySlug;
+
+  // 4. Prefix match for IDs that start with a known canonical item ID
+  return comprehensiveItems.find((c) => lowerId.startsWith(`${c.id.toLowerCase()}-`));
+}
+
+function stackVaultItems(rawItems: InventoryItem[]): StackedVaultItem[] {
+  const map = new Map<string, StackedVaultItem>();
+
+  for (const item of rawItems) {
+    const qty = item.quantity ?? 1;
+    if (qty <= 0) continue;
+
+    const def = resolveCatalogItem(item);
+    const fallbackSlug = String(item.name || item.id || 'unknown')
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-|-$/g, '');
+    const canonicalId = def ? def.id : fallbackSlug;
+
+    const existing = map.get(canonicalId);
+    if (existing) {
+      existing.quantity = (existing.quantity ?? 1) + qty;
+      if (!existing.sourceIds.includes(item.id)) {
+        existing.sourceIds.push(item.id);
+      }
+    } else {
+      map.set(canonicalId, {
+        ...item,
+        canonicalId,
+        sourceIds: [item.id],
+        name: def?.name || item.name,
+        description: def?.description || item.description,
+        type: def?.type || item.type,
+        category: def?.category || item.category,
+        rarity: def?.rarity || item.rarity,
+        image: def?.image || item.image,
+        quantity: qty,
+        catalogCost: def?.cost,
+      });
+    }
+  }
+
+  return Array.from(map.values()).sort((a, b) => (a.name || '').localeCompare(b.name || ''));
+}
+
 export default function InventoryPage() {
   const { user } = useUser();
   const router = useRouter();
-  const [items, setItems] = useState<InventoryItem[]>([]);
+  const [items, setItems] = useState<StackedVaultItem[]>([]);
   const [activeFilter, setActiveFilter] = useState<VaultCategoryFilter>('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [busyId, setBusyId] = useState<string | null>(null);
@@ -71,7 +151,7 @@ export default function InventoryPage() {
   const loadVault = React.useCallback(async () => {
     try {
       const raw = await getInventory(user?.id || 'guest');
-      setItems(Array.isArray(raw) ? raw.filter((i) => (i.quantity ?? 1) > 0) : []);
+      setItems(Array.isArray(raw) ? stackVaultItems(raw) : []);
     } catch {
       setItems([]);
     }
@@ -87,27 +167,27 @@ export default function InventoryPage() {
     };
   }, [loadVault]);
 
-  const getSellValue = (item: InventoryItem) => {
-    const def = getItemById(item.id);
-    const base = def?.cost && def.cost > 0 ? def.cost : 40;
+  const getSellValue = (item: StackedVaultItem) => {
+    const base = item.catalogCost && item.catalogCost > 0 ? item.catalogCost : 40;
     return Math.max(10, Math.floor(base * 0.5));
   };
 
-  const handleUseItem = async (item: InventoryItem) => {
+  const handleUseItem = async (item: StackedVaultItem) => {
     if (!user?.id || busyId) return;
-    setBusyId(item.id);
+    const rawTargetId = item.sourceIds[0] || item.id;
+    setBusyId(item.canonicalId);
     try {
-      await removeFromInventory(user.id, item.id, 1);
-      const idLower = item.id.toLowerCase();
+      await removeFromInventory(user.id, rawTargetId, 1);
+      const idLower = item.canonicalId.toLowerCase();
       let summary = 'Consumed 1x item.';
       if (idLower.includes('exp') || idLower.includes('scroll')) {
-        await addToCharacterStat('experience', 75, `vault-use-${item.id}`);
+        await addToCharacterStat('experience', 75, `vault-use-${item.canonicalId}`);
         summary = '+75 XP gained.';
       } else if (idLower.includes('gold') || idLower.includes('currency')) {
-        await gainGold(120, `vault-use-${item.id}`, { silent: true });
+        await gainGold(120, `vault-use-${item.canonicalId}`, { silent: true });
         summary = '+120 gold added to treasury.';
       } else {
-        await addToCharacterStat('experience', 30, `vault-use-${item.id}`);
+        await addToCharacterStat('experience', 30, `vault-use-${item.canonicalId}`);
         summary = 'Restored vitality and +30 XP.';
       }
       toast({ title: `Used ${item.name}`, description: summary });
@@ -119,13 +199,14 @@ export default function InventoryPage() {
     }
   };
 
-  const handleSellOne = async (item: InventoryItem) => {
+  const handleSellOne = async (item: StackedVaultItem) => {
     if (!user?.id || busyId) return;
+    const rawTargetId = item.sourceIds[0] || item.id;
     const price = getSellValue(item);
-    setBusyId(item.id);
+    setBusyId(item.canonicalId);
     try {
-      await removeFromInventory(user.id, item.id, 1);
-      await gainGold(price, `vault-sell-${item.id}`, { silent: true });
+      await removeFromInventory(user.id, rawTargetId, 1);
+      await gainGold(price, `vault-sell-${item.canonicalId}`, { silent: true });
       toast({
         title: `Sold ${item.name}`,
         description: `Received +${price.toLocaleString()} gold.`,
@@ -233,13 +314,13 @@ export default function InventoryPage() {
                 bucket === 'potions' ||
                 item.type === 'food' ||
                 item.type === 'scroll' ||
-                item.id.startsWith('fish-') ||
-                item.id.startsWith('food-');
-              const isBusy = busyId === item.id;
+                item.canonicalId.startsWith('fish-') ||
+                item.canonicalId.startsWith('food-');
+              const isBusy = busyId === item.canonicalId;
 
               return (
                 <Card
-                  key={item.id}
+                  key={item.canonicalId}
                   className="relative overflow-hidden rounded-2xl surface-card border border-amber-800/40 hover:-translate-y-0.5 hover:border-amber-500/50 hover:shadow-[0_6px_20px_rgba(245,158,11,0.12)] transition-all duration-200 group flex flex-col h-full"
                 >
                   <div className="relative h-40 w-full bg-zinc-950/90 border-b border-amber-900/35 flex items-center justify-center p-4 overflow-hidden">
