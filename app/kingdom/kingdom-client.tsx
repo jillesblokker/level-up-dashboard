@@ -1593,11 +1593,11 @@ export function KingdomClient() {
             <h1 className="text-2xl sm:text-3xl font-serif font-bold text-amber-300 tracking-tight">
               {isVisiting ? `${allyProfile?.display_name || 'Friend'}'s Kingdom` : 'Kingdom'}
             </h1>
-            <span className="text-xs font-mono text-amber-400/80 bg-amber-950/50 border border-amber-800/40 px-2.5 py-0.5 rounded-full">
-              {isVisiting
-                ? `${allyProfile ? getCurrentTitle(allyProfile.level).name : 'Squire'} · Lvl ${allyProfile?.level || 1}`
-                : `${getCurrentTitle(playerLevel).name} · Lvl ${playerLevel}`}
-            </span>
+            {isVisiting && (
+              <span className="text-xs font-mono text-amber-400/80 bg-amber-950/50 border border-amber-800/40 px-2.5 py-0.5 rounded-full">
+                {`${allyProfile ? getCurrentTitle(allyProfile.level).name : 'Squire'} · Lvl ${allyProfile?.level || 1}`}
+              </span>
+            )}
           </div>
 
           <div className="flex items-center gap-2 flex-wrap">

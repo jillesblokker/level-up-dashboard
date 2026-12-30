@@ -23,6 +23,7 @@ import {
 import { getUserPreference } from '@/lib/user-preferences-manager';
 import { fetchWithAuth } from '@/lib/fetchWithAuth';
 import { getLocalDateKey, loadCastleState, ROYAL_DECREES } from '@/lib/castle-service';
+import { getCurrentTitle } from '@/lib/title-manager';
 
 export interface ActiveHeroBuff {
   id: string;
@@ -274,15 +275,17 @@ export function HeroStatusHud({ hud: externalHud, onNavigate }: HeroStatusHudPro
           ? Shield
           : Sparkles;
 
+  const rankName = getCurrentTitle(hud.level)?.name || 'Adventurer';
+
   return (
-    <div className="p-3.5 space-y-3 rounded-xl bg-zinc-950/85 border border-amber-500/20">
-      {/* Top Hero Row */}
+    <div className="p-3.5 space-y-3 rounded-xl bg-zinc-950/90 border border-amber-500/20">
+      {/* Top Hero Identity Row */}
       <Link
         href="/character"
         onClick={() => onNavigate?.()}
         className="flex items-center gap-3 group rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
       >
-        <Avatar className="h-10 w-10 border border-amber-500/40 shrink-0">
+        <Avatar className="h-11 w-11 border border-amber-500/40 shrink-0">
           {user?.imageUrl ? (
             <AvatarImage
               src={user.imageUrl}
@@ -301,16 +304,20 @@ export function HeroStatusHud({ hud: externalHud, onNavigate }: HeroStatusHudPro
           )}
         </Avatar>
         <div className="min-w-0 flex-1">
-          <div className="flex items-center justify-between gap-2">
-            <p className="text-sm font-serif font-semibold text-amber-100 truncate group-hover:text-amber-300 transition-colors">
-              {displayName}
-            </p>
-            <span className="text-xs font-mono font-semibold text-amber-300 shrink-0">
-              Lvl {hud.level}
-            </span>
-          </div>
-          <div className="flex items-center gap-3 mt-1 text-xs text-zinc-300">
-            <span className="inline-flex items-center gap-1 font-mono text-amber-300">
+          <p className="text-sm font-serif font-semibold text-amber-100 leading-snug group-hover:text-amber-300 transition-colors break-words">
+            {displayName}
+          </p>
+          <p className="text-xs text-amber-300/90 mt-0.5">
+            {rankName} · Lvl {hud.level}
+          </p>
+        </div>
+      </Link>
+
+      {/* Stats Strip (Gold + Focus + XP) */}
+      <div className="space-y-2 pt-2 border-t border-zinc-800/80">
+        <div className="flex items-center justify-between gap-2 flex-wrap text-xs">
+          <div className="flex items-center gap-3">
+            <span className="inline-flex items-center gap-1.5 font-mono font-semibold text-amber-300">
               <Coins className="w-3.5 h-3.5 text-amber-400 shrink-0" />
               {hud.gold.toLocaleString()}g
             </span>
@@ -321,72 +328,76 @@ export function HeroStatusHud({ hud: externalHud, onNavigate }: HeroStatusHudPro
               </span>
             )}
           </div>
+          <span className="font-mono text-zinc-400">
+            {hud.expInLevel.toLocaleString()} / {hud.expForNext.toLocaleString()} XP
+          </span>
         </div>
-      </Link>
 
-      {/* Inline XP Bar */}
-      <div className="flex items-center gap-2.5">
-        <div className="h-2 flex-1 rounded-full bg-zinc-800 overflow-hidden">
+        <div className="h-2 w-full rounded-full bg-zinc-800 overflow-hidden">
           <div
             className="h-full rounded-full bg-amber-500 transition-all duration-300"
             style={{ width: `${Math.max(2, Math.round(hud.progressPct))}%` }}
           />
         </div>
-        <span className="text-xs font-mono text-zinc-400 shrink-0">
-          {hud.expInLevel.toLocaleString()} / {hud.expForNext.toLocaleString()} XP
-        </span>
       </div>
 
-      {/* Swipeable Active Buffs Carousel */}
+      {/* Swipeable Active Buffs Carousel (Full-width, zero truncation) */}
       {activeBuff ? (
         <div
           onTouchStart={handleTouchStart}
           onTouchEnd={handleTouchEnd}
-          className="flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg bg-zinc-900/90 border border-amber-500/25"
+          className="px-3 py-2.5 rounded-lg bg-zinc-900/90 border border-amber-500/25 space-y-1.5"
         >
-          <div className="flex items-center gap-2 min-w-0">
-            <BuffIcon className="w-4 h-4 text-amber-400 shrink-0" />
-            <div className="min-w-0">
-              <p className="text-xs font-medium text-amber-100 truncate">{activeBuff.label}</p>
-              <p className="text-xs text-zinc-400 truncate">{activeBuff.detail}</p>
-            </div>
-          </div>
-
           {hud.buffs.length > 1 && (
-            <div className="flex items-center gap-1 shrink-0">
-              <button
-                type="button"
-                onClick={handlePrevBuff}
-                aria-label="Previous active buff"
-                className="p-1 rounded-md text-zinc-400 hover:text-amber-300 hover:bg-zinc-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
-              >
-                <ChevronLeft className="w-3.5 h-3.5" />
-              </button>
-              <span className="text-xs font-mono text-zinc-400 min-w-[28px] text-center">
-                {safeBuffIndex + 1}/{hud.buffs.length}
-              </span>
-              <button
-                type="button"
-                onClick={handleNextBuff}
-                aria-label="Next active buff"
-                className="p-1 rounded-md text-zinc-400 hover:text-amber-300 hover:bg-zinc-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
-              >
-                <ChevronRight className="w-3.5 h-3.5" />
-              </button>
+            <div className="flex items-center justify-between gap-2 pb-1 border-b border-zinc-800/80">
+              <span className="text-xs text-zinc-400">Active buffs</span>
+              <div className="flex items-center gap-1">
+                <button
+                  type="button"
+                  onClick={handlePrevBuff}
+                  aria-label="Previous active buff"
+                  className="p-1 rounded-md text-zinc-300 hover:text-amber-300 hover:bg-zinc-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
+                >
+                  <ChevronLeft className="w-4 h-4" />
+                </button>
+                <span className="text-xs font-mono text-zinc-300 min-w-[30px] text-center">
+                  {safeBuffIndex + 1}/{hud.buffs.length}
+                </span>
+                <button
+                  type="button"
+                  onClick={handleNextBuff}
+                  aria-label="Next active buff"
+                  className="p-1 rounded-md text-zinc-300 hover:text-amber-300 hover:bg-zinc-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
+                >
+                  <ChevronRight className="w-4 h-4" />
+                </button>
+              </div>
             </div>
           )}
+
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2 min-w-0">
+              <BuffIcon className="w-4 h-4 text-amber-400 shrink-0" />
+              <p className="text-xs font-medium text-amber-100 leading-snug">
+                {activeBuff.label}
+              </p>
+            </div>
+            <span className="text-xs text-zinc-300 shrink-0">
+              {activeBuff.detail}
+            </span>
+          </div>
         </div>
       ) : (
         <Link
           href="/kingdom"
           onClick={() => onNavigate?.()}
-          className="flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-zinc-900/60 border border-zinc-800 hover:border-amber-500/35 text-xs text-zinc-400 hover:text-amber-200 transition-colors"
+          className="flex items-center justify-between px-3 py-2 rounded-lg bg-zinc-900/60 border border-zinc-800 hover:border-amber-500/35 text-xs text-zinc-300 hover:text-amber-200 transition-colors"
         >
-          <span className="inline-flex items-center gap-1.5">
-            <FlaskConical className="w-3.5 h-3.5 text-zinc-500" />
+          <span className="inline-flex items-center gap-2">
+            <FlaskConical className="w-3.5 h-3.5 text-zinc-400 shrink-0" />
             No active buffs
           </span>
-          <span className="text-amber-400 font-medium">Potions</span>
+          <span className="text-amber-400 font-medium shrink-0">Potions</span>
         </Link>
       )}
     </div>

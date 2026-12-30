@@ -182,11 +182,12 @@ export function BottomNav() {
                         {/* On-Demand Hero Status HUD + Swipeable Active Buffs Carousel */}
                         <HeroStatusHud hud={hud} onNavigate={() => setIsMoreOpen(false)} />
 
-                        {/* Destinations Grid */}
-                        <div className="grid grid-cols-2 gap-2.5 pt-1">
+                        {/* Destinations Grid (Zero-truncation layout) */}
+                        <div className="grid grid-cols-2 gap-2 pt-1">
                             {secondaryDestinations.map((dest) => {
                                 const Icon = dest.icon
                                 const active = !!dest.href && !!pathname && pathname.startsWith(dest.href.split('?')[0] || '')
+                                const iconColor = dest.color.split(' ')[0] || 'text-amber-400'
                                 return (
                                     <button
                                         key={dest.label}
@@ -202,56 +203,52 @@ export function BottomNav() {
                                             }
                                         }}
                                         className={cn(
-                                            "flex items-center gap-2.5 p-2.5 sm:p-3 rounded-xl border text-left transition-all active:scale-95 touch-manipulation relative group",
+                                            "flex items-center gap-2.5 px-3 py-2.5 min-h-[44px] rounded-xl border text-left transition-all active:scale-95 touch-manipulation relative group",
                                             active
                                                 ? "bg-amber-950/80 border-amber-400 shadow-[0_0_12px_rgba(245,158,11,0.25)]"
                                                 : "bg-zinc-900/90 border-zinc-800 hover:border-amber-700/60 hover:bg-zinc-900"
                                         )}
                                     >
-                                        <div className={cn("p-1.5 rounded-lg border shrink-0", dest.color)}>
-                                            <Icon className="w-4 h-4" />
-                                        </div>
-                                        <div className="min-w-0 flex-1 flex items-center justify-between gap-1.5">
-                                            <span className="font-serif font-bold text-xs sm:text-sm text-zinc-100 group-hover:text-amber-300 truncate">
-                                                {dest.label}
+                                        <Icon className={cn("w-4 h-4 shrink-0", iconColor)} />
+                                        <span className="font-serif font-semibold text-xs text-zinc-100 group-hover:text-amber-300 leading-tight flex-1">
+                                            {dest.label}
+                                        </span>
+                                        {dest.badge && (
+                                            <span className="px-1.5 py-0.5 rounded-full bg-red-500 text-white font-mono text-[10px] font-bold shrink-0">
+                                                {dest.badge}
                                             </span>
-                                            {dest.badge && (
-                                                <span className="px-1.5 py-0.2 rounded-full bg-red-500 text-white font-mono text-[9px] font-bold shrink-0">
-                                                    {dest.badge}
-                                                </span>
-                                            )}
-                                        </div>
+                                        )}
                                     </button>
                                 )
                             })}
                         </div>
 
                         {/* Quick Account & Controls Row (Audio, Admin, Log out) */}
-                        <div className="pt-2 border-t border-zinc-800 flex items-center gap-2 flex-wrap">
+                        <div className={cn("pt-2 border-t border-zinc-800 grid gap-2", isAdmin ? "grid-cols-3" : "grid-cols-2")}>
                             <button
                                 type="button"
                                 onClick={handleToggleAudio}
-                                className="flex-1 min-h-[44px] inline-flex items-center justify-center gap-2 px-3 py-2 rounded-xl bg-zinc-900 border border-zinc-800 text-xs font-medium text-zinc-200 hover:border-amber-500/40"
+                                className="min-h-[44px] inline-flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-xl bg-zinc-900 border border-zinc-800 text-xs font-medium text-zinc-200 hover:border-amber-500/40 whitespace-nowrap"
                             >
-                                {audioOn ? <Volume2 className="w-4 h-4 text-amber-400" /> : <VolumeX className="w-4 h-4 text-zinc-400" />}
-                                <span>Audio: {audioOn ? 'On' : 'Off'}</span>
+                                {audioOn ? <Volume2 className="w-4 h-4 text-amber-400 shrink-0" /> : <VolumeX className="w-4 h-4 text-zinc-400 shrink-0" />}
+                                <span>{audioOn ? 'Audio' : 'Muted'}</span>
                             </button>
                             {isAdmin && (
                                 <Link
                                     href="/admin"
                                     onClick={() => setIsMoreOpen(false)}
-                                    className="flex-1 min-h-[44px] inline-flex items-center justify-center gap-2 px-3 py-2 rounded-xl bg-zinc-900 border border-amber-500/30 text-xs font-medium text-amber-200 hover:border-amber-400/60"
+                                    className="min-h-[44px] inline-flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-xl bg-zinc-900 border border-amber-500/30 text-xs font-medium text-amber-200 hover:border-amber-400/60 whitespace-nowrap"
                                 >
-                                    <ShieldAlert className="w-4 h-4 text-amber-400" />
+                                    <ShieldAlert className="w-4 h-4 text-amber-400 shrink-0" />
                                     <span>Admin</span>
                                 </Link>
                             )}
-                            <form action={logout} className="flex-1">
+                            <form action={logout}>
                                 <button
                                     type="submit"
-                                    className="w-full min-h-[44px] inline-flex items-center justify-center gap-2 px-3 py-2 rounded-xl bg-zinc-900 border border-red-900/50 text-xs font-medium text-red-300 hover:bg-red-950/40"
+                                    className="w-full min-h-[44px] inline-flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-xl bg-zinc-900 border border-red-900/50 text-xs font-medium text-red-300 hover:bg-red-950/40 whitespace-nowrap"
                                 >
-                                    <LogOut className="w-4 h-4 text-red-400" />
+                                    <LogOut className="w-4 h-4 text-red-400 shrink-0" />
                                     <span>Log out</span>
                                 </button>
                             </form>
