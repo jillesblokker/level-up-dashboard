@@ -3,7 +3,7 @@
 import { useState, useEffect } from "react"
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { Button } from "@/components/ui/button"
-import { Church, Sun, Coins, CheckCircle, Loader2, ScrollText } from "lucide-react"
+import { Church, Sun, Coins, CheckCircle, Loader2, Flame, Sparkles } from "lucide-react"
 import { toast } from "@/components/ui/use-toast"
 import { fetchFreshCharacterStats, getCharacterStats } from "@/lib/character-stats-service"
 import { getSettlementLore } from "@/lib/settlement-lore"
@@ -22,6 +22,7 @@ export function AbbeyModal({ open, onOpenChange, onComplete, abbeyName, coordina
   const [vowState, setVowState] = useState<{ vowFulfilled: boolean; todayCompletedCount: number } | null>(null)
   const [resultMessage, setResultMessage] = useState<string | null>(null)
   const [playerLevel, setPlayerLevel] = useState(1)
+  const [litCandles, setLitCandles] = useState<boolean[]>([false, false, false])
 
   useEffect(() => {
     if (open) {
@@ -160,25 +161,50 @@ export function AbbeyModal({ open, onOpenChange, onComplete, abbeyName, coordina
 
         {vowState ? (
           <div className="space-y-3 my-1">
-            {/* Compact Vow of Focus Strip */}
-            <div className="px-3 py-2.5 bg-zinc-900/80 border border-purple-900/40 rounded-xl flex items-center justify-between gap-2">
-              <div className="flex items-center gap-2 text-xs text-zinc-200 font-medium">
-                <CheckCircle className="w-3.5 h-3.5 text-purple-400 shrink-0" />
-                <span>Daily vow: {vowState.todayCompletedCount} / 1 habit</span>
+            {/* Calm 3-Candle Sanctuary Vow Ritual */}
+            <div className="p-3.5 bg-zinc-900/80 border border-amber-500/25 rounded-xl space-y-2.5">
+              <div className="flex items-center justify-between gap-2 text-xs">
+                <span className="text-zinc-200 font-medium flex items-center gap-1.5">
+                  <CheckCircle className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+                  Daily vow: {vowState.todayCompletedCount} / 1 habit
+                </span>
+                <span className={`text-xs px-2 py-0.5 rounded font-mono font-bold border shrink-0 ${vowState.vowFulfilled ? 'bg-emerald-950 text-emerald-300 border-emerald-500/40' : 'bg-amber-950 text-amber-300 border-amber-500/40'}`}>
+                  {vowState.vowFulfilled ? 'Fulfilled' : 'In progress'}
+                </span>
               </div>
-              <span className={`text-[10px] px-2 py-0.5 rounded font-mono font-bold border shrink-0 ${vowState.vowFulfilled ? 'bg-emerald-950 text-emerald-300 border-emerald-500/40' : 'bg-amber-950 text-amber-300 border-amber-500/40'}`}>
-                {vowState.vowFulfilled ? 'Fulfilled ✓' : 'In progress'}
-              </span>
+              <div className="grid grid-cols-3 gap-2">
+                {['Gratitude', 'Patience', 'Focus'].map((vowName, idx) => {
+                  const isLit = litCandles[idx];
+                  return (
+                    <button
+                      key={vowName}
+                      type="button"
+                      onClick={() =>
+                        setLitCandles((prev) => prev.map((v, i) => (i === idx ? !v : v)))
+                      }
+                      className={`min-h-[44px] rounded-xl border px-2 py-1.5 flex items-center justify-center gap-1.5 text-xs font-serif transition-all ${
+                        isLit
+                          ? 'bg-amber-950/50 border-amber-400/70 text-amber-200 shadow-[0_0_12px_rgba(245,158,11,0.22)]'
+                          : 'bg-zinc-950/80 border-zinc-800 text-zinc-400 hover:border-amber-500/40'
+                      }`}
+                    >
+                      <Flame className={`w-3.5 h-3.5 ${isLit ? 'text-amber-400 animate-pulse' : 'text-zinc-600'}`} />
+                      <span>{vowName}</span>
+                    </button>
+                  );
+                })}
+              </div>
             </div>
 
             {resultMessage ? (
-              <div className="p-4 bg-purple-950/40 border border-purple-500/30 rounded-xl text-center space-y-3">
-                <p className="text-xs font-semibold text-purple-200 leading-relaxed">{resultMessage}</p>
+              <div className="p-4 bg-zinc-900/90 border border-amber-500/35 rounded-xl text-center space-y-3">
+                <p className="text-xs font-semibold text-amber-200 leading-relaxed">{resultMessage}</p>
                 <Button
+                  variant="default"
                   onClick={() => onOpenChange(false)}
-                  className="bg-purple-600 hover:bg-purple-500 text-white font-bold w-full py-4 text-xs font-serif rounded-xl"
+                  className="w-full min-h-[44px] text-xs font-serif rounded-xl"
                 >
-                  Return to sanctuary
+                  Close
                 </Button>
               </div>
             ) : (
@@ -188,18 +214,18 @@ export function AbbeyModal({ open, onOpenChange, onComplete, abbeyName, coordina
                 <button
                   onClick={handleClaimBenediction}
                   disabled={loading || !vowState.vowFulfilled}
-                  className="w-full p-3 rounded-xl bg-gradient-to-r from-purple-950/70 via-indigo-950/50 to-zinc-900 hover:from-purple-900/80 border border-purple-500/40 text-left flex items-center justify-between transition-all shadow-xs group active:scale-[0.98] disabled:opacity-100 disabled:bg-zinc-900/90 disabled:text-zinc-300 disabled:border-zinc-700/80"
+                  className="w-full p-3 rounded-xl bg-zinc-900 hover:bg-amber-950/30 border border-amber-500/40 text-left flex items-center justify-between transition-all shadow-xs group active:scale-[0.98] disabled:opacity-100 disabled:bg-zinc-900/90 disabled:text-zinc-300 disabled:border-zinc-700/80"
                 >
                   <div className="flex items-center gap-2.5">
-                    <div className="p-1.5 rounded-lg bg-yellow-400/10 border border-yellow-400/20 text-yellow-300">
+                    <div className="p-1.5 rounded-lg bg-amber-400/10 border border-amber-400/20 text-amber-300">
                       <Sun className="w-4 h-4" />
                     </div>
                     <div>
-                      <div className="text-xs font-bold text-zinc-100 group-hover:text-purple-200">Abbot&apos;s benediction</div>
-                      <div className="text-[10px] text-zinc-400">Claim daily vow reward</div>
+                      <div className="text-xs font-bold text-zinc-100 group-hover:text-amber-200">Abbot&apos;s benediction</div>
+                      <div className="text-xs text-zinc-400">Claim daily vow reward</div>
                     </div>
                   </div>
-                  <span className="text-[10px] font-mono font-bold text-emerald-400 bg-emerald-950/60 border border-emerald-500/30 px-2 py-0.5 rounded">
+                  <span className="text-xs font-mono font-bold text-emerald-400 bg-emerald-950/60 border border-emerald-500/30 px-2 py-0.5 rounded">
                     +200 exp · +10 gems
                   </span>
                 </button>
@@ -210,17 +236,17 @@ export function AbbeyModal({ open, onOpenChange, onComplete, abbeyName, coordina
                   <button
                     onClick={handleFocusDivineBlessing}
                     disabled={loading}
-                    className="p-3 rounded-xl bg-purple-950/30 hover:bg-purple-900/40 border border-purple-500/20 hover:border-purple-400/50 text-left flex flex-col justify-between gap-2 transition-all shadow-xs group active:scale-[0.98] disabled:opacity-100 disabled:bg-zinc-900/90 disabled:text-zinc-300 disabled:border-zinc-700/80"
+                    className="p-3 rounded-xl bg-zinc-900/90 hover:bg-amber-950/25 border border-zinc-800 hover:border-amber-500/45 text-left flex flex-col justify-between gap-2 transition-all shadow-xs group active:scale-[0.98] disabled:opacity-100 disabled:bg-zinc-900/90 disabled:text-zinc-300 disabled:border-zinc-700/80"
                   >
                     <div className="flex items-center justify-between w-full">
-                      <span className="text-sm">🧠</span>
-                      <span className="text-[10px] font-mono font-bold text-purple-300 bg-purple-950 border border-purple-400/30 px-1.5 py-0.2 rounded">
+                      <Sparkles className="w-4 h-4 text-amber-400" />
+                      <span className="text-xs font-mono font-bold text-amber-300">
                         5 FP
                       </span>
                     </div>
                     <div>
-                      <div className="text-xs font-bold text-purple-200">Divine blessing</div>
-                      <div className="text-[10px] text-zinc-400 mt-0.5">+200 exp & +10 gems</div>
+                      <div className="text-xs font-bold text-zinc-100">Divine blessing</div>
+                      <div className="text-xs text-zinc-400 mt-0.5">+200 exp · +10 gems</div>
                     </div>
                   </button>
 
@@ -228,17 +254,17 @@ export function AbbeyModal({ open, onOpenChange, onComplete, abbeyName, coordina
                   <button
                     onClick={handleGiveAlms}
                     disabled={loading}
-                    className="p-3 rounded-xl bg-zinc-900/90 hover:bg-amber-950/20 border border-amber-900/30 hover:border-amber-500/40 text-left flex flex-col justify-between gap-2 transition-all shadow-xs group active:scale-[0.98] disabled:opacity-100 disabled:bg-zinc-900/90 disabled:text-zinc-300 disabled:border-zinc-700/80"
+                    className="p-3 rounded-xl bg-zinc-900/90 hover:bg-amber-950/25 border border-zinc-800 hover:border-amber-500/45 text-left flex flex-col justify-between gap-2 transition-all shadow-xs group active:scale-[0.98] disabled:opacity-100 disabled:bg-zinc-900/90 disabled:text-zinc-300 disabled:border-zinc-700/80"
                   >
                     <div className="flex items-center justify-between w-full">
                       <Coins className="w-4 h-4 text-amber-400" />
-                      <span className="text-[10px] font-mono font-bold text-amber-400 bg-amber-950/50 border border-amber-500/20 px-1.5 py-0.2 rounded">
+                      <span className="text-xs font-mono font-bold text-amber-400">
                         +75 exp
                       </span>
                     </div>
                     <div>
                       <div className="text-xs font-bold text-zinc-100">Offer alms</div>
-                      <div className="text-[10px] text-zinc-400 mt-0.5">Receive pilgrim grace</div>
+                      <div className="text-xs text-zinc-400 mt-0.5">Pilgrim grace</div>
                     </div>
                   </button>
                 </div>

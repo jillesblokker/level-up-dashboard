@@ -3,7 +3,7 @@
 import { useState, useEffect } from "react"
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { Button } from "@/components/ui/button"
-import { ShieldAlert, Key, Pickaxe, UserCheck, Search, Loader2 } from "lucide-react"
+import { ShieldAlert, Key, Pickaxe, UserCheck, Search, Loader2, Sparkles } from "lucide-react"
 import { toast } from "@/components/ui/use-toast"
 import { fetchFreshCharacterStats } from "@/lib/character-stats-service"
 
@@ -147,8 +147,8 @@ export function PrisonModal({ open, onOpenChange, onComplete }: PrisonModalProps
                     In custody
                   </span>
                 </div>
-                <p className="text-[11px] text-zinc-400 italic mt-0.5 truncate">
-                  {inmate.crime}
+                <p className="text-xs text-zinc-300 italic mt-1 leading-relaxed">
+                  &ldquo;{inmate.crime}&rdquo; — {inmate.hint || 'Choose how the crown rules on this prisoner today.'}
                 </p>
               </div>
               <Key className="w-4 h-4 text-amber-400/60 shrink-0" />
@@ -224,14 +224,14 @@ export function PrisonModal({ open, onOpenChange, onComplete }: PrisonModalProps
                   className="p-3 rounded-xl bg-purple-950/40 hover:bg-purple-900/50 border border-purple-500/30 hover:border-purple-400/60 text-left flex flex-col justify-between gap-2 transition-all shadow-xs group active:scale-[0.98] disabled:opacity-100 disabled:bg-zinc-900/90 disabled:text-zinc-300 disabled:border-zinc-700/80"
                 >
                   <div className="flex items-center justify-between w-full">
-                    <span className="text-sm">🧠</span>
-                    <span className="text-[10px] font-mono font-bold text-purple-300 bg-purple-950 border border-purple-400/40 px-1.5 py-0.2 rounded">
-                      5 FP · Elite
+                    <Sparkles className="w-4 h-4 text-amber-400" />
+                    <span className="text-xs font-mono font-bold text-amber-300">
+                      5 FP
                     </span>
                   </div>
                   <div>
-                    <div className="text-xs font-bold text-purple-200 group-hover:text-purple-100">Royal pardon</div>
-                    <div className="text-[10px] text-purple-300/70 mt-0.5">+250 exp & +200g</div>
+                    <div className="text-xs font-bold text-zinc-100">Royal pardon</div>
+                    <div className="text-xs text-zinc-400 mt-0.5">+250 exp · +200g</div>
                   </div>
                 </button>
 
