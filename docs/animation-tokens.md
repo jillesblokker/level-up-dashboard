@@ -3,14 +3,14 @@
 > Single source of truth for all timed animations, hover transitions, rotations, and scale values.
 > **Rule:** Whenever any new timed animation or hover motion is added to Thrivehaven, log its exact parameters here so tuning stays centralized and consistent.
 
-## 1. Button Hover & Press Standards (`components/ui/button.tsx`)
+## 1. Button Hover, Press & Disabled Standards (`components/ui/button.tsx`)
 
-| Tier | Variant | Hover Motion | Press (`active`) | Duration | Easing |
-|---|---|---|---|---|---|
-| **Primary** | `default` | Warm amber lift (`brightness` + brighter amber border + subtle glow) | `scale(0.97)` + `brightness(0.92)` | `150ms` | `ease-out` |
-| **Secondary** | `secondary` | Surface step (`zinc-900` → `zinc-800`) + amber border hint (`amber-500/50`) | `scale(0.97)` | `150ms` | `ease-out` |
-| **Tertiary** | `outline` / `ghost` | Soft warm tint (`amber-950/35`) + brighter text (`amber-100`) — no scale jump | `scale(0.98)` | `150ms` | `ease-out` |
-| **Destructive** | `destructive` | Deep crimson brighten + `#ef4444` border | `scale(0.97)` | `150ms` | `ease-out` |
+| Tier | Variant | Hover Motion | Press (`active`) | Disabled State (Readable ≥ 4.5:1) | Duration | Easing |
+|---|---|---|---|---|---|---|
+| **Primary** | `default` | Warm amber lift (`brightness` + brighter amber border + subtle warm glow) | `scale(0.97)` + `brightness(0.92)` | Muted charcoal (`zinc-900/90`), crisp readable `zinc-300` text, `zinc-700/80` border (no `opacity-50` / `grayscale`) | `150ms` | `ease-out` |
+| **Secondary** | `secondary` | Surface step (`zinc-900` → `zinc-800`) + amber border hint (`amber-500/50`) | `scale(0.97)` | Muted charcoal (`zinc-900/90`), crisp readable `zinc-300` text, `zinc-700/80` border | `150ms` | `ease-out` |
+| **Tertiary** | `outline` / `ghost` | Soft warm tint (`amber-950/35`) + brighter text (`amber-100`) — no scale jump | `scale(0.98)` | `outline`: `zinc-900/70` + `zinc-300` text; `ghost`: transparent + `zinc-400` text | `150ms` | `ease-out` |
+| **Destructive** | `destructive` | Deep crimson brighten + `#ef4444` border | `scale(0.97)` | Muted charcoal (`zinc-900/90`), readable `zinc-300` text, `zinc-700/80` border | `150ms` | `ease-out` |
 
 ## 2. Interactive Artwork & Creature Animations (`app/globals.css`)
 

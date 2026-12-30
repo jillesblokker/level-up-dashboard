@@ -529,11 +529,11 @@ export function DragonHatcheryCard({ habitsCompletedTodayHint }: DragonHatcheryC
                       )}
                       title={`${bInfo.whelpName}: ${bInfo.bonusText}`}
                     >
-                      <div className="relative w-10 h-10">
+                      <div className="relative w-12 h-12 p-1 overflow-hidden flex items-center justify-center">
                         {unlocked ? (
-                          <WhelpSprite breedId={bId} />
+                          <WhelpSprite breedId={bId} className="hover-whelp-scale" />
                         ) : (
-                          <EggStageSprite breedId={bId} stage={1} />
+                          <EggStageSprite breedId={bId} stage={1} className="hover-egg-wobble" />
                         )}
                       </div>
                       <span className="text-[10px] font-serif font-bold text-zinc-200 truncate w-full text-center">

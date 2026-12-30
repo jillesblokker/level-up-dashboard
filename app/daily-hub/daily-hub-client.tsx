@@ -1332,21 +1332,22 @@ export function DailyHubClient() {
                                                                 </div>
                                                                 {ownedCount > 0 ? (
                                                                     <Button
+                                                                        variant="default"
                                                                         size="sm"
                                                                         onClick={() => handleActivateBuff(buff)}
                                                                         disabled={activatingBuffId === buff.id}
-                                                                        className="w-full h-9 text-xs font-sans font-bold normal-case rounded-lg bg-amber-500/20 text-amber-200 border border-amber-500/40 hover:bg-amber-500/30 hover:text-amber-100 active:scale-95 transition-all shadow-sm"
+                                                                        className="w-full"
                                                                     >
-                                                                        {activatingBuffId === buff.id ? "Activating..." : "Activate"}
+                                                                        {activatingBuffId === buff.id ? "Using..." : "Use"}
                                                                     </Button>
                                                                 ) : (
                                                                     <Link href="/kingdom?tab=alchemy" className="w-full">
                                                                         <Button
                                                                             size="sm"
                                                                             variant="outline"
-                                                                            className="w-full h-9 text-xs font-sans font-medium normal-case rounded-lg bg-zinc-900/90 text-amber-300 border-amber-900/45 hover:bg-amber-950/50 hover:text-amber-200"
+                                                                            className="w-full"
                                                                         >
-                                                                            Brew in Apotheca
+                                                                            Brew
                                                                         </Button>
                                                                     </Link>
                                                                 )}

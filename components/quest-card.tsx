@@ -372,14 +372,8 @@ export default function QuestCard({
           {/* Action Button */}
           <div className="pt-2 flex flex-col sm:flex-row w-full gap-2">
             <Button
-              className={cn(
-                "flex-1 transition-all duration-300",
-                status === 'completed'
-                  ? "bg-green-600 hover:bg-green-700 text-white"
-                  : status === 'in-progress'
-                    ? "bg-amber-600 hover:bg-amber-700 text-white"
-                    : "bg-zinc-700 hover:bg-zinc-600 text-white"
-              )}
+              variant={status === 'completed' ? 'secondary' : 'default'}
+              className="flex-1"
               onClick={(e) => {
                 e.stopPropagation()
                 onComplete?.()
@@ -387,10 +381,10 @@ export default function QuestCard({
               disabled={status === 'completed'}
               aria-label={status === 'completed' ? 'Quest completed' : status === 'in-progress' ? 'Continue quest' : 'Start quest'}
             >
-              {status === 'completed' && <CheckCircle className="h-4 w-4" />}
+              {status === 'completed' && <CheckCircle className="h-4 w-4 text-emerald-400" />}
               {status === 'in-progress' && <Target className="h-4 w-4" />}
               {status === 'not-started' && <Play className="h-4 w-4" />}
-              {status === 'completed' ? 'Completed' : status === 'in-progress' ? 'Continue' : 'Start Quest'}
+              <span>{status === 'completed' ? 'Completed' : status === 'in-progress' ? 'Continue' : 'Complete'}</span>
             </Button>
             {onKindlingComplete && status !== 'completed' && (
               <Button
