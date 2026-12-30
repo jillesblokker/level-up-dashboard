@@ -192,11 +192,11 @@ export function SpecialTileModal({ isOpen, onClose, tile, timer, onCollect }: Sp
                      typeLower.includes('catapult') ||
                      typeLower.includes('siege')
 
-  const isWinterFountain = typeLower === 'winter-fountain' ||
+  const isWinterFountain = typeLower === 'fountain' ||
+                           typeLower === 'winter-fountain' ||
                            typeLower === 'winter_fountain' ||
                            typeLower === 'christmas' ||
-                           String(tile?.name || '').toLowerCase().includes('winter fountain') ||
-                           String(tile?.name || '').toLowerCase().includes('yule fountain')
+                           String(tile?.name || '').toLowerCase().includes('fountain')
 
   const hasSpecialAction = isWell || isArena || isCatapult || isWinterFountain
 

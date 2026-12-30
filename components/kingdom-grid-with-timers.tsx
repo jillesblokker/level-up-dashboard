@@ -1862,6 +1862,10 @@ export function KingdomGridWithTimers({
       setSiegeWorkshopModalOpen(true);
       return;
     }
+    if (tile.type === 'prison') {
+      setPrisonModalOpen(true);
+      return;
+    }
     if (tile.type === 'waterway_canal') {
       return;
     }
@@ -1959,6 +1963,7 @@ export function KingdomGridWithTimers({
         tile.type?.toLowerCase() === 'catapult' ||
         tile.type?.toLowerCase() === 'arena' ||
         tile.type?.toLowerCase() === 'jousting' ||
+        tile.type?.toLowerCase() === 'fountain' ||
         tile.type?.toLowerCase() === 'winter-fountain';
 
       if (isReady && !isMinigameTile) {
