@@ -277,9 +277,9 @@ function generateEncounter(
       : DUNGEON_BASE_ENEMY_IDS;
     const forecastMatches = forecast?.dominantElements?.length
       ? dungeonPool.filter((id) => {
-          const def = CREATURE_DATA[id];
-          return def && forecast.dominantElements.includes(def.type);
-        })
+        const def = CREATURE_DATA[id];
+        return def && forecast.dominantElements.includes(def.type);
+      })
       : [];
     const pool = forecastMatches.length > 0 && Math.random() < 0.7 ? forecastMatches : dungeonPool;
     creatureId = pool[Math.floor(Math.random() * pool.length)] || 'enemy-goblin-sapper';
@@ -313,6 +313,20 @@ function generateLoot(roomLevel: number, playerLevel: number = 1): Loot | null {
     return { type: 'gold', amount: goldAmount, name: 'Gold Coins' };
   }
 
+  // Rare drop: Tactical scroll (for Barracks citizen training) on room 2+
+  if (roomLevel >= 2 && Math.random() < 0.15) {
+    const tacticalScroll = comprehensiveItems.find(i => i.id === 'scroll-tactical');
+    if (tacticalScroll) {
+      return {
+        type: 'item',
+        name: tacticalScroll.name,
+        itemId: tacticalScroll.id,
+        itemStats: tacticalScroll.stats || {},
+        starRating: 0
+      };
+    }
+  }
+
   if (roomLevel >= 3 && Math.random() < 0.25) {
     const crystal = comprehensiveItems.find(i => i.id === 'material-crystal');
     if (crystal) {
@@ -327,10 +341,11 @@ function generateLoot(roomLevel: number, playerLevel: number = 1): Loot | null {
   }
 
   const possibleItems = comprehensiveItems.filter(i => {
+    if (i.id === 'sword-sunspire') return false;
     if (roomLevel < 3) return i.rarity === 'common' || i.rarity === 'uncommon';
     if (roomLevel < 7) return i.rarity === 'rare' || i.rarity === 'epic';
     return i.rarity === 'legendary';
-  }).filter(i => i.type === 'weapon' || i.type === 'potion' || i.type === 'armor' || i.type === 'material');
+  }).filter(i => i.type === 'weapon' || i.type === 'potion' || i.type === 'armor' || i.type === 'material' || i.type === 'scroll');
 
   if (possibleItems.length > 0) {
     const item = possibleItems[Math.floor(Math.random() * possibleItems.length)]!;
@@ -482,7 +497,7 @@ export default function DungeonPage() {
         map[p.id] = p.hp;
       });
       localStorage.setItem('dungeon_fighter_hp_map', JSON.stringify(map));
-    } catch {}
+    } catch { }
   };
 
   // Load persistent HP map
@@ -502,7 +517,7 @@ export default function DungeonPage() {
     if (!run || !run.party || run.party.length === 0) return;
 
     // Target the specific fighter or the one with lowest HP ratio
-    const target = fighterId 
+    const target = fighterId
       ? run.party.find(c => c.id === fighterId)
       : [...run.party].filter(c => c.hp < c.maxHp).sort((a, b) => (a.hp / a.maxHp) - (b.hp / b.maxHp))[0];
 
@@ -531,7 +546,7 @@ export default function DungeonPage() {
       savePersistentPartyHp(updatedParty);
 
       toast({
-    title: "Fighter healed! ",
+        title: "Fighter healed! ",
         description: `Uncorked Health potion for ${target.name}! Restored +50 HP.`
       });
     } catch (e) {
@@ -570,7 +585,7 @@ export default function DungeonPage() {
       savePersistentPartyHp(updatedParty);
 
       toast({
-    title: "Traveler tent pitched! ",
+        title: "Traveler tent pitched! ",
         description: "Your squad rested at the field shelter! All fighters recovered 50% HP."
       });
     } catch (e) {
@@ -591,18 +606,18 @@ export default function DungeonPage() {
         if (resQuests.ok) {
           const quests = await resQuests.json();
           // Filter today's completed quests
-          const today = getLocalDateKey();
-          const todaysCompleted = quests.filter((q: any) => 
+          const today = new Date().toISOString().split('T')[0];
+          const todaysCompleted = quests.filter((q: any) =>
             q.completed && q.date && q.date.startsWith(today)
           );
-          
+
           const buffs: Record<string, number> = {
             Fire: 0, Water: 0, Rock: 0, Grass: 0, Ice: 0
           };
           const catCounts: Record<string, number> = {
             might: 0, knowledge: 0, wellness: 0, honor: 0, vitality: 0, craft: 0, castle: 0
           };
-          
+
           todaysCompleted.forEach((q: any) => {
             const el = getHabitElementMapping(q.category);
             buffs[el] = (buffs[el] || 0) + 1;
@@ -639,7 +654,7 @@ export default function DungeonPage() {
           const selectedPetId = guardianPref?.selectedId || guardianPref?.companionId || getActiveGuardianPetId() || 'ember-drake';
           const spec = getGuardianStrikerSpec(selectedPetId);
           setActivePet({ id: spec.id, name: spec.name, emoji: '', skill: spec.skillSummary });
-        } catch {}
+        } catch { }
       } catch (e) {
         logger.error('[Dungeon] Error loading buffs:', e);
       }
@@ -657,13 +672,13 @@ export default function DungeonPage() {
         merged.push(...base);
 
         citizens.forEach(c => {
-          const cType: CreatureType = 
+          const cType: CreatureType =
             c.type === 'fire' ? 'Fire' :
-            c.type === 'water' ? 'Water' :
-            c.type === 'nature' ? 'Grass' :
-            c.type === 'earth' ? 'Rock' :
-            c.type === 'ice' ? 'Ice' : 'Fire';
-          
+              c.type === 'water' ? 'Water' :
+                c.type === 'nature' ? 'Grass' :
+                  c.type === 'earth' ? 'Rock' :
+                    c.type === 'ice' ? 'Ice' : 'Fire';
+
           const lvl = normalizeCreatureLevel(c.level || 1);
           const effStats = getCitizenEffectiveStats(c);
 
@@ -719,7 +734,7 @@ export default function DungeonPage() {
           const all = CREATURE_IDS.map(id => CREATURE_DATA[id]).filter((c): c is CreatureDef => !!c);
           const pool = [...all];
           const party: CreatureDef[] = parsed.party && parsed.party.length > 0 ? [...parsed.party] : [];
-          
+
           while (party.length < 6 && pool.length > 0) {
             const randomIndex = Math.floor(Math.random() * pool.length);
             const creature = pool[randomIndex];
@@ -767,7 +782,7 @@ export default function DungeonPage() {
 
   // Load Daily Limit
   useEffect(() => {
-    const today = getLocalDateKey();
+    const today = new Date().toISOString().split('T')[0];
     const storageKey = 'dungeon_daily_limit';
     const storage = localStorage.getItem(storageKey);
     let data = storage ? JSON.parse(storage) : { date: today, count: 0 };
@@ -836,7 +851,7 @@ export default function DungeonPage() {
   }, [run?.currentRoom, run?.currentEncounter.type]);
 
   const startRun = () => {
-    const today = getLocalDateKey();
+    const today = new Date().toISOString().split('T')[0];
     const storageKey = 'dungeon_daily_limit';
     const storage = localStorage.getItem(storageKey);
     let data = storage ? JSON.parse(storage) : { date: today, count: 0 };
@@ -846,7 +861,7 @@ export default function DungeonPage() {
     }
 
     if (data.count >= 3) {
-   setMessage('Daily limit reached (3/3)! The dungeon is closed until tomorrow.');
+      setMessage('Daily limit reached (3/3)! The dungeon is closed until tomorrow.');
       return;
     }
 
@@ -973,7 +988,7 @@ export default function DungeonPage() {
 
   const selectFighter = (creature: DungeonPartyMember) => {
     if (creature.hp <= 0) {
-   setMessage(`${creature.name} has fainted and cannot fight!`);
+      setMessage(`${creature.name} has fainted and cannot fight!`);
       return;
     }
     const isMidBattleSwap = Boolean(selectedCreature && selectedCreature.id !== creature.id && run?.currentEncounter.type === 'monster' && (run.currentEncounter.hp || 0) > 0);
@@ -997,7 +1012,7 @@ export default function DungeonPage() {
             currentEncounter: { ...prev.currentEncounter, hp: remainingEnemyHp }
           } : prev);
           setTagInCooldown(2);
-     logs.push(`TAG-IN STRIKE! ${creature.name} ambushed ${enemyDef.name} on entry for ${tagDmg} ${creature.type} damage!`);
+          logs.push(`TAG-IN STRIKE! ${creature.name} ambushed ${enemyDef.name} on entry for ${tagDmg} ${creature.type} damage!`);
         }
 
         setBattleLog(prev => [...prev, ...logs]);
@@ -1093,7 +1108,7 @@ export default function DungeonPage() {
         const parsed = JSON.parse(savedTemper);
         if (parsed && typeof parsed.atkPercent === 'number') temperBonus = parsed;
       }
-    } catch {}
+    } catch { }
     const heroAtkBuff = Math.round((heroGear?.atk || 0) * 0.25);
     const heroDefBuff = Math.round((heroGear?.def || 0) * 0.25);
     const heroSpdBuff = Math.round((heroGear?.spd || 0) * 0.25);
@@ -1117,10 +1132,10 @@ export default function DungeonPage() {
     const activeCombo = getElementalComboBuff(activeFighter.type, benchTypes);
     const passive = getCreaturePassive(activeFighter);
 
-  if (mightMultiplier > 0) logEntries.push(`Might habits empower your strikes! (+${Math.round(mightMultiplier * 100)}% ATK)`);
-  if (honorMultiplier > 0) logEntries.push(`Honor habits harden your defenses! (+${Math.round(honorMultiplier * 100)}% DEF)`);
-  if (elementalHabitBuff > 0) logEntries.push(`Daily habits empower ${activeFighter.name}! (+${elementalHabitBuff} ATK)`);
-  if (buildingAtkBuff > 0) logEntries.push(`Blacksmith sharpens your attack! (+${buildingAtkBuff} ATK)`);
+    if (mightMultiplier > 0) logEntries.push(`Might habits empower your strikes! (+${Math.round(mightMultiplier * 100)}% ATK)`);
+    if (honorMultiplier > 0) logEntries.push(`Honor habits harden your defenses! (+${Math.round(honorMultiplier * 100)}% DEF)`);
+    if (elementalHabitBuff > 0) logEntries.push(`Daily habits empower ${activeFighter.name}! (+${elementalHabitBuff} ATK)`);
+    if (buildingAtkBuff > 0) logEntries.push(`Blacksmith sharpens your attack! (+${buildingAtkBuff} ATK)`);
     if ((heroAtkBuff > 0 || heroDefBuff > 0) && battleLog.length === 0) {
       logEntries.push(`Sovereign Hero Vault empowers your squad! (+${heroAtkBuff} ATK, +${heroDefBuff} DEF, +${heroSpdBuff} SPD)`);
     }
@@ -1157,23 +1172,23 @@ export default function DungeonPage() {
     // 3. Action Type Resolution
     if (actionType === 'potion') {
       healAmount = Math.max(50, Math.round(activeFighter.maxHp * 0.45));
-   logEntries.push(`${activeFighter.name} drank a Health potion! Restored +${healAmount} HP!`);
+      logEntries.push(`${activeFighter.name} drank a Health potion! Restored +${healAmount} HP!`);
     } else if (actionType === 'status') {
       const statusSpell = getStatusSpell(activeFighter.type);
       if (statusSpell.type === 'heal') {
         healAmount = Math.floor(activeFighter.maxHp * 0.35);
-    logEntries.push(`${activeFighter.name} cast ${statusSpell.emoji} ${statusSpell.name}! Restored +${healAmount} HP!`);
+        logEntries.push(`${activeFighter.name} cast ${statusSpell.emoji} ${statusSpell.name}! Restored +${healAmount} HP!`);
       } else if (statusSpell.type === 'sleep') {
         if ((nextStatusState.statusImmuneTurns || 0) > 0) {
-     logEntries.push(`${enemyDef.name} resisted ${statusSpell.name} (status immunity active)!`);
+          logEntries.push(`${enemyDef.name} resisted ${statusSpell.name} (status immunity active)!`);
         } else {
           const hitChance = isBossRoom ? 0.45 : 0.75;
           if (Math.random() < hitChance) {
             const sleepTurns = isBossRoom ? 1 : (Math.floor(Math.random() * 2) + 1);
             nextStatusState = { ...nextStatusState, sleepTurns, statusImmuneTurns: sleepTurns + 2 };
-      logEntries.push(`${activeFighter.name} cast ${statusSpell.emoji} ${statusSpell.name}! ${enemyDef.name} is incapacitated for ${sleepTurns} turn(s)!`);
+            logEntries.push(`${activeFighter.name} cast ${statusSpell.emoji} ${statusSpell.name}! ${enemyDef.name} is incapacitated for ${sleepTurns} turn(s)!`);
           } else {
-      logEntries.push(`${enemyDef.name} resisted ${statusSpell.name}!`);
+            logEntries.push(`${enemyDef.name} resisted ${statusSpell.name}!`);
           }
         }
       } else if (statusSpell.type === 'confusion') {
@@ -1181,9 +1196,9 @@ export default function DungeonPage() {
         if (Math.random() < hitChance) {
           const confusionTurns = 2;
           nextStatusState = { ...nextStatusState, confusionTurns };
-     logEntries.push(`${activeFighter.name} cast ${statusSpell.emoji} ${statusSpell.name}! ${enemyDef.name} is confused for ${confusionTurns} turns!`);
+          logEntries.push(`${activeFighter.name} cast ${statusSpell.emoji} ${statusSpell.name}! ${enemyDef.name} is confused for ${confusionTurns} turns!`);
         } else {
-     logEntries.push(`${enemyDef.name} shook off ${statusSpell.name}!`);
+          logEntries.push(`${enemyDef.name} shook off ${statusSpell.name}!`);
         }
       }
     } else if (actionType === 'signature') {
@@ -1200,8 +1215,8 @@ export default function DungeonPage() {
       playerFinalDmg = rawSigDmg;
       nextStatusState = { ...nextStatusState, burnTurns: Math.max(nextStatusState.burnTurns, 2) };
 
-   logEntries.push(`${activeFighter.name} unleashes ${sigMove.emoji} ${sigMove.name}! ${isPlayerCrit ? 'CRITICAL!' : ''}`);
-   if (knowledgeMultiplier > 0) logEntries.push(`Knowledge habits amplify spell power! (+${Math.round(knowledgeMultiplier * 100)}% DMG)`);
+      logEntries.push(`${activeFighter.name} unleashes ${sigMove.emoji} ${sigMove.name}! ${isPlayerCrit ? 'CRITICAL!' : ''}`);
+      if (knowledgeMultiplier > 0) logEntries.push(`Knowledge habits amplify spell power! (+${Math.round(knowledgeMultiplier * 100)}% DMG)`);
       logEntries.push(`Dealt ${playerFinalDmg} ${activeFighter.type} signature damage to ${enemyDef.name}!`);
     } else if (actionType === 'elemental') {
       const skill = getElementalSkill(activeFighter.type);
@@ -1216,48 +1231,48 @@ export default function DungeonPage() {
       }
       playerFinalDmg = rawElemDmg;
 
-   logEntries.push(`${activeFighter.name} casts ${skill.emoji} ${skill.name}! ${isPlayerCrit ? 'CRITICAL!' : ''}`);
+      logEntries.push(`${activeFighter.name} casts ${skill.emoji} ${skill.name}! ${isPlayerCrit ? 'CRITICAL!' : ''}`);
       if (skill.effect === 'burn') {
         nextStatusState = { ...nextStatusState, burnTurns: 2 };
-    logEntries.push(`Applied Burn (2 turns) to ${enemyDef.name}!`);
+        logEntries.push(`Applied Burn (2 turns) to ${enemyDef.name}!`);
       } else if (skill.effect === 'soak') {
         nextStatusState = { ...nextStatusState, soakTurns: 2 };
         healAmount += Math.max(5, Math.round(activeFighter.maxHp * 0.10));
-    logEntries.push(`Soaked ${enemyDef.name} (-25% ATK for 2 turns) and restored +${healAmount} HP!`);
+        logEntries.push(`Soaked ${enemyDef.name} (-25% ATK for 2 turns) and restored +${healAmount} HP!`);
       } else if (skill.effect === 'chill') {
         nextStatusState = { ...nextStatusState, chillTurns: 2 };
-    logEntries.push(`Chilled ${enemyDef.name} (-25% heavy damage & 0% enemy crit for 2 turns)!`);
+        logEntries.push(`Chilled ${enemyDef.name} (-25% heavy damage & 0% enemy crit for 2 turns)!`);
       } else if (skill.effect === 'fortify') {
         nextPlayerFortify = true;
-    logEntries.push(`Earth Bastion raised! Next incoming hit reduced by 30%.`);
+        logEntries.push(`Earth Bastion raised! Next incoming hit reduced by 30%.`);
       } else if (skill.effect === 'leech') {
         nextStatusState = { ...nextStatusState, leechTurns: 2 };
         const drained = Math.max(4, Math.round(playerFinalDmg * 0.25));
         healAmount += drained;
-    logEntries.push(`Briar Leech drained +${drained} HP and applied Thorns!`);
+        logEntries.push(`Briar Leech drained +${drained} HP and applied Thorns!`);
       }
       if (passive.id === 'abyssal_pressure') {
         const tidalHeal = Math.max(3, Math.round(activeFighter.maxHp * 0.06));
         healAmount += tidalHeal;
-    logEntries.push(`Passive (${passive.name}): +${tidalHeal} HP.`);
+        logEntries.push(`Passive (${passive.name}): +${tidalHeal} HP.`);
       }
     } else if (actionType === 'counter') {
-   logEntries.push(`${activeFighter.name} raises Counter Guard!`);
+      logEntries.push(`${activeFighter.name} raises Counter Guard!`);
       playerFinalDmg = Math.max(1, Math.floor((playerAtk * 0.75 * playerTypeMult) - (enemyDefStat * 0.4)));
       logEntries.push(`Dealt ${playerFinalDmg} guarding strike damage while preparing to riposte.`);
     } else {
       isPlayerCrit = Math.random() < playerCritChance;
       const critMult = isPlayerCrit ? 1.45 : 1.0;
       playerFinalDmg = Math.max(1, Math.floor((playerAtk * playerTypeMult * critMult) - (enemyDefStat * 0.4)));
-   if (isPlayerCrit) logEntries.push(`Critical strike! ${activeFighter.name} hits ${enemyDef.name} for ${playerFinalDmg} damage!`);
-   else logEntries.push(`${activeFighter.name} strikes ${enemyDef.name} for ${playerFinalDmg} damage.`);
+      if (isPlayerCrit) logEntries.push(`Critical strike! ${activeFighter.name} hits ${enemyDef.name} for ${playerFinalDmg} damage!`);
+      else logEntries.push(`${activeFighter.name} strikes ${enemyDef.name} for ${playerFinalDmg} damage.`);
     }
 
     // Apply Passive: Scorch Fury (+20% vs burning enemy)
     if (playerFinalDmg > 0 && passive.id === 'wildfire_fang' && nextStatusState.burnTurns > 0) {
       const bonus = Math.max(2, Math.round(playerFinalDmg * 0.2));
       playerFinalDmg += bonus;
-   logEntries.push(`Passive (${passive.name}): +${bonus} bonus damage vs burning foe!`);
+      logEntries.push(`Passive (${passive.name}): +${bonus} bonus damage vs burning foe!`);
     }
 
     // Apply REAL Elemental Combo Bonus from Squad
@@ -1267,7 +1282,7 @@ export default function DungeonPage() {
       if (activeCombo.name.includes('Overgrowth')) {
         healAmount += 5;
       }
-   logEntries.push(`${activeCombo.name}: +${comboBonus} combo damage!`);
+      logEntries.push(`${activeCombo.name}: +${comboBonus} combo damage!`);
     }
 
     // Weapon archetype signature (quiet, unmistakable combat feel)
@@ -1293,12 +1308,12 @@ export default function DungeonPage() {
       const breaksInstantly = playerTypeMult > 1 || actionType === 'elemental' || actionType === 'signature';
       if (breaksInstantly) {
         nextStatusState = { ...nextStatusState, bossShieldHits: 0 };
-    logEntries.push(`SHIELD SHATTERED! Super-effective / elemental power broke ${enemyDef.name}'s barrier!`);
+        logEntries.push(`SHIELD SHATTERED! Super-effective / elemental power broke ${enemyDef.name}'s barrier!`);
       } else {
         playerFinalDmg = Math.max(1, Math.round(playerFinalDmg * 0.5));
         const left = Math.max(0, (nextStatusState.bossShieldHits || 1) - 1);
         nextStatusState = { ...nextStatusState, bossShieldHits: left };
-    logEntries.push(`Boss shield halved damage (${left} hit left — use an Elemental or 2× move to shatter!).`);
+        logEntries.push(`Boss shield halved damage (${left} hit left — use an Elemental or 2× move to shatter!).`);
       }
     }
 
@@ -1307,14 +1322,14 @@ export default function DungeonPage() {
     if (nextStatusState.burnTurns > 0) {
       const burnDmg = Math.max(2, Math.floor((run.currentEncounter.maxHp || 50) * 0.08));
       dotDmg += burnDmg;
-   logEntries.push(`${enemyDef.name} takes ${burnDmg} Burn damage!`);
+      logEntries.push(`${enemyDef.name} takes ${burnDmg} Burn damage!`);
       nextStatusState = { ...nextStatusState, burnTurns: Math.max(0, nextStatusState.burnTurns - 1) };
     }
     if ((nextStatusState.leechTurns || 0) > 0) {
       const leechDmg = Math.max(2, Math.floor((run.currentEncounter.maxHp || 50) * 0.06));
       dotDmg += leechDmg;
       healAmount += leechDmg;
-   logEntries.push(`Briar Leech drains ${leechDmg} HP from ${enemyDef.name}!`);
+      logEntries.push(`Briar Leech drains ${leechDmg} HP from ${enemyDef.name}!`);
       nextStatusState = { ...nextStatusState, leechTurns: Math.max(0, (nextStatusState.leechTurns || 1) - 1) };
     }
 
@@ -1329,7 +1344,7 @@ export default function DungeonPage() {
         sleepTurns: 0,
         confusionTurns: 0,
       };
-   logEntries.push(`PHASE 2 ENRAGE! ${enemyDef.name} shrugs off crowd control and raises a 2-hit Boss Shield!`);
+      logEntries.push(`PHASE 2 ENRAGE! ${enemyDef.name} shrugs off crowd control and raises a 2-hit Boss Shield!`);
     }
 
     setMonsterStatus(nextStatusState);
@@ -1366,13 +1381,13 @@ export default function DungeonPage() {
         setIsEnemyFainting(true);
         setMonsterStatus({ burnTurns: 0, sleepTurns: 0, confusionTurns: 0 });
 
-    const victoryLogs: string[] = [`${enemyDef.name} fainted! Victory!`];
+        const victoryLogs: string[] = [`${enemyDef.name} fainted! Victory!`];
 
         // Record bounty kill
         const completedBounty = recordBountyKill(enemyDef.type);
         setBountyProgress(loadBountyProgress());
         if (completedBounty) {
-     victoryLogs.push(`Daily bounty complete! Vanquished 2 ${completedBounty.targetType} monsters! Claim your reward in the Bounty drawer!`);
+          victoryLogs.push(`Daily bounty complete! Vanquished 2 ${completedBounty.targetType} monsters! Claim your reward in the Bounty drawer!`);
           toast({
             title: "Daily bounty completed",
             description: `Vanquished required ${completedBounty.targetType} monsters! Claim +${completedBounty.rewardGems} gems and +${completedBounty.rewardGold} gold!`,
@@ -1381,12 +1396,12 @@ export default function DungeonPage() {
 
         const loot = generateLoot(run.currentRoom);
         let newLoot = loot ? [...run.lootCollected, loot] : run.lootCollected;
-    if (loot) victoryLogs.push(`Loot found: ${loot.name}`);
+        if (loot) victoryLogs.push(`Loot found: ${loot.name}`);
 
         // BOSS DUAL DROPS: Tiered Kingdom Blueprints AND Apotheca Potion Brewing Reagents on Boss Floors (every 5 rooms)
         if (run.currentRoom % 5 === 0) {
           const floorTier = Math.floor(run.currentRoom / 5);
-          
+
           const TIER_DROPS: Record<number, {
             blueprint: { name: string; img: string; desc: string; tileId: string };
             reagent: { name: string; id: string; emoji: string; image: string; desc: string; qty: number };
@@ -1422,7 +1437,7 @@ export default function DungeonPage() {
               clearedBossFloors.push(run.currentRoom);
               localStorage.setItem('thrivehaven_cleared_boss_floors', JSON.stringify(clearedBossFloors));
             }
-          } catch {}
+          } catch { }
 
           const rollBlueprint = isFirstClear || Math.random() < 0.25;
           let isDuplicate = false;
@@ -1438,7 +1453,7 @@ export default function DungeonPage() {
                 unlockedBps.push(bp.tileId);
                 localStorage.setItem('thrivehaven_unlocked_blueprints', JSON.stringify(unlockedBps));
               }
-            } catch {}
+            } catch { }
 
             blueprintDrop = isDuplicate ? {
               type: 'gold',
@@ -1484,9 +1499,9 @@ export default function DungeonPage() {
                   emoji: reagent.emoji,
                   image: `/images/items/materials/${reagent.id}.webp`,
                   description: reagent.desc
-                } as any).catch(() => {});
+                } as any).catch(() => { });
               }
-            }).catch(() => {});
+            }).catch(() => { });
           }
 
           // Roll 0.5% chance for a globally serialized #1–10 Royal Mint ultra-rare relic on Floor 10+ bosses
@@ -1507,7 +1522,7 @@ export default function DungeonPage() {
                   });
                 }
               })
-              .catch(() => {});
+              .catch(() => { });
           }
 
           setBossDualDrop({
@@ -1519,17 +1534,17 @@ export default function DungeonPage() {
           });
 
           const dropText = isFirstClear
-      ? `FIRST CLEAR DUAL DROPS: ${bp.name} AND ${reagent.name} (x${reagent.qty})!`
+            ? `FIRST CLEAR DUAL DROPS: ${bp.name} AND ${reagent.name} (x${reagent.qty})!`
             : isDuplicate
-       ? `BOSS REPEAT CLEAR: Royal Architect's Bounty (+250g) AND ${reagent.name} (x${reagent.qty})!`
+              ? `BOSS REPEAT CLEAR: Royal Architect's Bounty (+250g) AND ${reagent.name} (x${reagent.qty})!`
               : rollBlueprint
-        ? `BOSS DUAL DROPS: ${bp.name} AND ${reagent.name} (x${reagent.qty})!`
-        : `BOSS CLEAR: Keep Conqueror's Cache (+150g) AND ${reagent.name} (x${reagent.qty})!`;
+                ? `BOSS DUAL DROPS: ${bp.name} AND ${reagent.name} (x${reagent.qty})!`
+                : `BOSS CLEAR: Keep Conqueror's Cache (+150g) AND ${reagent.name} (x${reagent.qty})!`;
 
           victoryLogs.push(dropText);
 
           toast({
-      title: isFirstClear ? "First clear: Boss keep conquered!" : "Boss keep cleared!",
+            title: isFirstClear ? "First clear: Boss keep conquered!" : "Boss keep cleared!",
             description: isFirstClear
               ? `Unlocked ${bp.name} & harvested ${reagent.name} (x${reagent.qty}) for the Grand Apotheca!`
               : `Defeated room ${run.currentRoom} boss! Harvested ${reagent.name} (x${reagent.qty}) & bonus gold!`,
@@ -1558,15 +1573,15 @@ export default function DungeonPage() {
       const updatedEnemyStatus: MonsterStatusState = { ...nextStatusState };
 
       if (updatedEnemyStatus.sleepTurns > 0) {
-    enemyLogs.push(`${enemyDef.name} is incapacitated and skips its turn!`);
+        enemyLogs.push(`${enemyDef.name} is incapacitated and skips its turn!`);
         updatedEnemyStatus.sleepTurns = Math.max(0, updatedEnemyStatus.sleepTurns - 1);
       } else if (updatedEnemyStatus.confusionTurns > 0 && Math.random() < 0.5) {
         const selfHitDmg = Math.max(2, Math.floor(enemyAtk * 0.8));
         reflectedEnemyDmg += selfHitDmg;
-    enemyLogs.push(`${enemyDef.name} is confused and hits itself for ${selfHitDmg} damage!`);
+        enemyLogs.push(`${enemyDef.name} is confused and hits itself for ${selfHitDmg} damage!`);
         updatedEnemyStatus.confusionTurns = Math.max(0, updatedEnemyStatus.confusionTurns - 1);
       } else if (isPlayerDodge) {
-    enemyLogs.push(`${activeFighter.name} dodged ${enemyDef.name}'s ${currentIntent.moveName}!`);
+        enemyLogs.push(`${activeFighter.name} dodged ${enemyDef.name}'s ${currentIntent.moveName}!`);
       } else {
         let intentMult = currentIntent.multiplier;
         if ((updatedEnemyStatus.soakTurns || 0) > 0) {
@@ -1581,14 +1596,14 @@ export default function DungeonPage() {
         // Passive: Stone Bulwark (-25% damage from heavy telegraphs)
         if (passive.id === 'stone_bulwark' && currentIntent.isHeavyWarning) {
           rawEnemyDmg = Math.max(1, Math.round(rawEnemyDmg * 0.75));
-     enemyLogs.push(`Passive (${passive.name}) softened heavy blow by 25%!`);
+          enemyLogs.push(`Passive (${passive.name}) softened heavy blow by 25%!`);
         }
 
         // Rock Fortify shield (-30% next hit)
         if (nextPlayerFortify) {
           rawEnemyDmg = Math.max(1, Math.round(rawEnemyDmg * 0.7));
           setPlayerFortify(false);
-     enemyLogs.push(`Earth Bastion barrier absorbed 30% damage!`);
+          enemyLogs.push(`Earth Bastion barrier absorbed 30% damage!`);
         }
 
         if (actionType === 'counter') {
@@ -1596,11 +1611,11 @@ export default function DungeonPage() {
           const rockRiposteBoost = activeFighter.type === 'Rock' ? 1.4 : 1.0;
           const riposteDmg = Math.max(3, Math.floor((enemyAtk * 0.9 + activeFighter.stats.def * 0.4) * rockRiposteBoost));
           reflectedEnemyDmg += riposteDmg;
-     enemyLogs.push(`Counter Guard absorbed 65% of ${currentIntent.moveName}! Took only ${enemyFinalDmg} dmg.`);
-     enemyLogs.push(`RIPOSTE COUNTER! ${activeFighter.name} struck ${enemyDef.name} back for ${riposteDmg} real damage!`);
+          enemyLogs.push(`Counter Guard absorbed 65% of ${currentIntent.moveName}! Took only ${enemyFinalDmg} dmg.`);
+          enemyLogs.push(`RIPOSTE COUNTER! ${activeFighter.name} struck ${enemyDef.name} back for ${riposteDmg} real damage!`);
         } else {
           enemyFinalDmg = rawEnemyDmg;
-     if (isEnemyCrit) enemyLogs.push(`${enemyDef.name} landed a critical ${currentIntent.moveName} for ${enemyFinalDmg}!`);
+          if (isEnemyCrit) enemyLogs.push(`${enemyDef.name} landed a critical ${currentIntent.moveName} for ${enemyFinalDmg}!`);
           else enemyLogs.push(`${enemyDef.name} used ${currentIntent.moveName} for ${enemyFinalDmg} damage.`);
         }
 
@@ -1608,7 +1623,7 @@ export default function DungeonPage() {
         if (enemyFinalDmg > 0 && (passive.id === 'grove_vitality' || (updatedEnemyStatus.leechTurns || 0) > 0)) {
           const thornsDmg = Math.max(2, Math.round(enemyFinalDmg * 0.18));
           reflectedEnemyDmg += thornsDmg;
-     enemyLogs.push(`Thorns reflected ${thornsDmg} damage back to ${enemyDef.name}!`);
+          enemyLogs.push(`Thorns reflected ${thornsDmg} damage back to ${enemyDef.name}!`);
         }
       }
 
@@ -1647,7 +1662,7 @@ export default function DungeonPage() {
 
       if (phoenixTriggered) {
         setPhoenixRevivedIds(prev => [...prev, selectedCreature.id]);
-    enemyLogs.push(`ASHEN REBIRTH! ${selectedCreature.name} rose from the flames with 30% HP!`);
+        enemyLogs.push(`ASHEN REBIRTH! ${selectedCreature.name} rose from the flames with 30% HP!`);
       }
 
       savePersistentPartyHp(updatedParty);
@@ -1656,7 +1671,7 @@ export default function DungeonPage() {
       const isFighterFainted = activeFighterAfterDamage.hp <= 0;
 
       if (!isFighterFainted && buildingBuffs.healingBuff > 0) {
-    enemyLogs.push(`Bakery heals ${selectedCreature.name} for ${buildingBuffs.healingBuff} HP!`);
+        enemyLogs.push(`Bakery heals ${selectedCreature.name} for ${buildingBuffs.healingBuff} HP!`);
       }
 
       const totalTeamHpAfterDamage = updatedParty.reduce((sum, member) => sum + member.hp, 0);
@@ -1699,7 +1714,7 @@ export default function DungeonPage() {
           setTimeout(() => {
             setIsPlayerFainting(false);
             setIsProcessing(false);
-      setBattleLog(prev => [...prev, "Hailey glides in and covers the team in a protective frost: 'Squad down! Retreating to the safety camp.'"]);
+            setBattleLog(prev => [...prev, "Hailey glides in and covers the team in a protective frost: 'Squad down! Retreating to the safety camp.'"]);
             completeRun({
               ...run,
               party: updatedParty,
@@ -1889,11 +1904,11 @@ export default function DungeonPage() {
     setRun((prev) =>
       prev
         ? {
-            ...prev,
-            party: updatedParty,
-            currentHp: totalTeamHp,
-            lootCollected: updatedLoot,
-          }
+          ...prev,
+          party: updatedParty,
+          currentHp: totalTeamHp,
+          lootCollected: updatedLoot,
+        }
         : prev
     );
     setBattleLog((prev) => [...prev, `${res.outcomeTitle}: ${res.outcomeText}`]);
@@ -1925,7 +1940,7 @@ export default function DungeonPage() {
   const flee = () => {
     if (!run) return;
     // Fleeing is a safe retreat that does NOT consume a daily attempt!
-    const today = getLocalDateKey();
+    const today = new Date().toISOString().split('T')[0];
     const storageKey = 'dungeon_daily_limit';
     const storage = localStorage.getItem(storageKey);
     if (storage) {
@@ -1937,7 +1952,7 @@ export default function DungeonPage() {
       }
     }
     notificationService.addNotification(
-   "Safe Retreat!",
+      "Safe Retreat!",
       "You safely fled the dungeon. Your daily entry attempt was not consumed!",
       "monster",
       "medium"
@@ -1973,7 +1988,7 @@ export default function DungeonPage() {
       const data = await response.json();
 
       notificationService.addNotification(
-    finalRun.status === 'completed' ? "Dungeon Completed! " : "Dungeon Run Ended ",
+        finalRun.status === 'completed' ? "Dungeon Completed! " : "Dungeon Run Ended ",
         finalRun.status === 'completed'
           ? `You successfully cleared the dungeon and earned ${data.rewards?.gold || 0} gold and ${data.rewards?.xp || 0} XP!`
           : `Your run ended in defeat, but you recovered ${data.rewards?.gold || 0} gold and ${data.rewards?.xp || 0} XP.`,
@@ -1987,7 +2002,7 @@ export default function DungeonPage() {
 
       if (data.discoveredRecipe) {
         notificationService.addNotification(
-     "Recipe Discovered!",
+          "Recipe Discovered!",
           `You discovered the formula for the ${data.discoveredRecipe.emoji} ${data.discoveredRecipe.name}! It is now available in your Alchemist Cauldron.`,
           "monster",
           "high"
@@ -2040,7 +2055,7 @@ export default function DungeonPage() {
               {bossDualDrop.isFirstClear ? "First clear: Boss conquered!" : "Boss keep cleared!"}
             </DialogTitle>
             <DialogDescription className="text-xs text-zinc-300 font-sans">
-              {bossDualDrop.isFirstClear 
+              {bossDualDrop.isFirstClear
                 ? "Guaranteed first-clear rewards harvested from the keep vault!"
                 : "Dual treasures & crafting materials harvested from the keep vault."}
             </DialogDescription>
@@ -2059,14 +2074,13 @@ export default function DungeonPage() {
                 )}
               </div>
               <div>
-                <Badge variant="outline" className={`text-[9px] font-mono font-bold mb-1.5 ${
-                  bossDualDrop.isDuplicate ? 'border-yellow-500 text-yellow-300' : (bossDualDrop.blueprint ? 'border-amber-400 text-amber-300' : 'border-zinc-500 text-zinc-300')
-                }`}>
+                <Badge variant="outline" className={`text-[9px] font-mono font-bold mb-1.5 ${bossDualDrop.isDuplicate ? 'border-yellow-500 text-yellow-300' : (bossDualDrop.blueprint ? 'border-amber-400 text-amber-300' : 'border-zinc-500 text-zinc-300')
+                  }`}>
                   {bossDualDrop.isDuplicate ? 'Duplicate converted' : (bossDualDrop.blueprint ? 'Blueprint' : 'Victory cache')}
                 </Badge>
                 <h4 className="text-xs font-bold text-zinc-100 font-serif">
-                  {bossDualDrop.isDuplicate 
-                    ? "Architect's bounty" 
+                  {bossDualDrop.isDuplicate
+                    ? "Architect's bounty"
                     : (bossDualDrop.blueprint ? bossDualDrop.blueprint.name : "Conqueror's cache")}
                 </h4>
                 <p className="text-[10px] text-zinc-400 font-sans mt-1.5 leading-snug">
@@ -2125,7 +2139,7 @@ export default function DungeonPage() {
             }}
             className="w-full btn-primary-cta py-3 text-xs rounded-xl shadow-lg"
           >
-      Claim victory & continue           </Button>
+            Claim victory & continue           </Button>
         </DialogContent>
       )}
     </Dialog>
@@ -2138,7 +2152,7 @@ export default function DungeonPage() {
         <div className="max-w-xl w-full text-center space-y-4 sm:space-y-6 my-auto">
           <div className="space-y-2">
             <div className="text-5xl sm:text-7xl mb-2">
-                   </div>
+            </div>
             <h1 className="text-3xl sm:text-5xl font-black tracking-tight text-red-500 drop-shadow-[0_0_20px_rgba(239,68,68,0.5)]">
               Defeated
             </h1>
@@ -2183,7 +2197,7 @@ export default function DungeonPage() {
 
           {/* ROW 1: Habit Combat Multipliers (7 cols) + Expedition Command & Deploy (5 cols) */}
           <div id="dungeon-deploy-panel" className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-            
+
             {/* Card 1: Habit Combat Multipliers */}
             <div className="lg:col-span-7 bg-[#0e1217]/85 border border-white/10 rounded-2xl p-5 sm:p-6 shadow-xl flex flex-col justify-between space-y-4">
               <div className="space-y-3">
@@ -2355,7 +2369,7 @@ export default function DungeonPage() {
                       }
 
                       await addToCharacterStat('focus_points', -5, 'buy-extra-dungeon-run');
-                      const today = getLocalDateKey();
+                      const today = new Date().toISOString().split('T')[0];
                       const newCount = Math.max(0, dailyCount - 1);
                       setDailyCount(newCount);
                       localStorage.setItem('dungeon_daily_limit', JSON.stringify({ date: today, count: newCount }));
@@ -2389,63 +2403,62 @@ export default function DungeonPage() {
 
           {/* ROW 2: Active Daily Bounties (Full width, clean & compact) */}
           <div className="bg-[#0e1217]/85 border border-white/10 rounded-2xl p-5 sm:p-6 shadow-xl flex flex-col space-y-4">
-              <div className="space-y-3">
-                <div className="flex items-center justify-between border-b border-white/5 pb-3">
-                  <h2 className="text-sm sm:text-base font-serif font-bold text-white">Active daily bounties</h2>
-                  <Badge variant="outline" className="text-[10px] font-mono border-purple-500/40 text-purple-300 bg-purple-950/40">
-                    {bountyProgress.filter(b => !b.claimed).length} active
-                  </Badge>
-                </div>
-                <p className="text-xs text-zinc-400">
-                  Defeating dungeon monsters aligned with daily bounties awards bonus gems and gold.
-                </p>
-
-                <div className="flex flex-col gap-3 pt-1">
-                  {bountyProgress.map(bounty => {
-                    const isReady = bounty.currentKills >= bounty.requiredKills && !bounty.claimed;
-                    return (
-                      <div key={bounty.bountyId} className="bg-zinc-950/90 p-3.5 rounded-xl border border-purple-900/40 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs hover:border-purple-500/40 transition-colors shadow-sm">
-                        <div className="space-y-1 min-w-0 flex-1">
-                          <div className="flex items-center gap-2 flex-wrap">
-                            <span className="font-bold text-sm text-amber-300">{bounty.targetType} hunt</span>
-                            <span className="text-[10px] bg-purple-950 text-purple-300 px-2 py-0.5 rounded-full border border-purple-500/30 font-mono shrink-0">
-                              {getTypeEmoji(bounty.targetType)} {bounty.targetType}
-                            </span>
-                            <span className={`text-[10px] px-2 py-0.5 rounded-full font-mono ${
-                              bounty.claimed
-                                ? 'bg-zinc-800 text-zinc-400'
-                                : isReady
-                                ? 'bg-emerald-950 text-emerald-300 border border-emerald-500/40 animate-pulse'
-                                : 'bg-purple-950/80 text-purple-300'
-                            }`}>
-               {bounty.claimed ? 'Claimed ' : `${bounty.currentKills}/${bounty.requiredKills} kills`}
-                            </span>
-                          </div>
-                          <p className="text-xs text-zinc-400 leading-relaxed">
-                            Defeat {bounty.requiredKills} {bounty.targetType} element monsters in the dungeon keep.
-                          </p>
-                        </div>
-                        <div className="flex sm:flex-col items-center sm:items-end justify-between sm:justify-center gap-2 font-mono text-xs shrink-0 pt-1.5 sm:pt-0 border-t sm:border-t-0 border-white/5">
-                          <div className="flex items-center gap-2">
-                            <span className="text-purple-300 font-bold">+{bounty.rewardGems} gems</span>
-                            <span className="text-amber-400 font-bold">+{bounty.rewardGold} gold</span>
-                          </div>
-                          {isReady && (
-                            <Button
-                              variant="default"
-                              size="sm"
-                              onClick={() => handleClaimBounty(bounty.bountyId)}
-                              className="h-8 px-3 rounded-lg"
-                            >
-                              Claim reward
-                            </Button>
-                          )}
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
+            <div className="space-y-3">
+              <div className="flex items-center justify-between border-b border-white/5 pb-3">
+                <h2 className="text-sm sm:text-base font-serif font-bold text-white">Active daily bounties</h2>
+                <Badge variant="outline" className="text-[10px] font-mono border-purple-500/40 text-purple-300 bg-purple-950/40">
+                  {bountyProgress.filter(b => !b.claimed).length} active
+                </Badge>
               </div>
+              <p className="text-xs text-zinc-400">
+                Defeating dungeon monsters aligned with daily bounties awards bonus gems and gold.
+              </p>
+
+              <div className="flex flex-col gap-3 pt-1">
+                {bountyProgress.map(bounty => {
+                  const isReady = bounty.currentKills >= bounty.requiredKills && !bounty.claimed;
+                  return (
+                    <div key={bounty.bountyId} className="bg-zinc-950/90 p-3.5 rounded-xl border border-purple-900/40 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs hover:border-purple-500/40 transition-colors shadow-sm">
+                      <div className="space-y-1 min-w-0 flex-1">
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <span className="font-bold text-sm text-amber-300">{bounty.targetType} hunt</span>
+                          <span className="text-[10px] bg-purple-950 text-purple-300 px-2 py-0.5 rounded-full border border-purple-500/30 font-mono shrink-0">
+                            {getTypeEmoji(bounty.targetType)} {bounty.targetType}
+                          </span>
+                          <span className={`text-[10px] px-2 py-0.5 rounded-full font-mono ${bounty.claimed
+                            ? 'bg-zinc-800 text-zinc-400'
+                            : isReady
+                              ? 'bg-emerald-950 text-emerald-300 border border-emerald-500/40 animate-pulse'
+                              : 'bg-purple-950/80 text-purple-300'
+                            }`}>
+                            {bounty.claimed ? 'Claimed ' : `${bounty.currentKills}/${bounty.requiredKills} kills`}
+                          </span>
+                        </div>
+                        <p className="text-xs text-zinc-400 leading-relaxed">
+                          Defeat {bounty.requiredKills} {bounty.targetType} element monsters in the dungeon keep.
+                        </p>
+                      </div>
+                      <div className="flex sm:flex-col items-center sm:items-end justify-between sm:justify-center gap-2 font-mono text-xs shrink-0 pt-1.5 sm:pt-0 border-t sm:border-t-0 border-white/5">
+                        <div className="flex items-center gap-2">
+                          <span className="text-purple-300 font-bold">+{bounty.rewardGems} gems</span>
+                          <span className="text-amber-400 font-bold">+{bounty.rewardGold} gold</span>
+                        </div>
+                        {isReady && (
+                          <Button
+                            variant="default"
+                            size="sm"
+                            onClick={() => handleClaimBounty(bounty.bountyId)}
+                            className="h-8 px-3 rounded-lg"
+                          >
+                            Claim reward
+                          </Button>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
           </div>
 
           {renderBossDualDropModal()}
@@ -2494,7 +2507,7 @@ export default function DungeonPage() {
               onClick={() => setShowBounties(!showBounties)}
               className="text-xs font-bold border-purple-500/40 text-purple-300 bg-purple-950/30 hover:bg-purple-900/50 h-8 rounded-xl"
             >
-       Daily bounties ({bountyProgress.filter(b => !b.claimed).length} active) {showBounties ? '▲' : '▼'}
+              Daily bounties ({bountyProgress.filter(b => !b.claimed).length} active) {showBounties ? '▲' : '▼'}
             </Button>
             <Button
               variant="ghost"
@@ -2530,14 +2543,13 @@ export default function DungeonPage() {
                         Defeat {bounty.requiredKills} {bounty.targetType} monsters in the dungeon keep.
                       </p>
                       <div className="mt-2">
-                        <span className={`text-[10px] px-2 py-0.5 rounded-full font-mono ${
-                          bounty.claimed
-                            ? 'bg-zinc-800 text-zinc-400'
-                            : isReady
+                        <span className={`text-[10px] px-2 py-0.5 rounded-full font-mono ${bounty.claimed
+                          ? 'bg-zinc-800 text-zinc-400'
+                          : isReady
                             ? 'bg-emerald-950 text-emerald-300 border border-emerald-500/40 animate-pulse'
                             : 'bg-purple-950/80 text-purple-300'
-                        }`}>
-             {bounty.claimed ? 'Claimed ' : `${bounty.currentKills}/${bounty.requiredKills} kills`}
+                          }`}>
+                          {bounty.claimed ? 'Claimed ' : `${bounty.currentKills}/${bounty.requiredKills} kills`}
                         </span>
                       </div>
                     </div>
@@ -2582,7 +2594,7 @@ export default function DungeonPage() {
               fill
               priority
               sizes="(max-width: 1280px) 100vw, 1280px"
-              className="object-cover transition-transform duration-700 group-hover:-translate-y-0.5 hover:border-amber-500/50"
+              className="object-cover transition-transform duration-700 group-hover:scale-105"
             />
             <div className="absolute inset-0 bg-gradient-to-t from-zinc-950/95 via-zinc-950/35 to-zinc-950/20" />
             <div className="absolute bottom-6 left-6 right-6 flex flex-col sm:flex-row sm:items-end justify-between gap-2">
@@ -2628,568 +2640,568 @@ export default function DungeonPage() {
             }}
           />
         ) : (
-        <div className="space-y-3">
-          {/* Compact Floor Corridor Strip during combat */}
-          {run.floorRooms && typeof run.floorRoomIndex === 'number' && (
-            <div className="rounded-xl border border-amber-900/40 bg-zinc-950/90 px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-3">
-              <div className="flex items-center gap-2 shrink-0">
-                <span className="text-xs font-serif font-bold text-amber-300">
-                  Floor {run.currentFloor || 1} / {run.totalFloors || 3}
-                </span>
-                <span className="text-xs font-sans text-zinc-400 hidden sm:inline">
-                  · {getDungeonFloorLore(run.currentFloor || 1).name}
-                </span>
-                {(habitCategoryCounts['knowledge'] || 0) > 0 && (
-                  <span className="text-[11px] font-sans text-sky-300 bg-sky-950/60 border border-sky-500/30 px-2 py-0.5 rounded">
-                    Peek ahead
+          <div className="space-y-3">
+            {/* Compact Floor Corridor Strip during combat */}
+            {run.floorRooms && typeof run.floorRoomIndex === 'number' && (
+              <div className="rounded-xl border border-amber-900/40 bg-zinc-950/90 px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-3">
+                <div className="flex items-center gap-2 shrink-0">
+                  <span className="text-xs font-serif font-bold text-amber-300">
+                    Floor {run.currentFloor || 1} / {run.totalFloors || 3}
                   </span>
-                )}
-              </div>
-              <div className="flex items-center gap-1.5 flex-wrap">
-                {run.floorRooms.map((room, idx) => {
-                  const isCurrent = idx === run.floorRoomIndex;
-                  const knowledgePeek = (habitCategoryCounts['knowledge'] || 0) > 0 && idx === (run.floorRoomIndex || 0) + 1;
-                  const showIcon = room.cleared || isCurrent || room.revealed || knowledgePeek;
-                  const shortCode: Record<string, string> = {
-                    monster: 'M',
-                    bonus_monster: 'M+',
-                    trap: 'T',
-                    fountain: 'H',
-                    chest: 'C',
-                    empty: 'E',
-                    stairs: 'S',
-                    boss: 'B',
-                  };
-                  const legendLabel: Record<string, string> = {
-                    monster: 'Monster chamber',
-                    bonus_monster: 'Bonus monster',
-                    trap: 'Trap chamber',
-                    fountain: 'Healing spring',
-                    chest: 'Treasure chest',
-                    empty: 'Empty chamber',
-                    stairs: 'Spiral stone stairs',
-                    boss: 'Keep boss',
-                  };
-                  const code = showIcon ? (shortCode[room.kind] || '?') : '?';
-                  const tooltipText = showIcon
-                    ? `${code}: ${legendLabel[room.kind] || room.label}${room.cleared ? ' (cleared)' : ''}`
-                    : '?: Unexplored chamber';
-                  return (
-                    <div key={room.id} className="flex items-center gap-1.5">
-                      <div
-                        tabIndex={0}
-                        title={tooltipText}
-                        aria-label={tooltipText}
-                        className={cn(
-                          'group relative w-7 h-7 rounded-lg border flex items-center justify-center text-xs font-mono cursor-help focus:outline-none focus:ring-2 focus:ring-amber-400/60',
-                          isCurrent
-                            ? 'border-amber-400 bg-amber-500/20 text-amber-200 ring-2 ring-amber-400/40'
-                            : room.cleared
-                              ? 'border-emerald-500/40 bg-emerald-950/40 text-emerald-300'
-                              : 'border-zinc-800 bg-zinc-900/80 text-zinc-500'
-                        )}
-                      >
-                        {room.cleared ? '✓' : code}
-                        <span className="pointer-events-none absolute -top-9 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-md border border-amber-500/40 bg-zinc-950/95 px-2 py-1 text-[11px] font-sans font-medium text-stone-100 opacity-0 shadow-lg transition-opacity duration-150 group-hover:opacity-100 group-focus:opacity-100 z-30">
-                          {tooltipText}
-                        </span>
-                      </div>
-                      {idx < run.floorRooms!.length - 1 && (
-                        <div className={cn('w-2.5 h-0.5 rounded-full', room.cleared ? 'bg-emerald-500/50' : 'bg-zinc-800')} />
-                      )}
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-          )}
-
-        <div className="relative rounded-2xl overflow-hidden border border-amber-900/40 p-4 sm:p-6 shadow-2xl">
-          {/* Atmospheric Torchlit Dungeon Chamber Backdrop */}
-          <Image
-            src="/images/dungeon/room-base.webp"
-            alt="Dungeon chamber"
-            fill
-            sizes="(max-width: 1280px) 100vw, 1280px"
-            className="object-cover opacity-30 pointer-events-none select-none"
-          />
-          <div className="absolute inset-0 bg-gradient-to-b from-zinc-950/75 via-zinc-950/65 to-zinc-950/90 pointer-events-none" />
-
-        <div className="relative z-10 space-y-5 font-sans">
-          {run.currentEncounter.type === 'monster' && enemyDef ? (
-            (() => {
-              const partyList = run.party && run.party.length > 0 ? run.party : [{
-                ...DEFAULT_CREATURE,
-                hp: 100,
-                maxHp: 100,
-              }];
-              const activeFighter =
-                (selectedCreature && partyList.find((m) => m.id === selectedCreature.id)) ||
-                partyList.find((m) => m.hp > 0) ||
-                partyList[0]!;
-              const currentFighterHp = activeFighter.hp;
-              const currentFighterMaxHp = activeFighter.maxHp || 100;
-              const activeSpell = getElementalSpell(activeFighter.type);
-              const mult = getMatchupMultiplier(activeFighter.type, enemyDef.type);
-              const intent =
-                nextEnemyIntent ||
-                rollNextEnemyIntent(
-                  enemyLevel,
-                  enemyDef.type,
-                  turnNumber,
-                  run.currentRoom % 5 === 0,
-                  Boolean(monsterStatus.bossPhase2)
-                );
-              const telegraphWarning = Boolean(intent?.isHeavyWarning);
-
-              let matchupShort = "Neutral";
-              let matchupBadgeColor = "text-stone-200 border-zinc-700 bg-zinc-900/95";
-              if (mult > 1) {
-                matchupShort = "Strong";
-                matchupBadgeColor = "text-emerald-300 border-emerald-500/50 bg-emerald-950/95";
-              } else if (mult < 1) {
-                matchupShort = "Weak";
-                matchupBadgeColor = "text-red-300 border-red-500/50 bg-red-950/95";
-              }
-
-              const benchTypes = partyList
-                .filter((f) => f.id !== activeFighter.id && f.hp > 0)
-                .map((f) => f.type);
-              const combo = getElementalComboBuff(activeFighter.type, benchTypes);
-
-              return (
-                <>
-                  {/* TOP BATTLE STAGE: Enemy Card (Left) vs Active Player Card & Squad Avatars (Right) */}
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-5 items-stretch">
-                    {/* LEFT: ENEMY CARD */}
-                    <div className="bg-zinc-950/75 backdrop-blur-sm border border-amber-900/30 rounded-2xl p-5 shadow-2xl flex flex-col items-center justify-between relative overflow-hidden">
-                      <div className="absolute -top-12 -left-12 w-48 h-48 bg-red-500/10 blur-3xl rounded-full pointer-events-none" />
-
-                      <div className="flex flex-col items-center animate-in zoom-in-95 duration-500 w-full space-y-3">
-                        {(monsterStatus.bossShieldHits || 0) > 0 && (
-                          <div className="w-full max-w-[270px] bg-purple-950/60 border border-purple-400/50 px-2.5 py-1 rounded-lg text-xs text-purple-200 text-center font-mono font-bold">
-                            Boss shield active ({monsterStatus.bossShieldHits} hits)
-                          </div>
-                        )}
-
-                        <div className="relative group w-full flex justify-center py-1">
-                          <div className={`absolute inset-0 bg-gradient-to-tr ${(getTypeColor(enemyDef.type).split(' ')[0] || 'text-zinc-500').replace('text-', 'from-')}/25 to-transparent blur-2xl rounded-full opacity-60 group-hover:opacity-85 transition-opacity`} />
-
-                          {isEnemyFainting && (
-                            <div className="absolute top-1/2 left-[-30%] w-[160%] h-3 bg-gradient-to-r from-red-600 via-amber-300 to-red-600 animate-slash-beam z-40 pointer-events-none rounded-full shadow-[0_0_30px_#ef4444]" />
+                  <span className="text-xs font-sans text-zinc-400 hidden sm:inline">
+                    · {getDungeonFloorLore(run.currentFloor || 1).name}
+                  </span>
+                  {(habitCategoryCounts['knowledge'] || 0) > 0 && (
+                    <span className="text-[11px] font-sans text-sky-300 bg-sky-950/60 border border-sky-500/30 px-2 py-0.5 rounded">
+                      Peek ahead
+                    </span>
+                  )}
+                </div>
+                <div className="flex items-center gap-1.5 flex-wrap">
+                  {run.floorRooms.map((room, idx) => {
+                    const isCurrent = idx === run.floorRoomIndex;
+                    const knowledgePeek = (habitCategoryCounts['knowledge'] || 0) > 0 && idx === (run.floorRoomIndex || 0) + 1;
+                    const showIcon = room.cleared || isCurrent || room.revealed || knowledgePeek;
+                    const shortCode: Record<string, string> = {
+                      monster: 'M',
+                      bonus_monster: 'M+',
+                      trap: 'T',
+                      fountain: 'H',
+                      chest: 'C',
+                      empty: 'E',
+                      stairs: 'S',
+                      boss: 'B',
+                    };
+                    const legendLabel: Record<string, string> = {
+                      monster: 'Monster chamber',
+                      bonus_monster: 'Bonus monster',
+                      trap: 'Trap chamber',
+                      fountain: 'Healing spring',
+                      chest: 'Treasure chest',
+                      empty: 'Empty chamber',
+                      stairs: 'Spiral stone stairs',
+                      boss: 'Keep boss',
+                    };
+                    const code = showIcon ? (shortCode[room.kind] || '?') : '?';
+                    const tooltipText = showIcon
+                      ? `${code}: ${legendLabel[room.kind] || room.label}${room.cleared ? ' (cleared)' : ''}`
+                      : '?: Unexplored chamber';
+                    return (
+                      <div key={room.id} className="flex items-center gap-1.5">
+                        <div
+                          tabIndex={0}
+                          title={tooltipText}
+                          aria-label={tooltipText}
+                          className={cn(
+                            'group relative w-7 h-7 rounded-lg border flex items-center justify-center text-xs font-mono cursor-help focus:outline-none focus:ring-2 focus:ring-amber-400/60',
+                            isCurrent
+                              ? 'border-amber-400 bg-amber-500/20 text-amber-200 ring-2 ring-amber-400/40'
+                              : room.cleared
+                                ? 'border-emerald-500/40 bg-emerald-950/40 text-emerald-300'
+                                : 'border-zinc-800 bg-zinc-900/80 text-zinc-500'
                           )}
+                        >
+                          {room.cleared ? '✓' : code}
+                          <span className="pointer-events-none absolute -top-9 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-md border border-amber-500/40 bg-zinc-950/95 px-2 py-1 text-[11px] font-sans font-medium text-stone-100 opacity-0 shadow-lg transition-opacity duration-150 group-hover:opacity-100 group-focus:opacity-100 z-30">
+                            {tooltipText}
+                          </span>
+                        </div>
+                        {idx < run.floorRooms!.length - 1 && (
+                          <div className={cn('w-2.5 h-0.5 rounded-full', room.cleared ? 'bg-emerald-500/50' : 'bg-zinc-800')} />
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
 
-                          <div className={`relative w-full max-w-[270px] transition-all duration-300 ${getTypeColor(enemyDef.type)} border-2 rounded-2xl overflow-hidden bg-zinc-950 shadow-2xl flex flex-col ${isEnemyFainting ? 'animate-card-shatter-top pointer-events-none' : ''}`}>
-                            {(() => {
-                              const isMythic = isMythicCreature(enemyDef.id, enemyDef.filename, enemyDef.isMythic);
-                              return (
-                                <div className="relative w-full aspect-[768/1106] flex items-center justify-center overflow-hidden bg-zinc-950">
-                                  {isMythic && (
-                                    <>
-                                      <div className="absolute inset-0 z-0 pointer-events-none opacity-50 mix-blend-luminosity">
+            <div className="relative rounded-2xl overflow-hidden border border-amber-900/40 p-4 sm:p-6 shadow-2xl">
+              {/* Atmospheric Torchlit Dungeon Chamber Backdrop */}
+              <Image
+                src="/images/dungeon/room-base.webp"
+                alt="Dungeon chamber"
+                fill
+                sizes="(max-width: 1280px) 100vw, 1280px"
+                className="object-cover opacity-30 pointer-events-none select-none"
+              />
+              <div className="absolute inset-0 bg-gradient-to-b from-zinc-950/75 via-zinc-950/65 to-zinc-950/90 pointer-events-none" />
+
+              <div className="relative z-10 space-y-5 font-sans">
+                {run.currentEncounter.type === 'monster' && enemyDef ? (
+                  (() => {
+                    const partyList = run.party && run.party.length > 0 ? run.party : [{
+                      ...DEFAULT_CREATURE,
+                      hp: 100,
+                      maxHp: 100,
+                    }];
+                    const activeFighter =
+                      (selectedCreature && partyList.find((m) => m.id === selectedCreature.id)) ||
+                      partyList.find((m) => m.hp > 0) ||
+                      partyList[0]!;
+                    const currentFighterHp = activeFighter.hp;
+                    const currentFighterMaxHp = activeFighter.maxHp || 100;
+                    const activeSpell = getElementalSpell(activeFighter.type);
+                    const mult = getMatchupMultiplier(activeFighter.type, enemyDef.type);
+                    const intent =
+                      nextEnemyIntent ||
+                      rollNextEnemyIntent(
+                        enemyLevel,
+                        enemyDef.type,
+                        turnNumber,
+                        run.currentRoom % 5 === 0,
+                        Boolean(monsterStatus.bossPhase2)
+                      );
+                    const telegraphWarning = Boolean(intent?.isHeavyWarning);
+
+                    let matchupShort = "Neutral";
+                    let matchupBadgeColor = "text-stone-200 border-zinc-700 bg-zinc-900/95";
+                    if (mult > 1) {
+                      matchupShort = "Strong";
+                      matchupBadgeColor = "text-emerald-300 border-emerald-500/50 bg-emerald-950/95";
+                    } else if (mult < 1) {
+                      matchupShort = "Weak";
+                      matchupBadgeColor = "text-red-300 border-red-500/50 bg-red-950/95";
+                    }
+
+                    const benchTypes = partyList
+                      .filter((f) => f.id !== activeFighter.id && f.hp > 0)
+                      .map((f) => f.type);
+                    const combo = getElementalComboBuff(activeFighter.type, benchTypes);
+
+                    return (
+                      <>
+                        {/* TOP BATTLE STAGE: Enemy Card (Left) vs Active Player Card & Squad Avatars (Right) */}
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-5 items-stretch">
+                          {/* LEFT: ENEMY CARD */}
+                          <div className="bg-zinc-950/75 backdrop-blur-sm border border-amber-900/30 rounded-2xl p-5 shadow-2xl flex flex-col items-center justify-between relative overflow-hidden">
+                            <div className="absolute -top-12 -left-12 w-48 h-48 bg-red-500/10 blur-3xl rounded-full pointer-events-none" />
+
+                            <div className="flex flex-col items-center animate-in zoom-in-95 duration-500 w-full space-y-3">
+                              {(monsterStatus.bossShieldHits || 0) > 0 && (
+                                <div className="w-full max-w-[270px] bg-purple-950/60 border border-purple-400/50 px-2.5 py-1 rounded-lg text-xs text-purple-200 text-center font-mono font-bold">
+                                  Boss shield active ({monsterStatus.bossShieldHits} hits)
+                                </div>
+                              )}
+
+                              <div className="relative group w-full flex justify-center py-1">
+                                <div className={`absolute inset-0 bg-gradient-to-tr ${(getTypeColor(enemyDef.type).split(' ')[0] || 'text-zinc-500').replace('text-', 'from-')}/25 to-transparent blur-2xl rounded-full opacity-60 group-hover:opacity-85 transition-opacity`} />
+
+                                {isEnemyFainting && (
+                                  <div className="absolute top-1/2 left-[-30%] w-[160%] h-3 bg-gradient-to-r from-red-600 via-amber-300 to-red-600 animate-slash-beam z-40 pointer-events-none rounded-full shadow-[0_0_30px_#ef4444]" />
+                                )}
+
+                                <div className={`relative w-full max-w-[270px] transition-all duration-300 ${getTypeColor(enemyDef.type)} border-2 rounded-2xl overflow-hidden bg-zinc-950 shadow-2xl flex flex-col ${isEnemyFainting ? 'animate-card-shatter-top pointer-events-none' : ''}`}>
+                                  {(() => {
+                                    const isMythic = isMythicCreature(enemyDef.id, enemyDef.filename, enemyDef.isMythic);
+                                    return (
+                                      <div className="relative w-full aspect-[768/1106] flex items-center justify-center overflow-hidden bg-zinc-950">
+                                        {isMythic && (
+                                          <>
+                                            <div className="absolute inset-0 z-0 pointer-events-none opacity-50 mix-blend-luminosity">
+                                              <Image
+                                                src="/images/headers/undiscovered.webp"
+                                                alt="Card frame texture"
+                                                fill
+                                                className="object-cover"
+                                                unoptimized
+                                              />
+                                            </div>
+                                            <div className={cn(
+                                              "absolute inset-0 z-0 opacity-40 pointer-events-none",
+                                              enemyDef.type === 'Fire' ? "bg-gradient-to-t from-red-950 via-red-900/30 to-amber-950" :
+                                                enemyDef.type === 'Water' ? "bg-gradient-to-t from-blue-950 via-blue-900/30 to-cyan-950" :
+                                                  enemyDef.type === 'Grass' ? "bg-gradient-to-t from-emerald-950 via-emerald-900/30 to-teal-950" :
+                                                    enemyDef.type === 'Rock' ? "bg-gradient-to-t from-amber-950 via-yellow-900/30 to-amber-950" :
+                                                      "bg-gradient-to-t from-sky-950 via-indigo-900/30 to-purple-950"
+                                            )} />
+                                          </>
+                                        )}
+                                        <div className="absolute top-2.5 left-2.5 z-20 flex flex-col gap-1">
+                                          <span className="text-xs font-mono font-bold text-red-200 bg-red-950/90 px-2 py-0.5 rounded-lg border border-red-500/40 shadow-md">
+                                            Lv.{enemyLevel}
+                                          </span>
+                                          {enemyDef.isMythic && (
+                                            <span className="text-[11px] font-sans font-semibold bg-purple-950/90 text-amber-100 px-2 py-0.5 rounded-lg border border-amber-300/40 shadow-lg">
+                                              Mythic
+                                            </span>
+                                          )}
+                                        </div>
+
+                                        <div className="absolute top-2.5 right-2.5 z-20 flex items-center gap-1.5">
+                                          <span className="px-2 py-0.5 bg-zinc-950/90 border border-white/15 rounded-lg text-xs font-sans text-stone-200">
+                                            {enemyDef.type}
+                                          </span>
+                                        </div>
+
                                         <Image
-                                          src="/images/headers/undiscovered.webp"
-                                          alt="Card frame texture"
+                                          src={getCreatureImage(enemyDef.id, enemyDef.filename, enemyDef.isMythic)}
+                                          alt={enemyDef.name}
                                           fill
-                                          className="object-cover"
+                                          style={enemyDef.hueFilter ? { filter: enemyDef.hueFilter } : undefined}
+                                          className={(isMythic || Boolean(enemyDef.image)) ? "object-contain p-3 block drop-shadow-2xl transition-transform duration-300 group-hover:scale-105 relative z-10 my-auto mx-auto" : "object-contain block drop-shadow-2xl transition-transform duration-300 group-hover:scale-105"}
                                           unoptimized
                                         />
                                       </div>
-                                      <div className={cn(
-                                        "absolute inset-0 z-0 opacity-40 pointer-events-none",
-                                        enemyDef.type === 'Fire' ? "bg-gradient-to-t from-red-950 via-red-900/30 to-amber-950" :
-                                        enemyDef.type === 'Water' ? "bg-gradient-to-t from-blue-950 via-blue-900/30 to-cyan-950" :
-                                        enemyDef.type === 'Grass' ? "bg-gradient-to-t from-emerald-950 via-emerald-900/30 to-teal-950" :
-                                        enemyDef.type === 'Rock' ? "bg-gradient-to-t from-amber-950 via-yellow-900/30 to-amber-950" :
-                                        "bg-gradient-to-t from-sky-950 via-indigo-900/30 to-purple-950"
-                                      )} />
-                                    </>
-                                  )}
-                                  <div className="absolute top-2.5 left-2.5 z-20 flex flex-col gap-1">
-                                    <span className="text-xs font-mono font-bold text-red-200 bg-red-950/90 px-2 py-0.5 rounded-lg border border-red-500/40 shadow-md">
-                                      Lv.{enemyLevel}
-                                    </span>
-                                    {enemyDef.isMythic && (
-                                      <span className="text-[11px] font-sans font-semibold bg-purple-950/90 text-amber-100 px-2 py-0.5 rounded-lg border border-amber-300/40 shadow-lg">
-                                        Mythic
-                                      </span>
-                                    )}
-                                  </div>
+                                    );
+                                  })()}
 
-                                  <div className="absolute top-2.5 right-2.5 z-20 flex items-center gap-1.5">
-                                    <span className="px-2 py-0.5 bg-zinc-950/90 border border-white/15 rounded-lg text-xs font-sans text-stone-200">
-                                      {enemyDef.type}
-                                    </span>
-                                  </div>
-
-                                  <Image
-                                    src={getCreatureImage(enemyDef.id, enemyDef.filename, enemyDef.isMythic)}
-                                    alt={enemyDef.name}
-                                    fill
-                                    style={enemyDef.hueFilter ? { filter: enemyDef.hueFilter } : undefined}
-                                    className={(isMythic || Boolean(enemyDef.image)) ? "object-contain p-3 block drop-shadow-2xl transition-transform duration-300 group-hover:-translate-y-0.5 hover:border-amber-500/50 relative z-10 my-auto mx-auto" : "object-contain block drop-shadow-2xl transition-transform duration-300 group-hover:-translate-y-0.5 hover:border-amber-500/50"}
-                                    unoptimized
-                                  />
-                                </div>
-                              );
-                            })()}
-
-                            <div className="bg-zinc-950 border-t border-white/10 p-3 space-y-2 z-10 w-full">
-                              <div className="space-y-1">
-                                <div className="flex justify-between text-xs text-zinc-400">
-                                  <span className="font-sans font-semibold">HP</span>
-                                  <span className="font-mono text-stone-200">{run.currentEncounter.hp} / {run.currentEncounter.maxHp}</span>
-                                </div>
-                                <div className="w-full bg-zinc-900/90 h-2.5 rounded-full overflow-hidden border border-red-950/50 p-0.5 shadow-inner">
-                                  <div
-                                    className="h-full rounded-full bg-gradient-to-r from-red-600 via-rose-500 to-red-500 transition-[width] duration-700 ease-out shadow-sm"
-                                    style={{ width: `${Math.max(0, Math.min(100, ((run.currentEncounter.hp || 0) / (run.currentEncounter.maxHp || 1)) * 100))}%` }}
-                                  />
-                                </div>
-                              </div>
-
-                              <div className="grid grid-cols-3 gap-1.5 text-xs font-mono text-center pt-0.5">
-                                <span className="bg-white/5 py-1 rounded-md flex items-center justify-center gap-1 text-red-300 font-bold"><Swords className="w-3.5 h-3.5" /> {enemyDef.stats.atk}</span>
-                                <span className="bg-white/5 py-1 rounded-md flex items-center justify-center gap-1 text-blue-300 font-bold"><Shield className="w-3.5 h-3.5" /> {enemyDef.stats.def}</span>
-                                <span className="bg-white/5 py-1 rounded-md flex items-center justify-center gap-1 text-emerald-300 font-bold"><Wind className="w-3.5 h-3.5" /> {enemyDef.stats.spd}</span>
-                              </div>
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-
-                      {/* Enemy Intent Callout Below Enemy Card in Off-White */}
-                      <p className="pt-3 text-center font-serif font-bold text-base sm:text-lg text-stone-100 tracking-wide drop-shadow">
-                        {enemyDef.name} {intent.warningText}
-                      </p>
-                    </div>
-
-                    {/* RIGHT: ACTIVE PLAYER CARD + SQUAD AVATARS */}
-                    <div className="bg-zinc-950/75 backdrop-blur-sm border border-amber-900/30 rounded-2xl p-5 shadow-2xl flex flex-col items-center justify-between relative overflow-hidden">
-                      <div className="absolute -top-12 -right-12 w-48 h-48 bg-amber-500/10 blur-3xl rounded-full pointer-events-none" />
-
-                      <div className="flex flex-col items-center w-full space-y-3">
-                        <div className="relative group w-full flex justify-center py-1">
-                          <div className={`relative w-full max-w-[270px] border-2 ${getTypeColor(activeFighter.type)} bg-zinc-950 overflow-hidden shadow-2xl flex flex-col justify-between rounded-2xl ${currentFighterHp <= 0 ? 'animate-card-faint pointer-events-none' : ''}`}>
-                            {(() => {
-                              const isMythic = isMythicCreature(activeFighter.id, activeFighter.filename, activeFighter.isMythic);
-                              return (
-                                <div className="relative w-full aspect-[768/1106] flex items-center justify-center overflow-hidden bg-zinc-950">
-                                  {isMythic && (
-                                    <div className="absolute inset-0 z-0 pointer-events-none opacity-50 mix-blend-luminosity">
-                                      <Image
-                                        src="/images/headers/undiscovered.webp"
-                                        alt="Mystic card frame"
-                                        fill
-                                        className="object-cover"
-                                        unoptimized
-                                      />
+                                  <div className="bg-zinc-950 border-t border-white/10 p-3 space-y-2 z-10 w-full">
+                                    <div className="space-y-1">
+                                      <div className="flex justify-between text-xs text-zinc-400">
+                                        <span className="font-sans font-semibold">HP</span>
+                                        <span className="font-mono text-stone-200">{run.currentEncounter.hp} / {run.currentEncounter.maxHp}</span>
+                                      </div>
+                                      <div className="w-full bg-zinc-900/90 h-2.5 rounded-full overflow-hidden border border-red-950/50 p-0.5 shadow-inner">
+                                        <div
+                                          className="h-full rounded-full bg-gradient-to-r from-red-600 via-rose-500 to-red-500 transition-[width] duration-700 ease-out shadow-sm"
+                                          style={{ width: `${Math.max(0, Math.min(100, ((run.currentEncounter.hp || 0) / (run.currentEncounter.maxHp || 1)) * 100))}%` }}
+                                        />
+                                      </div>
                                     </div>
-                                  )}
-                                  <div className="absolute top-2.5 left-2.5 z-10 flex flex-col gap-1">
-                                    <span className="text-xs font-mono font-bold text-amber-200 bg-amber-950/90 px-2 py-0.5 rounded-lg border border-amber-500/35">
-                                      Lv.{activeFighter.level || 1}
-                                    </span>
-                                    {activeFighter.isMythic && (
-                                      <span className="text-[11px] font-sans font-semibold text-amber-100 bg-purple-950/90 px-2 py-0.5 rounded-lg border border-amber-300/40">
-                                        Mythic
+
+                                    <div className="grid grid-cols-3 gap-1.5 text-xs font-mono text-center pt-0.5">
+                                      <span className="bg-white/5 py-1 rounded-md flex items-center justify-center gap-1 text-red-300 font-bold"><Swords className="w-3.5 h-3.5" /> {enemyDef.stats.atk}</span>
+                                      <span className="bg-white/5 py-1 rounded-md flex items-center justify-center gap-1 text-blue-300 font-bold"><Shield className="w-3.5 h-3.5" /> {enemyDef.stats.def}</span>
+                                      <span className="bg-white/5 py-1 rounded-md flex items-center justify-center gap-1 text-emerald-300 font-bold"><Wind className="w-3.5 h-3.5" /> {enemyDef.stats.spd}</span>
+                                    </div>
+                                  </div>
+                                </div>
+                              </div>
+                            </div>
+
+                            {/* Enemy Intent Callout Below Enemy Card in Off-White */}
+                            <p className="pt-3 text-center font-serif font-bold text-base sm:text-lg text-stone-100 tracking-wide drop-shadow">
+                              {enemyDef.name} {intent.warningText}
+                            </p>
+                          </div>
+
+                          {/* RIGHT: ACTIVE PLAYER CARD + SQUAD AVATARS */}
+                          <div className="bg-zinc-950/75 backdrop-blur-sm border border-amber-900/30 rounded-2xl p-5 shadow-2xl flex flex-col items-center justify-between relative overflow-hidden">
+                            <div className="absolute -top-12 -right-12 w-48 h-48 bg-amber-500/10 blur-3xl rounded-full pointer-events-none" />
+
+                            <div className="flex flex-col items-center w-full space-y-3">
+                              <div className="relative group w-full flex justify-center py-1">
+                                <div className={`relative w-full max-w-[270px] border-2 ${getTypeColor(activeFighter.type)} bg-zinc-950 overflow-hidden shadow-2xl flex flex-col justify-between rounded-2xl ${currentFighterHp <= 0 ? 'animate-card-faint pointer-events-none' : ''}`}>
+                                  {(() => {
+                                    const isMythic = isMythicCreature(activeFighter.id, activeFighter.filename, activeFighter.isMythic);
+                                    return (
+                                      <div className="relative w-full aspect-[768/1106] flex items-center justify-center overflow-hidden bg-zinc-950">
+                                        {isMythic && (
+                                          <div className="absolute inset-0 z-0 pointer-events-none opacity-50 mix-blend-luminosity">
+                                            <Image
+                                              src="/images/headers/undiscovered.webp"
+                                              alt="Mystic card frame"
+                                              fill
+                                              className="object-cover"
+                                              unoptimized
+                                            />
+                                          </div>
+                                        )}
+                                        <div className="absolute top-2.5 left-2.5 z-10 flex flex-col gap-1">
+                                          <span className="text-xs font-mono font-bold text-amber-200 bg-amber-950/90 px-2 py-0.5 rounded-lg border border-amber-500/35">
+                                            Lv.{activeFighter.level || 1}
+                                          </span>
+                                          {activeFighter.isMythic && (
+                                            <span className="text-[11px] font-sans font-semibold text-amber-100 bg-purple-950/90 px-2 py-0.5 rounded-lg border border-amber-300/40">
+                                              Mythic
+                                            </span>
+                                          )}
+                                        </div>
+
+                                        <div className="absolute top-2.5 left-1/2 -translate-x-1/2 z-20">
+                                          <span className={`text-xs font-sans font-semibold px-2.5 py-0.5 rounded-full border shadow-md ${matchupBadgeColor}`}>
+                                            {matchupShort}
+                                          </span>
+                                        </div>
+
+                                        <div className="absolute top-2.5 right-2.5 z-10">
+                                          <span className="px-2 py-0.5 bg-zinc-950/90 border border-white/15 rounded-lg text-xs font-sans text-stone-200">
+                                            {activeFighter.type}
+                                          </span>
+                                        </div>
+
+                                        <Image
+                                          src={getCreatureImage(activeFighter.id, activeFighter.filename, activeFighter.isMythic)}
+                                          alt={activeFighter.name}
+                                          fill
+                                          className={isMythic ? "object-contain p-3 block drop-shadow-lg relative z-10 my-auto mx-auto" : "object-contain block drop-shadow-lg"}
+                                          unoptimized
+                                        />
+                                      </div>
+                                    );
+                                  })()}
+
+                                  <div className="bg-zinc-950 border-t border-white/10 p-3 space-y-2 z-10 w-full">
+                                    <div className="space-y-1">
+                                      <div className="flex justify-between text-xs text-zinc-400">
+                                        <span className="font-sans font-semibold">HP</span>
+                                        <span className="font-mono text-stone-200">{currentFighterHp} / {currentFighterMaxHp}</span>
+                                      </div>
+                                      <div className="w-full bg-zinc-900 h-2.5 rounded-full overflow-hidden border border-white/10 p-0.5">
+                                        <div
+                                          className="h-full rounded-full bg-emerald-500 transition-all duration-300"
+                                          style={{ width: `${Math.max(0, Math.min(100, (currentFighterHp / currentFighterMaxHp) * 100))}%` }}
+                                        />
+                                      </div>
+                                    </div>
+
+                                    <div className="grid grid-cols-3 gap-1.5 text-xs font-mono text-center pt-0.5">
+                                      <span className="bg-white/5 py-1 rounded-md flex items-center justify-center gap-1 text-red-300 font-bold"><Swords className="w-3.5 h-3.5" /> {activeFighter.stats.atk}</span>
+                                      <span className="bg-white/5 py-1 rounded-md flex items-center justify-center gap-1 text-blue-300 font-bold"><Shield className="w-3.5 h-3.5" /> {activeFighter.stats.def}</span>
+                                      <span className="bg-white/5 py-1 rounded-md flex items-center justify-center gap-1 text-emerald-300 font-bold"><Wind className="w-3.5 h-3.5" /> {activeFighter.stats.spd}</span>
+                                    </div>
+                                  </div>
+                                </div>
+                              </div>
+                            </div>
+
+                            {/* Squad Avatars Bar (Book-style transparent portraits, 1-click switch, sword badge on advantage, greyed out if fainted) */}
+                            <div className="w-full pt-4 space-y-2">
+                              <div className="flex items-start justify-center gap-3 flex-wrap">
+                                {partyList.map((member) => {
+                                  const isSelected = member.id === activeFighter.id;
+                                  const isFainted = member.hp <= 0;
+                                  const hasAdvantage = !isFainted && getMatchupMultiplier(member.type, enemyDef.type) > 1;
+                                  const hpPct = member.maxHp > 0 ? Math.max(0, Math.min(100, (member.hp / member.maxHp) * 100)) : 0;
+
+                                  return (
+                                    <button
+                                      key={member.id}
+                                      type="button"
+                                      disabled={isFainted}
+                                      onClick={() => selectFighter(member)}
+                                      title={
+                                        isFainted
+                                          ? `${member.name} (fainted)`
+                                          : hasAdvantage
+                                            ? `Switch to ${member.name} (elemental advantage)`
+                                            : `Switch to ${member.name}`
+                                      }
+                                      className={cn(
+                                        "group flex flex-col items-center gap-1.5 focus:outline-none transition-all",
+                                        isFainted ? "cursor-not-allowed opacity-45" : "cursor-pointer hover:-translate-y-0.5"
+                                      )}
+                                    >
+                                      <div
+                                        className={cn(
+                                          "relative w-16 h-16 rounded-2xl border-2 p-1.5 flex items-center justify-center transition-all bg-[#f4ead5]/10",
+                                          isFainted
+                                            ? "border-zinc-700 grayscale bg-zinc-900/80"
+                                            : isSelected
+                                              ? "border-amber-400 ring-2 ring-amber-400/50 bg-amber-950/35 shadow-lg shadow-amber-950/50"
+                                              : "border-amber-500/30 hover:border-amber-400/80"
+                                        )}
+                                      >
+                                        <Image
+                                          src={getCreatureAvatarImage(member)}
+                                          alt={member.name}
+                                          width={52}
+                                          height={52}
+                                          className="w-12 h-12 object-contain drop-shadow"
+                                          unoptimized
+                                        />
+                                        {hasAdvantage && (
+                                          <span
+                                            aria-label="Elemental advantage"
+                                            className="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-amber-500 border border-zinc-950 text-zinc-950 flex items-center justify-center shadow-md"
+                                          >
+                                            <Swords className="w-3 h-3 stroke-[2.5]" />
+                                          </span>
+                                        )}
+                                      </div>
+                                      <span className={cn(
+                                        "text-xs font-serif font-semibold truncate max-w-[72px]",
+                                        isFainted ? "text-zinc-500 line-through" : isSelected ? "text-amber-200" : "text-stone-200"
+                                      )}>
+                                        {member.name}
                                       </span>
-                                    )}
-                                  </div>
-
-                                  <div className="absolute top-2.5 left-1/2 -translate-x-1/2 z-20">
-                                    <span className={`text-xs font-sans font-semibold px-2.5 py-0.5 rounded-full border shadow-md ${matchupBadgeColor}`}>
-                                      {matchupShort}
-                                    </span>
-                                  </div>
-
-                                  <div className="absolute top-2.5 right-2.5 z-10">
-                                    <span className="px-2 py-0.5 bg-zinc-950/90 border border-white/15 rounded-lg text-xs font-sans text-stone-200">
-                                      {activeFighter.type}
-                                    </span>
-                                  </div>
-
-                                  <Image
-                                    src={getCreatureImage(activeFighter.id, activeFighter.filename, activeFighter.isMythic)}
-                                    alt={activeFighter.name}
-                                    fill
-                                    className={isMythic ? "object-contain p-3 block drop-shadow-lg relative z-10 my-auto mx-auto" : "object-contain block drop-shadow-lg"}
-                                    unoptimized
-                                  />
-                                </div>
-                              );
-                            })()}
-
-                            <div className="bg-zinc-950 border-t border-white/10 p-3 space-y-2 z-10 w-full">
-                              <div className="space-y-1">
-                                <div className="flex justify-between text-xs text-zinc-400">
-                                  <span className="font-sans font-semibold">HP</span>
-                                  <span className="font-mono text-stone-200">{currentFighterHp} / {currentFighterMaxHp}</span>
-                                </div>
-                                <div className="w-full bg-zinc-900 h-2.5 rounded-full overflow-hidden border border-white/10 p-0.5">
-                                  <div
-                                    className="h-full rounded-full bg-emerald-500 transition-all duration-300"
-                                    style={{ width: `${Math.max(0, Math.min(100, (currentFighterHp / currentFighterMaxHp) * 100))}%` }}
-                                  />
-                                </div>
+                                      <div className="w-14 h-1 rounded-full bg-zinc-800 overflow-hidden">
+                                        <div
+                                          className={cn("h-full transition-all", isFainted ? "bg-zinc-600" : "bg-emerald-500")}
+                                          style={{ width: `${hpPct}%` }}
+                                        />
+                                      </div>
+                                    </button>
+                                  );
+                                })}
                               </div>
 
-                              <div className="grid grid-cols-3 gap-1.5 text-xs font-mono text-center pt-0.5">
-                                <span className="bg-white/5 py-1 rounded-md flex items-center justify-center gap-1 text-red-300 font-bold"><Swords className="w-3.5 h-3.5" /> {activeFighter.stats.atk}</span>
-                                <span className="bg-white/5 py-1 rounded-md flex items-center justify-center gap-1 text-blue-300 font-bold"><Shield className="w-3.5 h-3.5" /> {activeFighter.stats.def}</span>
-                                <span className="bg-white/5 py-1 rounded-md flex items-center justify-center gap-1 text-emerald-300 font-bold"><Wind className="w-3.5 h-3.5" /> {activeFighter.stats.spd}</span>
-                              </div>
+                              {combo && (
+                                <p className="text-center text-xs font-sans text-purple-200/90">
+                                  <span className="font-semibold text-purple-300">{combo.name}:</span> {combo.description}
+                                </p>
+                              )}
                             </div>
                           </div>
                         </div>
-                      </div>
 
-                      {/* Squad Avatars Bar (Book-style transparent portraits, 1-click switch, sword badge on advantage, greyed out if fainted) */}
-                      <div className="w-full pt-4 space-y-2">
-                        <div className="flex items-start justify-center gap-3 flex-wrap">
-                          {partyList.map((member) => {
-                            const isSelected = member.id === activeFighter.id;
-                            const isFainted = member.hp <= 0;
-                            const hasAdvantage = !isFainted && getMatchupMultiplier(member.type, enemyDef.type) > 1;
-                            const hpPct = member.maxHp > 0 ? Math.max(0, Math.min(100, (member.hp / member.maxHp) * 100)) : 0;
+                        {/* DEDICATED ATTACKS & BATTLE CONTROLS SECTION BELOW CARDS */}
+                        <div className="bg-zinc-950/85 backdrop-blur-sm border border-amber-900/35 rounded-2xl p-4 sm:p-5 shadow-2xl space-y-3">
+                          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 w-full">
+                            {/* Choice 1: Strike */}
+                            <Button
+                              type="button"
+                              variant="secondary"
+                              onClick={() => fight('strike')}
+                              className="h-16 px-3 flex flex-col items-center justify-center rounded-xl text-center overflow-hidden"
+                            >
+                              <span className="text-sm font-serif font-bold normal-case truncate text-white">
+                                Strike
+                              </span>
+                              <span className="text-xs text-zinc-400 font-mono truncate mt-0.5">
+                                1.0x dmg
+                              </span>
+                            </Button>
 
-                            return (
-                              <button
-                                key={member.id}
-                                type="button"
-                                disabled={isFainted}
-                                onClick={() => selectFighter(member)}
-                                title={
-                                  isFainted
-                                    ? `${member.name} (fainted)`
-                                    : hasAdvantage
-                                      ? `Switch to ${member.name} (elemental advantage)`
-                                      : `Switch to ${member.name}`
-                                }
-                                className={cn(
-                                  "group flex flex-col items-center gap-1.5 focus:outline-none transition-all",
-                                  isFainted ? "cursor-not-allowed opacity-45" : "cursor-pointer hover:-translate-y-0.5"
-                                )}
-                              >
-                                <div
-                                  className={cn(
-                                    "relative w-16 h-16 rounded-2xl border-2 p-1.5 flex items-center justify-center transition-all bg-[#f4ead5]/10",
-                                    isFainted
-                                      ? "border-zinc-700 grayscale bg-zinc-900/80"
-                                      : isSelected
-                                        ? "border-amber-400 ring-2 ring-amber-400/50 bg-amber-950/35 shadow-lg shadow-amber-950/50"
-                                        : "border-amber-500/30 hover:border-amber-400/80"
-                                  )}
+                            {/* Choice 2: Burst / Elemental Attack */}
+                            {(() => {
+                              const isSigAvailable = (activeFighter.level || 1) >= 10 && cooldowns.signature === 0;
+                              const sigMove = getSignatureMoveForLevel(activeFighter.type, activeFighter.level || Math.max(1, run.currentRoom * 2), activeFighter.name);
+                              const spellName = isSigAvailable ? sigMove.name.split(' ')[0] : activeSpell.name;
+                              const actionTarget = isSigAvailable ? 'signature' : 'elemental';
+                              const cdValue = isSigAvailable ? cooldowns.signature : cooldowns.burst;
+
+                              return (
+                                <Button
+                                  type="button"
+                                  variant="secondary"
+                                  onClick={() => fight(actionTarget as any)}
+                                  disabled={cdValue > 0}
+                                  className="h-16 px-3 flex flex-col items-center justify-center rounded-xl text-center overflow-hidden"
                                 >
-                                  <Image
-                                    src={getCreatureAvatarImage(member)}
-                                    alt={member.name}
-                                    width={52}
-                                    height={52}
-                                    className="w-12 h-12 object-contain drop-shadow"
-                                    unoptimized
-                                  />
-                                  {hasAdvantage && (
-                                    <span
-                                      aria-label="Elemental advantage"
-                                      className="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-amber-500 border border-zinc-950 text-zinc-950 flex items-center justify-center shadow-md"
-                                    >
-                                      <Swords className="w-3 h-3 stroke-[2.5]" />
-                                    </span>
-                                  )}
-                                </div>
-                                <span className={cn(
-                                  "text-xs font-serif font-semibold truncate max-w-[72px]",
-                                  isFainted ? "text-zinc-500 line-through" : isSelected ? "text-amber-200" : "text-stone-200"
-                                )}>
-                                  {member.name}
-                                </span>
-                                <div className="w-14 h-1 rounded-full bg-zinc-800 overflow-hidden">
-                                  <div
-                                    className={cn("h-full transition-all", isFainted ? "bg-zinc-600" : "bg-emerald-500")}
-                                    style={{ width: `${hpPct}%` }}
-                                  />
-                                </div>
-                              </button>
-                            );
-                          })}
+                                  <span className="text-sm font-serif font-bold normal-case truncate text-white">
+                                    {spellName}
+                                  </span>
+                                  <span className="text-xs font-mono text-zinc-400 truncate mt-0.5">
+                                    {cdValue > 0 ? `Cooldown (${cdValue}t)` : '1.4x dmg'}
+                                  </span>
+                                </Button>
+                              );
+                            })()}
+
+                            {/* Choice 3: Heal / Status Attack */}
+                            {(() => {
+                              const statusSpell = getStatusSpell(activeFighter.type);
+                              return (
+                                <Button
+                                  type="button"
+                                  variant="secondary"
+                                  onClick={() => fight('status')}
+                                  disabled={cooldowns.status > 0}
+                                  className="h-16 px-3 flex flex-col items-center justify-center rounded-xl text-center overflow-hidden"
+                                >
+                                  <span className="text-sm font-serif font-bold normal-case truncate text-white">
+                                    {statusSpell.name}
+                                  </span>
+                                  <span className="text-xs font-mono text-zinc-400 truncate mt-0.5">
+                                    {cooldowns.status > 0 ? `Cooldown (${cooldowns.status}t)` : statusSpell.desc}
+                                  </span>
+                                </Button>
+                              );
+                            })()}
+
+                            {/* Choice 4: Guard */}
+                            <Button
+                              type="button"
+                              variant={telegraphWarning ? "default" : "secondary"}
+                              onClick={() => fight('counter')}
+                              disabled={cooldowns.guard > 0}
+                              className="h-16 px-3 flex flex-col items-center justify-center rounded-xl text-center overflow-hidden"
+                            >
+                              <span className="text-sm font-serif font-bold normal-case truncate text-white">
+                                Guard
+                              </span>
+                              <span className={`text-xs font-mono truncate mt-0.5 ${telegraphWarning ? 'text-amber-100' : 'text-zinc-400'}`}>
+                                {cooldowns.guard > 0 ? `Cooldown (${cooldowns.guard}t)` : '-60% dmg'}
+                              </span>
+                            </Button>
+                          </div>
+
+                          {/* Side-by-side on desktop, stacked on mobile: Drink potion + Pet attack */}
+                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 w-full pt-1">
+                            <Button
+                              type="button"
+                              variant="outline"
+                              onClick={() => fight('potion')}
+                              disabled={healthPotionsCount <= 0}
+                              className="w-full h-11 px-4 flex items-center justify-between rounded-xl"
+                            >
+                              <span className="font-bold text-sm truncate">Drink potion</span>
+                              <span className="text-xs font-mono font-bold px-2 py-0.5 rounded bg-black/50 border border-zinc-700 text-zinc-300 shrink-0">
+                                {healthPotionsCount}/{Math.max(initialPotionsCount, healthPotionsCount)}
+                              </span>
+                            </Button>
+
+                            <Button
+                              type="button"
+                              variant="outline"
+                              disabled={petStrikerUsed || !run?.currentEncounter}
+                              onClick={async () => {
+                                if (!run || !run.currentEncounter || petStrikerUsed) return;
+                                const { getGuardianStrikerSpec } = await import('@/lib/dragon-hatchery');
+                                const spec = getGuardianStrikerSpec(activePet.id);
+                                const petDmg = spec.damage;
+                                const petHeal = spec.heal;
+                                const newMonsterHp = Math.max(0, (run.currentEncounter.hp || 0) - petDmg);
+                                setPetStrikerUsed(true);
+
+                                const healSuffix = petHeal > 0 ? ` and restored +${petHeal} HP` : '';
+                                setBattleLog(prev => [
+                                  `${spec.name} used ${spec.skillName} for ${petDmg} DMG${healSuffix}!`,
+                                  ...prev
+                                ]);
+
+                                setRun(prev => {
+                                  if (!prev) return prev;
+                                  const nextHp = petHeal > 0
+                                    ? Math.min(prev.maxHp || 100, (prev.currentHp || 0) + petHeal)
+                                    : prev.currentHp;
+                                  return {
+                                    ...prev,
+                                    currentHp: nextHp,
+                                    currentEncounter: {
+                                      ...prev.currentEncounter,
+                                      hp: newMonsterHp
+                                    }
+                                  };
+                                });
+                              }}
+                              className="w-full h-11 rounded-xl"
+                            >
+                              Pet attack
+                            </Button>
+                          </div>
+
+                          <div className="flex justify-center pt-1">
+                            <Button
+                              type="button"
+                              onClick={flee}
+                              variant="ghost"
+                              className="text-xs font-sans text-zinc-400 hover:text-amber-300 h-8 px-3 rounded-lg"
+                            >
+                              Safe retreat (preserves daily entry attempt)
+                            </Button>
+                          </div>
                         </div>
-
-                        {combo && (
-                          <p className="text-center text-xs font-sans text-purple-200/90">
-                            <span className="font-semibold text-purple-300">{combo.name}:</span> {combo.description}
-                          </p>
-                        )}
-                      </div>
+                      </>
+                    );
+                  })()
+                ) : (
+                  <div className="bg-zinc-950/75 border border-amber-900/30 rounded-2xl p-8 text-center space-y-4">
+                    <div className="w-16 h-16 mx-auto rounded-2xl bg-amber-950/50 border border-amber-500/40 flex items-center justify-center">
+                      <Package className="w-8 h-8 text-amber-300" />
                     </div>
+                    <h3 className="text-2xl font-serif font-bold text-amber-300">Treasure vault room</h3>
+                    <p className="text-sm font-sans text-zinc-400 max-w-xs mx-auto">A chest filled with gold and rare dungeon materials.</p>
+                    <Button onClick={openTreasure} size="lg" className="bg-amber-600 hover:bg-amber-500 text-zinc-950 font-serif font-bold px-8 py-5 rounded-xl shadow-lg">
+                      Open chest
+                    </Button>
                   </div>
-
-                  {/* DEDICATED ATTACKS & BATTLE CONTROLS SECTION BELOW CARDS */}
-                  <div className="bg-zinc-950/85 backdrop-blur-sm border border-amber-900/35 rounded-2xl p-4 sm:p-5 shadow-2xl space-y-3">
-                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 w-full">
-                      {/* Choice 1: Strike */}
-                      <Button
-                        type="button"
-                        variant="secondary"
-                        onClick={() => fight('strike')}
-                        className="h-16 px-3 flex flex-col items-center justify-center rounded-xl text-center overflow-hidden"
-                      >
-                        <span className="text-sm font-serif font-bold normal-case truncate text-white">
-                          Strike
-                        </span>
-                        <span className="text-xs text-zinc-400 font-mono truncate mt-0.5">
-                          1.0x dmg
-                        </span>
-                      </Button>
-
-                      {/* Choice 2: Burst / Elemental Attack */}
-                      {(() => {
-                        const isSigAvailable = (activeFighter.level || 1) >= 10 && cooldowns.signature === 0;
-                        const sigMove = getSignatureMoveForLevel(activeFighter.type, activeFighter.level || Math.max(1, run.currentRoom * 2), activeFighter.name);
-                        const spellName = isSigAvailable ? sigMove.name.split(' ')[0] : activeSpell.name;
-                        const actionTarget = isSigAvailable ? 'signature' : 'elemental';
-                        const cdValue = isSigAvailable ? cooldowns.signature : cooldowns.burst;
-
-                        return (
-                          <Button
-                            type="button"
-                            variant="secondary"
-                            onClick={() => fight(actionTarget as any)}
-                            disabled={cdValue > 0}
-                            className="h-16 px-3 flex flex-col items-center justify-center rounded-xl text-center overflow-hidden"
-                          >
-                            <span className="text-sm font-serif font-bold normal-case truncate text-white">
-                              {spellName}
-                            </span>
-                            <span className="text-xs font-mono text-zinc-400 truncate mt-0.5">
-                              {cdValue > 0 ? `Cooldown (${cdValue}t)` : '1.4x dmg'}
-                            </span>
-                          </Button>
-                        );
-                      })()}
-
-                      {/* Choice 3: Heal / Status Attack */}
-                      {(() => {
-                        const statusSpell = getStatusSpell(activeFighter.type);
-                        return (
-                          <Button
-                            type="button"
-                            variant="secondary"
-                            onClick={() => fight('status')}
-                            disabled={cooldowns.status > 0}
-                            className="h-16 px-3 flex flex-col items-center justify-center rounded-xl text-center overflow-hidden"
-                          >
-                            <span className="text-sm font-serif font-bold normal-case truncate text-white">
-                              {statusSpell.name}
-                            </span>
-                            <span className="text-xs font-mono text-zinc-400 truncate mt-0.5">
-                              {cooldowns.status > 0 ? `Cooldown (${cooldowns.status}t)` : statusSpell.desc}
-                            </span>
-                          </Button>
-                        );
-                      })()}
-
-                      {/* Choice 4: Guard */}
-                      <Button
-                        type="button"
-                        variant={telegraphWarning ? "default" : "secondary"}
-                        onClick={() => fight('counter')}
-                        disabled={cooldowns.guard > 0}
-                        className="h-16 px-3 flex flex-col items-center justify-center rounded-xl text-center overflow-hidden"
-                      >
-                        <span className="text-sm font-serif font-bold normal-case truncate text-white">
-                          Guard
-                        </span>
-                        <span className={`text-xs font-mono truncate mt-0.5 ${telegraphWarning ? 'text-amber-100' : 'text-zinc-400'}`}>
-                          {cooldowns.guard > 0 ? `Cooldown (${cooldowns.guard}t)` : '-60% dmg'}
-                        </span>
-                      </Button>
-                    </div>
-
-                    {/* Side-by-side on desktop, stacked on mobile: Drink potion + Pet attack */}
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 w-full pt-1">
-                      <Button
-                        type="button"
-                        variant="outline"
-                        onClick={() => fight('potion')}
-                        disabled={healthPotionsCount <= 0}
-                        className="w-full h-11 px-4 flex items-center justify-between rounded-xl"
-                      >
-                        <span className="font-bold text-sm truncate">Drink potion</span>
-                        <span className="text-xs font-mono font-bold px-2 py-0.5 rounded bg-black/50 border border-zinc-700 text-zinc-300 shrink-0">
-                          {healthPotionsCount}/{Math.max(initialPotionsCount, healthPotionsCount)}
-                        </span>
-                      </Button>
-
-                      <Button
-                        type="button"
-                        variant="outline"
-                        disabled={petStrikerUsed || !run?.currentEncounter}
-                        onClick={async () => {
-                          if (!run || !run.currentEncounter || petStrikerUsed) return;
-                          const { getGuardianStrikerSpec } = await import('@/lib/dragon-hatchery');
-                          const spec = getGuardianStrikerSpec(activePet.id);
-                          const petDmg = spec.damage;
-                          const petHeal = spec.heal;
-                          const newMonsterHp = Math.max(0, (run.currentEncounter.hp || 0) - petDmg);
-                          setPetStrikerUsed(true);
-
-                          const healSuffix = petHeal > 0 ? ` and restored +${petHeal} HP` : '';
-                          setBattleLog(prev => [
-                            `${spec.name} used ${spec.skillName} for ${petDmg} DMG${healSuffix}!`,
-                            ...prev
-                          ]);
-
-                          setRun(prev => {
-                            if (!prev) return prev;
-                            const nextHp = petHeal > 0
-                              ? Math.min(prev.maxHp || 100, (prev.currentHp || 0) + petHeal)
-                              : prev.currentHp;
-                            return {
-                              ...prev,
-                              currentHp: nextHp,
-                              currentEncounter: {
-                                ...prev.currentEncounter,
-                                hp: newMonsterHp
-                              }
-                            };
-                          });
-                        }}
-                        className="w-full h-11 rounded-xl"
-                      >
-                        Pet attack
-                      </Button>
-                    </div>
-
-                    <div className="flex justify-center pt-1">
-                      <Button
-                        type="button"
-                        onClick={flee}
-                        variant="ghost"
-                        className="text-xs font-sans text-zinc-400 hover:text-amber-300 h-8 px-3 rounded-lg"
-                      >
-                        Safe retreat (preserves daily entry attempt)
-                      </Button>
-                    </div>
-                  </div>
-                </>
-              );
-            })()
-          ) : (
-            <div className="bg-zinc-950/75 border border-amber-900/30 rounded-2xl p-8 text-center space-y-4">
-              <div className="w-16 h-16 mx-auto rounded-2xl bg-amber-950/50 border border-amber-500/40 flex items-center justify-center">
-                <Package className="w-8 h-8 text-amber-300" />
+                )}
               </div>
-              <h3 className="text-2xl font-serif font-bold text-amber-300">Treasure vault room</h3>
-              <p className="text-sm font-sans text-zinc-400 max-w-xs mx-auto">A chest filled with gold and rare dungeon materials.</p>
-              <Button onClick={openTreasure} size="lg" className="bg-amber-600 hover:bg-amber-500 text-zinc-950 font-serif font-bold px-8 py-5 rounded-xl shadow-lg">
-                Open chest
-              </Button>
             </div>
-          )}
-        </div>
-        </div>
-        </div>
+          </div>
         )}
 
         {/* Whisper-quiet 1-line Battle Footer */}
@@ -3210,7 +3222,7 @@ export default function DungeonPage() {
           </div>
         )}
 
-    {/* Boss Keep Dual-Loot Victory Showcase Dialog */}
+        {/* Boss Keep Dual-Loot Victory Showcase Dialog */}
         {renderBossDualDropModal()}
 
       </div>

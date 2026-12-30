@@ -35,7 +35,9 @@ import { TavernDiceGame } from "@/components/tavern-dice-game"
 import { getLocalDateKey } from '@/lib/castle-service';
 import {
   BLACKSMITH_WEAPONS, BLACKSMITH_SHIELDS, BLACKSMITH_ARMOR,
+  FOOTWEAR_ITEMS, ROBE_ITEMS, REAGENT_ITEMS,
   STABLE_ITEMS, POTION_ITEMS, SCROLL_ITEMS, ARTIFACT_ITEMS, FOOD_ITEMS,
+  getSettlementStock,
   type ShopItem,
 } from "@/lib/shop-items"
 
@@ -192,14 +194,18 @@ function CityLocationPageInner() {
     return Math.round(scaled * discountMultiplier);
   }, [playerLevel, discountMultiplier]);
 
-  const scaledWeapons = useMemo(() => BLACKSMITH_WEAPONS.map(item => ({ ...item, cost: getScaledCost(item.cost) })), [playerLevel, getScaledCost]);
-  const scaledShields = useMemo(() => BLACKSMITH_SHIELDS.map(item => ({ ...item, cost: getScaledCost(item.cost) })), [playerLevel, getScaledCost]);
-  const scaledArmor = useMemo(() => BLACKSMITH_ARMOR.map(item => ({ ...item, cost: getScaledCost(item.cost) })), [playerLevel, getScaledCost]);
-  const scaledPotions = useMemo(() => POTION_ITEMS.map(item => ({ ...item, cost: getScaledCost(item.cost) })), [playerLevel, getScaledCost]);
-  const scaledScrolls = useMemo(() => SCROLL_ITEMS.map(item => ({ ...item, cost: getScaledCost(item.cost) })), [playerLevel, getScaledCost]);
-  const scaledArtifacts = useMemo(() => ARTIFACT_ITEMS.map(item => ({ ...item, cost: getScaledCost(item.cost) })), [playerLevel, getScaledCost]);
-  const scaledFood = useMemo(() => FOOD_ITEMS.map(item => ({ ...item, cost: getScaledCost(item.cost) })), [playerLevel, getScaledCost]);
-  const scaledStables = useMemo(() => STABLE_ITEMS.map(item => ({ ...item, cost: getScaledCost(item.cost) })), [playerLevel, getScaledCost]);
+  const todayKey = getLocalDateKey();
+  const scaledWeapons = useMemo(() => getSettlementStock(BLACKSMITH_WEAPONS, cityName, 'weapons', todayKey).map(item => ({ ...item, cost: getScaledCost(item.cost) })), [cityName, todayKey, getScaledCost]);
+  const scaledShields = useMemo(() => getSettlementStock(BLACKSMITH_SHIELDS, cityName, 'shields', todayKey).map(item => ({ ...item, cost: getScaledCost(item.cost) })), [cityName, todayKey, getScaledCost]);
+  const scaledArmor = useMemo(() => getSettlementStock(BLACKSMITH_ARMOR, cityName, 'armor', todayKey).map(item => ({ ...item, cost: getScaledCost(item.cost) })), [cityName, todayKey, getScaledCost]);
+  const scaledFootwear = useMemo(() => getSettlementStock(FOOTWEAR_ITEMS, cityName, 'footwear', todayKey).map(item => ({ ...item, cost: getScaledCost(item.cost) })), [cityName, todayKey, getScaledCost]);
+  const scaledRobes = useMemo(() => getSettlementStock(ROBE_ITEMS, cityName, 'robes', todayKey).map(item => ({ ...item, cost: getScaledCost(item.cost) })), [cityName, todayKey, getScaledCost]);
+  const scaledPotions = useMemo(() => getSettlementStock(POTION_ITEMS, cityName, 'potions', todayKey).map(item => ({ ...item, cost: getScaledCost(item.cost) })), [cityName, todayKey, getScaledCost]);
+  const scaledScrolls = useMemo(() => getSettlementStock(SCROLL_ITEMS, cityName, 'scrolls', todayKey).map(item => ({ ...item, cost: getScaledCost(item.cost) })), [cityName, todayKey, getScaledCost]);
+  const scaledArtifacts = useMemo(() => getSettlementStock(ARTIFACT_ITEMS, cityName, 'artifacts', todayKey).map(item => ({ ...item, cost: getScaledCost(item.cost) })), [cityName, todayKey, getScaledCost]);
+  const scaledFood = useMemo(() => getSettlementStock(FOOD_ITEMS, cityName, 'food', todayKey).map(item => ({ ...item, cost: getScaledCost(item.cost) })), [cityName, todayKey, getScaledCost]);
+  const scaledReagents = useMemo(() => getSettlementStock(REAGENT_ITEMS, cityName, 'reagents', todayKey).map(item => ({ ...item, cost: getScaledCost(item.cost) })), [cityName, todayKey, getScaledCost]);
+  const scaledStables = useMemo(() => getSettlementStock(STABLE_ITEMS, cityName, 'mounts', todayKey).map(item => ({ ...item, cost: getScaledCost(item.cost) })), [cityName, todayKey, getScaledCost]);
 
   // Initialize/retrieve daily rolls limit
   useEffect(() => {
@@ -1020,9 +1026,11 @@ function CityLocationPageInner() {
               {/* TAB 1: Relics & Wares */}
               <TabsContent value="wares" className="mt-0 outline-none">
                 <Tabs defaultValue="potions" className="w-full">
-                  <TabsList className="mb-4">
+                  <TabsList className="mb-4 flex-wrap">
                     <TabsTrigger value="potions">Potions</TabsTrigger>
                     <TabsTrigger value="scrolls">Scrolls</TabsTrigger>
+                    <TabsTrigger value="reagents">Reagents</TabsTrigger>
+                    <TabsTrigger value="robes">Robes</TabsTrigger>
                     <TabsTrigger value="artifacts">Artifacts</TabsTrigger>
                     <TabsTrigger value="food">Food</TabsTrigger>
                   </TabsList>
@@ -1043,6 +1051,34 @@ function CityLocationPageInner() {
                   <TabsContent value="scrolls" className="mt-0 outline-none">
                     <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
                       {scaledScrolls.map((item) => (
+                        <ShopItemCard
+                          key={item.id}
+                          item={item}
+                          onPurchase={handleItemPurchase}
+                          disabled={goldBalance < item.cost}
+                          accentColor="purple"
+                          actionLabel="Buy"
+                        />
+                      ))}
+                    </div>
+                  </TabsContent>
+                  <TabsContent value="reagents" className="mt-0 outline-none">
+                    <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+                      {scaledReagents.map((item) => (
+                        <ShopItemCard
+                          key={item.id}
+                          item={item}
+                          onPurchase={handleItemPurchase}
+                          disabled={goldBalance < item.cost}
+                          accentColor="emerald"
+                          actionLabel="Buy"
+                        />
+                      ))}
+                    </div>
+                  </TabsContent>
+                  <TabsContent value="robes" className="mt-0 outline-none">
+                    <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+                      {scaledRobes.map((item) => (
                         <ShopItemCard
                           key={item.id}
                           item={item}
@@ -1216,7 +1252,7 @@ function CityLocationPageInner() {
             </div>
 
             <Tabs defaultValue="weapons" className="w-full">
-              <TabsList className="mb-6">
+              <TabsList className="mb-6 flex-wrap">
                 <TabsTrigger value="weapons" className="flex items-center gap-1.5">
                   <Sword className="w-3.5 h-3.5" />
                   Weapons
@@ -1227,6 +1263,9 @@ function CityLocationPageInner() {
                 </TabsTrigger>
                 <TabsTrigger value="armor">
                   Armor
+                </TabsTrigger>
+                <TabsTrigger value="footwear">
+                  Boots
                 </TabsTrigger>
               </TabsList>
 
@@ -1269,6 +1308,21 @@ function CityLocationPageInner() {
                       onPurchase={handleItemPurchase}
                       disabled={goldBalance < item.cost}
                       accentColor="red"
+                      actionLabel="Forge"
+                    />
+                  ))}
+                </div>
+              </TabsContent>
+
+              <TabsContent value="footwear" className="mt-0 outline-none">
+                <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+                  {scaledFootwear.map((item) => (
+                    <ShopItemCard
+                      key={item.id}
+                      item={item}
+                      onPurchase={handleItemPurchase}
+                      disabled={goldBalance < item.cost}
+                      accentColor="amber"
                       actionLabel="Forge"
                     />
                   ))}

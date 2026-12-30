@@ -81,39 +81,61 @@ export const STAT_LABELS: Record<string, string> = {
 // CATEGORIZED SHOP ITEMS
 // ==========================================
 
-// Blacksmith items
+/** Items that must never appear in any merchant shop (e.g., 1/1,000 Sword in the Stone exclusive). */
+export const UNBUYABLE_SHOP_ITEM_IDS = new Set<string>(['sword-sunspire'])
+
+const isBuyableShopItem = (i: ShopItem): boolean =>
+  i.cost > 0 && !UNBUYABLE_SHOP_ITEM_IDS.has(i.id)
+
+// Blacksmith items (weapons, shields, armor, footwear)
 export const BLACKSMITH_WEAPONS: ShopItem[] = comprehensiveItems.filter(
-  i => i.type === 'weapon'
+  i => i.type === 'weapon' && isBuyableShopItem(i)
 )
 export const BLACKSMITH_SHIELDS: ShopItem[] = comprehensiveItems.filter(
-  i => i.type === 'shield'
+  i => i.type === 'shield' && isBuyableShopItem(i)
 )
 export const BLACKSMITH_ARMOR: ShopItem[] = comprehensiveItems.filter(
-  i => i.type === 'armor'
+  i => i.type === 'armor' && isBuyableShopItem(i)
+)
+export const FOOTWEAR_ITEMS: ShopItem[] = comprehensiveItems.filter(
+  i => i.type === 'footwear' && isBuyableShopItem(i)
+)
+export const ROBE_ITEMS: ShopItem[] = comprehensiveItems.filter(
+  i => i.type === 'robe' && isBuyableShopItem(i)
 )
 export const BLACKSMITH_ALL: ShopItem[] = [
   ...BLACKSMITH_WEAPONS,
   ...BLACKSMITH_SHIELDS,
   ...BLACKSMITH_ARMOR,
+  ...FOOTWEAR_ITEMS,
 ]
 
 // Stables items
 export const STABLE_ITEMS: ShopItem[] = comprehensiveItems.filter(
-  i => i.type === 'mount'
+  i => i.type === 'mount' && isBuyableShopItem(i)
 )
 
-// Marketplace consumables
+// Marketplace consumables, provisions, reagents & artifacts
 export const POTION_ITEMS: ShopItem[] = comprehensiveItems.filter(
-  i => i.type === 'potion'
+  i => i.type === 'potion' && isBuyableShopItem(i)
 )
 export const SCROLL_ITEMS: ShopItem[] = comprehensiveItems.filter(
-  i => i.type === 'scroll'
+  i => i.type === 'scroll' && isBuyableShopItem(i)
 )
 export const FOOD_ITEMS: ShopItem[] = comprehensiveItems.filter(
-  i => i.type === 'consumable' && i.id !== 'material-water'
+  i =>
+    isBuyableShopItem(i) &&
+    (i.type === 'food' ||
+      (i.type === 'consumable' && i.id !== 'material-water'))
 )
 export const ARTIFACT_ITEMS: ShopItem[] = comprehensiveItems.filter(
-  i => i.type === 'artifact'
+  i => i.type === 'artifact' && isBuyableShopItem(i)
+)
+export const REAGENT_ITEMS: ShopItem[] = comprehensiveItems.filter(
+  i =>
+    i.type === 'material' &&
+    isBuyableShopItem(i) &&
+    !['material-stone', 'material-logs', 'material-planks', 'material-steel', 'material-silver', 'material-gold', 'material-crystal'].includes(i.id)
 )
 
 // Combined exports
@@ -123,3 +145,70 @@ export const MARKETPLACE_CONSUMABLES: ShopItem[] = [
   ...FOOD_ITEMS,
 ]
 export const MARKETPLACE_ARTIFACTS: ShopItem[] = [...ARTIFACT_ITEMS]
+
+// ==========================================
+// PER-SETTLEMENT ROTATING STOCK ENGINE
+// ==========================================
+
+function hashSeed(input: string): number {
+  let h = 2166136261 >>> 0
+  for (let i = 0; i < input.length; i++) {
+    h ^= input.charCodeAt(i)
+    h = Math.imul(h, 16777619)
+  }
+  return h >>> 0
+}
+
+function seededUnit(seed: string): number {
+  return (hashSeed(seed) % 10000) / 10000
+}
+
+const RARITY_STOCK_CHANCE: Record<Rarity, number> = {
+  common: 1.0,
+  uncommon: 0.72,
+  rare: 0.45,
+  epic: 0.28,
+  legendary: 0.16,
+}
+
+/**
+ * Returns a deterministic daily rotating subset of `items` for a given settlement.
+ * Common staples are always stocked; higher rarities rotate per settlement + day,
+ * so owning and visiting multiple settlements increases your odds of finding rare
+ * items (like Tactical scrolls, epic gear, or legendary relics).
+ */
+export function getSettlementStock(
+  items: ShopItem[],
+  cityName: string,
+  categoryKey: string,
+  dateKey: string
+): ShopItem[] {
+  if (items.length <= 3) return items
+
+  const normalizedCity = (cityName || 'valoreth').toLowerCase().trim()
+  const stocked = items.filter((item) => {
+    const chance = RARITY_STOCK_CHANCE[item.rarity] ?? 0.5
+    if (chance >= 1) return true
+    const roll = seededUnit(`${normalizedCity}|${categoryKey}|${dateKey}|${item.id}`)
+    return roll < chance
+  })
+
+  // Guarantee at least 3 items per category so no merchant stall looks barren
+  const minCount = Math.min(3, items.length)
+  if (stocked.length < minCount) {
+    const existingIds = new Set(stocked.map((i) => i.id))
+    const remaining = items
+      .filter((i) => !existingIds.has(i.id))
+      .sort((a, b) => {
+        const ra = seededUnit(`${normalizedCity}|fill|${dateKey}|${a.id}`)
+        const rb = seededUnit(`${normalizedCity}|fill|${dateKey}|${b.id}`)
+        return ra - rb
+      })
+    for (const candidate of remaining) {
+      stocked.push(candidate)
+      if (stocked.length >= minCount) break
+    }
+  }
+
+  return stocked
+}
