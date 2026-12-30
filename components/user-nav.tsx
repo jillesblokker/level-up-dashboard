@@ -115,7 +115,7 @@ export function UserNav() {
         </DropdownMenuTrigger>
 
         <DropdownMenuContent
-          className="w-80 max-h-[85vh] z-[100] bg-zinc-950/98 border border-amber-500/25 shadow-2xl p-2 overflow-y-auto"
+          className="w-80 max-h-[85vh] z-[100] bg-zinc-950 text-zinc-100 border border-amber-500/35 shadow-[0_20px_50px_rgba(0,0,0,0.9)] p-2 overflow-y-auto"
           align="end"
           sideOffset={8}
           onInteractOutside={(e) => {

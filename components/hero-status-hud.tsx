@@ -278,7 +278,7 @@ export function HeroStatusHud({ hud: externalHud, onNavigate }: HeroStatusHudPro
   const rankName = getCurrentTitle(hud.level)?.name || 'Adventurer';
 
   return (
-    <div className="p-3.5 space-y-3 rounded-xl bg-zinc-950/90 border border-amber-500/20">
+    <div className="p-3.5 space-y-3 rounded-xl bg-zinc-900 border border-amber-500/25">
       {/* Top Hero Identity Row */}
       <Link
         href="/character"
