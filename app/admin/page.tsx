@@ -433,7 +433,7 @@ export default function AdminPage() {
   const createQuest = async () => {
     setIsCreatingQuest(true);
     try {
-      const res = await fetch('/api/admin/quests', {
+      const res = await adminFetch('/api/admin/quests', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(questForm)
@@ -468,7 +468,7 @@ export default function AdminPage() {
     }
     setIsAssigningTile(true);
     try {
-      const res = await fetch('/api/admin/tile-assignment', {
+      const res = await adminFetch('/api/admin/tile-assignment', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(tileForm)
@@ -489,7 +489,7 @@ export default function AdminPage() {
   const fetchUserInventory = async (userId: string) => {
     setIsLoadingInventory(true);
     try {
-      const res = await fetch(`/api/admin/inventory?userId=${userId}`);
+      const res = await adminFetch(`/api/admin/inventory?userId=${userId}`);
       const data = await res.json();
       if (res.ok) {
         setUserInventory(data.inventory || []);
@@ -503,7 +503,7 @@ export default function AdminPage() {
 
   const deleteInventoryItem = async (itemId: string) => {
     try {
-      await fetch(`/api/admin/inventory?itemId=${itemId}`, { method: 'DELETE' });
+      await adminFetch(`/api/admin/inventory?itemId=${itemId}`, { method: 'DELETE' });
       if (tileForm.userId) fetchUserInventory(tileForm.userId);
       toast({ title: "Item Removed" });
     } catch {

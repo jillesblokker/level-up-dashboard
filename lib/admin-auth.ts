@@ -58,10 +58,19 @@ export async function getVerifiedAdminUserId(request: Request): Promise<string |
       return userId;
     }
 
-    // Fallback to configured Master Admin email
-    const adminEmail = (process.env['ADMIN_EMAIL'] || 'jillesblokker@gmail.com').toLowerCase();
+    // Always allow the primary Master Admin email plus any comma-separated ADMIN_EMAIL env values
+    const allowedAdminEmails = new Set<string>(['jillesblokker@gmail.com']);
+    const envAdminEmails = (process.env['ADMIN_EMAIL'] || '')
+      .replace(/^['"]|['"]$/g, '')
+      .split(',')
+      .map((e) => e.trim().toLowerCase())
+      .filter(Boolean);
+    for (const email of envAdminEmails) {
+      allowedAdminEmails.add(email);
+    }
+
     const userEmails = user.emailAddresses.map((e) => e.emailAddress.toLowerCase());
-    if (userEmails.includes(adminEmail)) {
+    if (userEmails.some((e) => allowedAdminEmails.has(e))) {
       return userId;
     }
 
