@@ -36,7 +36,7 @@ import { getLocalDateKey } from '@/lib/castle-service';
 import {
   BLACKSMITH_WEAPONS, BLACKSMITH_SHIELDS, BLACKSMITH_ARMOR,
   FOOTWEAR_ITEMS, ROBE_ITEMS, REAGENT_ITEMS,
-  STABLE_ITEMS, POTION_ITEMS, SCROLL_ITEMS, ARTIFACT_ITEMS, FOOD_ITEMS,
+  STABLE_ITEMS, POTION_ITEMS, SCROLL_ITEMS, ARTIFACT_ITEMS, FOOD_ITEMS, SUPPLIES_ITEMS,
   getSettlementStock,
   type ShopItem,
 } from "@/lib/shop-items"
@@ -204,6 +204,7 @@ function CityLocationPageInner() {
   const scaledScrolls = useMemo(() => getSettlementStock(SCROLL_ITEMS, cityName, 'scrolls', todayKey).map(item => ({ ...item, cost: getScaledCost(item.cost) })), [cityName, todayKey, getScaledCost]);
   const scaledArtifacts = useMemo(() => getSettlementStock(ARTIFACT_ITEMS, cityName, 'artifacts', todayKey).map(item => ({ ...item, cost: getScaledCost(item.cost) })), [cityName, todayKey, getScaledCost]);
   const scaledFood = useMemo(() => getSettlementStock(FOOD_ITEMS, cityName, 'food', todayKey).map(item => ({ ...item, cost: getScaledCost(item.cost) })), [cityName, todayKey, getScaledCost]);
+  const scaledSupplies = useMemo(() => getSettlementStock(SUPPLIES_ITEMS, cityName, 'supplies', todayKey).map(item => ({ ...item, cost: getScaledCost(item.cost) })), [cityName, todayKey, getScaledCost]);
   const scaledReagents = useMemo(() => getSettlementStock(REAGENT_ITEMS, cityName, 'reagents', todayKey).map(item => ({ ...item, cost: getScaledCost(item.cost) })), [cityName, todayKey, getScaledCost]);
   const scaledStables = useMemo(() => getSettlementStock(STABLE_ITEMS, cityName, 'mounts', todayKey).map(item => ({ ...item, cost: getScaledCost(item.cost) })), [cityName, todayKey, getScaledCost]);
 
@@ -1033,6 +1034,7 @@ function CityLocationPageInner() {
                     <TabsTrigger value="robes">Robes</TabsTrigger>
                     <TabsTrigger value="artifacts">Artifacts</TabsTrigger>
                     <TabsTrigger value="food">Food</TabsTrigger>
+                    <TabsTrigger value="supplies">Supplies</TabsTrigger>
                   </TabsList>
                   <TabsContent value="potions" className="mt-0 outline-none">
                     <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
@@ -1113,6 +1115,20 @@ function CityLocationPageInner() {
                           onPurchase={handleItemPurchase}
                           disabled={goldBalance < item.cost}
                           accentColor="emerald"
+                          actionLabel="Buy"
+                        />
+                      ))}
+                    </div>
+                  </TabsContent>
+                  <TabsContent value="supplies" className="mt-0 outline-none">
+                    <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+                      {scaledSupplies.map((item) => (
+                        <ShopItemCard
+                          key={item.id}
+                          item={item}
+                          onPurchase={handleItemPurchase}
+                          disabled={goldBalance < item.cost}
+                          accentColor="amber"
                           actionLabel="Buy"
                         />
                       ))}

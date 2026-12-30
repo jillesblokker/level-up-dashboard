@@ -122,11 +122,23 @@ export const POTION_ITEMS: ShopItem[] = comprehensiveItems.filter(
 export const SCROLL_ITEMS: ShopItem[] = comprehensiveItems.filter(
   i => i.type === 'scroll' && isBuyableShopItem(i)
 )
+const isEdibleProvision = (i: ShopItem): boolean =>
+  i.type === 'food' ||
+  i.id.startsWith('fish-') ||
+  i.id.startsWith('food-') ||
+  i.id.startsWith('drink-') ||
+  i.id === 'golden_apple' ||
+  i.id === 'honeyed_berries'
+
 export const FOOD_ITEMS: ShopItem[] = comprehensiveItems.filter(
+  i => isBuyableShopItem(i) && isEdibleProvision(i)
+)
+export const SUPPLIES_ITEMS: ShopItem[] = comprehensiveItems.filter(
   i =>
     isBuyableShopItem(i) &&
-    (i.type === 'food' ||
-      (i.type === 'consumable' && i.id !== 'material-water'))
+    i.type === 'consumable' &&
+    i.id !== 'material-water' &&
+    !isEdibleProvision(i)
 )
 export const ARTIFACT_ITEMS: ShopItem[] = comprehensiveItems.filter(
   i => i.type === 'artifact' && isBuyableShopItem(i)
@@ -135,7 +147,17 @@ export const REAGENT_ITEMS: ShopItem[] = comprehensiveItems.filter(
   i =>
     i.type === 'material' &&
     isBuyableShopItem(i) &&
-    !['material-stone', 'material-logs', 'material-planks', 'material-steel', 'material-silver', 'material-gold', 'material-crystal'].includes(i.id)
+    ![
+      'material-stone',
+      'material-stone-block',
+      'material-iron',
+      'material-logs',
+      'material-planks',
+      'material-steel',
+      'material-silver',
+      'material-gold',
+      'material-crystal',
+    ].includes(i.id)
 )
 
 // Combined exports
@@ -143,6 +165,7 @@ export const MARKETPLACE_CONSUMABLES: ShopItem[] = [
   ...POTION_ITEMS,
   ...SCROLL_ITEMS,
   ...FOOD_ITEMS,
+  ...SUPPLIES_ITEMS,
 ]
 export const MARKETPLACE_ARTIFACTS: ShopItem[] = [...ARTIFACT_ITEMS]
 

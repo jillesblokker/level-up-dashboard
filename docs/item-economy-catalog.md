@@ -4,26 +4,27 @@
 
 ## Economy Snapshot
 
-- **Total catalog items:** 140
-- **By type:** `weapon` (10) · `shield` (7) · `armor` (8) · `mount` (5) · `potion` (14) · `food` (4) · `scroll` (8) · `artifact` (19) · `robe` (6) · `material` (22) · `consumable` (15) · `building` (5) · `siege_engine` (10) · `footwear` (7)
-- **By rarity:** `common` (19) · `uncommon` (22) · `rare` (43) · `epic` (31) · `legendary` (25)
+- **Total catalog items:** 143
+- **By type:** `weapon` (10) · `shield` (6) · `armor` (8) · `mount` (5) · `potion` (14) · `food` (5) · `scroll` (8) · `artifact` (20) · `robe` (6) · `material` (24) · `consumable` (15) · `building` (5) · `siege_engine` (10) · `footwear` (7)
+- **By rarity:** `common` (19) · `uncommon` (25) · `rare` (43) · `epic` (31) · `legendary` (25)
 - **Per-settlement stock rotation:** Common staples are always stocked; Uncommon (72%), Rare (45%), Epic (28%), and Legendary (16%) rotate daily per settlement (`cityName + localDateKey`), so visiting multiple settlements improves your odds of finding rare items like **Tactical scroll**.
 - **Exclusives:** `sword-sunspire` (**Sunspire**) is excluded from all shops and dungeon loot — strictly 1/1,000 from the Sword in the Stone.
 - **Long-term pricing:** Legendary equipment & relics remain intentionally steep (`180,000g–350,000g`) for long-term progression.
 
-## Complete Item Table (140 Items)
+## Complete Item Table (143 Items)
 
 | Item | ID | Type | Rarity | Price (Gold) | Where to Buy | Where Rewarded / Dropped |
 |---|---|---|---|---:|---|---|
 | Normalo Armor | `armor-normalo` | armor | common | 100 | Settlement Blacksmith & Shop *(rotating)* | Dungeon loot; Starter equipment |
 | Darko Armor | `armor-darko` | armor | uncommon | 1,500 | Settlement Blacksmith & Shop *(rotating)* | Dungeon loot |
-| Shadow cowl | `armor-cowl` | armor | rare | 7,200 | Settlement Blacksmith & Shop *(rotating)* | Dungeon loot |
+| Nightwatch hood | `armor-cowl` | armor | rare | 7,200 | Settlement Blacksmith & Shop *(rotating)* | Dungeon loot |
 | Archer gauntlets | `gauntlets-archer` | armor | rare | 8,500 | Settlement Blacksmith & Shop *(rotating)* | Dungeon loot |
 | Blanko Armor | `armor-blanko` | armor | rare | 10,000 | Settlement Blacksmith & Shop *(rotating)* | Dungeon loot |
 | Crusader helm | `armor-helm-crusader` | armor | epic | 45,000 | Settlement Blacksmith & Shop *(rotating)* | Dungeon loot |
 | Silvo Armor | `armor-silvo` | armor | epic | 55,000 | Settlement Blacksmith & Shop *(rotating)* | Dungeon loot |
 | Goldo Armor | `armor-goldo` | armor | legendary | 280,000 | Settlement Blacksmith & Shop *(rotating)* | Dungeon loot |
 | Scribe quill | `tool-quill` | artifact | uncommon | 150 | Settlement Market (Artifacts, *rotating*) | — |
+| Leather quiver | `quiver-fletched` | artifact | uncommon | 1,200 | Settlement Market (Artifacts, *rotating*) | — |
 | Memento mori | `curio-skull` | artifact | rare | 4,800 | Global Market (`/market`); Settlement Market (Artifacts, *rotating*) | — |
 | Emerald loop | `ring-emerald` | artifact | rare | 6,500 | Settlement Market (Artifacts, *rotating*) | — |
 | Ruby signet ring | `ring-ruby` | artifact | rare | 6,500 | Settlement Market (Artifacts, *rotating*) | — |
@@ -48,24 +49,25 @@
 | Waterway canal | `waterway_canal` | building | epic | 750 | Kingdom Properties Shop (`/kingdom`) | Kingdom tiles: Waterway canal, Waterway Trade Canal |
 | Astral Citadel Monument | `astral_citadel_monument` | building | legendary | 1,500 | Kingdom Properties Shop (`/kingdom`) | Kingdom tiles: Astral citadel monument |
 | Water | `material-water` | consumable | common | 5 | Global Market (`/market`) | Kingdom tiles: Kraken Sea Cove, Serene Lake, Waterway Trade Canal; Apotheca crafting; Airship expeditions |
-| Pine torch | `tool-torch` | consumable | common | 20 | Settlement Market (Provisions, *rotating*) | — |
-| Red Fish | `fish-red` | consumable | common | 25 | Settlement Market (Provisions, *rotating*) | — |
-| Burlap grain sack | `food-grain-sack` | consumable | common | 40 | Global Market (`/market`); Settlement Market (Provisions, *rotating*) | Kingdom tiles: Granary |
-| Coin pouch | `currency-pouch` | consumable | common | 45 | Settlement Market (Provisions, *rotating*) | — |
-| Blue Fish | `fish-blue` | consumable | uncommon | 40 | Settlement Market (Provisions, *rotating*) | — |
-| Traveler bedroll | `bedroll-traveler` | consumable | uncommon | 80 | Settlement Market (Provisions, *rotating*) | — |
-| Stack of sovereigns | `currency-gold-pile` | consumable | uncommon | 100 | Settlement Market (Provisions, *rotating*) | — |
-| Spiced mead | `drink-honeyed-mead` | consumable | uncommon | 160 | Settlement Market (Provisions, *rotating*) | Kingdom tiles: Jester stage |
-| Silver Fish | `fish-silver` | consumable | rare | 60 | Global Market (`/market`); Settlement Market (Provisions, *rotating*) | Kingdom tiles: Serene Lake; Airship expeditions |
-| Ancient lockbox | `chest-lockbox` | consumable | rare | 180 | Settlement Market (Provisions, *rotating*) | — |
-| Weathered treasure map | `map-treasure` | consumable | rare | 200 | Settlement Market (Provisions, *rotating*) | — |
-| Traveler tent | `shelter-tent` | consumable | rare | 250 | Settlement Market (Provisions, *rotating*) | — |
-| Golden Fish | `fish-golden` | consumable | epic | 100 | Global Market (`/market`); Settlement Market (Provisions, *rotating*) | Kingdom tiles: Waterway Trade Canal |
-| Rainbow Fish | `fish-rainbow` | consumable | legendary | 200 | Global Market (`/market`); Settlement Market (Provisions, *rotating*) | Airship expeditions |
-| Hardtack ration | `food-hardtack` | food | common | 25 | Settlement Market (Provisions, *rotating*) | Kingdom tiles: Granary |
-| Salted beef | `food-salted-beef` | food | uncommon | 120 | Settlement Market (Provisions, *rotating*) | Kingdom tiles: Falconer |
-| Golden apple | `golden_apple` | food | rare | 150 | Global Market (`/market`); Settlement Market (Provisions, *rotating*) | — |
-| Gourmet pastry | `food-royal-pastry` | food | rare | 450 | Settlement Market (Provisions, *rotating*) | Kingdom tiles: Jester stage |
+| Pine torch | `tool-torch` | consumable | common | 20 | Settlement Market (Supplies, *rotating*) | — |
+| Red Fish | `fish-red` | consumable | common | 25 | Settlement Market (Food, *rotating*) | — |
+| Burlap grain sack | `food-grain-sack` | consumable | common | 40 | Global Market (`/market`); Settlement Market (Food, *rotating*) | Kingdom tiles: Granary |
+| Coin pouch | `currency-pouch` | consumable | common | 45 | Settlement Market (Supplies, *rotating*) | — |
+| Blue Fish | `fish-blue` | consumable | uncommon | 40 | Settlement Market (Food, *rotating*) | — |
+| Traveler bedroll | `bedroll-traveler` | consumable | uncommon | 80 | Settlement Market (Supplies, *rotating*) | — |
+| Stack of sovereigns | `currency-gold-pile` | consumable | uncommon | 100 | Settlement Market (Supplies, *rotating*) | — |
+| Spiced mead | `drink-honeyed-mead` | consumable | uncommon | 160 | Settlement Market (Food, *rotating*) | Kingdom tiles: Jester stage |
+| Silver Fish | `fish-silver` | consumable | rare | 60 | Global Market (`/market`); Settlement Market (Food, *rotating*) | Kingdom tiles: Serene Lake; Airship expeditions |
+| Ancient lockbox | `chest-lockbox` | consumable | rare | 180 | Settlement Market (Supplies, *rotating*) | — |
+| Weathered treasure map | `map-treasure` | consumable | rare | 200 | Settlement Market (Supplies, *rotating*) | — |
+| Traveler tent | `shelter-tent` | consumable | rare | 250 | Settlement Market (Supplies, *rotating*) | — |
+| Golden Fish | `fish-golden` | consumable | epic | 100 | Global Market (`/market`); Settlement Market (Food, *rotating*) | Kingdom tiles: Waterway Trade Canal |
+| Rainbow Fish | `fish-rainbow` | consumable | legendary | 200 | Global Market (`/market`); Settlement Market (Food, *rotating*) | Airship expeditions |
+| Hardtack ration | `food-hardtack` | food | common | 25 | Settlement Market (Food, *rotating*) | Kingdom tiles: Granary |
+| Honeyed berries | `honeyed_berries` | food | uncommon | 120 | Global Market (`/market`); Settlement Market (Food, *rotating*) | — |
+| Salted beef | `food-salted-beef` | food | uncommon | 120 | Settlement Market (Food, *rotating*) | Kingdom tiles: Falconer |
+| Golden apple | `golden_apple` | food | rare | 150 | Global Market (`/market`); Settlement Market (Food, *rotating*) | — |
+| Gourmet pastry | `food-royal-pastry` | food | rare | 450 | Settlement Market (Food, *rotating*) | Kingdom tiles: Jester stage |
 | Hunter boots | `boots-hunter` | footwear | uncommon | 850 | Settlement Blacksmith & Shop *(rotating)* | — |
 | Traveler boots | `boots-traveler` | footwear | uncommon | 1,200 | Settlement Blacksmith & Shop *(rotating)* | — |
 | Iron greaves | `boots-iron-greaves` | footwear | rare | 5,500 | Settlement Blacksmith & Shop *(rotating)* | — |
@@ -80,6 +82,8 @@
 | Spotted toadstool | `reagent-toadstool` | material | uncommon | 35 | Settlement Market (Reagents, *rotating*) | Dungeon loot |
 | Cargo crate | `storage-crate` | material | uncommon | 60 | Settlement Market (Reagents, *rotating*) | Dungeon loot |
 | Oak storage barrel | `storage-barrel` | material | uncommon | 75 | Settlement Market (Reagents, *rotating*) | Dungeon loot |
+| Stone blocks | `material-stone-block` | material | uncommon | 160 | Global Market (`/market`) | Dungeon loot; Kingdom tiles: wizard, castle, mansion, mayor (+1 more) |
+| Iron ore | `material-iron` | material | uncommon | 200 | Global Market (`/market`) | Dungeon loot |
 | Steel Ingots | `material-steel` | material | rare | 100 | Global Market (`/market`) | Dungeon loot; Kingdom tiles: castle, Mythic Dragon Den, Crystal Cascades; Airship expeditions |
 | Silver starflower | `reagent-starflower` | material | rare | 120 | Settlement Market (Reagents, *rotating*) | Dungeon loot |
 | Essence Crystal | `material-crystal` | material | rare | 150 | Global Market (`/market`) | Dungeon loot; Kingdom tiles: wizard, Mythic Dragon Den, Kraken Sea Cove, Serene Lake (+3 more); Apotheca crafting; Airship expeditions |
@@ -117,7 +121,7 @@
 | Apprentice robe | `robe-apprentice` | robe | common | 150 | Settlement Market & Shop *(rotating)* | — |
 | Ranger cloak | `robe-ranger-cloak` | robe | uncommon | 1,400 | Settlement Market & Shop *(rotating)* | — |
 | Shadow mantle | `robe-shadow-cowl` | robe | rare | 9,500 | Settlement Market & Shop *(rotating)* | — |
-| Archmage vestment | `robe-archmage` | robe | epic | 55,000 | Settlement Market & Shop *(rotating)* | — |
+| Starweaver vestment | `robe-archmage` | robe | epic | 55,000 | Settlement Market & Shop *(rotating)* | — |
 | Robe of the archmage | `artifact-ropy` | robe | epic | 65,000 | Settlement Market & Shop *(rotating)* | — |
 | Celestial mantle | `robe-celestial` | robe | legendary | 220,000 | Settlement Market & Shop *(rotating)* | — |
 | Scroll of Scrolly | `scroll-scrolly` | scroll | common | 50 | Global Market (`/market`); Settlement Market (Scrolls, *rotating*) | Dungeon loot |
@@ -130,7 +134,6 @@
 | Scroll of Observio | `scroll-observio` | scroll | legendary | 12,000 | Settlement Market (Scrolls, *rotating*) | Dungeon loot; Kingdom tiles: Scriptorium |
 | Reflecto Shield | `shield-reflecto` | shield | common | 75 | Settlement Blacksmith & Shop *(rotating)* | Starter equipment |
 | Defecto Shield | `shield-defecto` | shield | uncommon | 1,200 | Settlement Blacksmith & Shop *(rotating)* | — |
-| Leather quiver | `quiver-fletched` | shield | uncommon | 1,200 | Settlement Blacksmith & Shop *(rotating)* | — |
 | Blockado Shield | `shield-blockado` | shield | rare | 8,500 | Settlement Blacksmith & Shop *(rotating)* | — |
 | Lionheart shield | `shield-lionheart` | shield | epic | 42,000 | Settlement Blacksmith & Shop *(rotating)* | — |
 | Shellow Shield | `shield-shellow` | shield | epic | 45,000 | Settlement Blacksmith & Shop *(rotating)* | — |

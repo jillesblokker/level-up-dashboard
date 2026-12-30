@@ -17,7 +17,7 @@ import { getCharacterStats } from '@/lib/character-stats-service'
 import { spendGold } from '@/lib/gold-manager'
 import { ShopItemCard } from "@/components/shop-item-card"
 import {
-  POTION_ITEMS, SCROLL_ITEMS, FOOD_ITEMS, ARTIFACT_ITEMS,
+  POTION_ITEMS, SCROLL_ITEMS, FOOD_ITEMS, SUPPLIES_ITEMS, ARTIFACT_ITEMS,
   BLACKSMITH_WEAPONS, BLACKSMITH_SHIELDS, BLACKSMITH_ARMOR,
   FOOTWEAR_ITEMS, ROBE_ITEMS, REAGENT_ITEMS,
   STABLE_ITEMS, getSettlementStock,
@@ -76,6 +76,7 @@ export default function ShopPage() {
   const stockedPotions = getSettlementStock(POTION_ITEMS, cityName, 'potions', todayKey)
   const stockedScrolls = getSettlementStock(SCROLL_ITEMS, cityName, 'scrolls', todayKey)
   const stockedFood = getSettlementStock(FOOD_ITEMS, cityName, 'food', todayKey)
+  const stockedSupplies = getSettlementStock(SUPPLIES_ITEMS, cityName, 'supplies', todayKey)
   const stockedArtifacts = getSettlementStock(ARTIFACT_ITEMS, cityName, 'artifacts', todayKey)
   const stockedReagents = getSettlementStock(REAGENT_ITEMS, cityName, 'reagents', todayKey)
   const stockedWeapons = getSettlementStock(BLACKSMITH_WEAPONS, cityName, 'weapons', todayKey)
@@ -191,6 +192,7 @@ export default function ShopPage() {
             <TabsTrigger value="potions">Potions</TabsTrigger>
             <TabsTrigger value="scrolls">Scrolls</TabsTrigger>
             <TabsTrigger value="food">Food</TabsTrigger>
+            <TabsTrigger value="supplies">Supplies</TabsTrigger>
             <TabsTrigger value="reagents">Reagents</TabsTrigger>
             <TabsTrigger value="artifacts">Artifacts</TabsTrigger>
             <TabsTrigger value="weapons">Weapons</TabsTrigger>
@@ -221,6 +223,14 @@ export default function ShopPage() {
             <div className="grid gap-6 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
               {stockedFood.map((item) => (
                 <ShopItemCard key={item.id} item={item} onPurchase={handlePurchase} disabled={gold < item.cost} accentColor="emerald" actionLabel="Buy" />
+              ))}
+            </div>
+          </TabsContent>
+
+          <TabsContent value="supplies" className="mt-0 outline-none">
+            <div className="grid gap-6 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
+              {stockedSupplies.map((item) => (
+                <ShopItemCard key={item.id} item={item} onPurchase={handlePurchase} disabled={gold < item.cost} accentColor="amber" actionLabel="Buy" />
               ))}
             </div>
           </TabsContent>

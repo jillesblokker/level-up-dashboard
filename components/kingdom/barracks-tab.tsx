@@ -45,13 +45,15 @@ export function BarracksTab() {
       // 2. Load Inventory items
       const items = await getInventory(user.id);
       
-      // Filter foods
-      const foods = items.filter((i: any) => 
-        i.type === 'food' || 
-        i.type === 'consumable' || 
+      // Filter edible foods & drinks only (exclude torches, tents, coin pouches, etc.)
+      const foods = items.filter((i: any) =>
+        i.type === 'food' ||
         i.id.startsWith('food-') ||
         i.id.startsWith('item-food-') ||
-        i.id.startsWith('fish-')
+        i.id.startsWith('fish-') ||
+        i.id.startsWith('drink-') ||
+        i.id === 'golden_apple' ||
+        i.id === 'honeyed_berries'
       ).map((i: any) => ({
         id: i.id,
         name: i.name,
