@@ -26,83 +26,87 @@ const FORGE_RECIPES: Recipe[] = [
   {
     id: 'craft-sword-irony',
     targetItemId: 'sword-irony',
-    goldCost: 50,
+    goldCost: 350,
     materials: [
       { itemId: 'sword-twig', quantity: 1 },
-      { itemId: 'material-steel', quantity: 5 },
+      { itemId: 'material-iron', quantity: 3 },
+      { itemId: 'material-steel', quantity: 3 },
       { itemId: 'material-planks', quantity: 2 }
     ]
   },
   {
     id: 'craft-sword-morningstar',
     targetItemId: 'sword-morningstar',
-    goldCost: 120,
+    goldCost: 2400,
     materials: [
       { itemId: 'sword-irony', quantity: 1 },
-      { itemId: 'material-steel', quantity: 8 },
-      { itemId: 'material-planks', quantity: 3 },
-      { itemId: 'material-crystal', quantity: 1 }
+      { itemId: 'material-steel', quantity: 6 },
+      { itemId: 'material-damascus-steel', quantity: 1 },
+      { itemId: 'material-crystal', quantity: 2 }
     ]
   },
   {
     id: 'craft-sword-sunblade',
     targetItemId: 'sword-sunblade',
-    goldCost: 250,
+    goldCost: 18000,
     materials: [
       { itemId: 'sword-morningstar', quantity: 1 },
+      { itemId: 'material-damascus-steel', quantity: 3 },
       { itemId: 'material-silver', quantity: 10 },
-      { itemId: 'material-crystal', quantity: 5 }
+      { itemId: 'material-astral-shard', quantity: 2 }
     ]
   },
   {
     id: 'craft-sword-solaraxe',
     targetItemId: 'sword-solaraxe',
-    goldCost: 500,
+    goldCost: 85000,
     materials: [
       { itemId: 'sword-sunblade', quantity: 1 },
+      { itemId: 'material-damascus-steel', quantity: 5 },
       { itemId: 'material-gold', quantity: 15 },
-      { itemId: 'material-crystal', quantity: 10 }
+      { itemId: 'material-dragon-scale', quantity: 3 }
     ]
   },
   {
     id: 'craft-shield-defecto',
     targetItemId: 'shield-defecto',
-    goldCost: 40,
+    goldCost: 320,
     materials: [
       { itemId: 'shield-reflecto', quantity: 1 },
-      { itemId: 'material-logs', quantity: 5 },
-      { itemId: 'material-steel', quantity: 3 }
+      { itemId: 'material-iron', quantity: 3 },
+      { itemId: 'material-logs', quantity: 4 }
     ]
   },
   {
     id: 'craft-shield-blockado',
     targetItemId: 'shield-blockado',
-    goldCost: 100,
+    goldCost: 2200,
     materials: [
       { itemId: 'shield-defecto', quantity: 1 },
-      { itemId: 'material-steel', quantity: 8 },
-      { itemId: 'material-planks', quantity: 2 },
-      { itemId: 'material-crystal', quantity: 1 }
+      { itemId: 'material-steel', quantity: 6 },
+      { itemId: 'material-damascus-steel', quantity: 1 },
+      { itemId: 'material-crystal', quantity: 2 }
     ]
   },
   {
     id: 'craft-armor-darko',
     targetItemId: 'armor-darko',
-    goldCost: 60,
+    goldCost: 420,
     materials: [
       { itemId: 'armor-normalo', quantity: 1 },
-      { itemId: 'material-logs', quantity: 4 },
+      { itemId: 'material-iron', quantity: 4 },
       { itemId: 'material-steel', quantity: 2 }
     ]
   },
   {
     id: 'craft-armor-silvo',
     targetItemId: 'armor-silvo',
-    goldCost: 300,
+    goldCost: 20000,
     materials: [
       { itemId: 'armor-darko', quantity: 1 },
-      { itemId: 'material-silver', quantity: 8 },
-      { itemId: 'material-crystal', quantity: 4 }
+      { itemId: 'material-damascus-steel', quantity: 3 },
+      { itemId: 'material-silver', quantity: 10 },
+      { itemId: 'material-astral-shard', quantity: 2 }
     ]
   }
 ];

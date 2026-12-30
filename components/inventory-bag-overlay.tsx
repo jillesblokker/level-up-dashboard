@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useCallback, useRef, useMemo } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
 import { cn } from '@/lib/utils';
 import { Button } from "@/components/ui/button";
@@ -60,63 +61,67 @@ interface Recipe {
 }
 
 const FORGE_RECIPES: Recipe[] = [
-  { id: 'craft-sword-irony',      targetItemId: 'sword-irony',      goldCost: 50,    materials: [
+  { id: 'craft-sword-irony',      targetItemId: 'sword-irony',      goldCost: 350,    materials: [
       { itemId: 'sword-twig', quantity: 1 },
-      { itemId: 'material-steel', quantity: 5 },
+      { itemId: 'material-iron', quantity: 3 },
+      { itemId: 'material-steel', quantity: 3 },
       { itemId: 'material-planks', quantity: 2 }
     ],
-    hint: 'A wooden training sword reinforced with refined steel ingots and sturdy timber'
+    hint: 'A wooden training sword reinforced with iron ore, refined steel, and sturdy timber'
   },
-  { id: 'craft-sword-morningstar', targetItemId: 'sword-morningstar', goldCost: 120,    materials: [
+  { id: 'craft-sword-morningstar', targetItemId: 'sword-morningstar', goldCost: 2400,    materials: [
       { itemId: 'sword-irony', quantity: 1 },
-      { itemId: 'material-steel', quantity: 8 },
-      { itemId: 'material-planks', quantity: 3 },
-      { itemId: 'material-crystal', quantity: 1 }
+      { itemId: 'material-steel', quantity: 6 },
+      { itemId: 'material-damascus-steel', quantity: 1 },
+      { itemId: 'material-crystal', quantity: 2 }
     ],
-    hint: 'An iron blade honed with dense steel, timber supports, and a glowing crystal'
+    hint: 'An iron blade honed with dense steel, folded Damascus steel, and glowing crystals'
   },
-  { id: 'craft-sword-sunblade',   targetItemId: 'sword-sunblade',   goldCost: 250,    materials: [
+  { id: 'craft-sword-sunblade',   targetItemId: 'sword-sunblade',   goldCost: 18000,    materials: [
       { itemId: 'sword-morningstar', quantity: 1 },
+      { itemId: 'material-damascus-steel', quantity: 3 },
       { itemId: 'material-silver', quantity: 10 },
-      { itemId: 'material-crystal', quantity: 5 }
+      { itemId: 'material-astral-shard', quantity: 2 }
     ],
-    hint: 'A morningstar blade fused with gleaming silver bars and radiant essence crystals'
+    hint: 'A morningstar fused with Damascus steel, gleaming silver bars, and astral shards'
   },
-  { id: 'craft-sword-solaraxe',   targetItemId: 'sword-solaraxe',   goldCost: 500,    materials: [
+  { id: 'craft-sword-solaraxe',   targetItemId: 'sword-solaraxe',   goldCost: 85000,    materials: [
       { itemId: 'sword-sunblade', quantity: 1 },
+      { itemId: 'material-damascus-steel', quantity: 5 },
       { itemId: 'material-gold', quantity: 15 },
-      { itemId: 'material-crystal', quantity: 10 }
+      { itemId: 'material-dragon-scale', quantity: 3 }
     ],
-    hint: 'A sunblade forged with pure gold bars and a heavy payload of essence crystals'
+    hint: 'A sunblade reforged with Damascus steel, pure gold bars, and molten dragon scales'
   },
-  { id: 'craft-shield-defecto',   targetItemId: 'shield-defecto',   goldCost: 40,    materials: [
+  { id: 'craft-shield-defecto',   targetItemId: 'shield-defecto',   goldCost: 320,    materials: [
       { itemId: 'shield-reflecto', quantity: 1 },
-      { itemId: 'material-logs', quantity: 5 },
-      { itemId: 'material-steel', quantity: 3 }
+      { itemId: 'material-iron', quantity: 3 },
+      { itemId: 'material-logs', quantity: 4 }
     ],
-    hint: 'A simple wooden shield bound with heavy forest logs and solid steel ingots'
+    hint: 'A wooden shield bound with raw iron ore and sturdy forest logs'
   },
-  { id: 'craft-shield-blockado',  targetItemId: 'shield-blockado',  goldCost: 100,    materials: [
+  { id: 'craft-shield-blockado',  targetItemId: 'shield-blockado',  goldCost: 2200,    materials: [
       { itemId: 'shield-defecto', quantity: 1 },
-      { itemId: 'material-steel', quantity: 8 },
-      { itemId: 'material-planks', quantity: 2 },
-      { itemId: 'material-crystal', quantity: 1 }
+      { itemId: 'material-steel', quantity: 6 },
+      { itemId: 'material-damascus-steel', quantity: 1 },
+      { itemId: 'material-crystal', quantity: 2 }
     ],
-    hint: 'A defecto shield plated with steel ingots, wooden planks, and a protective crystal'
+    hint: 'A defecto shield plated with steel ingots, Damascus steel, and protective crystals'
   },
-  { id: 'craft-armor-darko',      targetItemId: 'armor-darko',      goldCost: 60,    materials: [
+  { id: 'craft-armor-darko',      targetItemId: 'armor-darko',      goldCost: 420,    materials: [
       { itemId: 'armor-normalo', quantity: 1 },
-      { itemId: 'material-logs', quantity: 4 },
+      { itemId: 'material-iron', quantity: 4 },
       { itemId: 'material-steel', quantity: 2 }
     ],
-    hint: 'Basic tunic armor reinforced with sturdy timber logs and protective steel ingots'
+    hint: 'Basic tunic armor reinforced with raw iron ore and tempered steel ingots'
   },
-  { id: 'craft-armor-silvo',      targetItemId: 'armor-silvo',      goldCost: 300,    materials: [
+  { id: 'craft-armor-silvo',      targetItemId: 'armor-silvo',      goldCost: 20000,    materials: [
       { itemId: 'armor-darko', quantity: 1 },
-      { itemId: 'material-silver', quantity: 8 },
-      { itemId: 'material-crystal', quantity: 4 }
+      { itemId: 'material-damascus-steel', quantity: 3 },
+      { itemId: 'material-silver', quantity: 10 },
+      { itemId: 'material-astral-shard', quantity: 2 }
     ],
-    hint: 'Darkened armor woven with gleaming silver bars and protective essence crystals'
+    hint: 'Darkened armor reforged with Damascus steel, silver bars, and astral shards'
   },
 ];
 
@@ -1240,14 +1245,21 @@ export function InventoryBagOverlay({ open, onClose }: InventoryBagOverlayProps)
               Your bag
             </h2>
           </div>
-          <Button
-            variant="ghost"
-            size="icon"
-            onClick={onClose}
-            className="text-zinc-400 hover:text-white hover:bg-white/5 rounded-full"
-          >
-            ✕
-          </Button>
+          <div className="flex items-center gap-2">
+            <Link href="/inventory" onClick={onClose}>
+              <Button variant="outline" size="sm" className="text-xs min-h-[36px] px-3">
+                Full vault
+              </Button>
+            </Link>
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={onClose}
+              className="text-zinc-400 hover:text-white hover:bg-white/5 rounded-full"
+            >
+              ✕
+            </Button>
+          </div>
         </div>
 
         {/* Content */}

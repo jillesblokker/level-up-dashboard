@@ -43,10 +43,11 @@ const RECIPES: Recipe[] = [
     emoji: "🧪",
     color: "from-cyan-500 to-blue-600",
     ingredients: [
-      { id: "material-crystal", name: "Essence Crystal", emoji: "💎", qty: 2 },
+      { id: "crystal-sapphire", name: "Sapphire crystal", emoji: "💎", qty: 1 },
+      { id: "reagent-feverfew", name: "Feverfew sprig", emoji: "🌿", qty: 1 },
       { id: "material-water", name: "Water", emoji: "💧", qty: 1 }
     ],
-    hint: "A hint of a shimmering gem and a bucket full of droplets",
+    hint: "A sapphire crystal steeped with feverfew in pure spring water",
     durationHours: 24,
     buffName: "Elixir of Focus",
     buffEffect: "+25% Experience from all daily habits and challenges",
@@ -59,11 +60,11 @@ const RECIPES: Recipe[] = [
     emoji: "🍷",
     color: "from-purple-600 to-red-700",
     ingredients: [
-      { id: "material-steel", name: "Steel Ingots", emoji: "⚔️", qty: 1 },
-      { id: "material-stone", name: "Cobblestone", emoji: "🪨", qty: 1 },
+      { id: "crystal-ruby", name: "Ruby crystal", emoji: "💎", qty: 1 },
+      { id: "reagent-toadstool", name: "Spotted toadstool", emoji: "🍄", qty: 1 },
       { id: "material-water", name: "Water", emoji: "💧", qty: 1 }
     ],
-    hint: "Tempered metal forged with heavy stone, cooled in fresh water",
+    hint: "A crimson ruby crystal and spotted toadstool steeped in water",
     durationHours: 12,
     buffName: "Dread Tonic",
     buffEffect: "+50% Gold from all quests and completed duels",
@@ -76,11 +77,11 @@ const RECIPES: Recipe[] = [
     emoji: "🛡️",
     color: "from-amber-500 to-yellow-600",
     ingredients: [
+      { id: "crystal-emerald", name: "Emerald crystal", emoji: "💎", qty: 1 },
       { id: "material-stone", name: "Cobblestone", emoji: "🪨", qty: 2 },
-      { id: "material-planks", name: "Wooden Planks", emoji: "🪵", qty: 1 },
       { id: "material-water", name: "Water", emoji: "💧", qty: 1 }
     ],
-    hint: "Solid cobblestones bound with sturdy timber and a splash of pure liquid",
+    hint: "An emerald crystal bound with solid stone and pure water",
     durationHours: 24,
     buffName: "Aegis Shield",
     buffEffect: "Streak protector active for all daily checkmarks",
@@ -93,11 +94,11 @@ const RECIPES: Recipe[] = [
     emoji: "🍯",
     color: "from-yellow-400 to-amber-500",
     ingredients: [
-      { id: "material-gold", name: "Gold Nuggets", emoji: "🪙", qty: 2 },
-      { id: "material-crystal", name: "Essence Crystal", emoji: "💎", qty: 1 },
+      { id: "material-gold", name: "Gold Bars", emoji: "🪙", qty: 2 },
+      { id: "reagent-starflower", name: "Silver starflower", emoji: "🌸", qty: 1 },
       { id: "material-water", name: "Water", emoji: "💧", qty: 1 }
     ],
-    hint: "Pure golden nuggets mixed with a radiant crystal and clear spring water",
+    hint: "Pure gold bars infused with silver starflower in clear spring water",
     durationHours: 12,
     buffName: "Midas Draught",
     buffEffect: "+100% Gold from all habits, quests, and challenges",
@@ -110,11 +111,11 @@ const RECIPES: Recipe[] = [
     emoji: "🍵",
     color: "from-teal-500 to-emerald-600",
     ingredients: [
+      { id: "crystal-amethyst", name: "Amethyst crystal", emoji: "💎", qty: 1 },
       { id: "material-logs", name: "Wooden Logs", emoji: "🪵", qty: 2 },
-      { id: "material-crystal", name: "Essence Crystal", emoji: "💎", qty: 1 },
       { id: "material-water", name: "Water", emoji: "💧", qty: 1 }
     ],
-    hint: "Ancient forest logs combined with a glowing crystal in boiling water",
+    hint: "An amethyst crystal steeped with ancient logs in boiling water",
     durationHours: 12,
     buffName: "Sage Brew",
     buffEffect: "+50% Experience from all habits and challenges",
@@ -127,11 +128,11 @@ const RECIPES: Recipe[] = [
     emoji: "🧪",
     color: "from-blue-600 to-slate-700",
     ingredients: [
-      { id: "material-steel", name: "Steel Ingots", emoji: "⚔️", qty: 2 },
-      { id: "material-stone", name: "Cobblestone", emoji: "🪨", qty: 2 },
+      { id: "material-iron", name: "Iron ore", emoji: "🔩", qty: 2 },
+      { id: "reagent-feverfew", name: "Feverfew sprig", emoji: "🌿", qty: 1 },
       { id: "material-water", name: "Water", emoji: "💧", qty: 1 }
     ],
-    hint: "Hardened steel ingots and crushing stone steeped in clear water",
+    hint: "Raw iron ore and medicinal feverfew steeped in clear water",
     durationHours: 24,
     buffName: "Ironheart Buff",
     buffEffect: "+50 Max HP boost applied for 24 hours",
@@ -144,10 +145,11 @@ const RECIPES: Recipe[] = [
     emoji: "🔮",
     color: "from-slate-400 to-zinc-600",
     ingredients: [
-      { id: "material-silver", name: "Silver Ore", emoji: "✨", qty: 2 },
+      { id: "material-silver", name: "Silver Bars", emoji: "✨", qty: 2 },
+      { id: "material-crystal", name: "Essence Crystal", emoji: "💎", qty: 1 },
       { id: "material-water", name: "Water", emoji: "💧", qty: 1 }
     ],
-    hint: "Shimmering silver ore dissolved within a vial of pure water",
+    hint: "Shimmering silver and an essence crystal dissolved in pure water",
     durationHours: 24,
     buffName: "Mercury Agility",
     buffEffect: "+20% Quest speed reduction (12 hour cooldowns reduced)",
