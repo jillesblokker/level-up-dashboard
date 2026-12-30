@@ -25,6 +25,7 @@ const PackOpeningModal = dynamic(
   { ssr: false }
 )
 import { TreasureChestVisual } from "@/components/ui/treasure-chest-visual"
+import { getLocalDateKey } from '@/lib/castle-service';
 
 interface Friend {
     id: string; // Friendship ID
@@ -220,7 +221,7 @@ export function AllianceDashboard({ onEnterRaid }: { onEnterRaid?: () => void } 
     };
 
     const DailyAllianceChest = ({ allianceId, totalLevel, checkedInToday }: { allianceId: string, totalLevel: number, checkedInToday: boolean }) => {
-        const today = new Date().toISOString().split('T')[0];
+        const today = getLocalDateKey();
         const cacheKey = `alliance-chest-claimed-${today}-${allianceId}`;
         const [isClaimed, setIsClaimed] = useState(false);
         const [isOpening, setIsOpening] = useState(false);

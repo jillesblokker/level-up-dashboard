@@ -158,7 +158,7 @@ export function RoyalTreasuryExchangeCard() {
     }
     setBusyId('gold-essences');
     try {
-      const ok = await spendGold(5000, 'midgame-essence-crate');
+      const ok = await spendGold(5000, 'midgame-essence-crate', { silent: true });
       if (!ok) return;
       addToCharacterStat('ember_essence', 120, 'midgame-essence-crate');
       addToCharacterStat('frost_essence', 120, 'midgame-essence-crate');
@@ -180,7 +180,7 @@ export function RoyalTreasuryExchangeCard() {
     }
     setBusyId('gold-focus');
     try {
-      const ok = await spendGold(15000, 'midgame-focus-vault');
+      const ok = await spendGold(15000, 'midgame-focus-vault', { silent: true });
       if (!ok) return;
       addToCharacterStat('focus_points', 20, 'midgame-focus-vault');
       addToCharacterStat('gems', 15, 'midgame-focus-vault');

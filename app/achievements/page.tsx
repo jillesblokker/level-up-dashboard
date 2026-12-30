@@ -235,7 +235,7 @@ export default function Page() {
       return false;
     }
 
-    const ok = await spendGold(cost, 'secret-hint');
+    const ok = await spendGold(cost, 'secret-hint', { silent: true });
     if (!ok) {
       toast({
         title: "Could not reveal secret",

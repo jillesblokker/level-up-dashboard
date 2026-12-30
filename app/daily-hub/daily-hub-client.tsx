@@ -35,6 +35,7 @@ import { useCitizensStore, isHarvestReady } from "@/stores/citizensStore"
 
 import { hapticHeavy, hapticMedium } from '@/lib/haptics'
 import dynamic from 'next/dynamic'
+import { getLocalDateKey } from '@/lib/castle-service';
 const NewPlayerProgress = dynamic(
     () => import('@/components/onboarding/NewPlayerProgress').then((mod) => mod.NewPlayerProgress),
     { ssr: false }
@@ -479,7 +480,7 @@ export function DailyHubClient() {
         const checkDailyReportCard = async () => {
             if (!user) return;
 
-            const todayStr = new Date().toISOString().split('T')[0] || '';
+            const todayStr = getLocalDateKey();
             const lastSeenDay = localStorage.getItem('last_seen_day');
 
             if (lastSeenDay !== todayStr) {

@@ -32,6 +32,7 @@ import { FortuneTellerModal } from "@/components/fortune-teller-modal"
 import { TownRiddleModal } from "@/components/minigames/TownRiddleModal"
 import { PlankPuzzleModal } from "@/components/plank-puzzle-modal"
 import { TavernDiceGame } from "@/components/tavern-dice-game"
+import { getLocalDateKey } from '@/lib/castle-service';
 import {
   BLACKSMITH_WEAPONS, BLACKSMITH_SHIELDS, BLACKSMITH_ARMOR,
   STABLE_ITEMS, POTION_ITEMS, SCROLL_ITEMS, ARTIFACT_ITEMS, FOOD_ITEMS,
@@ -124,7 +125,7 @@ const getPurseName = (level: number) => {
 };
 
 const getDailyPriceAdjustment = (itemId: string): number => {
-  const dateStr = new Date().toISOString().split('T')[0];
+  const dateStr = getLocalDateKey();
   const str = dateStr + itemId;
   let hash = 0;
   for (let i = 0; i < str.length; i++) {
@@ -667,7 +668,7 @@ function CityLocationPageInner() {
       return
     }
 
-    const success = await spendGold(finalCost, `purchase-${item.id}`);
+    const success = await spendGold(finalCost, `purchase-${item.id}`, { silent: true });
     if (success) {
       if (user?.id) {
         addToKingdomInventory(user.id, {

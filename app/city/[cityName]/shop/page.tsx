@@ -74,7 +74,7 @@ export default function ShopPage() {
   // Handle item purchase using the ShopItem type from comprehensive-items
   const handlePurchase = async (item: ShopItem) => {
     try {
-      const success = await spendGold(item.cost, `purchase-${item.id}`);
+      const success = await spendGold(item.cost, `purchase-${item.id}`, { silent: true });
       if (success) {
         if (user?.id) {
           addToKingdomInventory(user.id, {

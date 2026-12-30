@@ -12,6 +12,7 @@ import { updateCharacterStats } from '@/lib/character-stats-service'
 import { cn } from '@/lib/utils'
 import { BookmarkTab } from '@/components/ui/bookmark-tab'
 import { GildedCornerBrackets } from '@/components/ui/gilded-corner-brackets'
+import { getLocalDateKey } from '@/lib/castle-service';
 
 interface JournalModalProps {
     isOpen: boolean
@@ -88,7 +89,7 @@ export function JournalModal({ isOpen, onClose, initialData }: JournalModalProps
             return
         }
         setIsSubmitting(true)
-        const entryDate = initialData?.entry_date || new Date().toISOString().split('T')[0];
+        const entryDate = initialData?.entry_date || getLocalDateKey();
         const payload = {
             content: content.trim(),
             mood_score: mood,
@@ -295,7 +296,7 @@ export function JournalModal({ isOpen, onClose, initialData }: JournalModalProps
                                         Manuscript parchment
                                     </span>
                                     <span className="text-[10px] font-mono text-zinc-500">
-                                        {initialData?.entry_date || new Date().toISOString().split('T')[0]}
+                                        {initialData?.entry_date || getLocalDateKey()}
                                     </span>
                                 </div>
                                 <Textarea

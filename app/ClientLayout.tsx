@@ -8,6 +8,7 @@ import DevicePreview from "@/components/device-preview"
 import { RealmProvider } from "@/lib/realm-context"
 import { registerServiceWorker } from "./utils/registerSW"
 import { JournalModal } from "@/components/chronicle/JournalModal"
+import { getLocalDateKey } from '@/lib/castle-service';
 
 export default function ClientLayout({
   children,
@@ -26,7 +27,7 @@ export default function ClientLayout({
 
       // Trigger after 18:00
       if (currentHour >= 18) {
-        const today = now.toISOString().split('T')[0];
+        const today = getLocalDateKey(now);
 
         // 1. Check LocalStorage (Fast Check)
         const lastAttempt = localStorage.getItem('last_journal_attempt');
@@ -57,7 +58,7 @@ export default function ClientLayout({
   const closeJournal = () => {
     setIsJournalOpen(false)
     // Mark as attempted today so we don't nag
-    localStorage.setItem('last_journal_attempt', new Date().toISOString().split('T')[0] || '')
+    localStorage.setItem('last_journal_attempt', getLocalDateKey())
   }
 
   return (

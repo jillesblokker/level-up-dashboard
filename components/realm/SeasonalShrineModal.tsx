@@ -140,7 +140,7 @@ export function SeasonalShrineModal({ shrine, onClose }: SeasonalShrineModalProp
     setIsRevealing(true);
     setRevealError(null);
     try {
-      const ok = await spendGold(CLUE_REVEAL_COST, `seasonal-clue-${shrine.huntEventKey}-${nextSpot.itemId}`);
+      const ok = await spendGold(CLUE_REVEAL_COST, `seasonal-clue-${shrine.huntEventKey}-${nextSpot.itemId}`, { silent: true });
       if (!ok) {
         setRevealError(`Need ${CLUE_REVEAL_COST} gold to reveal a clue.`);
         return;

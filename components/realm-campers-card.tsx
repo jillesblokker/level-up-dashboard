@@ -13,6 +13,7 @@ import { playSFX } from "@/lib/sound-manager";
 import { toast } from "sonner";
 import { Flame, Sparkles, MessageSquareQuote, CheckCircle2, Heart, Shield, Users, ArrowRight, HelpCircle } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { getLocalDateKey } from '@/lib/castle-service';
 
 interface RealmCamper {
   id: string;
@@ -121,7 +122,7 @@ export function RealmCampersCard() {
   }
 
   const campersState = data || {
-    date: new Date().toISOString().split("T")[0] || "",
+    date: getLocalDateKey(),
     campers: [],
     toastedCount: 0,
     maxToasts: 3,

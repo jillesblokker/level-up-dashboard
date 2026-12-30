@@ -37,6 +37,7 @@ import { getDistrictBonusForTile } from '@/lib/district-work'
 import { AnimatePresence, motion } from 'framer-motion'
 const LuckyCelebration = dynamic(() => import('@/components/lucky-celebration').then(m => m.LuckyCelebration), { ssr: false })
 import { checkAndUnlockTileQuests } from '@/lib/tile-quest-service'
+import { getLocalDateKey } from '@/lib/castle-service';
 const TileActionSheet = dynamic(() => import('@/components/tile-action-sheet').then(m => m.TileActionSheet), { ssr: false })
 import { checkMonthlySiegeReset } from '@/lib/siege-engine-utils'
 import { getCharacterStats, addToCharacterStat } from '@/lib/character-stats-service'
@@ -1273,7 +1274,7 @@ export function KingdomGridWithTimers({
       }
 
       const { goldManager } = await loadManagers();
-      const success = await goldManager.spendGold(totalCost, `buy-property:${property.id}`);
+      const success = await goldManager.spendGold(totalCost, `buy-property:${property.id}`, { silent: true });
       if (!success) {
         toast({ title: "Insufficient gold", description: `You need ${totalCost} gold for ${qty}x ${property.name}.`, variant: "destructive" });
         return;
@@ -1336,7 +1337,7 @@ export function KingdomGridWithTimers({
 
       if (goldCost > 0) {
         const { goldManager } = await loadManagers();
-        const success = await goldManager.spendGold(goldCost, `construct:${property.id}`);
+        const success = await goldManager.spendGold(goldCost, `construct:${property.id}`, { silent: true });
         if (!success) {
           toast({ title: "Insufficient Gold", description: `You need ${goldCost} Gold in addition to materials.`, variant: "destructive" });
           return;
@@ -1891,7 +1892,7 @@ export function KingdomGridWithTimers({
     }
     if (tile.type === 'plank-labyrinth' || (tile.type as string).includes('labyrinth')) {
       const activeTimer = tileTimers.find(t => t.x === x && t.y === y);
-      const today = new Date().toISOString().split('T')[0];
+      const today = getLocalDateKey();
       const storage = typeof window !== 'undefined' ? localStorage.getItem('labyrinth_daily_limit') : null;
       let data = storage ? JSON.parse(storage) : null;
       const isDailyLocked = data && data.date === today && data.count >= 1;
@@ -2895,7 +2896,7 @@ export function KingdomGridWithTimers({
     
     try {
       const { goldManager } = await loadManagers();
-      const success = await goldManager.spendGold(upgradeCost, `upgrade_building_${tile.type}`);
+      const success = await goldManager.spendGold(upgradeCost, `upgrade_building_${tile.type}`, { silent: true });
       if (!success) {
         toast({ title: "Not enough gold", description: `You need ${upgradeCost.toLocaleString()} gold to upgrade to Tier ${currentTier + 1}.`, variant: "destructive" });
         return;
@@ -3372,7 +3373,7 @@ export function KingdomGridWithTimers({
             const managers = await loadManagers();
             if (!managers.goldManager) return;
             
-            const success = await managers.goldManager.spendGold(1000, 'build-token-purchase');
+            const success = await managers.goldManager.spendGold(1000, 'build-token-purchase', { silent: true });
             if (success) {
               const { statsService: stats } = managers;
               setBuildTokens(prev => {

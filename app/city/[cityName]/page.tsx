@@ -21,6 +21,7 @@ import {
 import { FortuneTellerModal } from "@/components/fortune-teller-modal"
 import { TownRiddleModal } from "@/components/minigames/TownRiddleModal"
 import { PlankPuzzleModal } from "@/components/plank-puzzle-modal"
+import { getLocalDateKey } from '@/lib/castle-service';
 
 export default function CityPage() {
   const params = useParams()
@@ -169,7 +170,7 @@ export default function CityPage() {
             const materials = ['material-water', 'material-logs', 'material-stone', 'material-planks', 'material-stone-block', 'material-steel', 'material-crystal'];
             let total = 0;
             materials.forEach(id => {
-              const dateStr = new Date().toISOString().split('T')[0];
+              const dateStr = getLocalDateKey();
               const str = dateStr + id;
               let hash = 0;
               for (let i = 0; i < str.length; i++) {

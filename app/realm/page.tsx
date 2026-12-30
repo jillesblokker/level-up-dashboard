@@ -346,7 +346,7 @@ function RealmPageContent() {
         }
         setIsPurchasingSecretExpand(true);
         try {
-            const paid = await spendGold(SECRET_EXPANSION_COST, 'realm-secret-expansion');
+            const paid = await spendGold(SECRET_EXPANSION_COST, 'realm-secret-expansion', { silent: true });
             if (!paid) {
                 toast({
                     title: "Expansion failed",

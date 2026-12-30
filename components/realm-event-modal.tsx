@@ -451,7 +451,7 @@ const GraveyardGame = ({ gameState, setGameState, setReward }: MinigameProps) =>
     const [bet, setBet] = useState(10)
 
     const flip = async () => {
-        const success = await spendGold(bet, 'ghost-wager-entry')
+        const success = await spendGold(bet, 'ghost-wager-entry', { silent: true })
         if (!success) return
 
         const win = Math.random() > 0.5
@@ -521,7 +521,7 @@ const FarmGame = ({ setGameState, setReward }: MinigameProps) => {
     }, [])
 
     const plant = async () => {
-        if (!(await spendGold(50, 'farm-plant'))) return
+        if (!(await spendGold(50, 'farm-plant', { silent: true }))) return
 
         const now = Date.now().toString()
         localStorage.setItem(PLANT_KEY, now)

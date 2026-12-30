@@ -10,6 +10,7 @@ import { questCache } from '@/lib/cache-manager'
 import { CategoryQuestSection, type QuestItem } from "./category-quest-section"
 import { type QuestCategory } from "./quest-form-dialog"
 import { getUserScopedItem, setUserScopedItem } from "@/lib/user-scoped-storage"
+import { getLocalDateKey } from '@/lib/castle-service';
 
 // Default quest data - organized by category
 const defaultQuestItems: QuestItem[] = [
@@ -109,7 +110,7 @@ export function DailyQuests() {
 
   // Load quests on mount and sync completion status with backend & localStorage
   useEffect(() => {
-    const todayStr = new Date().toISOString().split('T')[0];
+    const todayStr = getLocalDateKey();
     const storageKey = `daily-quests-state-${todayStr}`;
 
     // 1. Initial hydration from defaultQuestItems + localStorage
@@ -167,7 +168,7 @@ export function DailyQuests() {
 
   // Toggle quest completion
   const toggleQuest = useCallback(async (questId: string) => {
-    const todayStr = new Date().toISOString().split('T')[0];
+    const todayStr = getLocalDateKey();
     const storageKey = `daily-quests-state-${todayStr}`;
 
     setQuestItems(prev => {

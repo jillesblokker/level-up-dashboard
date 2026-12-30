@@ -16,6 +16,7 @@ import { CollectibleRune } from "@/components/runes/collectible-rune";
 import { DungeonInteractiveScene } from "@/components/dungeon/DungeonInteractiveScene";
 import { comprehensiveItems } from '@/app/lib/comprehensive-items';
 import { TEMPER_BONUS_STORAGE_KEY, TemperCombatBonus } from '@/lib/economy-scaling';
+import { getLocalDateKey } from '@/lib/castle-service';
 import {
   CREATURE_DATA,
   CREATURE_IDS,
@@ -590,7 +591,7 @@ export default function DungeonPage() {
         if (resQuests.ok) {
           const quests = await resQuests.json();
           // Filter today's completed quests
-          const today = new Date().toISOString().split('T')[0];
+          const today = getLocalDateKey();
           const todaysCompleted = quests.filter((q: any) => 
             q.completed && q.date && q.date.startsWith(today)
           );
@@ -766,7 +767,7 @@ export default function DungeonPage() {
 
   // Load Daily Limit
   useEffect(() => {
-    const today = new Date().toISOString().split('T')[0];
+    const today = getLocalDateKey();
     const storageKey = 'dungeon_daily_limit';
     const storage = localStorage.getItem(storageKey);
     let data = storage ? JSON.parse(storage) : { date: today, count: 0 };
@@ -835,7 +836,7 @@ export default function DungeonPage() {
   }, [run?.currentRoom, run?.currentEncounter.type]);
 
   const startRun = () => {
-    const today = new Date().toISOString().split('T')[0];
+    const today = getLocalDateKey();
     const storageKey = 'dungeon_daily_limit';
     const storage = localStorage.getItem(storageKey);
     let data = storage ? JSON.parse(storage) : { date: today, count: 0 };
@@ -1924,7 +1925,7 @@ export default function DungeonPage() {
   const flee = () => {
     if (!run) return;
     // Fleeing is a safe retreat that does NOT consume a daily attempt!
-    const today = new Date().toISOString().split('T')[0];
+    const today = getLocalDateKey();
     const storageKey = 'dungeon_daily_limit';
     const storage = localStorage.getItem(storageKey);
     if (storage) {
@@ -2354,7 +2355,7 @@ export default function DungeonPage() {
                       }
 
                       await addToCharacterStat('focus_points', -5, 'buy-extra-dungeon-run');
-                      const today = new Date().toISOString().split('T')[0];
+                      const today = getLocalDateKey();
                       const newCount = Math.max(0, dailyCount - 1);
                       setDailyCount(newCount);
                       localStorage.setItem('dungeon_daily_limit', JSON.stringify({ date: today, count: newCount }));

@@ -223,7 +223,7 @@ export function CodexOfRunesTab() {
 
     setRevealingRuneId(runeId);
     try {
-      const ok = await spendGold(RUNE_REVEAL_COST, 'secret-rune-hint');
+      const ok = await spendGold(RUNE_REVEAL_COST, 'secret-rune-hint', { silent: true });
       if (!ok) return;
 
       const next = Array.from(new Set([...revealedRuneIds, runeId]));
