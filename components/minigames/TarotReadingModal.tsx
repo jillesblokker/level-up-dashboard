@@ -4,118 +4,143 @@ import React, { useState, useEffect } from 'react'
 import Image from 'next/image'
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog'
 import { Button } from '@/components/ui/button'
-import { Wand2 } from 'lucide-react'
+import {
+  Wand2,
+  Sun,
+  Flame,
+  BookOpen,
+  Shield,
+  Sparkles,
+  FlaskConical,
+  Compass,
+  Crown,
+  type LucideIcon,
+} from 'lucide-react'
 import { useToast } from '@/components/ui/use-toast'
-import { addToCharacterStat, getCharacterStats } from '@/lib/character-stats-service'
+import { addToCharacterStat } from '@/lib/character-stats-service'
 import { getUserPreference, setUserPreference } from '@/lib/user-preferences-manager'
+import { getLocalDateKey } from '@/lib/castle-service'
+import { fetchWithAuth } from '@/lib/fetchWithAuth'
 
 interface TarotReadingModalProps {
   isOpen: boolean
   onClose: () => void
 }
 
-const TOWN_TAROT_CARDS = [
-  { name: 'The King’s Sun ☀️', buff: '+20% gold from habits today', icon: '☀️', goldBonus: 150 },
-  { name: 'The Dragon of Might 🐉', buff: '+15% dungeon attack today', icon: '🐉', goldBonus: 200 },
-  { name: 'The Sage of Wisdom 🦉', buff: '2× exp from knowledge habits', icon: '🦉', goldBonus: 180 },
-  { name: 'The Aegis Shield 🛡️', buff: 'Streak protection for 24 hours', icon: '🛡️', goldBonus: 120 },
-  { name: 'The Star of Abundance ⭐', buff: '+3 botanical reagents', icon: '⭐', goldBonus: 250 },
-  { name: 'The Alchemist Cauldron 🧪', buff: '2× potion brew yield', icon: '🧪', goldBonus: 175 },
-  { name: 'The Airship Propeller ⛵', buff: '2× airship flight speed', icon: '⛵', goldBonus: 220 },
-  { name: 'The House Cup Crown 👑', buff: '+10 house virtue points', icon: '👑', goldBonus: 300 }
+interface TarotCardDef {
+  id: string
+  name: string
+  buff: string
+  goldBonus: number
+  icon: LucideIcon
+}
+
+const TOWN_TAROT_CARDS: TarotCardDef[] = [
+  { id: 'sun', name: "The king's sun", buff: '+20% gold from habits today', icon: Sun, goldBonus: 150 },
+  { id: 'dragon', name: 'The dragon of might', buff: '+15% dungeon attack today', icon: Flame, goldBonus: 200 },
+  { id: 'sage', name: 'The sage of wisdom', buff: '2x exp from knowledge habits', icon: BookOpen, goldBonus: 180 },
+  { id: 'aegis', name: 'The aegis shield', buff: '+3 combat protection charges', icon: Shield, goldBonus: 140 },
+  { id: 'star', name: 'The star of abundance', buff: '+2 Essence crystals & gold', icon: Sparkles, goldBonus: 250 },
+  { id: 'cauldron', name: 'The alchemist cauldron', buff: '+1 Health potion & focus', icon: FlaskConical, goldBonus: 175 },
+  { id: 'propeller', name: 'The airship compass', buff: '+100 bonus exp & swiftness', icon: Compass, goldBonus: 220 },
+  { id: 'crown', name: 'The house cup crown', buff: '+15 house virtue points', icon: Crown, goldBonus: 280 },
 ]
+
+function dealThreeCards(): TarotCardDef[] {
+  const pool = [...TOWN_TAROT_CARDS]
+  for (let i = pool.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1))
+    ;[pool[i], pool[j]] = [pool[j]!, pool[i]!]
+  }
+  return pool.slice(0, 3)
+}
 
 export function TarotReadingModal({ isOpen, onClose }: TarotReadingModalProps) {
   const { toast } = useToast()
-  const [selectedCard, setSelectedCard] = useState<typeof TOWN_TAROT_CARDS[0] | null>(null)
-  const [isDrawn, setIsDrawn] = useState(false)
+  const [spread, setSpread] = useState<TarotCardDef[]>(() => dealThreeCards())
+  const [pickedIndex, setPickedIndex] = useState<number | null>(null)
+  const [selectedCard, setSelectedCard] = useState<TarotCardDef | null>(null)
   const [hasDrawnToday, setHasDrawnToday] = useState(false)
 
   useEffect(() => {
     if (!isOpen) return
-    const today = new Date().toDateString()
+    const today = getLocalDateKey()
     const lastDraw = localStorage.getItem('town_tarot_draw_date')
     if (lastDraw === today) {
       setHasDrawnToday(true)
-      const savedCard = localStorage.getItem('town_tarot_drawn_card')
-      if (savedCard) {
-        try { setSelectedCard(JSON.parse(savedCard)) } catch {}
-      }
+      const savedId = localStorage.getItem('town_tarot_drawn_card_id')
+      const matched = TOWN_TAROT_CARDS.find((c) => c.id === savedId) || TOWN_TAROT_CARDS[0]!
+      setSelectedCard(matched)
+      setPickedIndex(1)
     } else {
       setHasDrawnToday(false)
-      setIsDrawn(false)
       setSelectedCard(null)
+      setPickedIndex(null)
+      setSpread(dealThreeCards())
     }
   }, [isOpen])
 
-  const drawCard = async (isRetry = false) => {
-    if ((hasDrawnToday && !isRetry) || isDrawn) return
-
-    if (isRetry) {
-      const RETRY_COST = 100;
-      const stats = await getCharacterStats();
-      if ((stats.gold || 0) < RETRY_COST) {
-        toast({ title: "Insufficient gold", description: `You need ${RETRY_COST} gold for another fortune reading.`, variant: "destructive" });
-        return;
-      }
-      await addToCharacterStat('gold', -RETRY_COST, 'tarot-redraw');
-    }
-
-    const randomCard = TOWN_TAROT_CARDS[Math.floor(Math.random() * TOWN_TAROT_CARDS.length)]!
-    setSelectedCard(randomCard)
-    setIsDrawn(true)
+  const handlePickCard = async (index: number) => {
+    if (hasDrawnToday || selectedCard) return
+    const chosen = spread[index] || TOWN_TAROT_CARDS[0]!
+    setPickedIndex(index)
+    setSelectedCard(chosen)
     setHasDrawnToday(true)
 
-    const today = new Date().toDateString()
+    const today = getLocalDateKey()
     localStorage.setItem('town_tarot_draw_date', today)
-    localStorage.setItem('town_tarot_drawn_card', JSON.stringify(randomCard))
+    localStorage.setItem('town_tarot_drawn_card_id', chosen.id)
 
-    await addToCharacterStat('gold', randomCard.goldBonus, 'town-tarot-reading')
+    await addToCharacterStat('gold', chosen.goldBonus, 'town-tarot-reading')
 
-    // 1. Grant Apotheca reagent (Essence Crystal)
     try {
-      await fetch('/api/inventory', {
+      await fetchWithAuth('/api/inventory', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           item: {
-            id: 'material-crystal',
-            quantity: 1
-          }
-        })
-      });
-      window.dispatchEvent(new Event('character-inventory-update'));
+            id: chosen.id === 'cauldron' ? 'potion-health' : 'material-crystal',
+            quantity: chosen.id === 'star' ? 2 : 1,
+          },
+        }),
+      })
+      window.dispatchEvent(new Event('character-inventory-update'))
     } catch {}
 
-    // 2. Apply active blessing to active_alchemy_buffs
     try {
       const currentBuffs = ((await getUserPreference('active_alchemy_buffs')) as any) || {}
       const expiresAt = new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString()
       const updatedBuffs: any = {
         ...currentBuffs,
-        tarotCardName: randomCard.name,
+        tarotCardName: chosen.name,
         tarotExpiresAt: expiresAt,
       }
 
-      if (randomCard.name.includes('Sun')) {
+      if (chosen.id === 'sun') {
         updatedBuffs.activeSpell = 'greed'
         updatedBuffs.spellExpiresAt = expiresAt
-      } else if (randomCard.name.includes('Dragon')) {
+      } else if (chosen.id === 'dragon') {
         updatedBuffs.bonusAtkPercent = 15
         updatedBuffs.combatProtectionCharges = Math.max(currentBuffs.combatProtectionCharges || 0, 2)
-      } else if (randomCard.name.includes('Sage')) {
+      } else if (chosen.id === 'sage' || chosen.id === 'propeller') {
         updatedBuffs.activeSpell = 'swiftness'
         updatedBuffs.spellExpiresAt = expiresAt
-      } else if (randomCard.name.includes('Aegis')) {
+        if (chosen.id === 'propeller') {
+          await addToCharacterStat('experience', 100, 'town-tarot-propeller')
+        }
+      } else if (chosen.id === 'aegis') {
         updatedBuffs.streakProtection = true
         updatedBuffs.combatProtectionCharges = (currentBuffs.combatProtectionCharges || 0) + 3
+      } else if (chosen.id === 'crown') {
+        const virtues = ((await getUserPreference('house_cup_virtues')) as Record<string, number> | null) || {}
+        virtues['honor'] = (virtues['honor'] || 0) + 15
+        await setUserPreference('house_cup_virtues', virtues)
       }
 
       await setUserPreference('active_alchemy_buffs', updatedBuffs)
       window.dispatchEvent(new CustomEvent('tarot-buff-activated', { detail: updatedBuffs }))
 
-      // Record House Cup Wellness virtue points for mindfulness reflection
-      fetch('/api/house-cup/minigame-virtue', {
+      fetchWithAuth('/api/house-cup/minigame-virtue', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ minigameType: 'tarot', points: 5 }),
@@ -125,31 +150,31 @@ export function TarotReadingModal({ isOpen, onClose }: TarotReadingModalProps) {
     }
 
     toast({
-      title: "Tarot drawn",
-      description: `${randomCard.buff} (+${randomCard.goldBonus}g, +1 crystal)`,
+      title: chosen.name,
+      description: `${chosen.buff} (+${chosen.goldBonus}g)`,
     })
   }
 
+  const SelectedIcon = selectedCard?.icon || Sparkles
+
   return (
     <Dialog open={isOpen} onOpenChange={(op) => { if (!op) onClose() }}>
-      <DialogContent className="max-w-md w-full bg-gradient-to-b from-purple-950 via-zinc-950 to-zinc-950 border border-purple-500/40 text-purple-100 p-6 rounded-2xl shadow-2xl font-serif text-center overflow-hidden">
-        <div className="absolute -top-12 -right-12 w-32 h-32 bg-purple-500/10 blur-3xl rounded-full pointer-events-none" />
-
-        <DialogHeader className="px-8 sm:px-10">
-          <div className="mx-auto w-12 h-12 rounded-full bg-purple-500/20 border border-purple-400 flex items-center justify-center mb-2 shadow-[0_0_20px_rgba(168,85,247,0.4)]">
-            <Wand2 className="w-6 h-6 text-purple-300 animate-spin" />
+      <DialogContent className="max-w-md w-[94vw] surface-card border border-amber-500/35 text-stone-100 p-6 rounded-2xl shadow-2xl font-serif text-center overflow-hidden">
+        <DialogHeader className="px-6">
+          <div className="mx-auto w-11 h-11 rounded-full bg-amber-950/50 border border-amber-500/40 flex items-center justify-center mb-2">
+            <Wand2 className="w-5 h-5 text-amber-300" />
           </div>
-          <DialogTitle className="text-2xl font-medieval text-purple-200 break-words">
+          <DialogTitle className="text-2xl font-medieval text-amber-200 break-words">
             Tarot reading
           </DialogTitle>
-          <DialogDescription className="text-xs text-zinc-300 italic leading-relaxed pt-1">
-            Draw a daily card for a 24-hour habit blessing.
+          <DialogDescription className="text-xs text-zinc-400 italic leading-relaxed pt-1">
+            {selectedCard ? 'Today’s card has been revealed.' : 'Choose 1 of 3 face-down cards.'}
           </DialogDescription>
         </DialogHeader>
 
-        {/* Spirit Sprite Avatar & Story Banner (Hidden on mobile to preserve viewport space for tarot cards) */}
-        <div className="hidden sm:flex items-center gap-3 bg-gradient-to-r from-purple-950/50 via-zinc-950 to-zinc-950 border border-purple-500/30 p-2.5 rounded-2xl shadow-md my-1">
-          <div className="relative w-12 h-12 rounded-full overflow-hidden border-2 border-purple-400/60 shadow-[0_0_10px_rgba(168,85,247,0.3)] shrink-0 bg-purple-950 flex items-center justify-center">
+        {/* Spirit Sprite Companion Strip */}
+        <div className="hidden sm:flex items-center gap-3 bg-zinc-950/80 border border-zinc-800 p-2.5 rounded-2xl my-1">
+          <div className="relative w-11 h-11 rounded-full overflow-hidden border border-amber-500/40 shrink-0 bg-zinc-900">
             <Image
               src="/images/creatures/SpiritSprite.webp"
               alt="Spirit Sprite"
@@ -158,53 +183,74 @@ export function TarotReadingModal({ isOpen, onClose }: TarotReadingModalProps) {
             />
           </div>
           <div className="text-left flex-1 min-w-0">
-            <div className="text-xs font-bold font-serif text-purple-300 flex items-center gap-1.5">
-              <span>Spirit Sprite</span>
-              <span className="text-[10px] font-mono text-purple-400/90 font-bold bg-purple-950/60 px-1.5 py-0.2 rounded border border-purple-500/30">Fairy mystic</span>
-            </div>
-            <p className="text-xs text-zinc-200 font-serif italic leading-snug pt-0.5">
-              {selectedCard ? (
-                <span>&ldquo;A wondrous draw! May this blessing guide your deeds today.&rdquo;</span>
-              ) : (
-                <span>&ldquo;Pick a card to reveal your daily realm blessing.&rdquo;</span>
-              )}
+            <div className="text-xs font-bold font-serif text-amber-200">Spirit Sprite</div>
+            <p className="text-xs text-zinc-300 font-serif italic leading-snug">
+              {selectedCard
+                ? '“A worthy draw — carry this blessing into today’s habits.”'
+                : '“Three cards lie before you. Trust the one that calls.”'}
             </p>
           </div>
         </div>
 
-        {selectedCard ? (
-          <div className="my-5 p-5 bg-zinc-950/90 rounded-2xl border border-purple-500/40 space-y-3 animate-in zoom-in duration-300">
-            <div className="text-5xl animate-bounce">{selectedCard.icon}</div>
-            <h4 className="font-bold text-amber-300 text-lg">{selectedCard.name}</h4>
-            <p className="text-xs text-purple-200 font-bold bg-purple-950/60 p-2.5 rounded-xl border border-purple-800/40">
-              Daily blessing: {selectedCard.buff}
-            </p>
-            <span className="text-[10px] text-emerald-400 font-mono font-bold block">
-              +{selectedCard.goldBonus} gold claimed
-            </span>
-          </div>
-        ) : (
-          <div className="my-5 p-6 bg-zinc-950/80 rounded-2xl border border-purple-900/30 space-y-4">
-            <div className="flex justify-center gap-3">
-              {[1, 2, 3].map((_, i) => (
-                <div
-                  key={i}
-                  onClick={() => drawCard(false)}
-                  className="w-16 h-24 rounded-xl bg-gradient-to-b from-purple-900 to-zinc-900 border-2 border-purple-500/40 flex items-center justify-center shadow-lg transform hover:-translate-y-1 transition-transform cursor-pointer"
+        {/* 3-Card Face-Down Spread / Reveal */}
+        <div className="my-4 space-y-4">
+          <div className="grid grid-cols-3 gap-3">
+            {spread.map((card, idx) => {
+              const isPicked = pickedIndex === idx && Boolean(selectedCard)
+              const isRevealedUnpicked = Boolean(selectedCard) && pickedIndex !== idx
+              const CardIcon = card.icon
+              return (
+                <button
+                  key={card.id}
+                  type="button"
+                  disabled={Boolean(selectedCard)}
+                  onClick={() => handlePickCard(idx)}
+                  className={`min-h-[112px] rounded-xl border-2 p-2.5 flex flex-col items-center justify-center gap-1.5 transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 ${
+                    isPicked
+                      ? 'bg-amber-950/45 border-amber-400 shadow-[0_0_20px_rgba(245,158,11,0.28)] -translate-y-1'
+                      : isRevealedUnpicked
+                        ? 'bg-zinc-900/70 border-zinc-800 text-zinc-500'
+                        : 'bg-zinc-900 border-amber-700/40 hover:-translate-y-1 hover:border-amber-400 cursor-pointer'
+                  }`}
                 >
-                  <span className="text-2xl">🔮</span>
-                </div>
-              ))}
-            </div>
-            <p className="text-xs text-zinc-400 italic">Tap any card to reveal your fortune.</p>
+                  {selectedCard ? (
+                    <>
+                      <CardIcon className={`w-6 h-6 ${isPicked ? 'text-amber-300' : 'text-zinc-500'}`} />
+                      <span className={`text-xs font-serif leading-tight ${isPicked ? 'text-amber-100 font-bold' : 'text-zinc-500'}`}>
+                        {card.name}
+                      </span>
+                    </>
+                  ) : (
+                    <>
+                      <Sparkles className="w-5 h-5 text-amber-400/80" />
+                      <span className="text-xs font-mono text-amber-300/80">Card {idx + 1}</span>
+                    </>
+                  )}
+                </button>
+              )
+            })}
           </div>
-        )}
+
+          {selectedCard && (
+            <div className="p-4 bg-zinc-950/90 rounded-2xl border border-amber-500/35 space-y-2 animate-in fade-in duration-300">
+              <div className="flex items-center justify-center gap-2 text-amber-200 font-bold text-base">
+                <SelectedIcon className="w-5 h-5 text-amber-400" />
+                <span>{selectedCard.name}</span>
+              </div>
+              <p className="text-xs text-stone-200 font-medium">{selectedCard.buff}</p>
+              <span className="text-xs text-emerald-400 font-mono font-bold block">
+                +{selectedCard.goldBonus} gold claimed
+              </span>
+            </div>
+          )}
+        </div>
 
         <Button
-          onClick={selectedCard ? onClose : () => drawCard(false)}
-          className="w-full py-3 bg-emerald-600 hover:bg-emerald-500 border border-emerald-400/30 text-white font-bold text-xs shadow-lg rounded-xl"
+          variant="default"
+          onClick={selectedCard ? onClose : () => handlePickCard(1)}
+          className="w-full min-h-[44px] text-xs font-bold rounded-xl"
         >
-          {selectedCard ? 'Accept blessing' : 'Draw tarot'}
+          {selectedCard ? 'Close' : 'Reveal card'}
         </Button>
       </DialogContent>
     </Dialog>
