@@ -1248,7 +1248,7 @@ export function InventoryBagOverlay({ open, onClose }: InventoryBagOverlayProps)
           <div className="flex items-center gap-2">
             <Link href="/inventory" onClick={onClose}>
               <Button variant="outline" size="sm" className="text-xs min-h-[36px] px-3">
-                Full vault
+                Open full vault
               </Button>
             </Link>
             <Button
