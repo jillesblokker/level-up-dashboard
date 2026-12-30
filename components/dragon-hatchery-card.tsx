@@ -340,8 +340,8 @@ export function DragonHatcheryCard({ habitsCompletedTodayHint }: DragonHatcheryC
               </button>
             </div>
 
-            {/* Central Layered Sprite */}
-            <div className="relative my-3 mx-auto w-44 h-44 sm:w-52 sm:h-52 flex items-center justify-center">
+            {/* Central Layered Sprite (padded so top never crops and wobble stays inside bounds) */}
+            <div className="relative my-2 mx-auto w-48 h-48 sm:w-56 sm:h-56 p-3 flex items-center justify-center overflow-hidden">
               <div
                 className="absolute inset-4 rounded-full blur-2xl opacity-35 pointer-events-none transition-all duration-700"
                 style={{ backgroundColor: breed.tintHex }}
@@ -349,14 +349,14 @@ export function DragonHatcheryCard({ habitsCompletedTodayHint }: DragonHatcheryC
               {state.hatched ? (
                 <WhelpSprite
                   breedId={state.activeBreed}
-                  className="drop-shadow-[0_8px_18px_rgba(0,0,0,0.7)] animate-in fade-in zoom-in-95 duration-500"
+                  className="drop-shadow-[0_8px_18px_rgba(0,0,0,0.7)] hover-whelp-scale cursor-pointer animate-in fade-in zoom-in-95 duration-500"
                 />
               ) : (
                 <EggStageSprite
                   breedId={state.activeBreed}
                   stage={state.stage}
                   className={cn(
-                    "drop-shadow-[0_8px_18px_rgba(0,0,0,0.75)] transition-transform duration-500",
+                    "drop-shadow-[0_8px_18px_rgba(0,0,0,0.75)] hover-egg-wobble cursor-pointer",
                     state.canHatch && "animate-bounce"
                   )}
                 />

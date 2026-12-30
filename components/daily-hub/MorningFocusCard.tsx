@@ -231,7 +231,7 @@ export function MorningFocusCard({
 
       {/* Active partner creature */}
       {!activePartner ? (
-        <div className="p-4 rounded-xl bg-zinc-900/60 border border-amber-900/30 flex items-center gap-3 relative z-10">
+        <div className="p-4 rounded-xl bg-zinc-900/60 border border-amber-900/30 flex items-center gap-3 relative z-10 flex-1">
           <div className="w-12 h-12 rounded-full bg-zinc-950 border border-amber-500/30 flex items-center justify-center shrink-0">
             <Sparkles className="w-5 h-5 text-amber-300" />
           </div>
@@ -251,7 +251,7 @@ export function MorningFocusCard({
         const glowClass = ELEMENT_GLOW_CLASSES[activePartner.type] || "border-amber-700/50 shadow-md";
 
         return (
-          <div className={`p-3 rounded-xl bg-zinc-950/90 border flex flex-col gap-2 relative z-10 transition-all ${glowClass}`}>
+          <div className={`p-3.5 rounded-xl bg-zinc-950/90 border flex flex-col justify-between flex-1 gap-3 relative z-10 transition-all ${glowClass}`}>
             <div className="flex items-center gap-2.5">
               <div className="relative w-10 h-10 rounded-full overflow-hidden border border-amber-500/50 bg-black shrink-0">
                 <NextImage src={`/images/creatures/${activePartner.filename}`} alt={activePartner.name} fill className="object-contain p-1" />

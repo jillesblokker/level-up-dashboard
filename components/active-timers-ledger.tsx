@@ -8,6 +8,7 @@ import { Progress } from "@/components/ui/progress";
 import { Clock, Castle, Compass, Flame, Sparkles, CheckCircle2, ChevronRight, Zap, Swords, Coins, Anchor } from "lucide-react";
 import Link from 'next/link';
 import Image from 'next/image';
+import { getUserPreference } from '@/lib/user-preferences-manager';
 
 interface ActiveTimerItem {
   id: string;
@@ -51,23 +52,30 @@ export function ActiveTimersLedger() {
           });
         }
 
-        // 2. Fetch active expeditions from local storage / preferences
-        const expPref = localStorage.getItem('active_expeditions');
-        if (expPref) {
-          try {
-            const exp = JSON.parse(expPref);
-            if (exp.active && exp.endTime && exp.endTime > Date.now()) {
-              items.push({
-                id: 'expedition-active',
-                name: `${exp.name || 'Airship voyage'} (${exp.category || 'Might'})`,
-                category: 'expedition',
-                iconKey: 'expedition',
-                endTime: exp.endTime,
-                location: 'Airship harbor',
-                linkHref: '/kingdom'
-              });
-            }
-          } catch (e) { }
+        // 2. Fetch active airship voyage from user preferences (primary) + localStorage fallback
+        let exp: any = null;
+        try {
+          exp = await getUserPreference('active_expeditions');
+        } catch {}
+        if (!exp || !exp.active) {
+          const expPref = localStorage.getItem('active_expeditions');
+          if (expPref) {
+            try { exp = JSON.parse(expPref); } catch {}
+          }
+        }
+        if (exp && exp.active && exp.endTime) {
+          const endMs = typeof exp.endTime === 'number' ? exp.endTime : new Date(exp.endTime).getTime();
+          if (!Number.isNaN(endMs)) {
+            items.push({
+              id: 'expedition-active',
+              name: exp.destinationName || exp.name || 'Airship voyage',
+              category: 'expedition',
+              iconKey: 'expedition',
+              endTime: endMs,
+              location: 'Airship harbor',
+              linkHref: '/kingdom?tab=airship'
+            });
+          }
         }
 
         // Sort by ending soonest

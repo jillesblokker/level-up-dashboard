@@ -1171,7 +1171,17 @@ export function DailyHubClient() {
                                         </div>
                                     ) : (
                                         <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
-                                            {favoritedQuests.map((quest, index) => (
+                                            {favoritedQuests.map((quest, index) => {
+                                                const fallbackByDifficulty: Record<string, { xp: number; gold: number }> = {
+                                                    easy: { xp: 10, gold: 15 },
+                                                    medium: { xp: 20, gold: 25 },
+                                                    hard: { xp: 35, gold: 40 },
+                                                    epic: { xp: 50, gold: 60 },
+                                                };
+                                                const fb = fallbackByDifficulty[quest.difficulty] || fallbackByDifficulty['medium']!;
+                                                const rawXp = quest.xpReward || (quest as any).experience_reward || fb.xp;
+                                                const rawGold = quest.goldReward || (quest as any).gold_reward || fb.gold;
+                                                return (
                                                 <motion.div
                                                     key={quest.id}
                                                     initial={{ opacity: 0, y: 15 }}
@@ -1183,11 +1193,12 @@ export function DailyHubClient() {
                                                         description={quest.description}
                                                         category={quest.category}
                                                         difficulty={quest.difficulty}
+                                                        hideDifficulty
                                                         progress={quest.completed ? 1 : 0}
                                                         maxProgress={1}
                                                         reward={{
-                                                            experience: quest.xpReward || 0,
-                                                            gold: quest.goldReward || 0
+                                                            experience: rawXp,
+                                                            gold: rawGold
                                                         }}
                                                         status={quest.completed ? 'completed' : 'not-started'}
                                                         kindlingText={getQuestKindling(kindlingMap, quest.id, quest.name)}
@@ -1197,7 +1208,8 @@ export function DailyHubClient() {
                                                         onClick={() => router.push('/quests')}
                                                     />
                                                 </motion.div>
-                                            ))}
+                                                );
+                                            })}
                                         </div>
                                     )}
                                 </div>
@@ -1211,7 +1223,7 @@ export function DailyHubClient() {
                                         <div className="flex items-center justify-between gap-2">
                                             <CardTitle className="text-base font-serif font-bold text-amber-300 flex items-center gap-2">
                                                 <Sparkles className="w-4 h-4 text-amber-400 shrink-0" />
-                                                <span>Active buffs &amp; draughts</span>
+                                                <span>Potions</span>
                                             </CardTitle>
                                             <Badge variant="outline" className={cn("text-[10px] font-mono px-2 py-0.5 shrink-0", activePerks.length > 0 ? "border-emerald-500/40 text-emerald-400 bg-emerald-950/40" : "border-amber-500/30 text-amber-400/80 bg-amber-950/20")}>
                                                 {activePerks.length} active
@@ -1270,9 +1282,8 @@ export function DailyHubClient() {
                                         <div className="flex-1 flex flex-col space-y-2.5 pt-1">
                                             <div className="flex items-center justify-between text-[11px] text-zinc-400 font-sans">
                                                 <span className="font-bold text-zinc-300 tracking-wide font-mono text-[10px]">
-                                                    {activePerks.length === 0 ? "Possible enhancements" : "Additional draughts"}
+                                                    {activePerks.length === 0 ? "Available potions" : "More potions"}
                                                 </span>
-                                                <span className="text-[10px] text-zinc-500 font-mono">Tap to activate</span>
                                             </div>
 
                                             <div className="grid grid-cols-1 min-[420px]:grid-cols-2 gap-3.5 flex-1 auto-rows-fr">
@@ -1347,7 +1358,7 @@ export function DailyHubClient() {
                                         </div>
 
                                         <div className="mt-auto pt-3 border-t border-amber-900/20 flex items-center justify-between text-[11px] font-sans">
-                                            <span className="text-zinc-500">Need rare reagents?</span>
+                                            <span className="text-zinc-500">Need more potions?</span>
                                             <Link href="/market" className="text-amber-400 hover:text-amber-300 font-medium flex items-center gap-1 transition-colors">
                                                 Grand Apotheca <ArrowRight className="w-3 h-3" />
                                             </Link>
@@ -1373,28 +1384,28 @@ export function DailyHubClient() {
                             transition={{ duration: 0.4 }}
                             className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4"
                         >
-                            <Link href="/quests" className="block">
-                                <Button variant="outline" className="w-full h-auto py-4 md:py-5 flex flex-col items-center gap-2 bg-zinc-950 border-amber-900/30 hover:bg-amber-950/30 hover:border-amber-700/50 transition-all group active:scale-95">
-                                    <ScrollText className="w-6 h-6 text-amber-500 group-hover:scale-110 transition-transform" />
-                                    <span className="text-amber-200 group-hover:text-white font-serif">{TEXT_CONTENT.dailyHub.actions.questBoard}</span>
-                                </Button>
-                            </Link>
                             <Link href="/kingdom" className="block">
-                                <Button className="w-full h-auto py-4 md:py-5 flex flex-col items-center gap-2 btn-primary-cta transition-all group active:scale-95">
+                                <Button variant="default" className="w-full h-auto py-4 md:py-5 flex flex-col items-center gap-2 transition-all group">
                                     <Crown className="w-6 h-6 text-amber-200 group-hover:scale-110 transition-transform" />
-                                    <span className="font-serif">{TEXT_CONTENT.dailyHub.actions.kingdom}</span>
+                                    <span className="font-serif">Enter kingdom</span>
                                 </Button>
                             </Link>
                             <Link href="/realm" className="block">
-                                <Button variant="outline" className="w-full h-auto py-4 md:py-5 flex flex-col items-center gap-2 bg-zinc-950 border-amber-900/30 hover:bg-amber-950/30 hover:border-amber-700/50 transition-all group active:scale-95">
-                                    <Map className="w-6 h-6 text-blue-500 group-hover:scale-110 transition-transform" />
-                                    <span className="text-blue-200 group-hover:text-white font-serif">{TEXT_CONTENT.dailyHub.actions.realm}</span>
+                                <Button variant="outline" className="w-full h-auto py-4 md:py-5 flex flex-col items-center gap-2 transition-all group">
+                                    <Map className="w-6 h-6 text-amber-400 group-hover:scale-110 transition-transform" />
+                                    <span className="font-serif">Enter realm</span>
+                                </Button>
+                            </Link>
+                            <Link href="/quests" className="block">
+                                <Button variant="outline" className="w-full h-auto py-4 md:py-5 flex flex-col items-center gap-2 transition-all group">
+                                    <ScrollText className="w-6 h-6 text-amber-400 group-hover:scale-110 transition-transform" />
+                                    <span className="font-serif">See quests</span>
                                 </Button>
                             </Link>
                             <Link href="/quests?new=true" className="block">
-                                <Button variant="outline" className="w-full h-auto py-4 md:py-5 flex flex-col items-center gap-2 bg-zinc-950 border-amber-900/30 hover:bg-amber-950/30 hover:border-amber-700/50 transition-all group active:scale-95">
-                                    <Plus className="w-6 h-6 text-purple-500 group-hover:scale-110 transition-transform" />
-                                    <span className="text-purple-200 group-hover:text-white font-serif">{TEXT_CONTENT.dailyHub.actions.newQuest}</span>
+                                <Button variant="outline" className="w-full h-auto py-4 md:py-5 flex flex-col items-center gap-2 transition-all group">
+                                    <Plus className="w-6 h-6 text-amber-400 group-hover:scale-110 transition-transform" />
+                                    <span className="font-serif">New quest</span>
                                 </Button>
                             </Link>
                         </motion.div>
@@ -1607,46 +1618,33 @@ function AllianceDailyOathWidget() {
                 : "bg-gradient-to-r from-amber-950/35 via-zinc-950 to-zinc-950 border-amber-500/40"
         )}>
             <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-                <div className="flex items-center gap-3.5">
-                    <div className={cn(
-                        "w-11 h-11 rounded-xl flex items-center justify-center shrink-0 border transition-all",
-                        checkedInToday
-                            ? "bg-emerald-500/10 border-emerald-500/40 text-emerald-400"
-                            : "bg-amber-500/10 border-amber-500/40 text-amber-400"
-                    )}>
-                        {checkedInToday ? <CheckCircle2 className="w-5 h-5" /> : <Shield className="w-5 h-5" />}
+                <div className="min-w-0 flex-1">
+                    <div className="flex flex-wrap items-center gap-2.5">
+                        <span className="font-bold text-amber-300 text-sm font-serif">{myAlliance.name}</span>
+                        <span className="inline-flex items-center gap-1 text-xs font-mono text-amber-400 font-semibold">
+                            <Flame className="w-3.5 h-3.5 text-orange-400 fill-orange-400 shrink-0" />
+                            <span>{streak} day oath streak</span>
+                        </span>
                     </div>
-                    <div>
-                        <div className="flex flex-wrap items-center gap-2">
-                            <span className="font-bold text-amber-300 text-sm font-serif">{myAlliance.name}</span>
-                            <span className="inline-flex items-center gap-1 text-[10px] font-mono px-2 py-0.5 rounded-full bg-black/60 border border-amber-500/30 text-amber-400 font-bold">
-                                <Flame className="w-3 h-3 text-orange-400 fill-orange-400" /> {streak} day oath streak
-                            </span>
-                        </div>
-                        <p className="text-xs text-zinc-300 mt-0.5">
-                            {checkedInToday
-                                ? "Daily alliance oath sworn. Your loyalty empowers the House Cup."
-                                : "Fulfill your daily alliance oath to earn +10 House Cup virtue points and a streak bonus."}
-                        </p>
-                    </div>
+                    <p className="text-xs text-zinc-400 mt-1">
+                        {checkedInToday
+                            ? "Daily oath sworn. Your loyalty empowers the House Cup."
+                            : "Swear today's oath for +10 House Cup virtue points."}
+                    </p>
                 </div>
 
                 <Button
+                    variant={checkedInToday ? "secondary" : "default"}
                     onClick={handleCheckIn}
                     disabled={checkedInToday || checkingIn}
-                    className={cn(
-                        "w-full sm:w-auto h-10 px-5 rounded-xl font-serif font-bold text-xs shrink-0 transition-all shadow-lg active:scale-95",
-                        checkedInToday
-                            ? "bg-emerald-950/60 border border-emerald-500/40 text-emerald-400 cursor-default opacity-90"
-                            : ""
-                    )}
+                    className="w-full sm:w-auto min-h-[44px] px-5 shrink-0"
                 >
                     {checkingIn ? (
-                        <span className="flex items-center gap-1.5"><Loader2 className="w-4 h-4 animate-spin" /> Swearing oath...</span>
+                        <span className="flex items-center gap-1.5"><Loader2 className="w-4 h-4 animate-spin" /> Swearing...</span>
                     ) : checkedInToday ? (
-                        <span className="flex items-center gap-1.5"><CheckCircle2 className="w-4 h-4 text-emerald-400" /> Oath sworn today</span>
+                        <span className="flex items-center gap-1.5"><CheckCircle2 className="w-4 h-4 text-emerald-400" /> Sworn</span>
                     ) : (
-                        <span className="flex items-center gap-1.5"><Shield className="w-4 h-4" /> Fulfill daily oath</span>
+                        <span>Swear oath</span>
                     )}
                 </Button>
             </div>

@@ -1,0 +1,26 @@
+# Thrivehaven — Animation & Hover Timing Registry
+
+> Single source of truth for all timed animations, hover transitions, rotations, and scale values.
+> **Rule:** Whenever any new timed animation or hover motion is added to Thrivehaven, log its exact parameters here so tuning stays centralized and consistent.
+
+## 1. Button Hover & Press Standards (`components/ui/button.tsx`)
+
+| Tier | Variant | Hover Motion | Press (`active`) | Duration | Easing |
+|---|---|---|---|---|---|
+| **Primary** | `default` | Warm amber lift (`brightness` + brighter amber border + subtle glow) | `scale(0.97)` + `brightness(0.92)` | `150ms` | `ease-out` |
+| **Secondary** | `secondary` | Surface step (`zinc-900` → `zinc-800`) + amber border hint (`amber-500/50`) | `scale(0.97)` | `150ms` | `ease-out` |
+| **Tertiary** | `outline` / `ghost` | Soft warm tint (`amber-950/35`) + brighter text (`amber-100`) — no scale jump | `scale(0.98)` | `150ms` | `ease-out` |
+| **Destructive** | `destructive` | Deep crimson brighten + `#ef4444` border | `scale(0.97)` | `150ms` | `ease-out` |
+
+## 2. Interactive Artwork & Creature Animations (`app/globals.css`)
+
+| Class / Keyframe | Where Used | Trigger | Duration | Easing | Transform / Rotation / Scale | Transform Origin | Container Rule |
+|---|---|---|---|---|---|---|---|
+| `.hover-egg-wobble` (`@keyframes egg-wobble`) | Dragon Hatchery egg (`DragonHatcheryCard`) | `:hover` | `650ms` | `ease-in-out` | `0deg → -3.5deg → +3.2deg → -2deg → +1.2deg → 0deg` | `50% 78%` | Parent must have `overflow-hidden` + `p-3` breathing room so egg never clips |
+| `.hover-whelp-scale` | Hatched dragon whelp (`DragonHatcheryCard`) | `:hover` | `240ms` | `cubic-bezier(0.22, 1, 0.36, 1)` | `scale(1.05)` | `50% 60%` | Parent must have `overflow-hidden` + `p-3` breathing room |
+| `particle-burst-fly` | Quest completion wax seal (`QuestCard`) | Click | `400ms` | `cubic-bezier(0.25, 1, 0.5, 1)` | Radial burst `20px` | `50% 50%` | Contained inside checkbox slot |
+| Quest reward drift | Quest completion floating `+gold / +XP` (`QuestCard`) | Click | `750ms` | `ease-out` | Slide up from bottom | — | `pointer-events-none` |
+
+## 3. Accessibility
+
+- All decorative hover animations (`.hover-egg-wobble`, `.hover-whelp-scale`, etc.) are automatically disabled under `@media (prefers-reduced-motion: reduce)`.

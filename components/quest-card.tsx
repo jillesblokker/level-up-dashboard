@@ -38,6 +38,7 @@ interface QuestCardProps {
   onDelete?: () => void
   onDuplicate?: () => void
   showEditDelete?: boolean
+  hideDifficulty?: boolean | undefined
   isFriendQuest?: boolean
   senderName?: string
 }
@@ -79,6 +80,7 @@ export default function QuestCard({
   onDelete,
   onDuplicate,
   showEditDelete = false,
+  hideDifficulty = false,
   isFriendQuest,
   senderName
 }: QuestCardProps) {
@@ -270,7 +272,7 @@ export default function QuestCard({
         )}
 
         {/* Card Header */}
-        <CardHeader className="pb-3 pt-8"> {/* Added pt-8 to make room for badges */}
+        <CardHeader className="pb-3 pt-5 pr-14">
           <div className="flex items-start justify-between gap-2">
             <div className="flex-1 min-w-0">
               <CardTitle className="text-lg font-bold text-white line-clamp-2 leading-tight">
@@ -281,10 +283,11 @@ export default function QuestCard({
                   Sent by {senderName}
                 </p>
               )}
-              <div className="text-zinc-400 mt-1 text-sm leading-relaxed h-[3em] overflow-hidden relative">
-                <MarkdownRenderer content={description} />
-                <div className="absolute bottom-0 left-0 right-0 h-4 bg-gradient-to-t from-black to-transparent" />
-              </div>
+              {description && (
+                <div className="text-zinc-400 mt-1 text-sm leading-relaxed line-clamp-2">
+                  <MarkdownRenderer content={description} />
+                </div>
+              )}
             </div>
             <div className="flex flex-col items-end gap-2 flex-shrink-0">
               {/* Status Badge - Only show for completed and in-progress */}
@@ -292,26 +295,28 @@ export default function QuestCard({
                 <Badge
                   className={cn(
                     "text-xs font-semibold",
-                    status === 'completed' && "bg-green-600 text-white",
+                    status === 'completed' && "bg-emerald-950/80 border border-emerald-500/40 text-emerald-300",
                     status === 'in-progress' && "bg-amber-600 text-white"
                   )}
                 >
                   {status === 'completed' && 'Completed'}
-                  {status === 'in-progress' && 'In Progress'}
+                  {status === 'in-progress' && 'In progress'}
                 </Badge>
               )}
             </div>
           </div>
         </CardHeader>
 
-        <CardContent className="space-y-4">
-          {/* Difficulty Tag - Moved to content area */}
-          <div className="flex items-center gap-2">
-            <Badge className={cn("text-xs", difficultyInfo.color, "text-white")}>
-              {renderSafeNode(DifficultyIcon, { className: "w-3 h-3 mr-1" })}
-              {difficultyInfo.label}
-            </Badge>
-          </div>
+        <CardContent className="space-y-3.5">
+          {/* Difficulty Tag (optional — hidden on Daily Hub) */}
+          {!hideDifficulty && (
+            <div className="flex items-center gap-2">
+              <Badge className={cn("text-xs", difficultyInfo.color, "text-white")}>
+                {renderSafeNode(DifficultyIcon, { className: "w-3 h-3 mr-1" })}
+                {difficultyInfo.label}
+              </Badge>
+            </div>
+          )}
 
           {/* Progress Section */}
           <div className="space-y-2">
@@ -340,6 +345,7 @@ export default function QuestCard({
           {/* Rewards */}
           <div className="space-y-2">
             <div className="text-sm text-zinc-400">Rewards</div>
+            {/* Rewards */}
             <div className="flex items-center gap-3">
               <div className="flex items-center gap-1 text-amber-400">
                 <Star className="h-4 w-4" />
@@ -347,40 +353,18 @@ export default function QuestCard({
               </div>
               <div className="flex items-center gap-1 text-yellow-400">
                 <Trophy className="h-4 w-4" />
-                <span className="text-sm font-semibold">{reward.gold} Gold</span>
+                <span className="text-sm font-semibold">{reward.gold} gold</span>
               </div>
               {reward.items && reward.items.length > 0 && (
                 <div className="flex items-center gap-1 text-purple-400">
                   <Zap className="h-4 w-4" />
-                  <span className="text-sm font-semibold">{reward.items.length} Items</span>
+                  <span className="text-sm font-semibold">{reward.items.length} items</span>
                 </div>
               )}
             </div>
-
-            {/* Enhanced Reward Display */}
-            <div className="mt-2 p-2 bg-amber-900/20 border border-amber-800/30 rounded-lg">
-              <div className="flex items-center justify-between text-xs">
-                <div className="flex items-center gap-2 text-amber-300">
-                  <Trophy className="h-3 w-3" />
-                  <span>Complete → Earn {reward.gold} Gold → Buy Kingdom Tiles</span>
-                </div>
-                <div className="flex items-center gap-1">
-                  {reward.gold > 0 && (
-                    <Badge variant="outline" className="text-amber-400 border-amber-400 text-xs">
-                      {reward.gold} Gold
-                    </Badge>
-                  )}
-                  {reward.experience > 0 && (
-                    <Badge variant="outline" className="text-blue-400 border-blue-400 text-xs">
-                      {reward.experience} XP
-                    </Badge>
-                  )}
-                </div>
-              </div>
-            </div>
             {kindlingText && status !== 'completed' && (
               <p className="text-xs text-amber-300/80 pl-1">
-                🕯️ 2-min: {kindlingText}
+                2-min: {kindlingText}
               </p>
             )}
           </div>

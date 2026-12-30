@@ -740,3 +740,39 @@ button:focus-visible,
     @apply font-serif font-bold text-transparent bg-clip-text bg-gradient-to-r from-amber-300 via-yellow-200 to-amber-500 drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)];
   }
 }
+
+/* Timed artwork hover animations (registry: docs/animation-tokens.md) */
+@keyframes egg-wobble {
+  0%, 100% { transform: rotate(0deg); }
+  20% { transform: rotate(-3.5deg); }
+  45% { transform: rotate(3.2deg); }
+  70% { transform: rotate(-2deg); }
+  88% { transform: rotate(1.2deg); }
+}
+
+.hover-egg-wobble {
+  transform-origin: 50% 78%;
+  transition: transform 200ms ease-out;
+}
+
+.hover-egg-wobble:hover {
+  animation: egg-wobble 650ms ease-in-out both;
+}
+
+.hover-whelp-scale {
+  transform-origin: 50% 60%;
+  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.hover-whelp-scale:hover {
+  transform: scale(1.05);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hover-egg-wobble:hover {
+    animation: none;
+  }
+  .hover-whelp-scale:hover {
+    transform: none;
+  }
+}

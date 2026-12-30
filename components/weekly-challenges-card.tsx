@@ -47,7 +47,8 @@ export function WeeklyChallengesCard({ quests, weeklyGoldEarned }: WeeklyChallen
           </span>
         </div>
       </CardHeader>
-      <CardContent className="p-5 flex-1 flex flex-col gap-3.5 justify-between">
+      <CardContent className="p-4 sm:p-5 flex-1">
+        <div className="flex overflow-x-auto snap-x snap-mandatory gap-3 pb-1 mobile-scroll-hide md:grid md:grid-cols-3 md:gap-3.5 md:overflow-visible md:pb-0">
         {challenges.map(challenge => {
           const progress = calculateChallengeProgress(challenge, quests, weeklyGoldEarned)
           const pct = Math.min((progress / challenge.targetCount) * 100, 100)
@@ -56,7 +57,7 @@ export function WeeklyChallengesCard({ quests, weeklyGoldEarned }: WeeklyChallen
           return (
             <div
               key={challenge.id}
-              className={`flex-1 rounded-xl p-4 flex flex-col justify-between relative overflow-hidden transition-all duration-200 border ${
+              className={`min-w-[82%] shrink-0 snap-center md:min-w-0 rounded-xl p-4 flex flex-col justify-between relative overflow-hidden transition-all duration-200 border ${
                 isDone
                   ? 'bg-emerald-950/20 border-emerald-500/30'
                   : 'bg-zinc-900/60 border-amber-900/25 hover:border-amber-500/40 hover:bg-amber-950/15'
@@ -106,6 +107,7 @@ export function WeeklyChallengesCard({ quests, weeklyGoldEarned }: WeeklyChallen
             </div>
           )
         })}
+        </div>
       </CardContent>
     </Card>
   )

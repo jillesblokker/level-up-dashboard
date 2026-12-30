@@ -66,6 +66,7 @@
 19. **Ranked, scannable options for audits & reviews:** When auditing a screen, story, or system, return a short numbered list ranked in recommended priority order (with the top recommendation highlighted) so the user can approve items by number.
 20. **Never spin in a loop on errors:** If a tool, API, or image generator fails repeatedly (429 quota, 503 outage, or stuck state), stop immediately, report the exact failure clearly, and wait for direction.
 21. **Ultra-short, functional button copy (1–2 words):** Keep button text as short as possible — ideally **1 word**, 2 words if needed, and 3 words only when strictly necessary so buttons fit cleanly on mobile. Favor clear functional actions over fantasy prose or repeating the item name (e.g., `"Use"` instead of `"Apply potion of strength"` when the potion's title is already shown; `"Pull sword"` / `"Return tomorrow"` instead of long sentences).
+22. **Central animation & hover registry:** Whenever you add or change any timed animation, hover wobble, scale, rotation, or transition duration, record its exact numbers in `docs/animation-tokens.md` so all motion stays tunable from one file.
 - **Notification Center:** High-value actionable events only (Friend Dares, Titan Chests, Level/Achievement unlocks, Streak Freeze/Rest Day). Suppress noisy routine XP/gold toasts; auto-archive read items after 24h.
 
 ## Engineering & Anti-Regression rules

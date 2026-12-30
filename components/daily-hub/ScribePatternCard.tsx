@@ -31,63 +31,50 @@ export function ScribePatternCard({ note }: ScribePatternCardProps) {
   };
 
   return (
-    <div className="rounded-2xl bg-gradient-to-b from-zinc-950 via-zinc-950/95 to-amber-950/15 border border-amber-900/35 p-5 shadow-xl">
-      <div className="flex items-start justify-between gap-3">
-        <div className="flex items-center gap-2.5">
-          <div className="w-8 h-8 rounded-xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center shrink-0">
-            <ScrollText className="w-4 h-4 text-amber-300" />
-          </div>
-          <div>
-            <h3 className="text-sm font-bold font-serif text-amber-300">
-              Royal scribe&apos;s weekly note
-            </h3>
-            <p className="text-[11px] text-zinc-400">
-              7-day habit pattern mirror
+    <div className="rounded-2xl bg-gradient-to-b from-zinc-950 via-zinc-950/95 to-amber-950/15 border border-amber-900/35 px-4 py-3.5 sm:px-5 sm:py-4 shadow-xl">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="flex items-start sm:items-center gap-3 min-w-0 flex-1">
+          <ScrollText className="w-4 h-4 text-amber-400 shrink-0 mt-0.5 sm:mt-0" />
+          <div className="min-w-0 flex-1 space-y-1">
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+              <h3 className="text-sm font-bold font-serif text-amber-300">
+                Royal scribe&apos;s note
+              </h3>
+              {note.strongestDayName && (
+                <span className="inline-flex items-center gap-1 text-xs text-zinc-300">
+                  <Feather className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+                  Best: <strong className="text-zinc-100">{note.strongestDayName}</strong> ({note.strongestDayCount})
+                </span>
+              )}
+              {note.topVirtue && (
+                <span className="inline-flex items-center gap-1 text-xs text-zinc-300">
+                  <Flame className="w-3.5 h-3.5 text-orange-400 shrink-0" />
+                  Top: <strong className="text-zinc-100">{note.topVirtue}</strong>
+                </span>
+              )}
+            </div>
+            <p className="text-xs text-zinc-400 leading-snug">
+              {note.headline}
             </p>
           </div>
         </div>
-        <button
-          type="button"
-          onClick={handleDismiss}
-          aria-label="Dismiss weekly note"
-          className="text-zinc-500 hover:text-zinc-300 p-1 rounded-lg transition-colors"
-        >
-          <X className="w-4 h-4" />
-        </button>
-      </div>
 
-      <div className="mt-3.5 space-y-2.5">
-        <p className="text-sm text-zinc-100 font-medium leading-snug">
-          {note.headline}
-        </p>
-
-        <div className="flex flex-wrap gap-2 text-xs">
-          {note.strongestDayName && (
-            <span className="inline-flex items-center gap-1.5 rounded-lg bg-zinc-900/90 border border-zinc-800 px-2.5 py-1 text-zinc-300">
-              <Feather className="w-3.5 h-3.5 text-amber-400" />
-              Best day: <strong className="text-zinc-100">{note.strongestDayName}</strong> ({note.strongestDayCount})
-            </span>
-          )}
-          {note.topVirtue && (
-            <span className="inline-flex items-center gap-1.5 rounded-lg bg-zinc-900/90 border border-zinc-800 px-2.5 py-1 text-zinc-300">
-              <Flame className="w-3.5 h-3.5 text-orange-400" />
-              Leading virtue: <strong className="text-zinc-100">{note.topVirtue}</strong>
-            </span>
-          )}
-        </div>
-
-        <p className="text-xs text-zinc-400 leading-relaxed border-l-2 border-amber-700/50 pl-3">
-          {note.coachingTip}
-        </p>
-
-        <div className="pt-1 flex items-center justify-end">
+        <div className="flex items-center justify-end gap-3 shrink-0">
           <Link
             href="/quests"
             className="inline-flex items-center gap-1 text-xs font-medium text-amber-300 hover:text-amber-200 transition-colors"
           >
-            Review daily quests
+            Quests
             <ArrowRight className="w-3.5 h-3.5" />
           </Link>
+          <button
+            type="button"
+            onClick={handleDismiss}
+            aria-label="Dismiss weekly note"
+            className="text-zinc-500 hover:text-zinc-300 p-1 rounded-lg transition-colors"
+          >
+            <X className="w-4 h-4" />
+          </button>
         </div>
       </div>
     </div>
