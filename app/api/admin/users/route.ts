@@ -23,14 +23,14 @@ interface GameStats {
     [key: string]: unknown;
 }
 
-// Helper to verify admin status
-async function isAdmin(request: Request): Promise<boolean> {
+// Helper to verify admin status and return admin userId
+async function getAdminUserId(): Promise<string | null> {
     try {
         const { userId } = await auth();
 
         if (!userId) {
             apiLogger.debug('Admin check failed: No userId from auth()');
-            return false;
+            return null;
         }
 
         const client = await clerkClient();
@@ -43,71 +43,88 @@ async function isAdmin(request: Request): Promise<boolean> {
 
         if (!isMatch) {
             apiLogger.warn('Admin check failed: Email mismatch');
+            return null;
         }
 
-        return isMatch;
+        return userId;
     } catch (e) {
         apiLogger.error('Exception in admin check:', e);
-        return false;
+        return null;
     }
 }
 
-// Search Users
+// List or Search Users
 export async function GET(req: NextRequest) {
-    if (!await isAdmin(req)) {
+    const adminUserId = await getAdminUserId();
+    if (!adminUserId) {
         return NextResponse.json({ error: 'Unauthorized' }, { status: 403 });
     }
 
     const { searchParams } = new URL(req.url);
-    const query = searchParams.get('query');
+    const query = (searchParams.get('query') || '').trim();
     const targetUserId = searchParams.get('userId');
+    const listMode = searchParams.get('list') === 'true';
+    const limit = Math.min(Math.max(parseInt(searchParams.get('limit') || '25', 10) || 25, 1), 100);
+    const offset = Math.max(parseInt(searchParams.get('offset') || '0', 10) || 0, 0);
 
     try {
         if (targetUserId) {
-            // Fetch single user details + preferences
-            const { data: stats } = await supabaseAdmin
-                .from('character_stats')
-                .select('*')
-                .eq('user_id', targetUserId)
-                .single();
-
-            const { data: prefs } = await supabaseAdmin
-                .from('user_preferences')
-                .select('*')
-                .eq('user_id', targetUserId);
+            // Fetch single user details + preferences + Clerk status
+            const client = await clerkClient();
+            const [statsRes, prefsRes, clerkUser] = await Promise.all([
+                supabaseAdmin
+                    .from('character_stats')
+                    .select('*')
+                    .eq('user_id', targetUserId)
+                    .single(),
+                supabaseAdmin
+                    .from('user_preferences')
+                    .select('*')
+                    .eq('user_id', targetUserId),
+                client.users.getUser(targetUserId).catch(() => null),
+            ]);
 
             const preferences: Record<string, unknown> = {};
-            if (prefs) {
-                (prefs as UserPreference[]).forEach((p) => {
+            if (prefsRes.data) {
+                (prefsRes.data as UserPreference[]).forEach((p) => {
                     preferences[p.preference_key] = p.preference_value;
                 });
             }
 
             return NextResponse.json({
                 user: {
-                    ...stats,
-                    preferences
+                    ...(statsRes.data || {}),
+                    preferences,
+                    banned: Boolean(clerkUser?.banned),
+                    created_at: clerkUser?.createdAt || null,
+                    last_active_at: clerkUser?.lastActiveAt || clerkUser?.lastSignInAt || null,
+                    is_self: targetUserId === adminUserId,
                 }
             });
         }
 
-        if (!query || query.length < 2) {
-            return NextResponse.json({ users: [] });
+        if (!listMode && query.length < 2) {
+            return NextResponse.json({ users: [], totalCount: 0 });
         }
 
-        apiLogger.debug(`Admin search query: ${query}`);
+        apiLogger.debug(`Admin users fetch: list=${listMode} query=${query}`);
 
         try {
             const client = await clerkClient();
 
-            // Search Clerk users
-            const clerkUsers = await client.users.getUserList({
-                query: query,
-                limit: 20
-            });
+            const clerkUsers = query.length >= 2
+                ? await client.users.getUserList({
+                    query,
+                    limit,
+                    offset,
+                })
+                : await client.users.getUserList({
+                    limit,
+                    offset,
+                    orderBy: '-last_active_at',
+                });
 
-            if (clerkUsers.data.length === 0) {
-                // Try email-specific search
+            if (query.length >= 2 && clerkUsers.data.length === 0) {
                 const emailUsers = await client.users.getUserList({
                     emailAddress: [query],
                     limit: 10
@@ -119,7 +136,7 @@ export async function GET(req: NextRequest) {
             }
 
             if (clerkUsers.data.length === 0) {
-                return NextResponse.json({ users: [] });
+                return NextResponse.json({ users: [], totalCount: clerkUsers.totalCount || 0 });
             }
 
             // Get user IDs from Clerk results
@@ -143,15 +160,22 @@ export async function GET(req: NextRequest) {
                 return {
                     user_id: clerkUser.id,
                     display_name: displayName,
-                    email: email,
+                    email,
                     level: gameStat?.level || 1,
                     gold: gameStat?.gold || 0,
                     experience: gameStat?.experience || 0,
-                    has_game_data: !!gameStat
+                    has_game_data: !!gameStat,
+                    banned: Boolean(clerkUser.banned),
+                    created_at: clerkUser.createdAt || null,
+                    last_active_at: clerkUser.lastActiveAt || clerkUser.lastSignInAt || null,
+                    is_self: clerkUser.id === adminUserId,
                 };
             });
 
-            return NextResponse.json({ users: enrichedUsers });
+            return NextResponse.json({
+                users: enrichedUsers,
+                totalCount: clerkUsers.totalCount ?? enrichedUsers.length,
+            });
 
         } catch (clerkError) {
             apiLogger.error('Clerk search error:', clerkError);
@@ -162,7 +186,7 @@ export async function GET(req: NextRequest) {
                 .select('*')
                 .limit(20);
 
-            return NextResponse.json({ users: fallbackUsers || [] });
+            return NextResponse.json({ users: fallbackUsers || [], totalCount: fallbackUsers?.length || 0 });
         }
 
     } catch (err) {
@@ -172,16 +196,36 @@ export async function GET(req: NextRequest) {
     }
 }
 
-// Update User Stats or Preferences
+// Update User Stats, Preferences, or Ban/Unban Status
 export async function PUT(req: NextRequest) {
-    if (!await isAdmin(req)) {
+    const adminUserId = await getAdminUserId();
+    if (!adminUserId) {
         return NextResponse.json({ error: 'Unauthorized' }, { status: 403 });
     }
 
     const body = await req.json();
     const { userId, updates, type } = body;
 
+    if (!userId) {
+        return NextResponse.json({ error: 'Missing userId' }, { status: 400 });
+    }
+
     try {
+        if (type === 'ban' || type === 'unban') {
+            if (userId === adminUserId) {
+                return NextResponse.json({ error: 'You cannot ban your own Master Admin account.' }, { status: 400 });
+            }
+
+            const client = await clerkClient();
+            if (type === 'ban') {
+                await client.users.banUser(userId);
+                return NextResponse.json({ success: true, banned: true, message: 'Account banned and signed out.' });
+            } else {
+                await client.users.unbanUser(userId);
+                return NextResponse.json({ success: true, banned: false, message: 'Account unbanned.' });
+            }
+        }
+
         if (type === 'preference') {
             const key = Object.keys(updates)[0];
             if (!key) {
@@ -220,22 +264,27 @@ export async function PUT(req: NextRequest) {
 
 // Delete / Reset User
 export async function DELETE(req: NextRequest) {
-    if (!await isAdmin(req)) {
+    const adminUserId = await getAdminUserId();
+    if (!adminUserId) {
         return NextResponse.json({ error: 'Unauthorized' }, { status: 403 });
     }
 
     const { searchParams } = new URL(req.url);
     const userId = searchParams.get('userId');
-    const action = searchParams.get('action'); // 'reset' | 'delete' | 'reset_map' | 'reset_kingdom'
+    const action = searchParams.get('action'); // 'reset' | 'delete_data' | 'delete' | 'reset_map' | 'reset_kingdom'
 
     if (!userId || !action) {
         return NextResponse.json({ error: "Missing userId or action" }, { status: 400 });
     }
 
+    if (action === 'delete' && userId === adminUserId) {
+        return NextResponse.json({ error: 'You cannot delete your own Master Admin account.' }, { status: 400 });
+    }
+
     try {
         if (action === 'reset_map') {
             await supabaseAdmin.from('realm_data').delete().eq('user_id', userId);
-            return NextResponse.json({ success: true, message: "Realm Map reset to default." });
+            return NextResponse.json({ success: true, message: "Realm map reset to default." });
         }
 
         if (action === 'reset_kingdom') {
@@ -256,18 +305,39 @@ export async function DELETE(req: NextRequest) {
 
             await supabaseAdmin.from('tile_inventory').delete().eq('user_id', userId);
 
-            return NextResponse.json({ success: true, message: "Account stats reset successfully" });
+            return NextResponse.json({ success: true, message: "Account stats reset." });
         }
 
-        if (action === 'delete') {
-            await supabaseAdmin.from('character_stats').delete().eq('user_id', userId);
-            await supabaseAdmin.from('user_preferences').delete().eq('user_id', userId);
-            await supabaseAdmin.from('realm_data').delete().eq('user_id', userId);
-            await supabaseAdmin.from('tile_inventory').delete().eq('user_id', userId);
-            await supabaseAdmin.from('streaks').delete().eq('user_id', userId);
-            await supabaseAdmin.from('user_quests').delete().eq('user_id', userId);
+        if (action === 'delete_data' || action === 'delete') {
+            const tables = [
+                'character_stats',
+                'user_preferences',
+                'realm_data',
+                'tile_inventory',
+                'streaks',
+                'user_quests',
+                'quest_completion',
+                'user_inventory',
+                'user_achievements',
+            ];
 
-            return NextResponse.json({ success: true, message: "Account deleted data successfully" });
+            await Promise.allSettled(
+                tables.map((table) => supabaseAdmin.from(table).delete().eq('user_id', userId))
+            );
+
+            if (action === 'delete') {
+                const client = await clerkClient();
+                await client.users.deleteUser(userId);
+                return NextResponse.json({
+                    success: true,
+                    message: "Account permanently deleted from Clerk and Supabase."
+                });
+            }
+
+            return NextResponse.json({
+                success: true,
+                message: "Game data wiped. The player can still sign in fresh."
+            });
         }
 
         return NextResponse.json({ error: "Invalid action" }, { status: 400 });

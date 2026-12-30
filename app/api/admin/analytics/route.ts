@@ -1,7 +1,7 @@
 import { logger } from "@/lib/logger";
 import { NextRequest, NextResponse } from 'next/server';
 import { verifyClerkJWT } from '@/lib/supabase/jwt-verification';
-import { clerkClient } from '@clerk/nextjs/server';
+import { auth, clerkClient } from '@clerk/nextjs/server';
 import { createClient } from "@supabase/supabase-js";
 
 export const dynamic = 'force-dynamic';
@@ -12,11 +12,26 @@ const supabaseAdmin = createClient(supabaseUrl, supabaseServiceKey);
 
 async function isAdmin(request: Request): Promise<boolean> {
     try {
-        const authResult = await verifyClerkJWT(request);
-        if (!authResult.success || !authResult.userId) return false;
+        let userId: string | null = null;
+
+        try {
+            const session = await auth();
+            userId = session.userId;
+        } catch {
+            // fallback to bearer verification
+        }
+
+        if (!userId) {
+            const authResult = await verifyClerkJWT(request);
+            if (authResult.success && authResult.userId) {
+                userId = authResult.userId;
+            }
+        }
+
+        if (!userId) return false;
 
         const client = await clerkClient();
-        const user = await client.users.getUser(authResult.userId);
+        const user = await client.users.getUser(userId);
 
         const adminEmail = (process.env['ADMIN_EMAIL'] || 'jillesblokker@gmail.com').toLowerCase();
         const userEmails = user.emailAddresses.map(e => e.emailAddress.toLowerCase());
@@ -30,14 +45,20 @@ export async function GET(req: NextRequest) {
     }
 
     try {
-        // Parallelize queries for performance
+        const client = await clerkClient();
+
+        // Parallelize Clerk + Supabase queries for fast overview
         const [
+            clerkTotalUsers,
+            recentClerkUsers,
             usersResult,
             goldResult,
             xpResult,
             questsResult,
             activeAnnouncements
         ] = await Promise.all([
+            client.users.getCount().catch(() => 0),
+            client.users.getUserList({ limit: 100, orderBy: '-last_active_at' }).catch(() => ({ data: [], totalCount: 0 })),
             supabaseAdmin.from('character_stats').select('id', { count: 'exact', head: true }),
             supabaseAdmin.from('character_stats').select('gold'),
             supabaseAdmin.from('character_stats').select('level'),
@@ -45,17 +66,39 @@ export async function GET(req: NextRequest) {
             supabaseAdmin.from('system_announcements').select('*').eq('is_active', true)
         ]);
 
-        const totalUsers = usersResult.count || 0;
+        const now = Date.now();
+        const dayMs = 24 * 60 * 60 * 1000;
+        const weekMs = 7 * dayMs;
+
+        let activeLast24h = 0;
+        let activeLast7d = 0;
+        let newLast7d = 0;
+        let bannedUsers = 0;
+
+        for (const u of recentClerkUsers.data || []) {
+            const lastSeen = u.lastActiveAt || u.lastSignInAt || 0;
+            if (lastSeen && now - lastSeen <= dayMs) activeLast24h += 1;
+            if (lastSeen && now - lastSeen <= weekMs) activeLast7d += 1;
+            if (u.createdAt && now - u.createdAt <= weekMs) newLast7d += 1;
+            if (u.banned) bannedUsers += 1;
+        }
+
+        const gameProfiles = usersResult.count || 0;
+        const totalUsers = clerkTotalUsers || gameProfiles;
         const totalQuestsCompleted = questsResult.count || 0;
 
-        // aggregate manually since we don't have sum() easily via standard client without rpc
         const allGold = (goldResult.data || []).reduce((sum, row) => sum + (row.gold || 0), 0);
         const allLevels = (xpResult.data || []).reduce((sum, row) => sum + (row.level || 1), 0);
-        const avgLevel = totalUsers > 0 ? (allLevels / totalUsers).toFixed(1) : 0;
+        const avgLevel = gameProfiles > 0 ? (allLevels / gameProfiles).toFixed(1) : '0';
 
         return NextResponse.json({
             stats: {
                 totalUsers,
+                gameProfiles,
+                activeLast24h,
+                activeLast7d,
+                newLast7d,
+                bannedUsers,
                 totalGold: allGold,
                 averageLevel: avgLevel,
                 totalQuestsCompleted
