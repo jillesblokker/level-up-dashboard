@@ -19,7 +19,9 @@ import {
   createPipeGrid,
   simulateFlow,
   SimulationResult,
+  drawNextPipeBatch,
 } from '@/lib/minigames/pipe-puzzle-engine';
+import { getLocalDateKey } from '@/lib/castle-service';
 
 interface SewerPipesModalProps {
   isOpen: boolean;
@@ -33,10 +35,7 @@ export function SewerPipesModal({ isOpen, onClose, onSuccess }: SewerPipesModalP
   const { user } = useUser();
   const playerName = user?.firstName || user?.username || 'Hero';
 
-  const [encounterPuzzles, setEncounterPuzzles] = useState<PipeLevelConfig[]>(() => {
-    const shuffled = [...PIPE_LEVELS].sort(() => 0.5 - Math.random());
-    return shuffled.slice(0, 3);
-  });
+  const [encounterPuzzles, setEncounterPuzzles] = useState<PipeLevelConfig[]>(() => PIPE_LEVELS.slice(0, 3));
   const [encounterStep, setEncounterStep] = useState<number>(1);
   const [isEncounterCompleted, setIsEncounterCompleted] = useState<boolean>(false);
 
@@ -77,13 +76,12 @@ export function SewerPipesModal({ isOpen, onClose, onSuccess }: SewerPipesModalP
       return;
     }
 
-    const today = new Date().toDateString();
+    const today = getLocalDateKey();
     const lastPlayed = typeof window !== 'undefined' ? localStorage.getItem('minigame_sewer_pipes_date') : null;
     setIsDailyClaimed(lastPlayed === today);
 
-    // Pick 3 distinct random levels for this encounter
-    const shuffled = [...PIPE_LEVELS].sort(() => 0.5 - Math.random());
-    const threePuzzles = shuffled.slice(0, 3);
+    // Draw 3 unique verified pipe layouts from the persisted non-repeating deck
+    const threePuzzles = drawNextPipeBatch(3);
     setEncounterPuzzles(threePuzzles);
     setEncounterStep(1);
     setIsEncounterCompleted(false);
@@ -156,7 +154,7 @@ export function SewerPipesModal({ isOpen, onClose, onSuccess }: SewerPipesModalP
       setIsEncounterCompleted(true);
     }
 
-    const today = new Date().toDateString();
+    const today = getLocalDateKey();
     const lastPlayed = typeof window !== 'undefined' ? localStorage.getItem('minigame_sewer_pipes_date') : null;
     const isFirstTimeToday = lastPlayed !== today;
 

@@ -529,3 +529,56 @@ export const PIPE_LEVELS: PipeLevelConfig[] = [
 export function getPipeLevelsByDifficulty(difficulty: PipeDifficulty): PipeLevelConfig[] {
   return PIPE_LEVELS.filter(l => l.difficulty === difficulty);
 }
+
+const PIPE_DECK_KEY = 'sewer_pipes_deck_v2';
+
+function shufflePipeIndices(count: number, avoidFirst?: number): number[] {
+  const arr = Array.from({ length: count }, (_, i) => i);
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    const tmp = arr[i]!;
+    arr[i] = arr[j]!;
+    arr[j] = tmp;
+  }
+  if (avoidFirst !== undefined && arr.length > 1 && arr[0] === avoidFirst) {
+    const swap = 1 + Math.floor(Math.random() * (arr.length - 1));
+    const tmp = arr[0]!;
+    arr[0] = arr[swap]!;
+    arr[swap] = tmp;
+  }
+  return arr;
+}
+
+/**
+ * Draws a batch of unique sewer-pipe puzzles from a persisted shuffled deck
+ * so players cycle through all 15 verified layouts before any repeat.
+ */
+export function drawNextPipeBatch(count: number = 3): PipeLevelConfig[] {
+  const total = PIPE_LEVELS.length;
+  if (total === 0) return [];
+  try {
+    const raw = typeof window !== 'undefined' ? localStorage.getItem(PIPE_DECK_KEY) : null;
+    const parsed = raw ? JSON.parse(raw) : null;
+    let queue: number[] = Array.isArray(parsed?.queue)
+      ? parsed.queue.filter((n: unknown) => typeof n === 'number' && n >= 0 && n < total)
+      : [];
+    let lastPlayed: number | undefined = typeof parsed?.lastPlayed === 'number' ? parsed.lastPlayed : undefined;
+
+    const batch: PipeLevelConfig[] = [];
+    for (let i = 0; i < count; i++) {
+      if (queue.length === 0) {
+        queue = shufflePipeIndices(total, lastPlayed);
+      }
+      const nextIdx = queue.shift()!;
+      lastPlayed = nextIdx;
+      batch.push(PIPE_LEVELS[nextIdx]!);
+    }
+
+    if (typeof window !== 'undefined') {
+      localStorage.setItem(PIPE_DECK_KEY, JSON.stringify({ queue, lastPlayed }));
+    }
+    return batch;
+  } catch {
+    return PIPE_LEVELS.slice(0, count);
+  }
+}

@@ -125,208 +125,1455 @@ export function solveIcePuzzle(level: IceLevelConfig): SlideDirection[] | null {
 }
 
 // 15 verified solvable handcrafted ice slide levels across 5 difficulty tiers
+// 24 unique BFS-verified ice slide puzzles (4 to 14 real minimum moves, zero trivial 2-3 move boards)
 export const ICE_LEVELS: IceLevelConfig[] = [
-  // 1. Novice (5x5)
   {
-    id: 'ice-novice-1',
-    title: 'Snowdrift Pond I',
-    difficulty: 'novice',
-    width: 5,
-    height: 5,
-    start: { x: 0, y: 0 },
-    exit: { x: 4, y: 4 },
-    rocks: [{ x: 3, y: 0 }, { x: 2, y: 4 }, { x: 0, y: 2 }],
-    parMoves: 3,
-    description: 'A quick slide across the frozen backyard pond to Penguino’s igloo.'
-  },
-  {
-    id: 'ice-novice-2',
-    title: 'Snowdrift Pond II',
-    difficulty: 'novice',
-    width: 5,
-    height: 5,
-    start: { x: 0, y: 0 },
-    exit: { x: 0, y: 4 },
-    rocks: [{ x: 0, y: 3 }, { x: 4, y: 0 }, { x: 4, y: 4 }, { x: 2, y: 2 }],
-    parMoves: 3,
-    description: 'Bank around the frost stones to line up the path into the igloo.'
-  },
-  {
-    id: 'ice-novice-3',
-    title: 'Snowdrift Pond III',
-    difficulty: 'novice',
-    width: 5,
-    height: 5,
-    start: { x: 2, y: 0 },
-    exit: { x: 2, y: 4 },
-    rocks: [{ x: 2, y: 2 }, { x: 4, y: 0 }, { x: 4, y: 4 }, { x: 0, y: 4 }],
-    parMoves: 3,
-    description: 'Zigzag through the snowdrifts to help Penguino find his way home.'
-  },
-
-  // 2. Gentle (6x6)
-  {
-    id: 'ice-gentle-1',
-    title: 'Frostbite Basin I',
-    difficulty: 'gentle',
-    width: 6,
-    height: 6,
-    start: { x: 0, y: 0 },
-    exit: { x: 5, y: 4 },
-    rocks: [{ x: 4, y: 0 }, { x: 3, y: 5 }, { x: 0, y: 3 }, { x: 2, y: 2 }, { x: 5, y: 2 }],
-    parMoves: 3,
-    description: 'Bank off granite boulders to glide straight to the igloo.'
-  },
-  {
-    id: 'ice-gentle-2',
-    title: 'Frostbite Basin II',
-    difficulty: 'gentle',
-    width: 6,
-    height: 6,
-    start: { x: 0, y: 0 },
-    exit: { x: 4, y: 5 },
-    rocks: [{ x: 5, y: 0 }, { x: 4, y: 3 }, { x: 1, y: 3 }, { x: 1, y: 5 }, { x: 0, y: 2 }],
-    parMoves: 4,
-    description: 'Bank off the glacial rocks to guide Penguino safely to his igloo.'
-  },
-  {
-    id: 'ice-gentle-3',
-    title: 'Frostbite Basin III',
-    difficulty: 'gentle',
-    width: 6,
-    height: 6,
-    start: { x: 1, y: 0 },
-    exit: { x: 5, y: 5 },
-    rocks: [{ x: 4, y: 0 }, { x: 3, y: 4 }, { x: 0, y: 4 }, { x: 2, y: 1 }, { x: 5, y: 3 }],
-    parMoves: 4,
-    description: 'Slide along the frozen perimeter and bank into the igloo entrance.'
-  },
-
-  // 3. Frosty (7x7)
-  {
-    id: 'ice-frosty-1',
-    title: 'Crystal Glacier I',
-    difficulty: 'frosty',
-    width: 7,
-    height: 7,
-    start: { x: 0, y: 0 },
-    exit: { x: 6, y: 5 },
-    rocks: [{ x: 4, y: 0 }, { x: 3, y: 5 }, { x: 6, y: 4 }, { x: 0, y: 4 }, { x: 1, y: 1 }, { x: 5, y: 2 }, { x: 4, y: 6 }, { x: 0, y: 2 }, { x: 6, y: 0 }],
-    parMoves: 6,
-    description: 'Slick corridors with dead ends. Find the true sequence to reach the igloo.'
-  },
-  {
-    id: 'ice-frosty-2',
-    title: 'Crystal Glacier II',
-    difficulty: 'frosty',
-    width: 7,
-    height: 7,
-    start: { x: 0, y: 1 },
-    exit: { x: 5, y: 6 },
-    rocks: [{ x: 5, y: 1 }, { x: 4, y: 5 }, { x: 1, y: 5 }, { x: 2, y: 2 }, { x: 6, y: 3 }, { x: 0, y: 4 }, { x: 6, y: 6 }],
-    parMoves: 5,
-    description: 'Navigate past frosty crevices and bank toward the igloo.'
-  },
-  {
-    id: 'ice-frosty-3',
-    title: 'Crystal Glacier III',
-    difficulty: 'frosty',
-    width: 7,
-    height: 7,
-    start: { x: 6, y: 0 },
-    exit: { x: 0, y: 6 },
-    rocks: [{ x: 2, y: 0 }, { x: 3, y: 5 }, { x: 5, y: 5 }, { x: 5, y: 2 }, { x: 1, y: 2 }, { x: 1, y: 6 }, { x: 6, y: 4 }],
-    parMoves: 5,
-    description: 'Traverse from east to west across the slick ice field.'
-  },
-
-  // 4. Glacial (8x8)
-  {
-    id: 'ice-glacial-1',
-    title: 'Glacial Cavern I',
-    difficulty: 'glacial',
-    width: 8,
-    height: 8,
-    start: { x: 0, y: 0 },
-    exit: { x: 7, y: 7 },
-    rocks: [{ x: 5, y: 0 }, { x: 4, y: 5 }, { x: 1, y: 4 }, { x: 2, y: 1 }, { x: 7, y: 2 }, { x: 6, y: 6 }, { x: 0, y: 5 }, { x: 1, y: 7 }, { x: 7, y: 6 }, { x: 0, y: 3 }, { x: 7, y: 0 }, { x: 3, y: 7 }],
-    parMoves: 6,
-    description: 'Deep frost cavern vault with crystalline boulders guarding the sanctuary.'
-  },
-  {
-    id: 'ice-glacial-2',
-    title: 'Glacial Cavern II',
-    difficulty: 'glacial',
-    width: 8,
-    height: 8,
-    start: { x: 0, y: 2 },
-    exit: { x: 6, y: 6 },
-    rocks: [{ x: 6, y: 2 }, { x: 5, y: 7 }, { x: 1, y: 6 }, { x: 2, y: 1 }, { x: 7, y: 3 }, { x: 0, y: 6 }, { x: 6, y: 5 }],
-    parMoves: 5,
-    description: 'Ancient frost formations require precision banking.'
-  },
-  {
-    id: 'ice-glacial-3',
-    title: 'Glacial Cavern III',
-    difficulty: 'glacial',
-    width: 8,
-    height: 8,
-    start: { x: 1, y: 0 },
-    exit: { x: 7, y: 5 },
-    rocks: [{ x: 6, y: 0 }, { x: 5, y: 6 }, { x: 2, y: 6 }, { x: 3, y: 2 }, { x: 7, y: 2 }, { x: 1, y: 4 }, { x: 7, y: 4 }],
-    parMoves: 6,
-    description: 'Bank around the glacial spires to align with the igloo.'
-  },
-
-  // 5. Blizzard (9x9)
-  {
-    id: 'ice-blizzard-1',
-    title: 'Frostfire Summit I',
-    difficulty: 'blizzard',
-    width: 9,
-    height: 9,
-    start: { x: 0, y: 0 },
-    exit: { x: 8, y: 8 },
-    rocks: [
-      { x: 6, y: 0 }, { x: 5, y: 7 }, { x: 2, y: 7 }, { x: 3, y: 3 },
-      { x: 8, y: 3 }, { x: 7, y: 6 }, { x: 1, y: 5 }, { x: 0, y: 4 },
-      { x: 8, y: 7 }, { x: 4, y: 8 }, { x: 8, y: 1 }
+    "id": "ice-1",
+    "title": "Snowdrift Pond",
+    "difficulty": "novice",
+    "width": 6,
+    "height": 6,
+    "start": {
+      "x": 0,
+      "y": 2
+    },
+    "exit": {
+      "x": 5,
+      "y": 1
+    },
+    "rocks": [
+      {
+        "x": 2,
+        "y": 4
+      },
+      {
+        "x": 3,
+        "y": 1
+      },
+      {
+        "x": 0,
+        "y": 0
+      },
+      {
+        "x": 1,
+        "y": 2
+      },
+      {
+        "x": 1,
+        "y": 5
+      },
+      {
+        "x": 4,
+        "y": 2
+      }
     ],
-    parMoves: 7,
-    description: 'Fierce arctic blizzard winds howling over slippery mountain ice.'
+    "parMoves": 5,
+    "description": "Slide across the frozen pond to reach the igloo."
   },
   {
-    id: 'ice-blizzard-2',
-    title: 'Frostfire Summit II',
-    difficulty: 'blizzard',
-    width: 9,
-    height: 9,
-    start: { x: 0, y: 1 },
-    exit: { x: 7, y: 7 },
-    rocks: [
-      { x: 7, y: 1 }, { x: 6, y: 6 }, { x: 1, y: 6 }, { x: 2, y: 2 },
-      { x: 8, y: 4 }, { x: 0, y: 5 }, { x: 7, y: 6 }, { x: 3, y: 8 }
+    "id": "ice-2",
+    "title": "Frostbite Basin",
+    "difficulty": "novice",
+    "width": 6,
+    "height": 6,
+    "start": {
+      "x": 0,
+      "y": 4
+    },
+    "exit": {
+      "x": 3,
+      "y": 1
+    },
+    "rocks": [
+      {
+        "x": 3,
+        "y": 4
+      },
+      {
+        "x": 5,
+        "y": 2
+      },
+      {
+        "x": 0,
+        "y": 2
+      },
+      {
+        "x": 0,
+        "y": 3
+      }
     ],
-    parMoves: 6,
-    description: 'The ultimate frozen maze challenge. Guide Penguino home through the blizzard!'
+    "parMoves": 5,
+    "description": "Slide across the frozen pond to reach the igloo."
   },
   {
-    id: 'ice-blizzard-3',
-    title: 'Frostfire Summit III',
-    difficulty: 'blizzard',
-    width: 9,
-    height: 9,
-    start: { x: 2, y: 0 },
-    exit: { x: 8, y: 6 },
-    rocks: [
-      { x: 7, y: 0 }, { x: 6, y: 7 }, { x: 1, y: 7 }, { x: 3, y: 4 },
-      { x: 8, y: 4 }, { x: 0, y: 6 }, { x: 8, y: 5 }
+    "id": "ice-3",
+    "title": "Crystal Glacier",
+    "difficulty": "novice",
+    "width": 6,
+    "height": 6,
+    "start": {
+      "x": 3,
+      "y": 5
+    },
+    "exit": {
+      "x": 1,
+      "y": 3
+    },
+    "rocks": [
+      {
+        "x": 5,
+        "y": 2
+      },
+      {
+        "x": 4,
+        "y": 3
+      },
+      {
+        "x": 3,
+        "y": 0
+      },
+      {
+        "x": 3,
+        "y": 3
+      },
+      {
+        "x": 2,
+        "y": 5
+      },
+      {
+        "x": 0,
+        "y": 3
+      },
+      {
+        "x": 0,
+        "y": 1
+      }
     ],
-    parMoves: 6,
-    description: 'Snow-swept mountain peaks where only the cleverest slides reach the warm igloo.'
+    "parMoves": 5,
+    "description": "Slide across the frozen pond to reach the igloo."
+  },
+  {
+    "id": "ice-4",
+    "title": "Glacial Cavern",
+    "difficulty": "novice",
+    "width": 6,
+    "height": 6,
+    "start": {
+      "x": 3,
+      "y": 5
+    },
+    "exit": {
+      "x": 0,
+      "y": 3
+    },
+    "rocks": [
+      {
+        "x": 0,
+        "y": 5
+      },
+      {
+        "x": 1,
+        "y": 4
+      },
+      {
+        "x": 0,
+        "y": 0
+      },
+      {
+        "x": 2,
+        "y": 1
+      },
+      {
+        "x": 1,
+        "y": 5
+      }
+    ],
+    "parMoves": 4,
+    "description": "Slide across the frozen pond to reach the igloo."
+  },
+  {
+    "id": "ice-5",
+    "title": "Frostfire Summit",
+    "difficulty": "gentle",
+    "width": 6,
+    "height": 6,
+    "start": {
+      "x": 5,
+      "y": 2
+    },
+    "exit": {
+      "x": 2,
+      "y": 0
+    },
+    "rocks": [
+      {
+        "x": 2,
+        "y": 2
+      },
+      {
+        "x": 2,
+        "y": 4
+      },
+      {
+        "x": 3,
+        "y": 0
+      },
+      {
+        "x": 3,
+        "y": 3
+      },
+      {
+        "x": 0,
+        "y": 0
+      },
+      {
+        "x": 4,
+        "y": 5
+      },
+      {
+        "x": 0,
+        "y": 5
+      },
+      {
+        "x": 3,
+        "y": 5
+      }
+    ],
+    "parMoves": 7,
+    "description": "Slide across the frozen pond to reach the igloo."
+  },
+  {
+    "id": "ice-6",
+    "title": "Icicle Hollow",
+    "difficulty": "gentle",
+    "width": 6,
+    "height": 6,
+    "start": {
+      "x": 2,
+      "y": 3
+    },
+    "exit": {
+      "x": 5,
+      "y": 0
+    },
+    "rocks": [
+      {
+        "x": 5,
+        "y": 1
+      },
+      {
+        "x": 2,
+        "y": 4
+      },
+      {
+        "x": 3,
+        "y": 5
+      },
+      {
+        "x": 2,
+        "y": 2
+      },
+      {
+        "x": 5,
+        "y": 3
+      },
+      {
+        "x": 1,
+        "y": 3
+      },
+      {
+        "x": 4,
+        "y": 2
+      },
+      {
+        "x": 4,
+        "y": 1
+      }
+    ],
+    "parMoves": 7,
+    "description": "Slide across the frozen pond to reach the igloo."
+  },
+  {
+    "id": "ice-7",
+    "title": "Silver Fjord",
+    "difficulty": "gentle",
+    "width": 6,
+    "height": 6,
+    "start": {
+      "x": 1,
+      "y": 5
+    },
+    "exit": {
+      "x": 5,
+      "y": 2
+    },
+    "rocks": [
+      {
+        "x": 2,
+        "y": 0
+      },
+      {
+        "x": 5,
+        "y": 3
+      },
+      {
+        "x": 3,
+        "y": 3
+      },
+      {
+        "x": 0,
+        "y": 1
+      },
+      {
+        "x": 4,
+        "y": 5
+      },
+      {
+        "x": 5,
+        "y": 0
+      },
+      {
+        "x": 0,
+        "y": 4
+      },
+      {
+        "x": 5,
+        "y": 4
+      }
+    ],
+    "parMoves": 7,
+    "description": "Slide across the frozen pond to reach the igloo."
+  },
+  {
+    "id": "ice-8",
+    "title": "Winter Reach",
+    "difficulty": "gentle",
+    "width": 6,
+    "height": 6,
+    "start": {
+      "x": 3,
+      "y": 0
+    },
+    "exit": {
+      "x": 1,
+      "y": 2
+    },
+    "rocks": [
+      {
+        "x": 5,
+        "y": 5
+      },
+      {
+        "x": 5,
+        "y": 3
+      },
+      {
+        "x": 4,
+        "y": 0
+      },
+      {
+        "x": 2,
+        "y": 0
+      },
+      {
+        "x": 1,
+        "y": 1
+      },
+      {
+        "x": 0,
+        "y": 2
+      },
+      {
+        "x": 1,
+        "y": 5
+      },
+      {
+        "x": 0,
+        "y": 5
+      }
+    ],
+    "parMoves": 6,
+    "description": "Slide across the frozen pond to reach the igloo."
+  },
+  {
+    "id": "ice-9",
+    "title": "Boreal Crossing",
+    "difficulty": "gentle",
+    "width": 6,
+    "height": 6,
+    "start": {
+      "x": 4,
+      "y": 5
+    },
+    "exit": {
+      "x": 5,
+      "y": 0
+    },
+    "rocks": [
+      {
+        "x": 0,
+        "y": 2
+      },
+      {
+        "x": 2,
+        "y": 0
+      },
+      {
+        "x": 5,
+        "y": 2
+      },
+      {
+        "x": 4,
+        "y": 4
+      },
+      {
+        "x": 1,
+        "y": 4
+      },
+      {
+        "x": 1,
+        "y": 1
+      },
+      {
+        "x": 1,
+        "y": 3
+      }
+    ],
+    "parMoves": 6,
+    "description": "Slide across the frozen pond to reach the igloo."
+  },
+  {
+    "id": "ice-10",
+    "title": "Glacier Drift",
+    "difficulty": "frosty",
+    "width": 7,
+    "height": 7,
+    "start": {
+      "x": 1,
+      "y": 6
+    },
+    "exit": {
+      "x": 6,
+      "y": 1
+    },
+    "rocks": [
+      {
+        "x": 0,
+        "y": 3
+      },
+      {
+        "x": 4,
+        "y": 1
+      },
+      {
+        "x": 0,
+        "y": 4
+      },
+      {
+        "x": 0,
+        "y": 1
+      },
+      {
+        "x": 3,
+        "y": 3
+      },
+      {
+        "x": 6,
+        "y": 4
+      },
+      {
+        "x": 2,
+        "y": 0
+      },
+      {
+        "x": 2,
+        "y": 5
+      },
+      {
+        "x": 3,
+        "y": 0
+      }
+    ],
+    "parMoves": 8,
+    "description": "Slide across the frozen pond to reach the igloo."
+  },
+  {
+    "id": "ice-11",
+    "title": "Aurora Shelf",
+    "difficulty": "frosty",
+    "width": 7,
+    "height": 7,
+    "start": {
+      "x": 4,
+      "y": 0
+    },
+    "exit": {
+      "x": 0,
+      "y": 1
+    },
+    "rocks": [
+      {
+        "x": 5,
+        "y": 6
+      },
+      {
+        "x": 6,
+        "y": 4
+      },
+      {
+        "x": 1,
+        "y": 0
+      },
+      {
+        "x": 6,
+        "y": 0
+      },
+      {
+        "x": 1,
+        "y": 5
+      },
+      {
+        "x": 5,
+        "y": 3
+      },
+      {
+        "x": 1,
+        "y": 3
+      },
+      {
+        "x": 2,
+        "y": 1
+      },
+      {
+        "x": 5,
+        "y": 2
+      },
+      {
+        "x": 2,
+        "y": 3
+      },
+      {
+        "x": 3,
+        "y": 6
+      },
+      {
+        "x": 1,
+        "y": 6
+      }
+    ],
+    "parMoves": 8,
+    "description": "Slide across the frozen pond to reach the igloo."
+  },
+  {
+    "id": "ice-12",
+    "title": "Frozen Tarn",
+    "difficulty": "frosty",
+    "width": 7,
+    "height": 7,
+    "start": {
+      "x": 0,
+      "y": 4
+    },
+    "exit": {
+      "x": 1,
+      "y": 0
+    },
+    "rocks": [
+      {
+        "x": 3,
+        "y": 6
+      },
+      {
+        "x": 4,
+        "y": 3
+      },
+      {
+        "x": 0,
+        "y": 2
+      },
+      {
+        "x": 6,
+        "y": 4
+      },
+      {
+        "x": 6,
+        "y": 1
+      },
+      {
+        "x": 3,
+        "y": 0
+      },
+      {
+        "x": 5,
+        "y": 6
+      },
+      {
+        "x": 5,
+        "y": 4
+      },
+      {
+        "x": 0,
+        "y": 6
+      },
+      {
+        "x": 0,
+        "y": 0
+      },
+      {
+        "x": 2,
+        "y": 6
+      }
+    ],
+    "parMoves": 9,
+    "description": "Slide across the frozen pond to reach the igloo."
+  },
+  {
+    "id": "ice-13",
+    "title": "Whitecap Ridge",
+    "difficulty": "frosty",
+    "width": 7,
+    "height": 7,
+    "start": {
+      "x": 3,
+      "y": 0
+    },
+    "exit": {
+      "x": 0,
+      "y": 4
+    },
+    "rocks": [
+      {
+        "x": 3,
+        "y": 3
+      },
+      {
+        "x": 1,
+        "y": 3
+      },
+      {
+        "x": 0,
+        "y": 2
+      },
+      {
+        "x": 2,
+        "y": 5
+      },
+      {
+        "x": 1,
+        "y": 6
+      },
+      {
+        "x": 6,
+        "y": 3
+      },
+      {
+        "x": 4,
+        "y": 0
+      },
+      {
+        "x": 4,
+        "y": 6
+      },
+      {
+        "x": 0,
+        "y": 6
+      }
+    ],
+    "parMoves": 8,
+    "description": "Slide across the frozen pond to reach the igloo."
+  },
+  {
+    "id": "ice-14",
+    "title": "Rime Gorge",
+    "difficulty": "frosty",
+    "width": 7,
+    "height": 7,
+    "start": {
+      "x": 5,
+      "y": 5
+    },
+    "exit": {
+      "x": 2,
+      "y": 1
+    },
+    "rocks": [
+      {
+        "x": 3,
+        "y": 0
+      },
+      {
+        "x": 0,
+        "y": 3
+      },
+      {
+        "x": 3,
+        "y": 6
+      },
+      {
+        "x": 3,
+        "y": 2
+      },
+      {
+        "x": 6,
+        "y": 4
+      },
+      {
+        "x": 3,
+        "y": 4
+      },
+      {
+        "x": 1,
+        "y": 4
+      },
+      {
+        "x": 5,
+        "y": 4
+      },
+      {
+        "x": 2,
+        "y": 2
+      },
+      {
+        "x": 4,
+        "y": 1
+      },
+      {
+        "x": 2,
+        "y": 6
+      }
+    ],
+    "parMoves": 9,
+    "description": "Slide across the frozen pond to reach the igloo."
+  },
+  {
+    "id": "ice-15",
+    "title": "Polar Spire",
+    "difficulty": "glacial",
+    "width": 7,
+    "height": 7,
+    "start": {
+      "x": 5,
+      "y": 6
+    },
+    "exit": {
+      "x": 0,
+      "y": 2
+    },
+    "rocks": [
+      {
+        "x": 3,
+        "y": 1
+      },
+      {
+        "x": 5,
+        "y": 2
+      },
+      {
+        "x": 2,
+        "y": 6
+      },
+      {
+        "x": 3,
+        "y": 3
+      },
+      {
+        "x": 1,
+        "y": 2
+      },
+      {
+        "x": 5,
+        "y": 5
+      },
+      {
+        "x": 4,
+        "y": 2
+      },
+      {
+        "x": 3,
+        "y": 0
+      },
+      {
+        "x": 4,
+        "y": 5
+      },
+      {
+        "x": 0,
+        "y": 3
+      }
+    ],
+    "parMoves": 10,
+    "description": "Slide across the frozen pond to reach the igloo."
+  },
+  {
+    "id": "ice-16",
+    "title": "Permafrost Vault",
+    "difficulty": "glacial",
+    "width": 7,
+    "height": 7,
+    "start": {
+      "x": 6,
+      "y": 5
+    },
+    "exit": {
+      "x": 2,
+      "y": 1
+    },
+    "rocks": [
+      {
+        "x": 0,
+        "y": 0
+      },
+      {
+        "x": 0,
+        "y": 1
+      },
+      {
+        "x": 5,
+        "y": 6
+      },
+      {
+        "x": 6,
+        "y": 2
+      },
+      {
+        "x": 2,
+        "y": 2
+      },
+      {
+        "x": 3,
+        "y": 3
+      },
+      {
+        "x": 4,
+        "y": 0
+      },
+      {
+        "x": 0,
+        "y": 6
+      },
+      {
+        "x": 4,
+        "y": 6
+      },
+      {
+        "x": 1,
+        "y": 4
+      },
+      {
+        "x": 6,
+        "y": 3
+      }
+    ],
+    "parMoves": 11,
+    "description": "Slide across the frozen pond to reach the igloo."
+  },
+  {
+    "id": "ice-17",
+    "title": "Hailstone Pass",
+    "difficulty": "glacial",
+    "width": 7,
+    "height": 7,
+    "start": {
+      "x": 1,
+      "y": 6
+    },
+    "exit": {
+      "x": 3,
+      "y": 0
+    },
+    "rocks": [
+      {
+        "x": 0,
+        "y": 1
+      },
+      {
+        "x": 4,
+        "y": 0
+      },
+      {
+        "x": 3,
+        "y": 6
+      },
+      {
+        "x": 6,
+        "y": 3
+      },
+      {
+        "x": 2,
+        "y": 4
+      },
+      {
+        "x": 2,
+        "y": 0
+      },
+      {
+        "x": 2,
+        "y": 5
+      }
+    ],
+    "parMoves": 10,
+    "description": "Slide across the frozen pond to reach the igloo."
+  },
+  {
+    "id": "ice-18",
+    "title": "Sleet Basin",
+    "difficulty": "glacial",
+    "width": 7,
+    "height": 7,
+    "start": {
+      "x": 0,
+      "y": 1
+    },
+    "exit": {
+      "x": 5,
+      "y": 4
+    },
+    "rocks": [
+      {
+        "x": 0,
+        "y": 5
+      },
+      {
+        "x": 2,
+        "y": 2
+      },
+      {
+        "x": 5,
+        "y": 5
+      },
+      {
+        "x": 1,
+        "y": 2
+      },
+      {
+        "x": 6,
+        "y": 1
+      },
+      {
+        "x": 4,
+        "y": 5
+      },
+      {
+        "x": 0,
+        "y": 0
+      },
+      {
+        "x": 3,
+        "y": 3
+      },
+      {
+        "x": 2,
+        "y": 0
+      },
+      {
+        "x": 1,
+        "y": 1
+      },
+      {
+        "x": 1,
+        "y": 6
+      },
+      {
+        "x": 3,
+        "y": 4
+      },
+      {
+        "x": 5,
+        "y": 0
+      }
+    ],
+    "parMoves": 10,
+    "description": "Slide across the frozen pond to reach the igloo."
+  },
+  {
+    "id": "ice-19",
+    "title": "Northwind Shelf",
+    "difficulty": "glacial",
+    "width": 7,
+    "height": 7,
+    "start": {
+      "x": 1,
+      "y": 6
+    },
+    "exit": {
+      "x": 5,
+      "y": 4
+    },
+    "rocks": [
+      {
+        "x": 4,
+        "y": 5
+      },
+      {
+        "x": 6,
+        "y": 2
+      },
+      {
+        "x": 0,
+        "y": 6
+      },
+      {
+        "x": 0,
+        "y": 4
+      },
+      {
+        "x": 6,
+        "y": 4
+      },
+      {
+        "x": 2,
+        "y": 6
+      },
+      {
+        "x": 4,
+        "y": 2
+      },
+      {
+        "x": 2,
+        "y": 4
+      },
+      {
+        "x": 4,
+        "y": 3
+      },
+      {
+        "x": 0,
+        "y": 0
+      }
+    ],
+    "parMoves": 11,
+    "description": "Slide across the frozen pond to reach the igloo."
+  },
+  {
+    "id": "ice-20",
+    "title": "Icebound Run",
+    "difficulty": "blizzard",
+    "width": 8,
+    "height": 8,
+    "start": {
+      "x": 4,
+      "y": 1
+    },
+    "exit": {
+      "x": 3,
+      "y": 6
+    },
+    "rocks": [
+      {
+        "x": 2,
+        "y": 6
+      },
+      {
+        "x": 0,
+        "y": 7
+      },
+      {
+        "x": 4,
+        "y": 3
+      },
+      {
+        "x": 3,
+        "y": 7
+      },
+      {
+        "x": 7,
+        "y": 3
+      },
+      {
+        "x": 5,
+        "y": 3
+      },
+      {
+        "x": 1,
+        "y": 1
+      },
+      {
+        "x": 7,
+        "y": 0
+      },
+      {
+        "x": 6,
+        "y": 4
+      },
+      {
+        "x": 4,
+        "y": 7
+      },
+      {
+        "x": 7,
+        "y": 2
+      },
+      {
+        "x": 6,
+        "y": 0
+      },
+      {
+        "x": 0,
+        "y": 1
+      },
+      {
+        "x": 1,
+        "y": 3
+      },
+      {
+        "x": 3,
+        "y": 1
+      },
+      {
+        "x": 3,
+        "y": 4
+      }
+    ],
+    "parMoves": 14,
+    "description": "Slide across the frozen pond to reach the igloo."
+  },
+  {
+    "id": "ice-21",
+    "title": "Starlight Floe",
+    "difficulty": "blizzard",
+    "width": 8,
+    "height": 8,
+    "start": {
+      "x": 6,
+      "y": 6
+    },
+    "exit": {
+      "x": 3,
+      "y": 3
+    },
+    "rocks": [
+      {
+        "x": 6,
+        "y": 5
+      },
+      {
+        "x": 3,
+        "y": 4
+      },
+      {
+        "x": 3,
+        "y": 7
+      },
+      {
+        "x": 5,
+        "y": 6
+      },
+      {
+        "x": 7,
+        "y": 6
+      },
+      {
+        "x": 4,
+        "y": 3
+      },
+      {
+        "x": 3,
+        "y": 2
+      },
+      {
+        "x": 5,
+        "y": 3
+      },
+      {
+        "x": 1,
+        "y": 3
+      },
+      {
+        "x": 1,
+        "y": 5
+      },
+      {
+        "x": 2,
+        "y": 2
+      },
+      {
+        "x": 5,
+        "y": 2
+      },
+      {
+        "x": 7,
+        "y": 2
+      }
+    ],
+    "parMoves": 12,
+    "description": "Slide across the frozen pond to reach the igloo."
+  },
+  {
+    "id": "ice-22",
+    "title": "Driftwood Cove",
+    "difficulty": "blizzard",
+    "width": 8,
+    "height": 8,
+    "start": {
+      "x": 1,
+      "y": 7
+    },
+    "exit": {
+      "x": 4,
+      "y": 1
+    },
+    "rocks": [
+      {
+        "x": 4,
+        "y": 7
+      },
+      {
+        "x": 5,
+        "y": 4
+      },
+      {
+        "x": 7,
+        "y": 6
+      },
+      {
+        "x": 4,
+        "y": 4
+      },
+      {
+        "x": 3,
+        "y": 6
+      },
+      {
+        "x": 4,
+        "y": 0
+      },
+      {
+        "x": 0,
+        "y": 0
+      },
+      {
+        "x": 5,
+        "y": 7
+      },
+      {
+        "x": 7,
+        "y": 3
+      },
+      {
+        "x": 0,
+        "y": 3
+      }
+    ],
+    "parMoves": 12,
+    "description": "Slide across the frozen pond to reach the igloo."
+  },
+  {
+    "id": "ice-23",
+    "title": "Avalanche Crest",
+    "difficulty": "blizzard",
+    "width": 8,
+    "height": 8,
+    "start": {
+      "x": 0,
+      "y": 6
+    },
+    "exit": {
+      "x": 6,
+      "y": 7
+    },
+    "rocks": [
+      {
+        "x": 1,
+        "y": 5
+      },
+      {
+        "x": 4,
+        "y": 4
+      },
+      {
+        "x": 5,
+        "y": 1
+      },
+      {
+        "x": 3,
+        "y": 5
+      },
+      {
+        "x": 6,
+        "y": 3
+      },
+      {
+        "x": 0,
+        "y": 2
+      },
+      {
+        "x": 7,
+        "y": 2
+      },
+      {
+        "x": 3,
+        "y": 3
+      },
+      {
+        "x": 7,
+        "y": 4
+      },
+      {
+        "x": 1,
+        "y": 1
+      },
+      {
+        "x": 3,
+        "y": 1
+      },
+      {
+        "x": 4,
+        "y": 2
+      },
+      {
+        "x": 5,
+        "y": 7
+      },
+      {
+        "x": 3,
+        "y": 4
+      },
+      {
+        "x": 4,
+        "y": 6
+      },
+      {
+        "x": 7,
+        "y": 3
+      },
+      {
+        "x": 0,
+        "y": 1
+      }
+    ],
+    "parMoves": 12,
+    "description": "Slide across the frozen pond to reach the igloo."
+  },
+  {
+    "id": "ice-24",
+    "title": "Crown of Frost",
+    "difficulty": "blizzard",
+    "width": 8,
+    "height": 8,
+    "start": {
+      "x": 7,
+      "y": 7
+    },
+    "exit": {
+      "x": 5,
+      "y": 1
+    },
+    "rocks": [
+      {
+        "x": 6,
+        "y": 1
+      },
+      {
+        "x": 7,
+        "y": 5
+      },
+      {
+        "x": 0,
+        "y": 1
+      },
+      {
+        "x": 2,
+        "y": 4
+      },
+      {
+        "x": 1,
+        "y": 5
+      },
+      {
+        "x": 1,
+        "y": 7
+      },
+      {
+        "x": 2,
+        "y": 1
+      },
+      {
+        "x": 5,
+        "y": 4
+      },
+      {
+        "x": 6,
+        "y": 7
+      },
+      {
+        "x": 0,
+        "y": 2
+      },
+      {
+        "x": 4,
+        "y": 3
+      },
+      {
+        "x": 4,
+        "y": 1
+      },
+      {
+        "x": 7,
+        "y": 4
+      },
+      {
+        "x": 0,
+        "y": 7
+      },
+      {
+        "x": 3,
+        "y": 0
+      }
+    ],
+    "parMoves": 13,
+    "description": "Slide across the frozen pond to reach the igloo."
   }
 ];
 
-export function getIceLevelsByDifficulty(difficulty: IceDifficulty): IceLevelConfig[] {
-  return ICE_LEVELS.filter(l => l.difficulty === difficulty);
+const ICE_DECK_KEY = 'ice_slide_deck_v2';
+
+function shuffleIceIndices(count: number, avoidFirst?: number): number[] {
+  const arr = Array.from({ length: count }, (_, i) => i);
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    const tmp = arr[i]!;
+    arr[i] = arr[j]!;
+    arr[j] = tmp;
+  }
+  if (avoidFirst !== undefined && arr.length > 1 && arr[0] === avoidFirst) {
+    const swap = 1 + Math.floor(Math.random() * (arr.length - 1));
+    const tmp = arr[0]!;
+    arr[0] = arr[swap]!;
+    arr[swap] = tmp;
+  }
+  return arr;
+}
+
+/**
+ * Draws a batch of unique ice-slide puzzles from a persisted shuffled deck
+ * so players do not repeat boards until all 24 BFS-verified levels have been played.
+ */
+export function drawNextIceSlideBatch(count: number = 3): IceLevelConfig[] {
+  const total = ICE_LEVELS.length;
+  if (total === 0) return [];
+  try {
+    const raw = typeof window !== 'undefined' ? localStorage.getItem(ICE_DECK_KEY) : null;
+    const parsed = raw ? JSON.parse(raw) : null;
+    let queue: number[] = Array.isArray(parsed?.queue)
+      ? parsed.queue.filter((n: unknown) => typeof n === 'number' && n >= 0 && n < total)
+      : [];
+    let lastPlayed: number | undefined = typeof parsed?.lastPlayed === 'number' ? parsed.lastPlayed : undefined;
+
+    const batch: IceLevelConfig[] = [];
+    for (let i = 0; i < count; i++) {
+      if (queue.length === 0) {
+        queue = shuffleIceIndices(total, lastPlayed);
+      }
+      const nextIdx = queue.shift()!;
+      lastPlayed = nextIdx;
+      batch.push(ICE_LEVELS[nextIdx]!);
+    }
+
+    if (typeof window !== 'undefined') {
+      localStorage.setItem(ICE_DECK_KEY, JSON.stringify({ queue, lastPlayed }));
+    }
+    return batch;
+  } catch {
+    return ICE_LEVELS.slice(0, count);
+  }
 }

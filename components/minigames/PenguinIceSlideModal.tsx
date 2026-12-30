@@ -28,7 +28,9 @@ import {
   IceLevelConfig,
   SlideDirection,
   calculateSlide,
+  drawNextIceSlideBatch,
 } from '@/lib/minigames/ice-slide-engine';
+import { getLocalDateKey } from '@/lib/castle-service';
 
 interface PenguinIceSlideModalProps {
   isOpen: boolean;
@@ -41,10 +43,7 @@ export function PenguinIceSlideModal({ isOpen, onClose, onSuccess }: PenguinIceS
   const { user } = useUser();
   const playerName = user?.firstName || user?.username || 'Hero';
 
-  const [encounterPuzzles, setEncounterPuzzles] = useState<IceLevelConfig[]>(() => {
-    const shuffled = [...ICE_LEVELS].sort(() => 0.5 - Math.random());
-    return shuffled.slice(0, 3);
-  });
+  const [encounterPuzzles, setEncounterPuzzles] = useState<IceLevelConfig[]>(() => ICE_LEVELS.slice(0, 3));
   const [encounterStep, setEncounterStep] = useState<number>(1);
   const [isEncounterCompleted, setIsEncounterCompleted] = useState<boolean>(false);
 
@@ -85,13 +84,12 @@ export function PenguinIceSlideModal({ isOpen, onClose, onSuccess }: PenguinIceS
       return;
     }
 
-    const today = new Date().toDateString();
+    const today = getLocalDateKey();
     const lastPlayed = typeof window !== 'undefined' ? localStorage.getItem('minigame_penguin_ice_date') : null;
     setIsDailyClaimed(lastPlayed === today);
 
-    // Pick 3 distinct random levels for this encounter
-    const shuffled = [...ICE_LEVELS].sort(() => 0.5 - Math.random());
-    const threePuzzles = shuffled.slice(0, 3);
+    // Draw 3 unique BFS-verified puzzles from the persisted non-repeating deck
+    const threePuzzles = drawNextIceSlideBatch(3);
     setEncounterPuzzles(threePuzzles);
     setEncounterStep(1);
     setIsEncounterCompleted(false);
@@ -174,7 +172,7 @@ export function PenguinIceSlideModal({ isOpen, onClose, onSuccess }: PenguinIceS
       setIsEncounterCompleted(true);
     }
 
-    const today = new Date().toDateString();
+    const today = getLocalDateKey();
     const lastPlayed = typeof window !== 'undefined' ? localStorage.getItem('minigame_penguin_ice_date') : null;
     const isFirstTimeToday = lastPlayed !== today;
 
