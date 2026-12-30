@@ -106,8 +106,10 @@ export async function POST(req: NextRequest) {
             }
 
             if (isChallengeTarget) {
-                // 2. Check if already completed TODAY for challenges
-                const today = new Date().toISOString().split('T')[0];
+                // 2. Check if already completed TODAY for challenges (prefer client localDate)
+                const today = (typeof body.localDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(body.localDate))
+                    ? body.localDate
+                    : new Date().toISOString().split('T')[0];
                 const { data: existingChallenge } = await supabase
                     .from('challenge_completion')
                     .select('*')
@@ -378,7 +380,9 @@ export async function POST(req: NextRequest) {
                                 const listEp = Array.isArray(fillPref?.preference_value) ? fillPref.preference_value : [];
                                 const newEpisode = {
                                     id: `filler-${Date.now()}`,
-                                    date: new Date().toISOString().split('T')[0],
+                                    date: (typeof body.localDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(body.localDate))
+                                        ? body.localDate
+                                        : new Date().toISOString().split('T')[0],
                                     chapterId: activeChapterId,
                                     category: category.toUpperCase(),
                                     content
@@ -855,7 +859,9 @@ export async function POST(req: NextRequest) {
                             const listEp = Array.isArray((fillPref as any)?.preference_value) ? (fillPref as any).preference_value : [];
                             const newEpisode = {
                                 id: `filler-${Date.now()}`,
-                                date: new Date().toISOString().split('T')[0],
+                                date: (typeof body.localDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(body.localDate))
+                                    ? body.localDate
+                                    : new Date().toISOString().split('T')[0],
                                 chapterId: activeChapterId,
                                 category: category.charAt(0).toUpperCase() + category.slice(1),
                                 content

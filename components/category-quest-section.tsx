@@ -22,31 +22,37 @@ export interface QuestItem {
 }
 
 // Category styling configuration
-const categoryStyles: Record<QuestCategory, string> = {
+const categoryStyles: Record<string, string> = {
     might: 'border-red-800/20',
     knowledge: 'border-blue-800/20',
     honor: 'border-purple-800/20',
     castle: 'border-emerald-800/20',
     craft: 'border-orange-800/20',
-    vitality: 'border-green-800/20'
+    vitality: 'border-green-800/20',
+    wellness: 'border-teal-800/20',
+    exploration: 'border-amber-800/20',
 }
 
-const categoryIconColors: Record<QuestCategory, string> = {
+const categoryIconColors: Record<string, string> = {
     might: 'text-red-500',
     knowledge: 'text-blue-500',
     honor: 'text-purple-500',
     castle: 'text-emerald-500',
     craft: 'text-orange-500',
-    vitality: 'text-green-500'
+    vitality: 'text-green-500',
+    wellness: 'text-teal-400',
+    exploration: 'text-amber-400',
 }
 
-const categoryLabels: Record<QuestCategory, string> = {
+const categoryLabels: Record<string, string> = {
     might: 'Might',
     knowledge: 'Knowledge',
     honor: 'Honor',
     castle: 'Castle',
     craft: 'Craft',
-    vitality: 'Vitality'
+    vitality: 'Vitality',
+    wellness: 'Wellness',
+    exploration: 'Exploration',
 }
 
 interface CategoryQuestSectionProps {
@@ -96,56 +102,83 @@ export function CategoryQuestSection({
     const label = categoryLabels[category]
 
     return (
-        <Card className={`border ${borderStyle} bg-black`}>
+        <Card className={`border ${borderStyle || 'border-amber-900/20'} surface-card`}>
             <CardHeader className="pb-2">
-                <div className="flex items-center space-x-2">
-                    {renderSafeNode(Icon, { className: `h-5 w-5 ${iconColor}` })}
-                    <h3 className="text-xl font-medievalsharp text-white">{label}</h3>
+                <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-center space-x-2">
+                        {renderSafeNode(Icon, { className: `h-5 w-5 ${iconColor || 'text-amber-400'}` })}
+                        <h3 className="text-xl font-medievalsharp text-white">{label || category}</h3>
+                    </div>
+                    <Button
+                        size="sm"
+                        variant="outline"
+                        className="md:hidden min-h-[36px] text-xs"
+                        onClick={() => onDialogOpenChange(true, category)}
+                    >
+                        Add habit
+                    </Button>
                 </div>
             </CardHeader>
             <CardContent>
-                {/* Mobile: horizontally scrollable row */}
-                <div
-                    className="flex gap-4 overflow-x-auto flex-nowrap md:hidden py-2 no-scrollbar"
-                    style={{ WebkitOverflowScrolling: 'touch' }}
-                >
-                    {quests.map((quest) => (
-                        <QuestCard
-                            key={quest.id}
-                            quest={quest}
-                            onToggle={onToggleQuest}
-                            isMobile
-                        />
-                    ))}
-                </div>
-
-                {/* Category Completed Celebration Card */}
-                {quests.length > 0 && quests.every(q => q.completed) && (
-                    <div className="bg-emerald-950/40 border border-emerald-500/30 rounded-xl p-3 mb-3 text-center flex items-center justify-between text-xs text-emerald-300 shadow-sm animate-in fade-in duration-300">
-                        <span className="flex items-center gap-1.5 font-medium">
-                            ✨ All {categoryLabels[category]} habits completed today! (+Bonus House Cup Virtue)
-                        </span>
+                {quests.length === 0 ? (
+                    <div className="surface-well rounded-xl p-6 text-center space-y-3">
+                        <p className="text-xs text-zinc-400">No {label || category} habits yet — add your first daily quest.</p>
                         <Button
                             size="sm"
-                            variant="ghost"
-                            className="h-7 text-[11px] text-amber-400 hover:text-amber-300 hover:bg-amber-950/40 px-2 font-mono"
+                            variant="default"
                             onClick={() => onDialogOpenChange(true, category)}
                         >
-                            + Add Habit
+                            Add habit
                         </Button>
                     </div>
+                ) : (
+                    <>
+                        {/* Mobile: horizontally scrollable row */}
+                        <div
+                            className="flex gap-4 overflow-x-auto flex-nowrap md:hidden py-2 no-scrollbar"
+                            style={{ WebkitOverflowScrolling: 'touch' }}
+                        >
+                            {quests.map((quest) => (
+                                <QuestCard
+                                    key={quest.id}
+                                    quest={quest}
+                                    onToggle={onToggleQuest}
+                                    isMobile
+                                />
+                            ))}
+                        </div>
+
+                        {/* Category Completed Celebration Card */}
+                        {quests.every(q => q.completed) && (
+                            <div className="bg-emerald-950/40 border border-emerald-500/30 rounded-xl p-3 mb-3 text-center flex items-center justify-between gap-2 text-xs text-emerald-300 shadow-sm animate-in fade-in duration-300">
+                                <span className="font-medium">
+                                    All {label || category} habits completed today (+House Cup virtue)
+                                </span>
+                                <Button
+                                    size="sm"
+                                    variant="ghost"
+                                    className="min-h-[36px] text-xs text-amber-400 hover:text-amber-300 hover:bg-amber-950/40 px-2.5 shrink-0"
+                                    onClick={() => onDialogOpenChange(true, category)}
+                                >
+                                    Add habit
+                                </Button>
+                            </div>
+                        )}
+
+                        {/* Desktop/tablet: clean 2-column grid layout */}
+                        <div className="hidden md:grid grid-cols-1 md:grid-cols-2 gap-3">
+                            {quests.map((quest) => (
+                                <QuestCard
+                                    key={quest.id}
+                                    quest={quest}
+                                    onToggle={onToggleQuest}
+                                />
+                            ))}
+                        </div>
+                    </>
                 )}
 
-                {/* Desktop/tablet: clean 2-column grid layout */}
-                <div className="hidden md:grid grid-cols-1 md:grid-cols-2 gap-3">
-                    {quests.map((quest) => (
-                        <QuestCard
-                            key={quest.id}
-                            quest={quest}
-                            onToggle={onToggleQuest}
-                        />
-                    ))}
-
+                <div className="mt-3">
                     <QuestFormDialog
                         category={category}
                         isOpen={isDialogOpen && currentDialogCategory === category}

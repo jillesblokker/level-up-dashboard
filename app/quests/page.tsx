@@ -539,7 +539,7 @@ export default function QuestsPage() {
   // Remove localStorage fallback for streak/history
   const [questStreak, setQuestStreak] = useState(0);
   const [questHistory, setQuestHistory] = useState<{ date: string, completed: boolean }[]>([]);
-  const today = new Date().toISOString().slice(0, 10);
+  const today = new Intl.DateTimeFormat('en-CA').format(new Date());
   // Calculate today's quest completion
   // eslint-disable-next-line
   const questsByCategory = quests.reduce((acc, quest) => {
@@ -601,7 +601,7 @@ export default function QuestsPage() {
   const paddedHistory = Array(7).fill(null).map((_, i) => {
     const d = new Date();
     d.setDate(d.getDate() - (6 - i));
-    const dateStr = d.toISOString().slice(0, 10);
+    const dateStr = new Intl.DateTimeFormat('en-CA').format(d);
     const entry = questHistory.find(h => h.date === dateStr);
     return { date: dateStr, completed: entry?.completed || false };
   });
@@ -610,19 +610,6 @@ export default function QuestsPage() {
     if (typeof window === 'undefined') return;
     // Only use Supabase for streak/history
   }, [userId]);
-  // On quest completion change, update streak/history
-  // Trigger confetti explosion and herald fanfare on 5/10 target hit
-  useEffect(() => {
-    if (todaysCompleted === 5 || todaysCompleted === 10) {
-      setShowHeraldTrumpets(true);
-      gainGold(50, 'target-sweet-spot');
-      gainExperience(100, 'target-sweet-spot');
-      toast({
-        title: "🎯 5/10 Target Sweet Spot Hit!",
-        description: "Awesome habit consistency! Earned +100 XP & +50 Gold bonus!",
-      });
-    }
-  }, [todaysCompleted]);
 
   // Acquire token only when Clerk is loaded and user is loaded
   useEffect(() => {
@@ -1017,18 +1004,9 @@ export default function QuestsPage() {
     }
   }, [loading, userId, token]); // Remove quests.length to prevent reset from running after every quest completion
 
-  // Reset the daily reset flag when the date changes (at midnight Netherlands time)
+  // Reset the daily reset flag when the local calendar date changes
   useEffect(() => {
-    // Use Netherlands timezone (Europe/Amsterdam) for date change detection
-    const now = new Date();
-    // Use Intl.DateTimeFormat for reliable timezone conversion
-    const netherlandsDate = new Intl.DateTimeFormat('en-CA', {
-      timeZone: 'Europe/Amsterdam',
-      year: 'numeric',
-      month: '2-digit',
-      day: '2-digit'
-    }).format(now);
-    const today = netherlandsDate; // Format: YYYY-MM-DD
+    const today = new Intl.DateTimeFormat('en-CA').format(new Date());
     const lastReset = getUserScopedItem('last-quest-reset-date');
 
     // If the date has changed, reset the flag
@@ -1214,7 +1192,7 @@ export default function QuestsPage() {
     }
     if (typeof window === 'undefined') return;
 
-    const today = new Date().toISOString().slice(0, 10);
+    const today = new Intl.DateTimeFormat('en-CA').format(new Date());
     const allQuestsCompleted = todaysCompleted === todaysTotal && todaysTotal > 0;
     // logger.debug('[Quest Streak Debug] All quests completed?', allQuestsCompleted);
 
@@ -1289,8 +1267,8 @@ export default function QuestsPage() {
     const allChallengesCompleted = challengesForCategory.length > 0 && challengesForCategory.every(c => c.completed);
     // logger.debug('[Streak Debug] All challenges completed?', allChallengesCompleted);
 
-    // 🎯 PREVENT INFINITE LOOP: Check if we already updated streak today
-    const today = new Date().toISOString().slice(0, 10);
+    // Prevent infinite loop: check if we already updated streak today (local calendar date)
+    const today = new Intl.DateTimeFormat('en-CA').format(new Date());
     const alreadyUpdatedToday = challengeCategory ? streakUpdatedToday[challengeCategory] === today : false;
     // logger.debug('[Streak Debug] Already updated today?', alreadyUpdatedToday);
 
@@ -1430,27 +1408,23 @@ export default function QuestsPage() {
     const xpMultiplier = isSageActive ? 1.50 : (isFocusActive ? 1.25 : 1.0);
 
     const isKindling = newCompleted && mode === 'kindling';
-    const baseGold = Math.floor((questObj.gold || 50) * (isBossHabit ? 3 : 1) * goldMultiplier);
-    const baseXp = Math.floor((questObj.xp || 25) * (isBossHabit ? 3 : 1) * xpMultiplier);
+    const baseGold = Math.floor((questObj.gold || 25) * (isBossHabit ? 3 : 1) * goldMultiplier);
+    const baseXp = Math.floor((questObj.xp || 50) * (isBossHabit ? 3 : 1) * xpMultiplier);
     const goldReward = isKindling ? Math.max(5, Math.round(baseGold * 0.45)) : baseGold;
     const xpReward = isKindling ? Math.max(10, Math.round(baseXp * 0.45)) : baseXp;
 
     if (newCompleted) {
       logger.debug('[QUEST-TOGGLE] Applying rewards:', { gold: goldReward, xp: xpReward });
 
-      // 5/10 Habit Target Sweet-Spot Confetti Celebration
+      const bonusNotes: string[] = [];
+
+      // 5/10/15 Habit Target Sweet-Spot Confetti Celebration
       const currentCompletedCount = quests.filter(q => q.completed).length + 1;
       if (currentCompletedCount === 5 || currentCompletedCount === 10 || currentCompletedCount === 15) {
         setShowHeraldTrumpets(true);
         const bonusGold = currentCompletedCount === 5 ? 50 : currentCompletedCount === 10 ? 100 : 150;
         addToCharacterStat('gold', bonusGold, `sweet-spot-${currentCompletedCount}`);
-        toast({
-          title: `🌟 Sovereign Target Reached! (${currentCompletedCount} Habits)`,
-          description: currentCompletedCount === 5
-            ? "Great momentum! Target 5/5 completed (+50 Bonus Gold)!"
-            : `Awesome persistence! Target ${currentCompletedCount}/10 completed (+${bonusGold} Bonus Gold)!`,
-          duration: 4500,
-        });
+        bonusNotes.push(`${currentCompletedCount} habits reached (+${bonusGold} bonus gold)`);
       }
 
       // Trigger partner animation
@@ -1462,36 +1436,22 @@ export default function QuestsPage() {
           setPartnerSpeech(null);
         }, 2000);
 
-        // Category Affinity matching bonus (Point 3)
+        // Category Affinity matching bonus
         const isMatched = isCategoryMatchedWithElement(questObj.category, activePartner.type);
         if (isMatched) {
           useCitizensStore.getState().increaseAffection(user?.id || 'guest', activePartner.id, 5);
-          toast({
-            title: "Elemental Affinity! 🌟",
-            description: `${activePartner.name} matches this quest's essence! Affection +5`,
-            duration: 3000,
-          });
+          bonusNotes.push(`${activePartner.name} affinity +5`);
         }
 
         // Companion Bonus Loot
-        if (Math.random() < 0.25) { // 25% chance for companion loot
+        if (Math.random() < 0.25) {
           if (Math.random() > 0.5) {
-            // Standard Item Drop
             const extraGold = Math.floor(Math.random() * 20) + 10;
             addToCharacterStat('gold', extraGold, 'companion-bonus');
-            toast({
-              title: `${activePartner.name} found something!`,
-              description: `Your companion found an extra ${extraGold} Gold!`,
-              duration: 3000,
-            });
+            bonusNotes.push(`${activePartner.name} found +${extraGold} gold`);
           } else {
-            // Companion Gift (Affection boost)
             useCitizensStore.getState().increaseAffection(user?.id || 'guest', activePartner.id, 5);
-            toast({
-              title: "Companion Gift! 🎁",
-              description: `${activePartner.name} gave you a gift! Affection +5`,
-              duration: 3000,
-            });
+            bonusNotes.push(`${activePartner.name} gift (+5 affection)`);
           }
         }
       }
@@ -1501,10 +1461,15 @@ export default function QuestsPage() {
       addToCharacterStat('experience', xpReward, `quest-completion:${questId}`);
 
       if (isBossHabit) {
+        bonusNotes.unshift('Boss habit 3x rewards');
+      }
+
+      // Fire at most 1 clean toast for special habit bonuses (Rule #28)
+      if (bonusNotes.length > 0) {
         toast({
-          title: "👑 Boss Habit Defeated! 👑",
-          description: "Massive rewards earned! +3x Gold, EXP, and Essence!",
-          duration: 4000,
+          title: isBossHabit ? 'Boss habit completed' : 'Habit milestone bonus',
+          description: bonusNotes.join(' · '),
+          duration: 3800,
         });
       }
 
@@ -3155,7 +3120,6 @@ export default function QuestsPage() {
                     value="recovery"
                     className="flex-shrink-0 whitespace-nowrap rounded-xl text-xs sm:text-sm font-bold font-serif py-2.5 px-4 sm:px-6 flex items-center justify-center gap-1.5 data-[state=active]:bg-gradient-to-r data-[state=active]:from-cyan-900/40 data-[state=active]:to-blue-900/50 data-[state=active]:text-cyan-300 data-[state=active]:border data-[state=active]:border-cyan-500/40 data-[state=active]:shadow-md transition-all tracking-wide"
                   >
-                    <Flame className="w-4 h-4 text-orange-400 shrink-0 animate-pulse" />
                     <Flame className="w-4 h-4 text-orange-400 shrink-0" />
                     <span>Streaks ({streakData?.streak_days || 0}d)</span>
                     <CollectibleRune
@@ -3221,29 +3185,25 @@ export default function QuestsPage() {
                     <Button
                       onClick={handleBulkCompleteFavorites}
                       disabled={loading || quests.filter(q => q.category === questCategory && favoritedQuests.has(q.id) && !q.completed).length === 0}
-                      className="btn-rpg-emerald px-4 py-3 font-serif font-bold rounded-xl shadow-lg text-xs"
+                      variant="default"
+                      className="px-4 py-3 font-serif font-bold rounded-xl text-xs min-h-[44px]"
                       aria-label="Complete all favorited quests in this category"
                     >
-                      <Star className="w-4 h-4 text-amber-300" />
-                      <span className="hidden sm:inline">
-                        {TEXT_CONTENT.questBoard.buttons.completeFavorites.replace('{count}', String(quests.filter(q => q.category === questCategory && favoritedQuests.has(q.id) && !q.completed).length))}
-                      </span>
-                      <span className="sm:hidden">
-                        Complete Starred ({quests.filter(q => q.category === questCategory && favoritedQuests.has(q.id) && !q.completed).length})
+                      <Star className="w-4 h-4 mr-1.5" />
+                      <span>
+                        Complete starred ({quests.filter(q => q.category === questCategory && favoritedQuests.has(q.id) && !q.completed).length})
                       </span>
                     </Button>
                     <Button
                       onClick={handleBulkCompleteAllFavorites}
                       disabled={loading || quests.filter(q => favoritedQuests.has(q.id) && !q.completed).length === 0}
-                      className="btn-rpg-emerald px-4 py-3 font-serif font-bold rounded-xl shadow-lg text-xs"
+                      variant="secondary"
+                      className="px-4 py-3 font-serif font-bold rounded-xl text-xs min-h-[44px]"
                       aria-label="Complete all favorited quests across all categories"
                     >
-                      <Star className="w-4 h-4 text-amber-300" />
-                      <span className="hidden sm:inline">
-                        {TEXT_CONTENT.questBoard.buttons.completeAllFavorites.replace('{count}', String(quests.filter(q => favoritedQuests.has(q.id) && !q.completed).length))}
-                      </span>
-                      <span className="sm:hidden">
-                        Complete All ({quests.filter(q => favoritedQuests.has(q.id) && !q.completed).length})
+                      <Star className="w-4 h-4 mr-1.5 text-amber-400" />
+                      <span>
+                        Complete all ({quests.filter(q => favoritedQuests.has(q.id) && !q.completed).length})
                       </span>
                     </Button>
                     <Button
@@ -3370,8 +3330,7 @@ export default function QuestsPage() {
                         <Zap className="w-5 h-5 text-amber-500" />
                       </div>
                       <div>
-                        <h2 className="text-xl font-bold text-amber-400 font-serif">Journey Progress</h2>
-                        <p className="text-xs text-zinc-500">Track your path and achievements</p>
+                        <h2 className="text-xl font-bold text-amber-400 font-serif">Journey progress</h2>
                       </div>
                     </div>
 
@@ -3395,10 +3354,10 @@ export default function QuestsPage() {
                           size="sm"
                           onClick={handleRetrieveLatestData}
                           disabled={isRetrievingData || isSyncing}
-                          className="h-8 px-3 text-xs font-bold bg-amber-950/40 border border-amber-800/40 text-amber-300 hover:bg-amber-900/60 hover:text-amber-200 transition-all flex items-center gap-1.5 shadow-sm"
+                          className="min-h-[36px] px-3 text-xs font-semibold flex items-center gap-1.5"
                         >
                           <RefreshCw className={cn("w-3.5 h-3.5 text-amber-400", (isRetrievingData || isSyncing) && "animate-spin")} />
-                          <span>{isRetrievingData ? 'Retrieving...' : 'Retrieve latest data'}</span>
+                          <span>{isRetrievingData ? 'Syncing...' : 'Refresh'}</span>
                         </Button>
                       </div>
                     </div>
@@ -3477,27 +3436,18 @@ export default function QuestsPage() {
         >
           {editingQuest && (
             <div className="space-y-6 py-4">
-              {/* Habit Evolution Guidance Banner */}
-              <div className="p-3.5 bg-gradient-to-r from-amber-950/40 via-amber-900/20 to-zinc-950 border border-amber-500/30 rounded-xl space-y-1">
-                <div className="flex items-center gap-2 text-amber-300 font-bold text-xs">
-                  <span>⚡</span>
-                  <span>Evolve routine without breaking streak</span>
+              <div className="space-y-2">
+                <div className="flex items-center justify-between">
+                  <label className="text-sm font-bold tracking-wider text-amber-500/80 ml-1">Name</label>
                   <CollectibleRune
                     id="nauthiz_evolve"
                     runeId="nauthiz"
                     symbol="ᚾ"
                     name="Nauthiz"
                     meaning="Need, necessity, and the friction that builds enduring strength"
-                    className="ml-1"
+                    className="mr-1"
                   />
                 </div>
-                <p className="text-[11px] text-zinc-300 leading-relaxed">
-                  Real life shifts—switch from running to swimming, change reading focus, or update your schedule. Evolving this routine updates its title and category while keeping 100% of your historical completions and streak stats intact!
-                </p>
-              </div>
-
-              <div className="space-y-2">
-                <label className="text-sm font-bold  tracking-wider text-amber-500/80 ml-1">Name</label>
                 <input
                   className="w-full p-4 bg-zinc-950 border-2 border-amber-900/10 rounded-xl focus:border-amber-500/30 focus:bg-zinc-900 outline-none transition-all duration-300 text-white placeholder:text-zinc-700"
                   value={editingQuest.name}
@@ -3757,9 +3707,14 @@ export default function QuestsPage() {
                       <SelectValue placeholder="Select Category" />
                     </SelectTrigger>
                     <SelectContent side="top" className="bg-zinc-900 border-red-900/50">
-                      <SelectItem value="Might">Might</SelectItem>
-                      <SelectItem value="Knowledge">Knowledge</SelectItem>
-                      <SelectItem value="Spirit">Spirit</SelectItem>
+                      <SelectItem value="might">Might</SelectItem>
+                      <SelectItem value="knowledge">Knowledge</SelectItem>
+                      <SelectItem value="honor">Honor</SelectItem>
+                      <SelectItem value="castle">Castle</SelectItem>
+                      <SelectItem value="craft">Craft</SelectItem>
+                      <SelectItem value="vitality">Vitality</SelectItem>
+                      <SelectItem value="wellness">Wellness</SelectItem>
+                      <SelectItem value="exploration">Exploration</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>

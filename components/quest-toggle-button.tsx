@@ -87,19 +87,27 @@ export function QuestToggleButton({
           }}
           disabled={isDisabled}
           className={cn(
-            "w-6 h-6 rounded-md border-2 flex items-center justify-center transition-all duration-150 focus:outline-none focus:ring-1 focus:ring-amber-500/50 touch-manipulation active:scale-90",
-            isDisabled ? "opacity-50 cursor-not-allowed" : "cursor-pointer hover:scale-110 hover:shadow-md",
-            completed
-              ? "bg-green-500 border-green-500 text-white"
-              : "bg-transparent border-zinc-500 text-transparent hover:border-amber-400"
+            "min-w-[44px] min-h-[44px] -m-2.5 flex items-center justify-center rounded-lg transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 touch-manipulation active:scale-95",
+            isDisabled ? "cursor-not-allowed" : "cursor-pointer"
           )}
           aria-label={`Toggle quest completion: ${questName}`}
         >
-          {completed ? (
-            <CheckCircle className="h-3.5 w-3.5 stroke-[3]" />
-          ) : (
-            <div className="w-2.5 h-2.5 rounded-sm border border-zinc-600 transition-colors" />
-          )}
+          <span
+            className={cn(
+              "w-6 h-6 rounded-md border-2 flex items-center justify-center transition-colors duration-150",
+              isDisabled
+                ? "bg-zinc-900/90 border-zinc-700/80 text-zinc-400"
+                : completed
+                  ? "bg-amber-600 border-amber-500 text-zinc-950"
+                  : "bg-transparent border-zinc-500 text-transparent hover:border-amber-400"
+            )}
+          >
+            {completed ? (
+              <CheckCircle className="h-3.5 w-3.5 stroke-[3]" />
+            ) : (
+              <span className="w-2.5 h-2.5 rounded-sm border border-zinc-600 transition-colors" />
+            )}
+          </span>
         </button>
         {isPending && (
           <Loader2 className="h-3 w-3 animate-spin text-blue-500" />

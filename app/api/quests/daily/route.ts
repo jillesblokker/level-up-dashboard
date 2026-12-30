@@ -16,10 +16,13 @@ export async function GET(request: NextRequest) {
             return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
         }
 
-        // Get today's date at midnight
+        // Honor client local calendar date if passed, else fallback to server date
+        const localDateParam = request.nextUrl.searchParams.get('localDate') || request.headers.get('x-local-date')
         const today = new Date()
         today.setHours(0, 0, 0, 0)
-        const todayStr = today.toISOString().split('T')[0]
+        const todayStr = (localDateParam && /^\d{4}-\d{2}-\d{2}$/.test(localDateParam))
+            ? localDateParam
+            : today.toISOString().split('T')[0]
 
         // Fetch user's quests
         const { data: quests, error: questsError } = await supabase
