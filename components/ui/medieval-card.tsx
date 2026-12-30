@@ -13,7 +13,7 @@ export function MedievalCard({ children, className, variant = 'filigree', ...pro
     <div
       className={cn(
         "relative rounded-2xl p-5 transition-all duration-300 overflow-hidden",
-        "bg-[#161D33] border-2 border-amber-500/40 text-white shadow-[0_4px_25px_rgba(0,0,0,0.6)]",
+        "bg-zinc-950/95 border-2 border-amber-500/40 text-white shadow-[0_4px_25px_rgba(0,0,0,0.6)]",
         "hover:border-amber-400 hover:shadow-[0_0_20px_rgba(245,158,11,0.25)]",
         className
       )}

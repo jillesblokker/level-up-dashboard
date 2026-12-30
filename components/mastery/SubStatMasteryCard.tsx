@@ -48,9 +48,9 @@ export function SubStatMasteryCard({
   return (
     <div
       className={cn(
-        'relative rounded-xl p-4 bg-[#111728] border transition-all flex flex-col gap-3',
+        'relative rounded-xl p-4 bg-zinc-950/95 border transition-all flex flex-col gap-3',
         isReadyToAscend
-          ? 'border-amber-400/80 shadow-[0_0_24px_rgba(245,158,11,0.22)] bg-gradient-to-b from-amber-950/25 to-[#111728]'
+          ? 'border-amber-400/80 shadow-[0_0_24px_rgba(245,158,11,0.22)] bg-gradient-to-b from-amber-950/25 to-zinc-900'
           : 'border-amber-900/40 hover:border-amber-600/50'
       )}
     >

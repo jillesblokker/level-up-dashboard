@@ -892,7 +892,7 @@ export function DailyHubClient() {
                                 <span className="text-xs font-serif font-bold text-amber-300">
                                     Quick check-in ({completedQuestIds.size}/5 today)
                                 </span>
-                                <Link href="/quests" className="text-[11px] text-amber-400 hover:text-amber-300">
+                                <Link href="/quests" className="text-xs text-amber-400 hover:text-amber-300">
                                     All quests
                                 </Link>
                             </div>
@@ -905,7 +905,7 @@ export function DailyHubClient() {
                                         className="w-full flex items-center justify-between gap-2 rounded-xl bg-zinc-900/90 hover:bg-amber-950/40 border border-amber-900/35 px-3 py-2.5 text-left transition-colors active:scale-[0.99]"
                                     >
                                         <span className="text-xs font-medium text-zinc-100 truncate">{q.name}</span>
-                                        <span className="text-[10px] font-mono text-emerald-300 bg-emerald-950/60 border border-emerald-700/40 px-2 py-0.5 rounded-md shrink-0">
+                                        <span className="text-xs font-mono text-emerald-300 bg-emerald-950/60 border border-emerald-700/40 px-2 py-0.5 rounded-md shrink-0">
                                             Done
                                         </span>
                                     </button>
@@ -987,7 +987,7 @@ export function DailyHubClient() {
                                             <span className="text-xs text-purple-400">done today</span>
                                         </div>
                                     </div>
-                                    <div className="mt-auto pt-4 border-t border-purple-900/30 flex items-center justify-between text-[11px] text-zinc-400">
+                                    <div className="mt-auto pt-4 border-t border-purple-900/30 flex items-center justify-between text-xs text-zinc-400">
                                         <span>Daily target</span>
                                         <span className="text-amber-400 font-mono tabular-nums font-bold">5 habits</span>
                                     </div>
@@ -1021,7 +1021,7 @@ export function DailyHubClient() {
                                                     {user?.imageUrl ? (
                                                         <NextImage src={user.imageUrl} alt="Avatar" fill sizes="28px" className="object-cover" />
                                                     ) : (
-                                                        <span className="text-[9px] font-bold text-blue-400">Lvl</span>
+                                                        <span className="text-xs font-bold text-blue-400">Lvl</span>
                                                     )}
                                                 </div>
                                             </div>
@@ -1046,9 +1046,9 @@ export function DailyHubClient() {
                                         const levelsRemaining = nextChapter.levelRequirement - stats.level;
                                         return (
                                             <div className="mt-auto pt-3 border-t border-blue-900/30 space-y-1">
-                                                <div className="flex items-center justify-between text-[10px] text-zinc-400 gap-2">
+                                                <div className="flex items-center justify-between text-xs text-zinc-400 gap-2">
                                                     <span className="truncate">{nextChapter.title}</span>
-                                                    <span className="font-mono tabular-nums text-[9px] text-amber-400 shrink-0">{levelsRemaining} lvl</span>
+                                                    <span className="font-mono tabular-nums text-xs text-amber-400 shrink-0">{levelsRemaining} lvl</span>
                                                 </div>
                                                 <div className="h-1 bg-zinc-950 rounded-full overflow-hidden">
                                                     <div className="h-full bg-amber-500 transition-all duration-700" style={{ width: `${chapterProgress}%` }} />
@@ -1077,7 +1077,7 @@ export function DailyHubClient() {
                                     </div>
                                     <div className="mt-auto pt-4 border-t border-yellow-900/30 flex items-center gap-1.5">
                                         <TrendingUp className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
-                                        <span className="text-[11px] text-emerald-400 font-medium tabular-nums">
+                                        <span className="text-xs text-emerald-400 font-medium tabular-nums">
                                             {(() => {
                                                 const earnedToday = favoritedQuests
                                                     .filter(q => q.completed)
@@ -1151,7 +1151,7 @@ export function DailyHubClient() {
                                                     Your rival <strong className="text-purple-400">{rival.displayName}</strong> is only <strong className="text-yellow-400">{rival.xpDifference} XP</strong> ahead.
                                                 </span>
                                             </div>
-                                            <span className="text-[10px] text-purple-300/80 font-bold tracking-wide bg-purple-950/40 px-2 py-0.5 rounded border border-purple-900/30 shrink-0">
+                                            <span className="text-xs text-purple-300/80 font-bold tracking-wide bg-purple-950/40 px-2 py-0.5 rounded border border-purple-900/30 shrink-0">
                                                 Close the gap!
                                             </span>
                                         </div>
@@ -1227,7 +1227,7 @@ export function DailyHubClient() {
                                                 <Sparkles className="w-4 h-4 text-amber-400 shrink-0" />
                                                 <span>Potions</span>
                                             </CardTitle>
-                                            <Badge variant="outline" className={cn("text-[10px] font-mono px-2 py-0.5 shrink-0", activePerks.length > 0 ? "border-emerald-500/40 text-emerald-400 bg-emerald-950/40" : "border-amber-500/30 text-amber-400/80 bg-amber-950/20")}>
+                                            <Badge variant="outline" className={cn("text-xs font-mono px-2 py-0.5 shrink-0", activePerks.length > 0 ? "border-emerald-500/40 text-emerald-400 bg-emerald-950/40" : "border-amber-500/30 text-amber-400/80 bg-amber-950/20")}>
                                                 {activePerks.length} active
                                             </Badge>
                                         </div>
@@ -1239,7 +1239,7 @@ export function DailyHubClient() {
                                         {/* Active Perks List (if any active) */}
                                         {activePerks.length > 0 && (
                                             <div className="space-y-2 pt-1">
-                                                <div className="flex items-center justify-between text-[11px] font-mono text-amber-300 tracking-wide font-bold">
+                                                <div className="flex items-center justify-between text-xs font-mono text-amber-300 tracking-wide font-bold">
                                                     <span>Active infusions</span>
                                                     <span className="text-zinc-400">{activePerks.length} running</span>
                                                 </div>
@@ -1263,10 +1263,10 @@ export function DailyHubClient() {
                                                                     </div>
                                                                     <div className="min-w-0">
                                                                         <h5 className="font-bold text-xs text-white font-sans normal-case truncate">{perk.perk_name}</h5>
-                                                                        <p className="text-[10px] text-zinc-400 font-sans truncate">{perk.effect}</p>
+                                                                        <p className="text-xs text-zinc-400 font-sans truncate">{perk.effect}</p>
                                                                     </div>
                                                                 </div>
-                                                                <div className="flex items-center gap-1 text-[10px] font-mono font-bold text-amber-300 bg-amber-950/60 border border-amber-500/30 px-2 py-0.5 rounded-full shrink-0">
+                                                                <div className="flex items-center gap-1 text-xs font-mono font-bold text-amber-300 bg-amber-950/60 border border-amber-500/30 px-2 py-0.5 rounded-full shrink-0">
                                                                     <Clock className="w-3 h-3" />
                                                                     <span>{getPerkTimeRemaining(perk.expires_at)}</span>
                                                                 </div>
@@ -1282,8 +1282,8 @@ export function DailyHubClient() {
 
                                         {/* Available Draughts list */}
                                         <div className="flex-1 flex flex-col space-y-2.5 pt-1">
-                                            <div className="flex items-center justify-between text-[11px] text-zinc-400 font-sans">
-                                                <span className="font-bold text-zinc-300 tracking-wide font-mono text-[10px]">
+                                            <div className="flex items-center justify-between text-xs text-zinc-400 font-sans">
+                                                <span className="font-bold text-zinc-300 tracking-wide font-mono text-xs">
                                                     {activePerks.length === 0 ? "Available potions" : "More potions"}
                                                 </span>
                                             </div>
@@ -1310,14 +1310,14 @@ export function DailyHubClient() {
                                                                     alt={buff.name}
                                                                     fill
                                                                     sizes="(max-width: 640px) 280px, 240px"
-                                                                    className="object-cover object-center transition-transform duration-300 group-hover:scale-105"
+                                                                    className="object-cover object-center transition-transform duration-300 group-hover:-translate-y-0.5 hover:border-amber-500/50"
                                                                 />
                                                                 <div className="absolute inset-x-0 bottom-0 h-10 bg-gradient-to-t from-black/60 to-transparent pointer-events-none" />
-                                                                <span className="absolute top-2 left-2 text-[10px] font-mono font-bold px-2 py-0.5 rounded-md border border-white/15 bg-zinc-950/85 text-zinc-200 backdrop-blur-sm">
+                                                                <span className="absolute top-2 left-2 text-xs font-mono font-bold px-2 py-0.5 rounded-md border border-white/15 bg-zinc-950/85 text-zinc-200 backdrop-blur-sm">
                                                                     {ownedCount} in bag
                                                                 </span>
                                                                 <span className={cn(
-                                                                    "absolute top-2 right-2 text-[10px] font-mono font-bold px-2 py-0.5 rounded-md border backdrop-blur-sm shadow-sm",
+                                                                    "absolute top-2 right-2 text-xs font-mono font-bold px-2 py-0.5 rounded-md border backdrop-blur-sm shadow-sm",
                                                                     buff.theme.badge
                                                                 )}>
                                                                     {buff.durationHours}h
@@ -1360,7 +1360,7 @@ export function DailyHubClient() {
                                             </div>
                                         </div>
 
-                                        <div className="mt-auto pt-3 border-t border-amber-900/20 flex items-center justify-between text-[11px] font-sans">
+                                        <div className="mt-auto pt-3 border-t border-amber-900/20 flex items-center justify-between text-xs font-sans">
                                             <span className="text-zinc-500">Need more potions?</span>
                                             <Link href="/market" className="text-amber-400 hover:text-amber-300 font-medium flex items-center gap-1 transition-colors">
                                                 Grand Apotheca <ArrowRight className="w-3 h-3" />
@@ -1389,25 +1389,25 @@ export function DailyHubClient() {
                         >
                             <Link href="/kingdom" className="block">
                                 <Button variant="default" className="w-full h-auto py-4 md:py-5 flex flex-col items-center gap-2 transition-all group">
-                                    <Crown className="w-6 h-6 text-amber-200 group-hover:scale-110 transition-transform" />
+                                    <Crown className="w-6 h-6 text-amber-200 group-hover:-translate-y-0.5 hover:border-amber-500/50 transition-transform" />
                                     <span className="font-serif">Enter kingdom</span>
                                 </Button>
                             </Link>
                             <Link href="/realm" className="block">
                                 <Button variant="outline" className="w-full h-auto py-4 md:py-5 flex flex-col items-center gap-2 transition-all group">
-                                    <Map className="w-6 h-6 text-amber-400 group-hover:scale-110 transition-transform" />
+                                    <Map className="w-6 h-6 text-amber-400 group-hover:-translate-y-0.5 hover:border-amber-500/50 transition-transform" />
                                     <span className="font-serif">Enter realm</span>
                                 </Button>
                             </Link>
                             <Link href="/quests" className="block">
                                 <Button variant="outline" className="w-full h-auto py-4 md:py-5 flex flex-col items-center gap-2 transition-all group">
-                                    <ScrollText className="w-6 h-6 text-amber-400 group-hover:scale-110 transition-transform" />
+                                    <ScrollText className="w-6 h-6 text-amber-400 group-hover:-translate-y-0.5 hover:border-amber-500/50 transition-transform" />
                                     <span className="font-serif">See quests</span>
                                 </Button>
                             </Link>
                             <Link href="/quests?new=true" className="block">
                                 <Button variant="outline" className="w-full h-auto py-4 md:py-5 flex flex-col items-center gap-2 transition-all group">
-                                    <Plus className="w-6 h-6 text-amber-400 group-hover:scale-110 transition-transform" />
+                                    <Plus className="w-6 h-6 text-amber-400 group-hover:-translate-y-0.5 hover:border-amber-500/50 transition-transform" />
                                     <span className="font-serif">New quest</span>
                                 </Button>
                             </Link>
@@ -1455,7 +1455,7 @@ export function DailyHubClient() {
                                             Next Chronicle chapter at <strong className="text-amber-300">Level {nextChap.levelRequirement}</strong>: {nextChap.title}
                                         </span>
                                     </div>
-                                    <span className="text-[11px] font-mono text-zinc-400 shrink-0">
+                                    <span className="text-xs font-mono text-zinc-400 shrink-0">
                                         {Math.max(1, nextChap.levelRequirement - stats.level)} lvls to go
                                     </span>
                                 </div>
@@ -1471,7 +1471,7 @@ export function DailyHubClient() {
                                     <ScrollText className="w-4 h-4 text-amber-400" />
                                     <span>Habit guide</span>
                                 </span>
-                                <span className="inline-flex items-center gap-1.5 text-[11px] font-sans font-normal text-zinc-400">
+                                <span className="inline-flex items-center gap-1.5 text-xs font-sans font-normal text-zinc-400">
                                     <span className="group-open:hidden">Tap to view loop</span>
                                     <span className="hidden group-open:inline">Hide guide</span>
                                     <ChevronDown className="w-4 h-4 text-amber-400 transition-transform duration-200 group-open:rotate-180" />
@@ -1771,7 +1771,7 @@ function DailyChestStatusWidget() {
                 </div>
                 <span
                     className={cn(
-                        "inline-flex items-center gap-1 text-[10px] font-mono font-bold px-2.5 py-1 rounded-full border shrink-0",
+                        "inline-flex items-center gap-1 text-xs font-mono font-bold px-2.5 py-1 rounded-full border shrink-0",
                         isReady
                             ? "bg-amber-500/15 border-amber-500/40 text-amber-300"
                             : "bg-emerald-950/60 border-emerald-500/30 text-emerald-300"

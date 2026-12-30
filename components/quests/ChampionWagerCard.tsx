@@ -72,7 +72,7 @@ export function ChampionWagerCard({
         'rounded-xl px-4 py-3 border flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition-all',
         readyToClaim
           ? 'bg-gradient-to-r from-amber-950/60 via-[#161e36] to-amber-950/40 border-amber-400/75 shadow-[0_0_20px_rgba(245,158,11,0.2)]'
-          : 'bg-[#111728]/90 border-amber-900/40'
+          : 'bg-zinc-950/95 border-amber-900/40'
       )}
     >
       <div className="flex items-center gap-2.5 min-w-0">

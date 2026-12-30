@@ -125,7 +125,7 @@ export function SubStatLogModal({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="bg-[#111728] border border-amber-500/40 text-slate-100 max-w-md max-h-[90dvh] overflow-y-auto">
+      <DialogContent className="bg-zinc-950/95 border border-amber-500/40 text-slate-100 max-w-md max-h-[90dvh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle className="font-serif text-amber-200 text-lg">
             {source === 'quest_prompt'

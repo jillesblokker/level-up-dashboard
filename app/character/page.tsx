@@ -1830,7 +1830,7 @@ export default function CharacterPage() {
                           {/* Pet Portrait Artwork Frame */}
                           <div className="relative w-full aspect-square rounded-xl overflow-hidden border border-amber-900/40 bg-gradient-to-b from-zinc-900 via-zinc-950 to-amber-950/30 group">
                             {pet.breedId ? (
-                              <div className="w-full h-full p-3 transition-transform duration-500 group-hover:scale-105">
+                              <div className="w-full h-full p-3 transition-transform duration-500 group-hover:-translate-y-0.5 hover:border-amber-500/50">
                                 <WhelpSprite breedId={pet.breedId} />
                               </div>
                             ) : (
@@ -1838,7 +1838,7 @@ export default function CharacterPage() {
                                 src={pet.image}
                                 alt={pet.name}
                                 fill
-                                className="object-contain p-2 transition-transform duration-500 group-hover:scale-105"
+                                className="object-contain p-2 transition-transform duration-500 group-hover:-translate-y-0.5 hover:border-amber-500/50"
                                 unoptimized
                               />
                             )}
@@ -2017,7 +2017,7 @@ export default function CharacterPage() {
                               </div>
 
                               <div className="relative w-full aspect-square rounded-xl overflow-hidden border border-amber-900/40 bg-gradient-to-b from-zinc-900 via-zinc-950 to-amber-950/30 group">
-                                <div className="w-full h-full p-3 transition-transform duration-500 group-hover:scale-105">
+                                <div className="w-full h-full p-3 transition-transform duration-500 group-hover:-translate-y-0.5 hover:border-amber-500/50">
                                   <WhelpSprite breedId={bId} />
                                 </div>
                                 <div className="absolute bottom-2 left-2 right-2 bg-zinc-950/90 backdrop-blur-md rounded-lg p-1.5 border border-amber-500/30 text-center">

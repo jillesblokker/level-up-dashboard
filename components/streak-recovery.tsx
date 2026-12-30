@@ -530,7 +530,7 @@ export function StreakRecovery({ token, category, streakData, onStreakUpdate }: 
               <Button
                 onClick={handleReconstructStreak}
                 disabled={loadingAction === 'reconstruct' || buildTokens < 5}
-                className="w-full bg-purple-600 hover:bg-purple-700 disabled:opacity-50"
+                className="w-full bg-purple-600 hover:bg-purple-700 disabled:opacity-100 disabled:bg-zinc-900/90 disabled:text-zinc-300 disabled:border-zinc-700/80"
               >
                 {loadingAction === 'reconstruct' ? 'Reconstructing...' :
                   buildTokens < 5 ? 'Need 5 build tokens' : 'Reconstruct streak'}
@@ -557,7 +557,7 @@ export function StreakRecovery({ token, category, streakData, onStreakUpdate }: 
               <Button
                 onClick={handleReconstructStreakWithResilience}
                 disabled={loadingAction === 'reconstruct_resilience' || resiliencePoints < 20}
-                className="w-full bg-blue-600 hover:bg-blue-700 disabled:opacity-50"
+                className="w-full bg-blue-600 hover:bg-blue-700 disabled:opacity-100 disabled:bg-zinc-900/90 disabled:text-zinc-300 disabled:border-zinc-700/80"
               >
                 {loadingAction === 'reconstruct_resilience' ? 'Reconstructing...' :
                   resiliencePoints < 20 ? 'Need 20 Resilience Points' : 'Restore Streak'}

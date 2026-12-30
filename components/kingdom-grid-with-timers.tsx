@@ -3256,7 +3256,7 @@ export function KingdomGridWithTimers({
           <Tooltip>
             <TooltipTrigger asChild>
               <button
-                className="w-10 h-10 bg-gradient-to-br from-zinc-700 to-zinc-900 border border-zinc-600 text-white rounded-xl shadow-lg flex items-center justify-center hover:from-zinc-600 hover:to-zinc-800 focus:outline-none focus:ring-2 focus:ring-amber-500 disabled:opacity-50 disabled:cursor-not-allowed touch-manipulation transition-all hover:scale-105 active:scale-95 min-h-[44px] min-w-[44px]"
+                className="w-10 h-10 bg-gradient-to-br from-zinc-700 to-zinc-900 border border-zinc-600 text-white rounded-xl shadow-lg flex items-center justify-center hover:from-zinc-600 hover:to-zinc-800 focus:outline-none focus:ring-2 focus:ring-amber-500 disabled:opacity-100 disabled:bg-zinc-900/90 disabled:text-zinc-300 disabled:border-zinc-700/80 disabled:cursor-not-allowed touch-manipulation transition-all hover:scale-105 active:scale-95 min-h-[44px] min-w-[44px]"
                 onClick={expandKingdomGrid}
                 disabled={!canExpand}
                 aria-label="Expand kingdom grid"

@@ -505,7 +505,7 @@ export function ChroniclesCard({ currentLevel, hideChronicleLink = false }: Chro
                                 size="sm"
                                 onClick={handlePrev}
                                 disabled={!canGoPrev}
-                                className="text-amber-500 hover:text-amber-400 hover:bg-amber-950/30 disabled:opacity-30 h-8"
+                                className="text-amber-500 hover:text-amber-400 hover:bg-amber-950/30 disabled:opacity-100 disabled:bg-zinc-900/90 disabled:text-zinc-300 disabled:border-zinc-700/80 h-8"
                             >
                                 <ChevronLeft className="w-4 h-4 mr-1" />
                                 Prev
@@ -520,7 +520,7 @@ export function ChroniclesCard({ currentLevel, hideChronicleLink = false }: Chro
                                 size="sm"
                                 onClick={handleNext}
                                 disabled={!canGoNext}
-                                className="text-amber-500 hover:text-amber-400 hover:bg-amber-950/30 disabled:opacity-30 h-8"
+                                className="text-amber-500 hover:text-amber-400 hover:bg-amber-950/30 disabled:opacity-100 disabled:bg-zinc-900/90 disabled:text-zinc-300 disabled:border-zinc-700/80 h-8"
                             >
                                 Next
                                 <ChevronRight className="w-4 h-4 ml-1" />

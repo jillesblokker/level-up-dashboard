@@ -92,7 +92,7 @@ export function TierAscensionModal({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="bg-[#111728] border-2 border-amber-400/70 text-slate-100 max-w-md max-h-[90dvh] overflow-y-auto">
+      <DialogContent className="bg-zinc-950/95 border-2 border-amber-400/70 text-slate-100 max-w-md max-h-[90dvh] overflow-y-auto">
         <DialogHeader className="text-center sm:text-left">
           <div className="mx-auto sm:mx-0 w-12 h-12 rounded-2xl bg-amber-500/15 border border-amber-400/50 flex items-center justify-center mb-2">
             <Trophy className="w-6 h-6 text-amber-300" />

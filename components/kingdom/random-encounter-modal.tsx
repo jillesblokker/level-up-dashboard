@@ -373,7 +373,7 @@ export function RandomEncounterModal() {
 
   return (
     <Dialog open={!!currentType} onOpenChange={handleClose}>
-      <DialogContent className="max-w-lg bg-[#0f1115] border border-amber-950/40 text-white overflow-hidden shadow-2xl p-0 rounded-2xl">
+      <DialogContent className="max-w-lg bg-zinc-950/95 border border-amber-950/40 text-white overflow-hidden shadow-2xl p-0 rounded-2xl">
         {revealedReward ? (
           <div className="p-6 text-center space-y-4 animate-in zoom-in-95 duration-300">
             <div className="w-20 h-20 mx-auto rounded-full bg-amber-500/20 border-2 border-amber-400 flex items-center justify-center text-4xl shadow-[0_0_25px_rgba(245,158,11,0.5)] animate-pulse">
@@ -402,7 +402,7 @@ export function RandomEncounterModal() {
             fill
             className="object-cover brightness-75 select-none pointer-events-none"
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-[#0f1115] via-[#0f1115]/50 to-transparent" />
+          <div className="absolute inset-0 bg-gradient-to-t from-zinc-950 via-zinc-950 to-transparent" />
           
           <div className="relative z-10 p-5 flex items-center gap-4 w-full">
             {/* Character Avatar Container */}

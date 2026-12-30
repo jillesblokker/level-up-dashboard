@@ -1061,22 +1061,22 @@ export function InventoryBagOverlay({ open, onClose }: InventoryBagOverlayProps)
           "group relative overflow-hidden rounded-xl border transition-all duration-300 flex flex-col",
           item.equipped 
             ? "bg-amber-950/20 border-amber-500/30 hover:border-amber-400" 
-            : "bg-[#0f1115] border-white/5 hover:border-white/20"
+            : "bg-zinc-950/95 border-white/5 hover:border-white/20"
         )}
       >
         <div className="p-3 flex-1 flex flex-col">
           {/* Tags row at the top, spanning full width above the image and info */}
           <div className="flex flex-wrap items-center gap-1.5 mb-3 border-b border-white/5 pb-2">
-            <Badge variant="outline" className="text-[9px] py-0.5 px-2 border-amber-500/30 text-amber-400 whitespace-nowrap">
+            <Badge variant="outline" className="text-xs py-0.5 px-2 border-amber-500/30 text-amber-400 whitespace-nowrap">
               Owned: {item.quantity}
             </Badge>
             {displayType !== 'item' && (
-              <Badge variant="secondary" className="text-[9px] py-0.5 px-2 bg-emerald-950/50 text-emerald-400 border border-emerald-500/20 capitalize whitespace-nowrap">
+              <Badge variant="secondary" className="text-xs py-0.5 px-2 bg-emerald-950/50 text-emerald-400 border border-emerald-500/20 capitalize whitespace-nowrap">
                 {displayType}
               </Badge>
             )}
             {item.equipped && (
-              <Badge className="text-[9px] py-0.5 px-2 bg-amber-600 text-white whitespace-nowrap">
+              <Badge className="text-xs py-0.5 px-2 bg-amber-600 text-white whitespace-nowrap">
                 Equipped
               </Badge>
             )}
@@ -1095,11 +1095,11 @@ export function InventoryBagOverlay({ open, onClose }: InventoryBagOverlayProps)
 
             <div className="flex-1 min-w-0">
               <h4 className={cn('font-bold text-sm truncate', item.equipped ? 'text-amber-300' : 'text-white')}>{displayName}</h4>
-              <p className="text-[10px] text-zinc-400 line-clamp-3 min-h-[36px] mt-0.5" title={item.description || ''}>{item.description || ''}</p>
+              <p className="text-xs text-zinc-400 line-clamp-3 min-h-[36px] mt-0.5" title={item.description || ''}>{item.description || ''}</p>
 
               {/* Live Stat Diff Badges */}
               {item.stats && (
-                <div className="flex items-center gap-1.5 mt-1.5 font-mono text-[10px] flex-wrap">
+                <div className="flex items-center gap-1.5 mt-1.5 font-mono text-xs flex-wrap">
                   {item.stats.attack ? (
                     <Badge className="bg-red-950/80 border-red-500/40 text-red-300 font-bold px-1.5 py-0">
                       +{item.stats.attack} ATK
@@ -1119,7 +1119,7 @@ export function InventoryBagOverlay({ open, onClose }: InventoryBagOverlayProps)
                 const materialCap = isRareMat ? 10 : 50;
                 return (
                   <div className="mt-2.5 space-y-1">
-                    <div className="flex justify-between text-[8px] font-mono text-zinc-500">
+                    <div className="flex justify-between text-xs font-mono text-zinc-500">
                       <span>Pouch Limit</span>
                       <span>{item.quantity}/{materialCap}</span>
                     </div>
@@ -1229,7 +1229,7 @@ export function InventoryBagOverlay({ open, onClose }: InventoryBagOverlayProps)
         role="dialog"
         aria-modal="true"
         aria-label="Your bag"
-        className="bag-overlay-container right-0 top-0 bg-[#0f1115] w-full max-w-xl h-[100dvh] border-l border-amber-900/30 shadow-2xl flex flex-col overflow-hidden animate-in slide-in-from-right duration-300"
+        className="bag-overlay-container right-0 top-0 bg-zinc-950/95 w-full max-w-xl h-[100dvh] border-l border-amber-900/30 shadow-2xl flex flex-col overflow-hidden animate-in slide-in-from-right duration-300"
       >
 
         {/* Header */}
@@ -1280,7 +1280,7 @@ export function InventoryBagOverlay({ open, onClose }: InventoryBagOverlayProps)
                   )}
                 >
                   <span>Hero loadout</span>
-                  <Badge variant="secondary" className="text-[10px] py-0 px-1.5 bg-black/40 text-amber-200 border-0">
+                  <Badge variant="secondary" className="text-xs py-0 px-1.5 bg-black/40 text-amber-200 border-0">
                     {equippedInventoryView.length}
                   </Badge>
                 </button>
@@ -1294,7 +1294,7 @@ export function InventoryBagOverlay({ open, onClose }: InventoryBagOverlayProps)
                   )}
                 >
                   <span>Citizen loadouts</span>
-                  <Badge variant="secondary" className="text-[10px] py-0 px-1.5 bg-black/40 text-amber-200 border-0">
+                  <Badge variant="secondary" className="text-xs py-0 px-1.5 bg-black/40 text-amber-200 border-0">
                     {citizens.filter(c => c.equipment && Object.values(c.equipment).some(Boolean)).length}
                   </Badge>
                 </button>
@@ -1332,7 +1332,7 @@ export function InventoryBagOverlay({ open, onClose }: InventoryBagOverlayProps)
                         const specClass = citizen.specialization || 'Scout';
 
                         return (
-                          <div key={citizen.id} className="p-4 rounded-xl bg-[#0f1115] border border-white/10 flex flex-col gap-3">
+                          <div key={citizen.id} className="p-4 rounded-xl bg-zinc-950/95 border border-white/10 flex flex-col gap-3">
                             <div className="flex flex-col sm:flex-row sm:items-center justify-between border-b border-white/5 pb-2.5 gap-2">
                               <div className="flex items-center gap-3">
                                 <div className="relative w-12 h-12 rounded-lg bg-black/50 border border-white/10 overflow-hidden shrink-0">
@@ -1341,21 +1341,21 @@ export function InventoryBagOverlay({ open, onClose }: InventoryBagOverlayProps)
                                 <div>
                                   <div className="flex items-center gap-2">
                                     <h4 className="font-bold text-sm text-white">{citizen.name}</h4>
-                                    <Badge variant="outline" className="text-[9px] py-0 px-1.5 border-amber-500/40 text-amber-300">
+                                    <Badge variant="outline" className="text-xs py-0 px-1.5 border-amber-500/40 text-amber-300">
                                       Lvl {citizen.level || 1}
                                     </Badge>
                                   </div>
                                   <div className="flex items-center gap-1.5 mt-0.5">
-                                    <Badge variant="secondary" className="text-[9px] py-0 px-1.5 bg-emerald-950/60 text-emerald-300 border border-emerald-500/30">
+                                    <Badge variant="secondary" className="text-xs py-0 px-1.5 bg-emerald-950/60 text-emerald-300 border border-emerald-500/30">
                                       {specClass}
                                     </Badge>
-                                    <span className="text-[10px] text-zinc-400 font-mono">
+                                    <span className="text-xs text-zinc-400 font-mono">
                                       Gear score: {stats.gearScore}
                                     </span>
                                   </div>
                                 </div>
                               </div>
-                              <div className="flex items-center gap-2 font-mono text-[11px]">
+                              <div className="flex items-center gap-2 font-mono text-xs">
                                 <span className="px-2 py-0.5 rounded bg-red-950/60 text-red-300 border border-red-500/30">{stats.atk} ATK</span>
                                 <span className="px-2 py-0.5 rounded bg-blue-950/60 text-blue-300 border border-blue-500/30">{stats.def} DEF</span>
                                 <span className="px-2 py-0.5 rounded bg-amber-950/60 text-amber-300 border border-amber-500/30">{stats.spd} SPD</span>
@@ -1368,7 +1368,7 @@ export function InventoryBagOverlay({ open, onClose }: InventoryBagOverlayProps)
                                 const item = citizen.equipment?.[slot];
                                 return (
                                   <div key={slot} className="p-2 rounded-lg bg-black/40 border border-white/5 flex flex-col justify-between min-h-[96px]">
-                                    <div className="flex items-center justify-between text-[9px] text-zinc-400 font-mono ">
+                                    <div className="flex items-center justify-between text-xs text-zinc-400 font-mono ">
                                       <span>{slot}</span>
                                       {item && (
                                         <button
@@ -1379,7 +1379,7 @@ export function InventoryBagOverlay({ open, onClose }: InventoryBagOverlayProps)
                                               description: `Unequipped ${item.name} from ${citizen.name}.`,
                                             });
                                           }}
-                                          className="text-red-400 hover:text-red-300 text-[9px] hover:underline"
+                                          className="text-red-400 hover:text-red-300 text-xs hover:underline"
                                         >
                                           Unequip
                                         </button>
@@ -1395,15 +1395,15 @@ export function InventoryBagOverlay({ open, onClose }: InventoryBagOverlayProps)
                                           )}
                                         </div>
                                         <div className="min-w-0 flex-1">
-                                          <p className="text-[11px] font-semibold text-amber-200 truncate">{item.name}</p>
-                                          <p className="text-[9px] text-emerald-400 font-mono">
+                                          <p className="text-xs font-semibold text-amber-200 truncate">{item.name}</p>
+                                          <p className="text-xs text-emerald-400 font-mono">
                                             {item.stats?.atk || item.stats?.attack ? `+${item.stats.atk || item.stats.attack} ATK ` : ''}
                                             {item.stats?.def || item.stats?.defense ? `+${item.stats.def || item.stats.defense} DEF` : ''}
                                           </p>
                                         </div>
                                       </div>
                                     ) : (
-                                      <div className="my-auto py-2 text-center text-zinc-600 text-[10px] italic">
+                                      <div className="my-auto py-2 text-center text-zinc-600 text-xs italic">
                                         Empty socket
                                       </div>
                                     )}
@@ -1428,7 +1428,7 @@ export function InventoryBagOverlay({ open, onClose }: InventoryBagOverlayProps)
                     key={cat.value}
                     onClick={() => setStoredFilter(cat.value)}
                     className={cn(
-                      'px-2.5 py-1 rounded-full text-[10px] font-bold  tracking-wide border transition-all duration-200',
+                      'px-2.5 py-1 rounded-full text-xs font-bold  tracking-wide border transition-all duration-200',
                       storedFilter === cat.value
                         ? 'bg-amber-950/80 border-amber-500 text-amber-200 shadow-[0_0_10px_rgba(245,158,11,0.45)]'
                         : 'bg-[#1a1d24] border-white/5 text-zinc-400 hover:border-white/15 hover:text-zinc-200'
@@ -1538,7 +1538,7 @@ export function InventoryBagOverlay({ open, onClose }: InventoryBagOverlayProps)
                               className="px-2.5 py-1 bg-zinc-950 border border-orange-500/30 rounded-lg flex items-center gap-1.5 hover:border-red-500/50 group shadow-sm"
                             >
                               <span className="text-xs font-medium text-zinc-200">{item?.name || id}</span>
-                              <span className="text-[10px] font-mono font-bold text-orange-300 group-hover:text-red-400">×{qty}</span>
+                              <span className="text-xs font-mono font-bold text-orange-300 group-hover:text-red-400">×{qty}</span>
                             </motion.button>
                           )
                         })}
@@ -1633,7 +1633,7 @@ export function InventoryBagOverlay({ open, onClose }: InventoryBagOverlayProps)
                             <h3 className="font-serif text-xl font-bold text-white mb-1">
                               {forgedItem.name} Successfully Forged!
                             </h3>
-                            <Badge className={cn('text-[10px] capitalize font-bold px-3 py-1 mt-1 border',
+                            <Badge className={cn('text-xs capitalize font-bold px-3 py-1 mt-1 border',
                               forgedItem.rarity === 'legendary' ? 'bg-orange-950/20 text-orange-400 border-orange-500/30' :
                               forgedItem.rarity === 'epic' ? 'bg-purple-950/20 text-purple-400 border-purple-500/30' :
                               forgedItem.rarity === 'rare' ? 'bg-blue-950/20 text-blue-400 border-blue-500/30' :
@@ -1715,7 +1715,7 @@ export function InventoryBagOverlay({ open, onClose }: InventoryBagOverlayProps)
                                   <span className="text-3xl shrink-0 select-none">{item.emoji || "📦"}</span>
                                   <div className="min-w-0">
                                     <h5 className="font-bold text-sm text-zinc-100 truncate">{item.name}</h5>
-                                    <p className="text-[11px] text-zinc-400 mt-0.5 line-clamp-1 leading-normal">{item.description}</p>
+                                    <p className="text-xs text-zinc-400 mt-0.5 line-clamp-1 leading-normal">{item.description}</p>
                                   </div>
                                 </div>
                                 <div className="shrink-0 pl-3">
@@ -1801,7 +1801,7 @@ export function InventoryBagOverlay({ open, onClose }: InventoryBagOverlayProps)
                                   <div className="flex items-center gap-2">
                                     <h5 className="font-bold text-sm text-zinc-100 group-hover:text-orange-300 transition-colors font-serif">{item.name}</h5>
                                     {item.rarity && (
-                                      <Badge variant="outline" className={cn('text-[9px] capitalize shrink-0 font-bold',
+                                      <Badge variant="outline" className={cn('text-xs capitalize shrink-0 font-bold',
                                         item.rarity === 'legendary' ? 'border-orange-500/50 bg-orange-950/80 text-orange-300' :
                                         item.rarity === 'epic' ? 'border-purple-500/50 bg-purple-950/80 text-purple-300' :
                                         item.rarity === 'rare' ? 'border-blue-500/50 bg-blue-950/80 text-blue-300' :
@@ -1828,7 +1828,7 @@ export function InventoryBagOverlay({ open, onClose }: InventoryBagOverlayProps)
                                       key={req.itemId}
                                       variant="outline"
                                       className={cn(
-                                        'text-[10px] font-bold py-1 px-3 rounded-full flex items-center gap-1.5 border transition-all',
+                                        'text-xs font-bold py-1 px-3 rounded-full flex items-center gap-1.5 border transition-all',
                                         isMet ? "border-emerald-500/40 bg-emerald-950/80 text-emerald-300 shadow-sm" : "border-red-500/40 bg-red-950/80 text-red-300 opacity-90"
                                       )}
                                     >
@@ -1840,7 +1840,7 @@ export function InventoryBagOverlay({ open, onClose }: InventoryBagOverlayProps)
                                 <Badge
                                   variant="outline"
                                   className={cn(
-                                    'text-[10px] font-bold py-1 px-3 rounded-full flex items-center gap-1.5 border transition-all',
+                                    'text-xs font-bold py-1 px-3 rounded-full flex items-center gap-1.5 border transition-all',
                                     playerGold >= recipe.goldCost ? "border-amber-950/20 bg-amber-500/10 text-amber-400" : "border-red-950/20 bg-red-500/10 text-red-400"
                                   )}
                                 >
@@ -1878,7 +1878,7 @@ export function InventoryBagOverlay({ open, onClose }: InventoryBagOverlayProps)
                             return (
                               <div
                                 key={item.dbId || item.id}
-                                className="p-3 bg-[#0f1115] border border-white/5 rounded-xl flex items-center justify-between hover:border-orange-500/30 transition-all"
+                                className="p-3 bg-zinc-950/95 border border-white/5 rounded-xl flex items-center justify-between hover:border-orange-500/30 transition-all"
                               >
                                 <div className="flex items-center gap-3">
                                   <div className="w-10 h-10 bg-zinc-900 border border-zinc-800 rounded-lg flex items-center justify-center text-xl shrink-0">
@@ -1888,12 +1888,12 @@ export function InventoryBagOverlay({ open, onClose }: InventoryBagOverlayProps)
                                     <div className="flex items-center gap-2">
                                       <h4 className="font-bold text-white text-xs truncate max-w-[150px]">{item.name}</h4>
                                       {item.equipped && (
-                                        <Badge className="bg-emerald-600/20 text-emerald-400 border border-emerald-500/30 text-[8px] scale-90 px-1 py-0 capitalize">
+                                        <Badge className="bg-emerald-600/20 text-emerald-400 border border-emerald-500/30 text-xs scale-90 px-1 py-0 capitalize">
                                           Equipped
                                         </Badge>
                                       )}
                                     </div>
-                                    <p className="text-[10px] text-zinc-500 mt-0.5">
+                                    <p className="text-xs text-zinc-500 mt-0.5">
                                       {statLabel}: <span className="text-zinc-300 font-bold">{statVal}</span>
                                       {curLvl > 0 && <span className="text-orange-400 ml-2 font-bold">Grade +{curLvl}</span>}
                                     </p>
@@ -1939,7 +1939,7 @@ export function InventoryBagOverlay({ open, onClose }: InventoryBagOverlayProps)
                               <span className="text-2xl">{selectedUpgradeItem.emoji}</span>
                               <div>
                                 <h4 className="font-bold text-white text-sm">{selectedUpgradeItem.name}</h4>
-                                <p className="text-[10px] text-zinc-500  font-bold tracking-wider">{rarity} {selectedUpgradeItem.type}</p>
+                                <p className="text-xs text-zinc-500  font-bold tracking-wider">{rarity} {selectedUpgradeItem.type}</p>
                               </div>
                             </div>
                             <Button
@@ -1955,16 +1955,16 @@ export function InventoryBagOverlay({ open, onClose }: InventoryBagOverlayProps)
                           {/* Stats Preview Panel */}
                           <div className="grid grid-cols-3 items-center justify-center p-3 bg-zinc-900/60 border border-white/5 rounded-lg text-center">
                             <div>
-                              <p className="text-[10px] text-zinc-400 font-bold ">Current</p>
+                              <p className="text-xs text-zinc-400 font-bold ">Current</p>
                               <p className="font-bold text-sm text-zinc-300 mt-0.5">+{curLvl}</p>
                               <p className="text-xs text-zinc-400 mt-0.5">{statLabel}: {curStat}</p>
                             </div>
                             <div className="flex flex-col items-center justify-center text-orange-500">
                               <ArrowRight className="w-5 h-5 animate-pulse" />
-                              <span className="text-[9px]  font-bold mt-1 text-orange-400/80">Tempering</span>
+                              <span className="text-xs  font-bold mt-1 text-orange-400/80">Tempering</span>
                             </div>
                             <div>
-                              <p className="text-[10px] text-orange-400 font-bold ">Upgraded</p>
+                              <p className="text-xs text-orange-400 font-bold ">Upgraded</p>
                               <p className="font-bold text-sm text-orange-400 mt-0.5">+{nextLvl}</p>
                               <p className="text-xs text-emerald-400 font-bold mt-0.5">{statLabel}: {nextStat}</p>
                             </div>
@@ -1984,7 +1984,7 @@ export function InventoryBagOverlay({ open, onClose }: InventoryBagOverlayProps)
                             </div>
                             <Progress value={successRate * 100} className="h-1.5 bg-zinc-800" indicatorClassName="bg-gradient-to-r from-orange-600 to-amber-400" />
                             {curLvl >= 5 && (
-                              <p className="text-[10px] text-red-400 font-bold mt-1">
+                              <p className="text-xs text-red-400 font-bold mt-1">
                                 Failure risk: At +5 or higher, failures have a 50% chance to degrade the item level by 1.
                               </p>
                             )}
@@ -1992,7 +1992,7 @@ export function InventoryBagOverlay({ open, onClose }: InventoryBagOverlayProps)
 
                           {/* Requirements Checklist */}
                           <div className="space-y-2">
-                            <h5 className="text-[10px]  font-bold text-zinc-400 tracking-wider">Required Materials:</h5>
+                            <h5 className="text-xs  font-bold text-zinc-400 tracking-wider">Required Materials:</h5>
                             <div className="grid grid-cols-2 gap-2">
                               {/* Gold requirement */}
                               <div className={cn(

@@ -297,10 +297,10 @@ export function BarracksTab() {
         <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="space-y-1">
             <div className="flex items-center gap-2">
-              <Badge className="bg-amber-600/30 text-amber-300 border border-amber-500/40 font-extrabold text-[10px] tracking-wider">
+              <Badge className="bg-amber-600/30 text-amber-300 border border-amber-500/40 font-extrabold text-xs tracking-wider">
                 Kingdom military training grounds
               </Badge>
-              <Badge variant="outline" className="text-emerald-400 border-emerald-500/30 text-[10px] font-bold">
+              <Badge variant="outline" className="text-emerald-400 border-emerald-500/30 text-xs font-bold">
                 🛡️ Round table: {combatSupporters.length}/2 members
               </Badge>
             </div>
@@ -314,7 +314,7 @@ export function BarracksTab() {
 
           <div className="flex items-center gap-3 bg-zinc-900/90 border border-amber-500/20 p-3 rounded-xl shrink-0">
             <div className="text-right">
-              <p className="text-[10px] text-zinc-400 font-bold tracking-wider">Available treasury</p>
+              <p className="text-xs text-zinc-400 font-bold tracking-wider">Available treasury</p>
               <p className="text-base font-extrabold text-amber-400">🪙 {playerGold.toLocaleString()}g</p>
             </div>
           </div>
@@ -351,7 +351,7 @@ export function BarracksTab() {
                   variant="ghost"
                   onClick={() => setFilterType(f)}
                   className={cn(
-                    "h-6 px-2 text-[10px] capitalize font-bold rounded-lg shrink-0",
+                    "h-6 px-2 text-xs capitalize font-bold rounded-lg shrink-0",
                     filterType === f 
                       ? "bg-amber-600/30 text-amber-300 border border-amber-500/40" 
                       : "text-zinc-400 hover:text-zinc-200 hover:bg-zinc-900"
@@ -409,17 +409,17 @@ export function BarracksTab() {
                             {c.name}
                           </h4>
                           {c.isMythic && (
-                            <Badge className="bg-orange-600/20 text-orange-400 border border-orange-500/30 text-[8px] px-1 py-0  shrink-0">
+                            <Badge className="bg-orange-600/20 text-orange-400 border border-orange-500/30 text-xs px-1 py-0  shrink-0">
                               Mythic
                             </Badge>
                           )}
                         </div>
 
                         <div className="flex items-center gap-2 mt-1 flex-wrap">
-                          <span className="text-[10px] text-amber-400 font-extrabold ">
+                          <span className="text-xs text-amber-400 font-extrabold ">
                             Lv.{c.level || 1}
                           </span>
-                          <span className={cn("text-[9px] px-1.5 py-0.2 rounded border font-semibold flex items-center gap-1", elem.bg)}>
+                          <span className={cn("text-xs px-1.5 py-0.2 rounded border font-semibold flex items-center gap-1", elem.bg)}>
                             {elem.icon} {elem.label}
                           </span>
                         </div>
@@ -428,11 +428,11 @@ export function BarracksTab() {
 
                     <div className="flex flex-col items-end gap-1 shrink-0">
                       {isSlotted ? (
-                        <Badge className="bg-emerald-600/20 text-emerald-400 border border-emerald-500/40 text-[8px] px-1.5 py-0.5 font-bold">
+                        <Badge className="bg-emerald-600/20 text-emerald-400 border border-emerald-500/40 text-xs px-1.5 py-0.5 font-bold">
                           🛡️ Pledged
                         </Badge>
                       ) : c.active ? (
-                        <Badge variant="outline" className="text-zinc-400 border-zinc-700 text-[8px] px-1 py-0">
+                        <Badge variant="outline" className="text-zinc-400 border-zinc-700 text-xs px-1 py-0">
                           Active
                         </Badge>
                       ) : null}
@@ -502,20 +502,20 @@ export function BarracksTab() {
                           <div className="flex items-center gap-2 flex-wrap">
                             <h4 className="font-cardo font-bold text-white text-xl sm:text-2xl">{c.name}</h4>
                             {c.isMythic && (
-                              <Badge className="bg-orange-600/20 text-orange-400 border border-orange-500/40 text-[9px]  font-bold">
+                              <Badge className="bg-orange-600/20 text-orange-400 border border-orange-500/40 text-xs  font-bold">
                                 ✨ Mythic Card
                               </Badge>
                             )}
                           </div>
 
                           <div className="flex items-center gap-2 flex-wrap pt-0.5">
-                            <Badge className="bg-amber-500/20 text-amber-300 border border-amber-500/30 font-extrabold text-[10px] ">
+                            <Badge className="bg-amber-500/20 text-amber-300 border border-amber-500/30 font-extrabold text-xs ">
                               Level {lvl} / 10
                             </Badge>
-                            <span className={cn("text-[10px] px-2 py-0.5 rounded-md border font-bold flex items-center gap-1", elem.bg)}>
+                            <span className={cn("text-xs px-2 py-0.5 rounded-md border font-bold flex items-center gap-1", elem.bg)}>
                               {elem.icon} {elem.label} Habitat
                             </span>
-                            <span className="text-[10px] text-emerald-400 font-bold bg-emerald-950/30 px-2 py-0.5 rounded border border-emerald-500/20">
+                            <span className="text-xs text-emerald-400 font-bold bg-emerald-950/30 px-2 py-0.5 rounded border border-emerald-500/20">
                               ❤️ Affection: {c.affection || 0}% (+{((c.affection || 0) * 0.5).toFixed(1)}% Gold Yield)
                             </span>
                           </div>
@@ -546,7 +546,7 @@ export function BarracksTab() {
                         <span className="text-amber-400 font-extrabold">{currentXP} / {targetXP} XP</span>
                       </div>
                       <Progress value={(currentXP / targetXP) * 100} className="h-2.5 bg-zinc-950 border border-white/10" indicatorClassName="bg-gradient-to-r from-amber-600 via-amber-500 to-yellow-400" />
-                      <div className="flex justify-between items-center text-[10px] text-zinc-500 pt-0.5">
+                      <div className="flex justify-between items-center text-xs text-zinc-500 pt-0.5">
                         <span>Training session: +50 XP</span>
                         {lvl < 10 && <span className="text-amber-400/80 font-semibold">Next level: Level {nextLvl}</span>}
                       </div>
@@ -567,7 +567,7 @@ export function BarracksTab() {
                       </div>
 
                       {lvl < 10 && (
-                        <div className="border-t border-amber-500/10 pt-2.5 flex items-center justify-between text-[11px]">
+                        <div className="border-t border-amber-500/10 pt-2.5 flex items-center justify-between text-xs">
                           <span className="text-zinc-400 font-medium">Level {nextLvl} upgrade preview:</span>
                           <span className="text-emerald-400 font-bold">{getPassiveDescription(c, nextLvl)}</span>
                         </div>
@@ -576,7 +576,7 @@ export function BarracksTab() {
 
                     {/* Citizen RPG Equipment Slots Overlay */}
                     <div className="p-3.5 bg-zinc-950/80 border border-zinc-800 rounded-xl space-y-2">
-                      <h5 className="text-[10px] font-bold text-amber-400 flex items-center gap-1.5">
+                      <h5 className="text-xs font-bold text-amber-400 flex items-center gap-1.5">
                         <Sword className="w-3 h-3 text-amber-400" /> Citizen equipment slots
                       </h5>
                       <div className="grid grid-cols-2 gap-3">
@@ -585,7 +585,7 @@ export function BarracksTab() {
                             ⚔️
                           </div>
                           <div>
-                            <span className="text-[10px] text-zinc-400 font-bold block">Weapon slot</span>
+                            <span className="text-xs text-zinc-400 font-bold block">Weapon slot</span>
                             <span className="text-xs text-amber-300 font-bold">Vanguard Blade (+15 ATK)</span>
                           </div>
                         </div>
@@ -595,7 +595,7 @@ export function BarracksTab() {
                             🛡️
                           </div>
                           <div>
-                            <span className="text-[10px] text-zinc-400 font-bold block ">Armor Slot</span>
+                            <span className="text-xs text-zinc-400 font-bold block ">Armor Slot</span>
                             <span className="text-xs text-blue-300 font-bold">Apprentice Cuirass (+20 DEF)</span>
                           </div>
                         </div>
@@ -604,50 +604,50 @@ export function BarracksTab() {
 
                     {/* Level Mastery Perks Roadmap */}
                     <div className="space-y-2">
-                      <h5 className="text-[10px] font-bold text-zinc-400 tracking-wider flex items-center gap-1.5">
+                      <h5 className="text-xs font-bold text-zinc-400 tracking-wider flex items-center gap-1.5">
                         <Star className="w-3 h-3 text-amber-500" /> Citizen level perks & milestones:
                       </h5>
                       <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                         <div className={cn(
-                          "p-2.5 rounded-xl border text-[11px] space-y-0.5",
+                          "p-2.5 rounded-xl border text-xs space-y-0.5",
                           lvl >= 5 ? "bg-emerald-950/20 border-emerald-500/30 text-emerald-300" : "bg-zinc-950/40 border-white/5 text-zinc-500"
                         )}>
                           <div className="font-bold flex items-center gap-1">
                             {lvl >= 5 ? <Check className="w-3 h-3 text-emerald-400" /> : <Star className="w-3 h-3 text-zinc-600" />}
                             Level 5 perk
                           </div>
-                          <p className="text-[10px] text-zinc-400">+15% Gold gather yield</p>
+                          <p className="text-xs text-zinc-400">+15% Gold gather yield</p>
                         </div>
 
                         <div className={cn(
-                          "p-2.5 rounded-xl border text-[11px] space-y-0.5",
+                          "p-2.5 rounded-xl border text-xs space-y-0.5",
                           lvl >= 8 ? "bg-emerald-950/20 border-emerald-500/30 text-emerald-300" : "bg-zinc-950/40 border-white/5 text-zinc-500"
                         )}>
                           <div className="font-bold flex items-center gap-1">
                             {lvl >= 8 ? <Check className="w-3 h-3 text-emerald-400" /> : <Star className="w-3 h-3 text-zinc-600" />}
                             Level 8 perk
                           </div>
-                          <p className="text-[10px] text-zinc-400">+25% Material drop chance</p>
+                          <p className="text-xs text-zinc-400">+25% Material drop chance</p>
                         </div>
 
                         <div className={cn(
-                          "p-2.5 rounded-xl border text-[11px] space-y-0.5",
+                          "p-2.5 rounded-xl border text-xs space-y-0.5",
                           lvl >= 10 ? "bg-amber-950/30 border-amber-500/40 text-amber-300" : "bg-zinc-950/40 border-white/5 text-zinc-500"
                         )}>
                           <div className="font-bold flex items-center gap-1">
                             {lvl >= 10 ? <Check className="w-3 h-3 text-amber-400" /> : <Star className="w-3 h-3 text-zinc-600" />}
                             Level 10 master
                           </div>
-                          <p className="text-[10px] text-zinc-400">+50% Gold yield & title</p>
+                          <p className="text-xs text-zinc-400">+50% Gold yield & title</p>
                         </div>
                       </div>
                     </div>
 
                     {/* Training Requirements */}
                     <div className="space-y-2 pt-1">
-                      <h5 className="text-[10px] font-bold text-zinc-400 tracking-wider flex items-center gap-2">
+                      <h5 className="text-xs font-bold text-zinc-400 tracking-wider flex items-center gap-2">
                         Required resources:
-                        <Badge variant="outline" className="text-[9px] text-amber-400 border-amber-500/30 font-bold px-2 py-0 capitalize">
+                        <Badge variant="outline" className="text-xs text-amber-400 border-amber-500/30 font-bold px-2 py-0 capitalize">
                           {tier.tierLabel} tier
                         </Badge>
                       </h5>
@@ -714,17 +714,17 @@ export function BarracksTab() {
                     )}
 
                     {isLocked && (
-                      <div className="mt-2.5 flex items-center justify-center gap-1.5 text-[10px] text-zinc-400 font-bold bg-zinc-950/60 p-2 rounded-lg border border-white/5">
+                      <div className="mt-2.5 flex items-center justify-center gap-1.5 text-xs text-zinc-400 font-bold bg-zinc-950/60 p-2 rounded-lg border border-white/5">
                         ⛵ Away on voyage: this citizen is locked until they return from their airship voyage.
                       </div>
                     )}
                     {!isLocked && isSlotted && (
-                      <div className="mt-2.5 flex items-center justify-center gap-1.5 text-[10px] text-emerald-400 font-bold bg-emerald-950/20 p-2 rounded-lg border border-emerald-500/20">
+                      <div className="mt-2.5 flex items-center justify-center gap-1.5 text-xs text-emerald-400 font-bold bg-emerald-950/20 p-2 rounded-lg border border-emerald-500/20">
                         <Check className="w-3.5 h-3.5" /> Added: This citizen is in your Round Table!
                       </div>
                     )}
                     {!isLocked && !isSlotted && combatSupporters.length >= 2 && (
-                      <div className="mt-2.5 flex items-center justify-center gap-1.5 text-[10px] text-amber-400 font-bold bg-amber-950/20 p-2 rounded-lg border border-amber-500/20">
+                      <div className="mt-2.5 flex items-center justify-center gap-1.5 text-xs text-amber-400 font-bold bg-amber-950/20 p-2 rounded-lg border border-amber-500/20">
                         <AlertTriangle className="w-3.5 h-3.5 shrink-0" /> Round Table Full (2/2): Adding this citizen will replace your oldest member.
                       </div>
                     )}

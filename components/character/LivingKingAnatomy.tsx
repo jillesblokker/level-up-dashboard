@@ -132,7 +132,7 @@ export function LivingKingAnatomy({
         onBlur={() => setHoveredNode((prev) => (prev?.id === node.id ? null : prev))}
         onClick={() => onSelectAttribute(node.id)}
         className={cn(
-          'w-full text-left p-3 rounded-xl bg-[#111728]/95 border transition-all duration-200 group flex flex-col gap-1.5',
+          'w-full text-left p-3 rounded-xl bg-zinc-950/95 border transition-all duration-200 group flex flex-col gap-1.5',
           isSelected || isHovered
             ? 'border-amber-400 bg-[#161e36] shadow-[0_0_20px_rgba(245,158,11,0.22)]'
             : cn(tierBorderClass, 'hover:border-amber-500/70 hover:bg-[#161e36]')

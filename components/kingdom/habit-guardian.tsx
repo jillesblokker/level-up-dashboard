@@ -426,7 +426,7 @@ export function HabitGuardian({ favoritedQuests }: HabitGuardianProps) {
   const bountyClaimedToday = guardianState?.lastBountyClaimedAt === todayStr;
 
   return (
-    <Card className="bg-[#0f1115] border border-amber-950/20 rounded-3xl p-6 shadow-2xl relative overflow-hidden">
+    <Card className="bg-zinc-950/95 border border-amber-950/20 rounded-3xl p-6 shadow-2xl relative overflow-hidden">
       {/* Ambient Lighting */}
       <div className="absolute -top-12 -right-12 w-32 h-32 bg-amber-500/5 blur-3xl rounded-full pointer-events-none" />
 
@@ -674,7 +674,7 @@ export function HabitGuardian({ favoritedQuests }: HabitGuardianProps) {
 
           {/* Setup Modal selection list overlay */}
           {showPicker && (
-            <div className="absolute inset-0 bg-[#0f1115] p-6 z-20 flex flex-col justify-center animate-in fade-in duration-300">
+            <div className="absolute inset-0 bg-zinc-950/95 p-6 z-20 flex flex-col justify-center animate-in fade-in duration-300">
               <div className="flex justify-between items-center pb-4 border-b border-white/5 mb-4">
                 <h4 className="font-cardo font-bold text-white text-sm">Choose your companion</h4>
                 <Button variant="ghost" size="sm" onClick={() => setShowPicker(false)} className="text-xs text-zinc-500 font-bold">

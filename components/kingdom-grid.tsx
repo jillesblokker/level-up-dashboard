@@ -352,7 +352,7 @@ export function KingdomGrid({ grid, onTilePlace, selectedTile, setSelectedTile, 
                         <div className="text-sm text-amber-200 mb-2">Owned: <span className="font-bold">{tile.quantity || 0}</span></div>
                         {propertyTab === 'buy' ? (
                           <button
-                            className="bg-amber-700 text-white px-3 py-2 rounded shadow hover:bg-amber-800 focus:outline-none focus:ring-2 focus:ring-amber-500 text-sm disabled:opacity-50 w-full"
+                            className="bg-amber-700 text-white px-3 py-2 rounded shadow hover:bg-amber-800 focus:outline-none focus:ring-2 focus:ring-amber-500 text-sm disabled:opacity-100 disabled:bg-zinc-900/90 disabled:text-zinc-300 disabled:border-zinc-700/80 w-full"
                             aria-label={`Buy ${tile.name}`}
                             disabled={buildTokens < (tile.cost || 1)}
                             onClick={() => handleBuyProperty(tile)}

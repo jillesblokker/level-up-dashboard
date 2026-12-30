@@ -203,7 +203,7 @@ export function PrisonModal({ open, onOpenChange, onComplete }: PrisonModalProps
                 <button
                   onClick={() => handleAction('recruit')}
                   disabled={loading}
-                  className="p-3 rounded-xl bg-zinc-900/90 hover:bg-amber-950/30 border border-amber-900/40 hover:border-amber-500/60 text-left flex flex-col justify-between gap-2 transition-all shadow-xs group active:scale-[0.98] disabled:opacity-50"
+                  className="p-3 rounded-xl bg-zinc-900/90 hover:bg-amber-950/30 border border-amber-900/40 hover:border-amber-500/60 text-left flex flex-col justify-between gap-2 transition-all shadow-xs group active:scale-[0.98] disabled:opacity-100 disabled:bg-zinc-900/90 disabled:text-zinc-300 disabled:border-zinc-700/80"
                 >
                   <div className="flex items-center justify-between w-full">
                     <UserCheck className="w-4 h-4 text-amber-400 group-hover:scale-110 transition-transform" />
@@ -221,7 +221,7 @@ export function PrisonModal({ open, onOpenChange, onComplete }: PrisonModalProps
                 <button
                   onClick={handleFocusPardon}
                   disabled={loading}
-                  className="p-3 rounded-xl bg-purple-950/40 hover:bg-purple-900/50 border border-purple-500/30 hover:border-purple-400/60 text-left flex flex-col justify-between gap-2 transition-all shadow-xs group active:scale-[0.98] disabled:opacity-50"
+                  className="p-3 rounded-xl bg-purple-950/40 hover:bg-purple-900/50 border border-purple-500/30 hover:border-purple-400/60 text-left flex flex-col justify-between gap-2 transition-all shadow-xs group active:scale-[0.98] disabled:opacity-100 disabled:bg-zinc-900/90 disabled:text-zinc-300 disabled:border-zinc-700/80"
                 >
                   <div className="flex items-center justify-between w-full">
                     <span className="text-sm">🧠</span>
@@ -239,7 +239,7 @@ export function PrisonModal({ open, onOpenChange, onComplete }: PrisonModalProps
                 <button
                   onClick={() => handleAction('interrogate')}
                   disabled={loading}
-                  className="p-3 rounded-xl bg-zinc-900/90 hover:bg-amber-950/30 border border-amber-900/40 hover:border-amber-500/60 text-left flex flex-col justify-between gap-2 transition-all shadow-xs group active:scale-[0.98] disabled:opacity-50"
+                  className="p-3 rounded-xl bg-zinc-900/90 hover:bg-amber-950/30 border border-amber-900/40 hover:border-amber-500/60 text-left flex flex-col justify-between gap-2 transition-all shadow-xs group active:scale-[0.98] disabled:opacity-100 disabled:bg-zinc-900/90 disabled:text-zinc-300 disabled:border-zinc-700/80"
                 >
                   <div className="flex items-center justify-between w-full">
                     <Search className="w-4 h-4 text-amber-400 group-hover:scale-110 transition-transform" />
@@ -257,7 +257,7 @@ export function PrisonModal({ open, onOpenChange, onComplete }: PrisonModalProps
                 <button
                   onClick={() => handleAction('labor')}
                   disabled={loading}
-                  className="p-3 rounded-xl bg-zinc-900/90 hover:bg-amber-950/30 border border-amber-900/40 hover:border-amber-500/60 text-left flex flex-col justify-between gap-2 transition-all shadow-xs group active:scale-[0.98] disabled:opacity-50"
+                  className="p-3 rounded-xl bg-zinc-900/90 hover:bg-amber-950/30 border border-amber-900/40 hover:border-amber-500/60 text-left flex flex-col justify-between gap-2 transition-all shadow-xs group active:scale-[0.98] disabled:opacity-100 disabled:bg-zinc-900/90 disabled:text-zinc-300 disabled:border-zinc-700/80"
                 >
                   <div className="flex items-center justify-between w-full">
                     <Pickaxe className="w-4 h-4 text-amber-400 group-hover:scale-110 transition-transform" />

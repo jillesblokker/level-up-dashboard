@@ -173,7 +173,7 @@ export function ExpeditionLauncher({
         <Button
           onClick={() => selectedScout && onLaunch(selectedScout, selectedDestination)}
           disabled={!selectedScout || !hasEnoughCurrency}
-          className="w-full sm:w-auto sm:min-w-[210px] h-10 font-serif font-bold text-sm rounded-xl shadow-lg bg-gradient-to-r from-amber-500 to-amber-400 hover:from-amber-400 hover:to-amber-300 text-zinc-950 disabled:opacity-50 disabled:cursor-not-allowed transition-all"
+          className="w-full sm:w-auto sm:min-w-[210px] h-10 font-serif font-bold text-sm rounded-xl shadow-lg bg-gradient-to-r from-amber-500 to-amber-400 hover:from-amber-400 hover:to-amber-300 text-zinc-950 disabled:opacity-100 disabled:bg-zinc-900/90 disabled:text-zinc-300 disabled:border-zinc-700/80 disabled:cursor-not-allowed transition-all"
         >
           {!selectedScout
             ? 'Select a scout'

@@ -299,7 +299,7 @@ export function ApothecaModal({ open, onOpenChange, onComplete }: ApothecaModalP
                 <button
                   onClick={handleDrink}
                   disabled={loading}
-                  className="w-full p-3 rounded-xl bg-gradient-to-r from-emerald-950/70 via-teal-950/50 to-zinc-900 hover:from-emerald-900/80 border border-emerald-500/40 text-left flex items-center justify-between transition-all shadow-xs group active:scale-[0.98] disabled:opacity-50"
+                  className="w-full p-3 rounded-xl bg-gradient-to-r from-emerald-950/70 via-teal-950/50 to-zinc-900 hover:from-emerald-900/80 border border-emerald-500/40 text-left flex items-center justify-between transition-all shadow-xs group active:scale-[0.98] disabled:opacity-100 disabled:bg-zinc-900/90 disabled:text-zinc-300 disabled:border-zinc-700/80"
                 >
                   <div className="flex items-center gap-2.5">
                     <div className="p-1.5 rounded-lg bg-emerald-400/10 border border-emerald-400/20 text-emerald-300">
@@ -437,7 +437,7 @@ export function ApothecaModal({ open, onOpenChange, onComplete }: ApothecaModalP
                   <button
                     onClick={handleFocusDoubleBrew}
                     disabled={loading}
-                    className="p-3 rounded-xl bg-purple-950/30 hover:bg-purple-900/40 border border-purple-500/20 hover:border-purple-400/50 text-left flex flex-col justify-between gap-2 transition-all shadow-xs group active:scale-[0.98] disabled:opacity-50"
+                    className="p-3 rounded-xl bg-purple-950/30 hover:bg-purple-900/40 border border-purple-500/20 hover:border-purple-400/50 text-left flex flex-col justify-between gap-2 transition-all shadow-xs group active:scale-[0.98] disabled:opacity-100 disabled:bg-zinc-900/90 disabled:text-zinc-300 disabled:border-zinc-700/80"
                   >
                     <div className="flex items-center justify-between w-full">
                       <span className="text-sm">🧠</span>
@@ -455,7 +455,7 @@ export function ApothecaModal({ open, onOpenChange, onComplete }: ApothecaModalP
                   <button
                     onClick={() => handleTrade('material-water')}
                     disabled={loading}
-                    className="p-3 rounded-xl bg-zinc-900/90 hover:bg-emerald-950/20 border border-emerald-900/30 hover:border-emerald-500/40 text-left flex flex-col justify-between gap-2 transition-all shadow-xs group active:scale-[0.98] disabled:opacity-50"
+                    className="p-3 rounded-xl bg-zinc-900/90 hover:bg-emerald-950/20 border border-emerald-900/30 hover:border-emerald-500/40 text-left flex flex-col justify-between gap-2 transition-all shadow-xs group active:scale-[0.98] disabled:opacity-100 disabled:bg-zinc-900/90 disabled:text-zinc-300 disabled:border-zinc-700/80"
                   >
                     <div className="flex items-center justify-between w-full">
                       <RefreshCw className="w-4 h-4 text-emerald-400" />

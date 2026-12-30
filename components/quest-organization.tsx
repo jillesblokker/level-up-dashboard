@@ -931,7 +931,7 @@ export function QuestOrganization({
                               onChange={(e) => {
                                 onQuestToggle(quest.id, quest.completed, e.target.checked);
                               }}
-                              className="w-4 h-4 rounded border-zinc-700 bg-zinc-900 text-amber-500 focus:ring-0 focus:ring-offset-0 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+                              className="w-4 h-4 rounded border-zinc-700 bg-zinc-900 text-amber-500 focus:ring-0 focus:ring-offset-0 disabled:opacity-100 disabled:bg-zinc-900/90 disabled:text-zinc-300 disabled:border-zinc-700/80 disabled:cursor-not-allowed cursor-pointer"
                             />
                             <label htmlFor={`milestone-${quest.id}`} className={`text-xs cursor-pointer select-none ${!quest.completed ? "text-zinc-500/60 cursor-not-allowed" : (quest.milestoneCompleted ? "text-zinc-500 line-through" : "text-zinc-200")}`}>
                               ⭐ <strong>Milestone (Stretch):</strong> {quest.milestone_goal}

@@ -352,7 +352,7 @@ export function RpgHudStatusBar() {
             </div>
             {/* Level Badge Overlay */}
             <span className={cn(
-              "absolute -bottom-1 -right-1 px-1.5 py-0.5 rounded-full border text-[9px] font-mono font-bold text-white shadow-md flex items-center gap-0.5",
+              "absolute -bottom-1 -right-1 px-1.5 py-0.5 rounded-full border text-xs font-mono font-bold text-white shadow-md flex items-center gap-0.5",
               prestige.isPrestige ? "bg-amber-950/90 border-amber-300 text-amber-300" : "bg-emerald-600 border-amber-300"
             )}>
               {prestige.isPrestige ? `⭐ ${prestige.roman}` : `Lv.${charStats.level}`}
@@ -455,7 +455,7 @@ export function RpgHudStatusBar() {
 
                     {/* Level Bar */}
                     <div className="flex items-center gap-1.5 cursor-pointer hover:opacity-80 transition-opacity" onClick={() => openDrawer('level')} title={`Level ${charStats.level}`}>
-                      <span className="text-[10px] font-bold text-emerald-300 font-mono">Lv.{charStats.level}</span>
+                      <span className="text-xs font-bold text-emerald-300 font-mono">Lv.{charStats.level}</span>
                       <div className="w-16 h-2 bg-zinc-950 rounded-full border border-emerald-900/60 overflow-hidden">
                         <div className="h-full bg-emerald-500 transition-all duration-500 rounded-full shadow-[0_0_6px_rgba(16,185,129,0.8)]" style={{ width: `${xpPercent}%` }} />
                       </div>
@@ -502,7 +502,7 @@ export function RpgHudStatusBar() {
                       <span className="font-serif font-bold text-xs tracking-wide text-amber-100">
                         {seasonalConfig ? seasonalConfig.name : 'Forge Ingot Hunt'}
                       </span>
-                      <span className="px-2 py-0.5 rounded-md bg-amber-950 border border-amber-600/70 text-amber-300 font-mono font-bold text-[11px]">
+                      <span className="px-2 py-0.5 rounded-md bg-amber-950 border border-amber-600/70 text-amber-300 font-mono font-bold text-xs">
                         {seasonalFound}/{seasonalTotal}
                       </span>
                     </div>
@@ -527,7 +527,7 @@ export function RpgHudStatusBar() {
                       <Search className="w-3 h-3" />
                       <span>{seasonalLabel}</span>
                       {seasonalTotal > 0 && (
-                        <span className="ml-0.5 px-1.5 py-0.5 rounded-full bg-amber-700/60 text-amber-200 text-[9px] font-mono border border-amber-500/30">
+                        <span className="ml-0.5 px-1.5 py-0.5 rounded-full bg-amber-700/60 text-amber-200 text-xs font-mono border border-amber-500/30">
                           {seasonalFound}/{seasonalTotal}
                         </span>
                       )}
@@ -640,7 +640,7 @@ export function RpgHudStatusBar() {
                     </div>
 
                     <div className="flex items-center gap-1 cursor-pointer active:scale-95 transition-transform" onClick={() => openDrawer('level')}>
-                      <span className="text-[10px] font-bold text-emerald-300 font-mono">Lv.{charStats.level}</span>
+                      <span className="text-xs font-bold text-emerald-300 font-mono">Lv.{charStats.level}</span>
                       <div className="w-10 h-2 bg-zinc-950 rounded-full border border-emerald-900/60 overflow-hidden">
                         <div className="h-full bg-emerald-500 transition-all rounded-full" style={{ width: `${xpPercent}%` }} />
                       </div>
@@ -658,7 +658,7 @@ export function RpgHudStatusBar() {
 
                     <button
                       type="button"
-                      className="flex items-center gap-1 px-2 py-0.5 rounded-md bg-amber-950 border border-amber-400/60 text-amber-300 text-[10px] font-bold shrink-0 active:scale-95 cursor-pointer"
+                      className="flex items-center gap-1 px-2 py-0.5 rounded-md bg-amber-950 border border-amber-400/60 text-amber-300 text-xs font-bold shrink-0 active:scale-95 cursor-pointer"
                       onClick={(e) => {
                         e.stopPropagation();
                         const res = drinkHealthPotion();
@@ -680,10 +680,10 @@ export function RpgHudStatusBar() {
                         window.dispatchEvent(new CustomEvent('open-seasonal-hunt-ledger'));
                       }}
                     >
-                      <span className="font-serif font-bold text-[10px] text-amber-100 truncate max-w-[70px]">
+                      <span className="font-serif font-bold text-xs text-amber-100 truncate max-w-[70px]">
                         {seasonalConfig ? seasonalConfig.name.replace(' Hunt', '') : 'Forge Ingot'}
                       </span>
-                      <span className="px-1.5 py-0.2 rounded bg-amber-950 border border-amber-600/70 text-amber-300 font-mono font-bold text-[9px]">
+                      <span className="px-1.5 py-0.2 rounded bg-amber-950 border border-amber-600/70 text-amber-300 font-mono font-bold text-xs">
                         {seasonalFound}/{seasonalTotal}
                       </span>
                     </div>
@@ -707,12 +707,12 @@ export function RpgHudStatusBar() {
 
                 {/* Mobile Slide 3: Seasonal Hunt, Sanctuary, Multipliers */}
                 {activeSlide % 6 === 3 && (
-                  <div className="flex items-center justify-between gap-1.5 text-[10px] font-mono font-bold animate-fadeIn">
+                  <div className="flex items-center justify-between gap-1.5 text-xs font-mono font-bold animate-fadeIn">
                     <div className="flex items-center gap-1 px-1.5 py-0.5 rounded bg-amber-950 border border-amber-500/50 text-amber-300 cursor-pointer" onClick={() => openDrawer('event')}>
                       <Search className="w-2.5 h-2.5" />
                       <span className="truncate max-w-[60px]">{seasonalLabel}</span>
                       {seasonalTotal > 0 && (
-                        <span className="text-amber-200 text-[8px]">{seasonalFound}/{seasonalTotal}</span>
+                        <span className="text-amber-200 text-xs">{seasonalFound}/{seasonalTotal}</span>
                       )}
                     </div>
                     <button
@@ -723,7 +723,7 @@ export function RpgHudStatusBar() {
                         setSanctuaryMode(!sanctuaryMode);
                       }}
                       className={cn(
-                        "flex items-center gap-1 px-1.5 py-0.5 rounded border transition-colors cursor-pointer text-[10px] font-mono font-bold",
+                        "flex items-center gap-1 px-1.5 py-0.5 rounded border transition-colors cursor-pointer text-xs font-mono font-bold",
                         sanctuaryMode ? "bg-indigo-950 border-indigo-400 text-indigo-200" : "bg-zinc-900 border-zinc-700 text-zinc-400"
                       )}
                     >
@@ -735,7 +735,7 @@ export function RpgHudStatusBar() {
 
                 {/* Mobile Slide 4: Recovery & Dungeon Buffs */}
                 {activeSlide % 6 === 4 && (
-                  <div className="flex items-center justify-between gap-1 text-[10px] font-mono font-bold animate-fadeIn">
+                  <div className="flex items-center justify-between gap-1 text-xs font-mono font-bold animate-fadeIn">
                     <span className="px-1.5 py-0.5 rounded bg-amber-950/60 border border-amber-500/30 text-amber-200 cursor-pointer" onClick={() => openDrawer('recovery')}>
            Recovery (0/2)
                     </span>
@@ -748,7 +748,7 @@ export function RpgHudStatusBar() {
 
                 {/* Mobile Slide 5: Quick Actions Ribbon */}
                 {activeSlide % 6 === 5 && (
-                  <div className="flex items-center justify-around gap-1 text-[10px] font-mono font-bold animate-fadeIn">
+                  <div className="flex items-center justify-around gap-1 text-xs font-mono font-bold animate-fadeIn">
                     <button
                       type="button"
                       onClick={(e) => {
@@ -891,7 +891,7 @@ export function RpgHudStatusBar() {
                     <div className="w-full h-2.5 bg-zinc-900 rounded-full border border-red-900/60 overflow-hidden">
                       <div className={cn("h-full transition-all", isPoisoned ? "bg-emerald-400" : "bg-red-500")} style={{ width: `${health}%` }} />
                     </div>
-                    <p className="text-[11px] text-zinc-400 italic mt-1">
+                    <p className="text-xs text-zinc-400 italic mt-1">
            {isPeakKing ? '100% Health! Kingdom tax output boosted by +10%.' : health >= 50 ? 'Healthy. 1.0x Normal tax output.' : 'Low Health. Sluggish tax penalties active!'}
                     </p>
                   </div>
@@ -928,7 +928,7 @@ export function RpgHudStatusBar() {
                     <div className="w-full h-2.5 bg-zinc-900 rounded-full border border-emerald-900/60 overflow-hidden">
                       <div className="h-full bg-emerald-500 transition-all" style={{ width: `${xpPercent}%` }} />
                     </div>
-                    <p className="text-[11px] text-zinc-400">Complete daily habits to earn XP, level up, and unlock Paragon ranks at Level 100!</p>
+                    <p className="text-xs text-zinc-400">Complete daily habits to earn XP, level up, and unlock Paragon ranks at Level 100!</p>
                   </div>
 
                   <div className="flex flex-col sm:flex-row gap-2 w-full">
@@ -961,7 +961,7 @@ export function RpgHudStatusBar() {
                       <span>Total Gold:</span>
                       <span>{charStats.gold.toLocaleString()}g</span>
                     </div>
-                    <p className="text-[11px] text-zinc-400">Gold is earned from daily habits and kingdom building tax yields.</p>
+                    <p className="text-xs text-zinc-400">Gold is earned from daily habits and kingdom building tax yields.</p>
                   </div>
                   <Button
                     onClick={() => {
@@ -979,7 +979,7 @@ export function RpgHudStatusBar() {
                 <div className="space-y-3">
                   <div className="p-3 bg-emerald-950/40 border border-emerald-500/40 rounded-xl space-y-1">
                     <h4 className="font-bold text-emerald-300">12 Botanical Essences</h4>
-                    <p className="text-zinc-400 text-[11px]">Harvested from Zen Gardens, Forests, and Botanical buildings. Used for Apotheca potion brewing & citizen training.</p>
+                    <p className="text-zinc-400 text-xs">Harvested from Zen Gardens, Forests, and Botanical buildings. Used for Apotheca potion brewing & citizen training.</p>
                   </div>
                   <Button
                     onClick={() => {
@@ -997,7 +997,7 @@ export function RpgHudStatusBar() {
                 <div className="space-y-3">
                   <div className="p-3 bg-blue-950/40 border border-blue-500/40 rounded-xl space-y-1">
                     <h4 className="font-bold text-blue-300">{etherFuel}% Ether voyage fuel</h4>
-                    <p className="text-zinc-400 text-[11px]">Propelled by real-world habit completion. Knowledge habits increase flight speed and 7+ day streaks double voyage speed!</p>
+                    <p className="text-zinc-400 text-xs">Propelled by real-world habit completion. Knowledge habits increase flight speed and 7+ day streaks double voyage speed!</p>
                   </div>
                   <Button
                     onClick={() => {
@@ -1015,7 +1015,7 @@ export function RpgHudStatusBar() {
                 <div className="space-y-3">
                   <div className="p-3 bg-cyan-950/40 border border-cyan-500/40 rounded-xl space-y-1">
                     <h4 className="font-bold text-cyan-300">1 streak freeze shield</h4>
-                    <p className="text-zinc-400 text-[11px]">Automatically protects your habit streak from resetting if you miss a day or need a rest day!</p>
+                    <p className="text-zinc-400 text-xs">Automatically protects your habit streak from resetting if you miss a day or need a rest day!</p>
                   </div>
                   <Button
                     onClick={() => {
@@ -1047,16 +1047,16 @@ export function RpgHudStatusBar() {
                           )}
                           <div>
                             <h4 className="font-serif font-bold text-amber-300 text-sm leading-tight">
-                              {seasonalConfig.name} <span className="text-emerald-400 text-[10px] font-mono tracking-wide">Active</span>
+                              {seasonalConfig.name} <span className="text-emerald-400 text-xs font-mono tracking-wide">Active</span>
                             </h4>
-                            <p className="text-zinc-400 text-[11px] leading-snug mt-0.5">{seasonalConfig.description}</p>
+                            <p className="text-zinc-400 text-xs leading-snug mt-0.5">{seasonalConfig.description}</p>
                           </div>
                         </div>
 
                         {/* Progress bar */}
                         {seasonalTotal > 0 && (
                           <div className="space-y-1 pt-1">
-                            <div className="flex justify-between text-[10px] font-mono text-amber-200">
+                            <div className="flex justify-between text-xs font-mono text-amber-200">
                               <span>Items found</span>
                               <span className="font-bold">{seasonalFound} / {seasonalTotal}</span>
                             </div>
@@ -1067,7 +1067,7 @@ export function RpgHudStatusBar() {
                               />
                             </div>
                             {seasonalFound >= seasonalTotal && (
-                              <p className="text-emerald-400 text-[10px] font-mono font-bold">Hunt complete! Claim your {seasonalConfig.goldReward}g reward!</p>
+                              <p className="text-emerald-400 text-xs font-mono font-bold">Hunt complete! Claim your {seasonalConfig.goldReward}g reward!</p>
                             )}
                           </div>
                         )}
@@ -1086,7 +1086,7 @@ export function RpgHudStatusBar() {
                     </>
                   ) : (
                     <div className="p-3 bg-zinc-900/60 border border-zinc-700 rounded-xl">
-                      <p className="text-zinc-400 text-[11px]">No active seasonal hunt right now. Check back soon!</p>
+                      <p className="text-zinc-400 text-xs">No active seasonal hunt right now. Check back soon!</p>
                     </div>
                   )}
                 </div>
@@ -1096,7 +1096,7 @@ export function RpgHudStatusBar() {
                 <div className="space-y-3">
                   <div className="p-3 bg-amber-950/40 border border-amber-500/40 rounded-xl space-y-1">
                     <h4 className="font-serif font-bold text-amber-300">‍Streak healing & campfire guard</h4>
-                    <p className="text-zinc-400 text-[11px]">Visiting distant lands or missed a day? Light the campfire guard vacation mode or fulfill 3 gentle mercy rituals to heal your sacred flame without penalty.</p>
+                    <p className="text-zinc-400 text-xs">Visiting distant lands or missed a day? Light the campfire guard vacation mode or fulfill 3 gentle mercy rituals to heal your sacred flame without penalty.</p>
                   </div>
                   <Button
                     onClick={() => {
@@ -1114,10 +1114,10 @@ export function RpgHudStatusBar() {
                 <div className="space-y-3">
                   <div className="p-3 bg-gradient-to-r from-red-950/60 via-zinc-900 to-blue-950/60 border border-red-500/40 rounded-xl space-y-2.5">
                     <h4 className="font-serif font-bold text-amber-300">Combat & District Multipliers</h4>
-                    <p className="text-zinc-400 text-[11px]">Completing today&apos;s habits grants dynamic multipliers across dungeon combat and kingdom districts!</p>
+                    <p className="text-zinc-400 text-xs">Completing today&apos;s habits grants dynamic multipliers across dungeon combat and kingdom districts!</p>
 
                     <div className="space-y-1 pt-1">
-                      <h5 className="text-[10px] font-bold tracking-wider text-zinc-400 font-mono">Dungeon Combat Buffs</h5>
+                      <h5 className="text-xs font-bold tracking-wider text-zinc-400 font-mono">Dungeon Combat Buffs</h5>
                       <div className="flex flex-wrap gap-1.5">
                         <span className="px-2 py-0.5 rounded bg-orange-950 text-orange-300 border border-orange-500/40 font-mono text-xs">Might: +15% ATK</span>
                         <span className="px-2 py-0.5 rounded bg-sky-950 text-sky-300 border border-sky-500/40 font-mono text-xs">Knowledge: +10% Magic</span>
@@ -1126,7 +1126,7 @@ export function RpgHudStatusBar() {
                     </div>
 
                     <div className="space-y-1.5 pt-2 border-t border-zinc-800">
-                      <h5 className="text-[10px] font-bold tracking-wider text-amber-400 font-mono">Active District Multipliers</h5>
+                      <h5 className="text-xs font-bold tracking-wider text-amber-400 font-mono">Active District Multipliers</h5>
                       <div className="grid grid-cols-2 sm:grid-cols-3 gap-1.5 text-xs font-mono">
                         <span className="px-2 py-1 rounded bg-zinc-950 text-orange-300 border border-orange-500/30 flex items-center justify-between">
                           <span>Barracks</span> <span className="font-bold">+4 ATK</span>

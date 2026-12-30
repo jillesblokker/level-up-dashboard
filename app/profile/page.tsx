@@ -396,7 +396,7 @@ export default function ProfilePage() {
           <Card className="bg-zinc-900 border-amber-800/30 hover:bg-zinc-800/80 hover:border-amber-500/50 transition-all cursor-pointer h-full group">
             <CardContent className="p-3.5 sm:p-4 flex flex-col items-center justify-center text-center h-full">
               <div className="relative">
-                <Mail className="w-7 h-7 sm:w-8 sm:h-8 text-amber-400 mb-1.5 group-hover:scale-110 transition-transform" />
+                <Mail className="w-7 h-7 sm:w-8 sm:h-8 text-amber-400 mb-1.5 group-hover:-translate-y-0.5 hover:border-amber-500/50 transition-transform" />
                 {unreadCount > 0 && (
                   <span className="absolute -top-1 -right-1 w-2.5 h-2.5 bg-red-500 rounded-full animate-pulse" />
                 )}
@@ -414,7 +414,7 @@ export default function ProfilePage() {
         <Link href="/character">
           <Card className="bg-zinc-900 border-amber-800/30 hover:bg-zinc-800/80 hover:border-amber-500/50 transition-all cursor-pointer h-full group">
             <CardContent className="p-3.5 sm:p-4 flex flex-col items-center justify-center text-center h-full">
-              <User className="w-7 h-7 sm:w-8 sm:h-8 text-amber-400 mb-1.5 group-hover:scale-110 transition-transform" />
+              <User className="w-7 h-7 sm:w-8 sm:h-8 text-amber-400 mb-1.5 group-hover:-translate-y-0.5 hover:border-amber-500/50 transition-transform" />
               <div className="text-xs sm:text-sm font-bold text-white font-serif">{TEXT_CONTENT.profile.quickAccess.character.title}</div>
               <div className="text-[11px] text-amber-400/80 mt-1 font-mono">{TEXT_CONTENT.profile.quickAccess.character.level.replace('{level}', characterStats.level.toString())}</div>
             </CardContent>
@@ -424,7 +424,7 @@ export default function ProfilePage() {
         <Link href="/achievements">
           <Card className="bg-zinc-900 border-yellow-800/30 hover:bg-zinc-800/80 hover:border-yellow-500/50 transition-all cursor-pointer h-full group">
             <CardContent className="p-3.5 sm:p-4 flex flex-col items-center justify-center text-center h-full">
-              <Trophy className="w-7 h-7 sm:w-8 sm:h-8 text-yellow-400 mb-1.5 group-hover:scale-110 transition-transform" />
+              <Trophy className="w-7 h-7 sm:w-8 sm:h-8 text-yellow-400 mb-1.5 group-hover:-translate-y-0.5 hover:border-amber-500/50 transition-transform" />
               <div className="text-xs sm:text-sm font-bold text-white font-serif">Achievements</div>
               <div className="text-[11px] text-yellow-400/80 mt-1 font-mono">Codex & runes</div>
             </CardContent>
@@ -434,7 +434,7 @@ export default function ProfilePage() {
         <Link href="/dungeon">
           <Card className="bg-zinc-900 border-purple-800/30 hover:bg-zinc-800/80 hover:border-purple-500/50 transition-all cursor-pointer h-full group">
             <CardContent className="p-3.5 sm:p-4 flex flex-col items-center justify-center text-center h-full">
-              <Sword className="w-7 h-7 sm:w-8 sm:h-8 text-purple-400 mb-1.5 group-hover:scale-110 transition-transform" />
+              <Sword className="w-7 h-7 sm:w-8 sm:h-8 text-purple-400 mb-1.5 group-hover:-translate-y-0.5 hover:border-amber-500/50 transition-transform" />
               <div className="text-xs sm:text-sm font-bold text-white font-serif">Dungeon keep</div>
               <div className="text-[11px] text-purple-400/80 mt-1 font-mono">3v3 battles</div>
             </CardContent>
@@ -444,7 +444,7 @@ export default function ProfilePage() {
         <Link href="/market">
           <Card className="bg-zinc-900 border-emerald-800/30 hover:bg-zinc-800/80 hover:border-emerald-500/50 transition-all cursor-pointer h-full group">
             <CardContent className="p-3.5 sm:p-4 flex flex-col items-center justify-center text-center h-full">
-              <Coins className="w-7 h-7 sm:w-8 sm:h-8 text-emerald-400 mb-1.5 group-hover:scale-110 transition-transform" />
+              <Coins className="w-7 h-7 sm:w-8 sm:h-8 text-emerald-400 mb-1.5 group-hover:-translate-y-0.5 hover:border-amber-500/50 transition-transform" />
               <div className="text-xs sm:text-sm font-bold text-white font-serif">Royal market</div>
               <div className="text-[11px] text-emerald-400/80 mt-1 font-mono">Packs & bazaar</div>
             </CardContent>
@@ -454,7 +454,7 @@ export default function ProfilePage() {
         <Link href="/daily-hub">
           <Card className="bg-zinc-900 border-amber-800/30 hover:bg-zinc-800/80 hover:border-amber-500/50 transition-all cursor-pointer h-full group">
             <CardContent className="p-3.5 sm:p-4 flex flex-col items-center justify-center text-center h-full">
-              <Sun className="w-7 h-7 sm:w-8 sm:h-8 text-amber-300 mb-1.5 group-hover:scale-110 transition-transform" />
+              <Sun className="w-7 h-7 sm:w-8 sm:h-8 text-amber-300 mb-1.5 group-hover:-translate-y-0.5 hover:border-amber-500/50 transition-transform" />
               <div className="text-xs sm:text-sm font-bold text-white font-serif">Daily hub</div>
               <div className="text-[11px] text-amber-400/80 mt-1 font-mono">Morning focus</div>
             </CardContent>
@@ -821,7 +821,7 @@ export default function ProfilePage() {
               <Link href="/settings?tab=appearance" className="block group">
                 <div className="p-4 rounded-xl bg-zinc-800/60 border border-amber-800/20 hover:border-amber-500/50 hover:bg-amber-950/30 transition-all">
                   <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-full bg-amber-500/20 border border-amber-500/40 flex items-center justify-center text-amber-400 shrink-0 group-hover:scale-110 transition-transform">
+                    <div className="w-10 h-10 rounded-full bg-amber-500/20 border border-amber-500/40 flex items-center justify-center text-amber-400 shrink-0 group-hover:-translate-y-0.5 hover:border-amber-500/50 transition-transform">
                       <Palette className="w-5 h-5" />
                     </div>
                     <div>
@@ -835,7 +835,7 @@ export default function ProfilePage() {
               <Link href="/settings?tab=audio" className="block group">
                 <div className="p-4 rounded-xl bg-zinc-800/60 border border-amber-800/20 hover:border-amber-500/50 hover:bg-amber-950/30 transition-all">
                   <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-full bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center text-emerald-400 shrink-0 group-hover:scale-110 transition-transform">
+                    <div className="w-10 h-10 rounded-full bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center text-emerald-400 shrink-0 group-hover:-translate-y-0.5 hover:border-amber-500/50 transition-transform">
                       <Volume2 className="w-5 h-5" />
                     </div>
                     <div>
@@ -849,7 +849,7 @@ export default function ProfilePage() {
               <Link href="/settings?tab=profile" className="block group">
                 <div className="p-4 rounded-xl bg-zinc-800/60 border border-amber-800/20 hover:border-amber-500/50 hover:bg-amber-950/30 transition-all">
                   <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-full bg-blue-500/20 border border-blue-500/40 flex items-center justify-center text-blue-400 shrink-0 group-hover:scale-110 transition-transform">
+                    <div className="w-10 h-10 rounded-full bg-blue-500/20 border border-blue-500/40 flex items-center justify-center text-blue-400 shrink-0 group-hover:-translate-y-0.5 hover:border-amber-500/50 transition-transform">
                       <User className="w-5 h-5" />
                     </div>
                     <div>
@@ -863,7 +863,7 @@ export default function ProfilePage() {
               <Link href="/settings?tab=preferences" className="block group">
                 <div className="p-4 rounded-xl bg-zinc-800/60 border border-amber-800/20 hover:border-amber-500/50 hover:bg-amber-950/30 transition-all">
                   <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-full bg-purple-500/20 border border-purple-500/40 flex items-center justify-center text-purple-400 shrink-0 group-hover:scale-110 transition-transform">
+                    <div className="w-10 h-10 rounded-full bg-purple-500/20 border border-purple-500/40 flex items-center justify-center text-purple-400 shrink-0 group-hover:-translate-y-0.5 hover:border-amber-500/50 transition-transform">
                       <Shield className="w-5 h-5" />
                     </div>
                     <div>

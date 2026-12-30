@@ -385,7 +385,7 @@ export function AlchemyLabTab() {
         />
         <div className="absolute inset-0 bg-gradient-to-t from-black via-black/40 to-transparent" />
         <div className="p-6 relative z-10 space-y-1">
-          <Badge className="bg-purple-600 text-white font-extrabold text-[9px] tracking-wider mb-2 px-2.5 py-1">
+          <Badge className="bg-purple-600 text-white font-extrabold text-xs tracking-wider mb-2 px-2.5 py-1">
             Enhanced state
           </Badge>
           <h2 className="font-cardo font-bold text-2xl text-white">Enhanced citizens & guardians</h2>
@@ -529,7 +529,7 @@ export function AlchemyLabTab() {
               <Card
                 key={g.id}
                 className={cn(
-                  "bg-[#0f1115] border rounded-2xl relative overflow-hidden transition-all duration-300 flex flex-col min-h-[480px] h-full justify-between w-full",
+                  "bg-zinc-950/95 border rounded-2xl relative overflow-hidden transition-all duration-300 flex flex-col min-h-[480px] h-full justify-between w-full",
                   isEnhanced ? g.glowColor : "border-white/5 opacity-70"
                 )}
               >
@@ -546,14 +546,14 @@ export function AlchemyLabTab() {
                       <div className="flex justify-between items-start">
                         <div>
                           <h4 className="font-bold text-white text-sm">{g.name}</h4>
-                          <span className="text-[9px] font-bold text-zinc-500  tracking-wider">
+                          <span className="text-xs font-bold text-zinc-500  tracking-wider">
                             Focus: {g.focus}
                           </span>
                         </div>
                         <Badge
                           variant="outline"
                           className={cn(
-                            "text-[8px]  font-bold",
+                            "text-xs  font-bold",
                             isEnhanced ? "bg-purple-950/20 text-purple-300 border-purple-500/30 animate-pulse" : "text-zinc-600 border-zinc-900"
                           )}
                         >
@@ -584,7 +584,7 @@ export function AlchemyLabTab() {
                             unoptimized
                           />
                         </motion.div>
-                        <Badge className="bg-zinc-950 text-zinc-400 border border-white/5 text-[9px] mt-3 font-extrabold">
+                        <Badge className="bg-zinc-950 text-zinc-400 border border-white/5 text-xs mt-3 font-extrabold">
                           Lvl {gLevel} {isActiveGuardian && "(Active)"}
                         </Badge>
                       </div>
@@ -593,29 +593,29 @@ export function AlchemyLabTab() {
                       <div className="space-y-2">
                         {isEnhanced ? (
                           <>
-                            <h5 className="text-[8px]  tracking-wider font-extrabold text-purple-400">Active Effects:</h5>
+                            <h5 className="text-xs  tracking-wider font-extrabold text-purple-400">Active Effects:</h5>
                             <div className="space-y-1.5">
                               {activeEnhancementsList.map((act, i) => {
                                 const IconComponent = act.icon;
                                 return (
-                                  <div key={i} className="p-2 bg-zinc-950/80 border border-white/5 rounded-xl text-[10px] space-y-0.5">
+                                  <div key={i} className="p-2 bg-zinc-950/80 border border-white/5 rounded-xl text-xs space-y-0.5">
                                     <div className="flex justify-between items-center font-bold text-white">
                                       <span className="flex items-center gap-1 truncate mr-2">
                                         <IconComponent className="w-3 h-3 text-amber-500 shrink-0" />
                                         {act.name}
                                       </span>
-                                      <span className="text-amber-400 font-mono text-[9px] shrink-0">{act.statusText}</span>
+                                      <span className="text-amber-400 font-mono text-xs shrink-0">{act.statusText}</span>
                                     </div>
-                                    <p className="text-zinc-400 text-[9px] leading-relaxed">{act.benefit}</p>
+                                    <p className="text-zinc-400 text-xs leading-relaxed">{act.benefit}</p>
                                   </div>
                                 );
                               })}
                             </div>
                           </>
                         ) : (
-                          <div className="text-[10px] text-zinc-500 italic bg-zinc-950/20 border border-zinc-900 p-2.5 rounded-xl space-y-1">
+                          <div className="text-xs text-zinc-500 italic bg-zinc-950/20 border border-zinc-900 p-2.5 rounded-xl space-y-1">
                             <p className="font-semibold text-zinc-400 not-italic">Can be enhanced by:</p>
-                            <ul className="list-disc list-inside space-y-0.5 text-[9px] text-zinc-500 font-medium">
+                            <ul className="list-disc list-inside space-y-0.5 text-xs text-zinc-500 font-medium">
                               {g.enhancements.map((e, idx) => (
                                 <li key={idx} className="truncate">{e.name}</li>
                               ))}
@@ -625,7 +625,7 @@ export function AlchemyLabTab() {
                       </div>
                     </div>
 
-                    <p className="text-[10px] text-zinc-400 leading-normal bg-zinc-950/40 p-2.5 rounded-lg border border-white/5 mt-auto">
+                    <p className="text-xs text-zinc-400 leading-normal bg-zinc-950/40 p-2.5 rounded-lg border border-white/5 mt-auto">
                       {g.description}
                     </p>
                   </div>
@@ -638,12 +638,12 @@ export function AlchemyLabTab() {
                         size="sm"
                         variant="outline"
                         onClick={() => handleSelectGuardian(g.id)}
-                        className="w-full text-[10px] h-8 font-bold border-amber-950/30 text-amber-500 hover:bg-amber-950/20"
+                        className="w-full text-xs h-8 font-bold border-amber-950/30 text-amber-500 hover:bg-amber-950/20"
                       >
                         Summon companion
                       </Button>
                     ) : (
-                      <div className="w-full text-center text-[9px] font-bold text-emerald-400 py-1 bg-emerald-950/20 rounded border border-emerald-900/30 flex items-center justify-center gap-1 select-none h-8">
+                      <div className="w-full text-center text-xs font-bold text-emerald-400 py-1 bg-emerald-950/20 rounded border border-emerald-900/30 flex items-center justify-center gap-1 select-none h-8">
                         <Check className="w-3 h-3" /> Active companion
                       </div>
                     )}
@@ -661,7 +661,7 @@ export function AlchemyLabTab() {
                           disabled={isSpellActive || !!cooldownText}
                           onClick={() => handleSpellCast(enh.spellName!)}
                           className={cn(
-                            "w-full text-[10px] h-8 font-bold flex justify-between px-2.5",
+                            "w-full text-xs h-8 font-bold flex justify-between px-2.5",
                             isSpellActiveThisPet
                               ? "bg-indigo-900/40 text-indigo-200 border border-indigo-500/20 cursor-not-allowed"
                               : "bg-zinc-950 hover:bg-zinc-900 border border-white/5 text-white"
@@ -671,7 +671,7 @@ export function AlchemyLabTab() {
                             <Flame className="w-3.5 h-3.5 text-amber-500" />
                             {enh.spellName === 'swiftness' ? 'Cast Swiftness' : 'Cast Greed'}
                           </span>
-                          <span className="text-[8px] font-mono">
+                          <span className="text-xs font-mono">
                             {cooldownText ? `CD: ${cooldownText}` : isSpellActiveThisPet ? 'Active' : '+100%'}
                           </span>
                         </Button>
@@ -690,7 +690,7 @@ export function AlchemyLabTab() {
                           disabled={ownedQty === 0}
                           onClick={() => handleDrinkPotion(enh.potionId!, enh.name)}
                           className={cn(
-                            "w-full text-[10px] h-8 font-bold flex justify-between px-2.5",
+                            "w-full text-xs h-8 font-bold flex justify-between px-2.5",
                             ownedQty > 0
                               ? "bg-purple-950 hover:bg-purple-900 border border-purple-500/30 text-purple-300"
                               : "bg-zinc-950/40 text-zinc-600 border border-zinc-900 cursor-not-allowed"
@@ -700,7 +700,7 @@ export function AlchemyLabTab() {
                             <FlaskConical className="w-3.5 h-3.5 text-purple-400" />
                             Drink {enh.key === 'forgeLuck' ? 'Forge Luck' : enh.key === 'doubleHarvest' ? 'Double Harvest' : 'Shield Potion'}
                           </span>
-                          <span className="font-mono text-[9px] bg-zinc-950 px-1.5 py-0.5 rounded text-zinc-400">
+                          <span className="font-mono text-xs bg-zinc-950 px-1.5 py-0.5 rounded text-zinc-400">
                             {ownedQty} owned
                           </span>
                         </Button>
@@ -719,7 +719,7 @@ export function AlchemyLabTab() {
         
         {/* Nourished Citizens Panel (Left 2/3) */}
         <div className="lg:col-span-2 w-full">
-          <Card className="bg-[#0f1115] border border-amber-950/20 rounded-2xl p-6 shadow-2xl w-full h-full flex flex-col justify-between">
+          <Card className="bg-zinc-950/95 border border-amber-950/20 rounded-2xl p-6 shadow-2xl w-full h-full flex flex-col justify-between">
             <div>
               <CardHeader className="p-0 pb-4 border-b border-white/5">
                 <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
@@ -738,7 +738,7 @@ export function AlchemyLabTab() {
                         animate={{ opacity: 1, scale: 1 }}
                         exit={{ opacity: 0, scale: 0.9 }}
                       >
-                        <Badge className="bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-[10px] flex items-center gap-1.5 px-3 py-1.5 shadow-lg border border-emerald-500/20">
+                        <Badge className="bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs flex items-center gap-1.5 px-3 py-1.5 shadow-lg border border-emerald-500/20">
                           <Hourglass className="w-3.5 h-3.5 animate-spin" style={{ animationDuration: '3s' }} /> Double Harvest Active: {formatExpires(activeBuffs.doubleHarvestUntil)}
                         </Badge>
                       </motion.div>
@@ -767,7 +767,7 @@ export function AlchemyLabTab() {
                             />
                           </div>
                           <h5 className="font-bold text-white text-xs truncate max-w-[90px]">{citizen.name}</h5>
-                          <Badge className="bg-emerald-600/25 text-emerald-400 border border-emerald-500/30 text-[8px]  tracking-wider font-extrabold px-1.5 py-0.5">
+                          <Badge className="bg-emerald-600/25 text-emerald-400 border border-emerald-500/30 text-xs  tracking-wider font-extrabold px-1.5 py-0.5">
                             x2 Yields
                           </Badge>
                         </div>
@@ -780,7 +780,7 @@ export function AlchemyLabTab() {
                               transition={{ duration: 2, repeat: Infinity, ease: "linear" }}
                             />
                           </div>
-                          <span className="text-[8px] font-bold text-zinc-500 block mt-1 ">Harvesting...</span>
+                          <span className="text-xs font-bold text-zinc-500 block mt-1 ">Harvesting...</span>
                         </div>
                       </div>
                     ))}
@@ -794,7 +794,7 @@ export function AlchemyLabTab() {
                   <div className="flex flex-col items-center justify-center py-8 px-4 text-center border border-zinc-900 rounded-xl bg-zinc-950/20 max-w-md mx-auto">
                     <FlaskConical className="w-8 h-8 text-zinc-600 mb-2" />
                     <h5 className="font-cardo font-bold text-sm text-zinc-300">Citizens Await Your Spark</h5>
-                    <p className="text-[11px] text-zinc-500 mt-1 max-w-xs leading-normal">
+                    <p className="text-xs text-zinc-500 mt-1 max-w-xs leading-normal">
                       Drink a **Double Harvest Draught** to invigorate returning citizens and double all kingdom crop yields!
                     </p>
                     <Button
@@ -812,13 +812,13 @@ export function AlchemyLabTab() {
 
         {/* Active Elixirs & Blessings (Right 1/3) */}
         <div className="lg:col-span-1 w-full">
-          <Card className="bg-[#0f1115] border border-amber-950/30 rounded-2xl p-5 shadow-xl flex flex-col justify-between h-full">
+          <Card className="bg-zinc-950/95 border border-amber-950/30 rounded-2xl p-5 shadow-xl flex flex-col justify-between h-full">
             <div className="space-y-3">
               <div className="flex items-center justify-between border-b border-white/5 pb-2.5">
                 <h4 className="font-cardo font-bold text-xs text-amber-400 flex items-center gap-1.5">
                   <Activity className="w-3.5 h-3.5 text-amber-400" /> Active buffs & elixirs
                 </h4>
-                <span className="text-[10px] font-mono text-zinc-500">
+                <span className="text-xs font-mono text-zinc-500">
                   {((activeBuffs.combatProtectionCharges > 0 ? 1 : 0) +
                     (activeBuffs.forgeLuckCharges > 0 ? 1 : 0) +
                     (isDoubleHarvestActive ? 1 : 0) +
@@ -837,10 +837,10 @@ export function AlchemyLabTab() {
                       </div>
                       <div>
                         <div className="text-xs font-bold text-emerald-300">Combat shielding</div>
-                        <div className="text-[10px] text-zinc-400">Absorbs 1 defeat in dungeon keep</div>
+                        <div className="text-xs text-zinc-400">Absorbs 1 defeat in dungeon keep</div>
                       </div>
                     </div>
-                    <Badge className="bg-emerald-950/80 text-emerald-300 border border-emerald-500/30 text-[10px] font-mono font-bold">
+                    <Badge className="bg-emerald-950/80 text-emerald-300 border border-emerald-500/30 text-xs font-mono font-bold">
                       {activeBuffs.combatProtectionCharges} {activeBuffs.combatProtectionCharges === 1 ? 'charge' : 'charges'}
                     </Badge>
                   </div>
@@ -848,9 +848,9 @@ export function AlchemyLabTab() {
                   <div className="p-2.5 rounded-xl border border-dashed border-zinc-800 bg-zinc-950/40 flex items-center justify-between opacity-70">
                     <div className="flex items-center gap-2 text-zinc-500 text-xs">
                       <Shield className="w-3.5 h-3.5 text-zinc-600" />
-                      <span className="text-[11px]">Dungeon ward slot</span>
+                      <span className="text-xs">Dungeon ward slot</span>
                     </div>
-                    <span className="text-[10px] text-zinc-600 font-mono">Empty</span>
+                    <span className="text-xs text-zinc-600 font-mono">Empty</span>
                   </div>
                 )}
 
@@ -863,10 +863,10 @@ export function AlchemyLabTab() {
                       </div>
                       <div>
                         <div className="text-xs font-bold text-blue-300">Double harvest</div>
-                        <div className="text-[10px] text-zinc-400">Doubles all citizen crop & gold yields</div>
+                        <div className="text-xs text-zinc-400">Doubles all citizen crop & gold yields</div>
                       </div>
                     </div>
-                    <Badge className="bg-blue-950/80 text-blue-300 border border-blue-500/30 text-[10px] font-mono font-bold">
+                    <Badge className="bg-blue-950/80 text-blue-300 border border-blue-500/30 text-xs font-mono font-bold">
                       {formatExpires(activeBuffs.doubleHarvestUntil)}
                     </Badge>
                   </div>
@@ -874,9 +874,9 @@ export function AlchemyLabTab() {
                   <div className="p-2.5 rounded-xl border border-dashed border-zinc-800 bg-zinc-950/40 flex items-center justify-between opacity-70">
                     <div className="flex items-center gap-2 text-zinc-500 text-xs">
                       <Hourglass className="w-3.5 h-3.5 text-zinc-600" />
-                      <span className="text-[11px]">Harvest draught slot</span>
+                      <span className="text-xs">Harvest draught slot</span>
                     </div>
-                    <span className="text-[10px] text-zinc-600 font-mono">Empty</span>
+                    <span className="text-xs text-zinc-600 font-mono">Empty</span>
                   </div>
                 )}
 
@@ -889,10 +889,10 @@ export function AlchemyLabTab() {
                       </div>
                       <div>
                         <div className="text-xs font-bold text-amber-300">Forge luck elixir</div>
-                        <div className="text-[10px] text-zinc-400">Boosts upgrade & crafting success</div>
+                        <div className="text-xs text-zinc-400">Boosts upgrade & crafting success</div>
                       </div>
                     </div>
-                    <Badge className="bg-amber-950/80 text-amber-300 border border-amber-500/30 text-[10px] font-mono font-bold">
+                    <Badge className="bg-amber-950/80 text-amber-300 border border-amber-500/30 text-xs font-mono font-bold">
                       {activeBuffs.forgeLuckCharges} {activeBuffs.forgeLuckCharges === 1 ? 'charge' : 'charges'}
                     </Badge>
                   </div>
@@ -907,10 +907,10 @@ export function AlchemyLabTab() {
                       </div>
                       <div>
                         <div className="text-xs font-bold text-indigo-300">Blessing of {activeSpell}</div>
-                        <div className="text-[10px] text-zinc-400">Empowers realm virtue energy</div>
+                        <div className="text-xs text-zinc-400">Empowers realm virtue energy</div>
                       </div>
                     </div>
-                    <Badge className="bg-indigo-950/80 text-indigo-300 border border-indigo-500/30 text-[10px] font-mono font-bold">
+                    <Badge className="bg-indigo-950/80 text-indigo-300 border border-indigo-500/30 text-xs font-mono font-bold">
                       {formatExpires(spellExpiresAt)}
                     </Badge>
                   </div>
@@ -955,10 +955,10 @@ export function AlchemyLabTab() {
                         </div>
                         <div>
                           <div className="text-xs font-bold capitalize">{mod.name}</div>
-                          <div className="text-[10px] text-zinc-400">{mod.description || 'Active cauldron elixir effect'}</div>
+                          <div className="text-xs text-zinc-400">{mod.description || 'Active cauldron elixir effect'}</div>
                         </div>
                       </div>
-                      <Badge className="bg-zinc-950/80 text-zinc-300 border border-white/10 text-[10px] font-mono font-bold">
+                      <Badge className="bg-zinc-950/80 text-zinc-300 border border-white/10 text-xs font-mono font-bold">
                         {formatExpires(mod.expires_at)}
                       </Badge>
                     </div>

@@ -66,9 +66,9 @@ export function SwordStaffOrbCard({
       className={cn(
         "group relative p-4 rounded-xl transition-all duration-300 flex items-center gap-4 select-none",
         isClickable ? "cursor-pointer" : "cursor-default",
-        "bg-[#111728] border-1.5 overflow-hidden",
+        "bg-zinc-950/95 border-1.5 overflow-hidden",
         isActive
-          ? "border-amber-400/70 bg-gradient-to-r from-amber-950/35 via-[#161e36] to-[#111728] shadow-[0_0_20px_rgba(245,158,11,0.2)]"
+          ? "border-amber-400/70 bg-gradient-to-r from-amber-950/35 via-[#161e36] to-zinc-900 shadow-[0_0_20px_rgba(245,158,11,0.2)]"
           : "border-amber-900/40",
         isClickable && "hover:border-amber-500/70 hover:bg-[#161e36]",
         className

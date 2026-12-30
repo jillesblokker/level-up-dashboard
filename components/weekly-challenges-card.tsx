@@ -67,12 +67,12 @@ export function WeeklyChallengesCard({ quests, weeklyGoldEarned }: WeeklyChallen
                 <div className="flex justify-between items-start gap-2 mb-1.5">
                   <h4 className="font-bold text-amber-100 text-sm">{challenge.title}</h4>
                   {isDone ? (
-                    <span className="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-400 bg-emerald-950/60 border border-emerald-500/30 px-2 py-0.5 rounded-full">
+                    <span className="inline-flex items-center gap-1 text-xs font-bold text-emerald-400 bg-emerald-950/60 border border-emerald-500/30 px-2 py-0.5 rounded-full">
                       <CheckCircle2 className="w-3 h-3 text-emerald-400" />
                       Completed
                     </span>
                   ) : (
-                    <span className="text-[10px] text-amber-300 font-mono font-bold bg-amber-500/10 px-2 py-0.5 rounded-full border border-amber-500/25 shrink-0">
+                    <span className="text-xs text-amber-300 font-mono font-bold bg-amber-500/10 px-2 py-0.5 rounded-full border border-amber-500/25 shrink-0">
                       {progress} / {challenge.targetCount}
                     </span>
                   )}
@@ -81,24 +81,23 @@ export function WeeklyChallengesCard({ quests, weeklyGoldEarned }: WeeklyChallen
               </div>
 
               <div className="relative z-10 mt-3 space-y-2">
-                <div className="flex items-center justify-between text-[10px] font-mono">
-                  <span className="text-zinc-500">Progress</span>
-                  <span className="text-orange-400 font-bold">{Math.round(pct)}%</span>
+                <div className="flex items-center gap-2.5">
+                  <Progress value={pct} className="h-1.5 flex-1 bg-zinc-950 border border-white/5 overflow-hidden">
+                    <div
+                      className={`h-full transition-all duration-500 ${
+                        isDone
+                          ? 'bg-emerald-500'
+                          : 'bg-gradient-to-r from-orange-600 to-amber-500'
+                      }`}
+                      style={{ width: `${pct}%` }}
+                    />
+                  </Progress>
+                  <span className="text-xs font-mono text-amber-300 font-semibold shrink-0 tabular-nums">{Math.round(pct)}%</span>
                 </div>
-                <Progress value={pct} className="h-1.5 bg-zinc-950 border border-white/5 overflow-hidden">
-                  <div
-                    className={`h-full transition-all duration-500 ${
-                      isDone
-                        ? 'bg-emerald-500'
-                        : 'bg-gradient-to-r from-orange-600 to-amber-500'
-                    }`}
-                    style={{ width: `${pct}%` }}
-                  />
-                </Progress>
                 
-                <div className="flex items-center justify-between pt-0.5 text-[11px] font-bold">
-                  <span className="text-zinc-500 text-[10px] font-medium">Reward:</span>
-                  <div className="flex items-center gap-2 font-mono text-[11px]">
+                <div className="flex items-center justify-between pt-0.5 text-xs font-bold">
+                  <span className="text-zinc-500 text-xs font-medium">Reward:</span>
+                  <div className="flex items-center gap-2 font-mono text-xs">
                     <span className="text-blue-400">+{challenge.rewardXP} XP</span>
                     <span className="text-amber-400">+{challenge.rewardGold} gold</span>
                   </div>

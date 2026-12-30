@@ -481,7 +481,7 @@ export function PackOpeningModal({ packData, ownedPackId, onClose, onClaimed }: 
                       hapticLight();
                       setActiveCardIndex(prev => Math.max(0, prev - 1));
                     }}
-                    className="bg-amber-950/60 border-amber-500/40 text-amber-300 disabled:opacity-30 h-9 px-2.5 text-xs font-medium"
+                    className="bg-amber-950/60 border-amber-500/40 text-amber-300 disabled:opacity-100 disabled:bg-zinc-900/90 disabled:text-zinc-300 disabled:border-zinc-700/80 h-9 px-2.5 text-xs font-medium"
                   >
                     <ChevronLeft className="w-4 h-4 mr-0.5" /> Prev
                   </Button>
@@ -516,7 +516,7 @@ export function PackOpeningModal({ packData, ownedPackId, onClose, onClaimed }: 
                       hapticLight();
                       setActiveCardIndex(prev => Math.min(totalCards - 1, prev + 1));
                     }}
-                    className="bg-amber-950/60 border-amber-500/40 text-amber-300 disabled:opacity-30 h-9 px-2.5 text-xs font-medium"
+                    className="bg-amber-950/60 border-amber-500/40 text-amber-300 disabled:opacity-100 disabled:bg-zinc-900/90 disabled:text-zinc-300 disabled:border-zinc-700/80 h-9 px-2.5 text-xs font-medium"
                   >
                     Next <ChevronRight className="w-4 h-4 ml-0.5" />
                   </Button>

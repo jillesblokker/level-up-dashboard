@@ -135,7 +135,7 @@ export default function InventoryPage() {
 
         {/* Large RPG Item Cards Grid */}
         {filteredItems.length === 0 ? (
-          <div className="rounded-2xl p-10 bg-[#111728]/80 border border-amber-900/35 text-center space-y-4">
+          <div className="rounded-2xl p-10 bg-zinc-950/95 border border-amber-900/35 text-center space-y-4">
             <Package className="w-8 h-8 text-amber-400/70 mx-auto" />
             <div className="space-y-1">
               <h2 className="font-serif font-bold text-lg text-amber-100">
@@ -168,9 +168,9 @@ export default function InventoryPage() {
               return (
                 <Card
                   key={item.id}
-                  className="relative overflow-hidden rounded-2xl bg-gradient-to-b from-[#161c2d] via-[#111728] to-[#0b0f1a] border border-amber-800/45 hover:border-amber-400/75 hover:shadow-[0_0_24px_rgba(245,158,11,0.16)] transition-all duration-300 group flex flex-col"
+                  className="relative overflow-hidden rounded-2xl bg-gradient-to-b from-[#161c2d] via-zinc-950 to-[#0b0f1a] border border-amber-800/45 hover:border-amber-400/75 hover:shadow-[0_0_24px_rgba(245,158,11,0.16)] transition-all duration-300 group flex flex-col"
                 >
-                  <div className="relative h-40 w-full bg-gradient-to-b from-amber-950/30 via-zinc-950/90 to-[#111728] border-b border-amber-900/35 flex items-center justify-center p-4 overflow-hidden">
+                  <div className="relative h-40 w-full bg-gradient-to-b from-amber-950/30 via-zinc-950/90 to-zinc-900 border-b border-amber-900/35 flex items-center justify-center p-4 overflow-hidden">
                     <span className="absolute top-3 left-3 z-10 px-2.5 py-0.5 rounded-full bg-zinc-950/85 border border-zinc-700/80 text-[11px] font-mono text-amber-200">
                       x{item.quantity ?? 1}
                     </span>

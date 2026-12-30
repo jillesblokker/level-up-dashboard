@@ -75,7 +75,7 @@ export function ProgressionVisualization() {
 
   return (
     <div className="space-y-4">
-      <Card className="border border-amber-950/30 bg-[#0f1115] shadow-xl rounded-2xl overflow-hidden">
+      <Card className="border border-amber-950/30 bg-zinc-950/95 shadow-xl rounded-2xl overflow-hidden">
         <CardHeader className="pb-3 border-b border-white/5">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
             <div>

@@ -3251,7 +3251,7 @@ export default function QuestsPage() {
                       disabled={manualResetLoading || !token}
                       isLoading={manualResetLoading}
                       variant="outline"
-                      className="border border-red-500/60 bg-red-950/20 text-red-300 hover:bg-red-900/40 hover:text-red-100 hover:border-red-400 px-4 py-3 font-serif font-bold rounded-xl shadow-md text-xs disabled:opacity-50"
+                      className="border border-red-500/60 bg-red-950/20 text-red-300 hover:bg-red-900/40 hover:text-red-100 hover:border-red-400 px-4 py-3 font-serif font-bold rounded-xl shadow-md text-xs disabled:opacity-100 disabled:bg-zinc-900/90 disabled:text-zinc-300 disabled:border-zinc-700/80"
                       aria-label="Manually reset today's quests"
                     >
                       <RefreshCw className="w-3.5 h-3.5 mr-1.5" />
@@ -3261,7 +3261,7 @@ export default function QuestsPage() {
 
                   {/* Compact Today | Year | Insights Switcher inside Daily Quests */}
                   <div className="flex flex-wrap items-center justify-between gap-3">
-                    <div className="inline-flex items-center p-1 rounded-xl bg-[#111728] border border-amber-900/40">
+                    <div className="inline-flex items-center p-1 rounded-xl bg-zinc-950/95 border border-amber-900/40">
                       {(
                         [
                           { id: 'today', label: 'Today', icon: CheckCircle2 },

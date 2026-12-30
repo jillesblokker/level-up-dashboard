@@ -1021,7 +1021,7 @@ export function AirshipHarborTab() {
           {/* Top Audio Toggle & Vessel Drydock CTA Badge */}
           <div className="absolute top-4 left-4 right-4 z-20 flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <Badge className="bg-amber-950/80 border border-amber-500/50 text-amber-300 text-[10px] font-mono font-bold px-2.5 py-1 backdrop-blur-md shadow-lg flex items-center gap-1.5">
+              <Badge className="bg-amber-950/80 border border-amber-500/50 text-amber-300 text-xs font-mono font-bold px-2.5 py-1 backdrop-blur-md shadow-lg flex items-center gap-1.5">
                 <Anchor className="w-3.5 h-3.5 text-amber-400" />
                 <span>Skydock flight deck</span>
               </Badge>
@@ -1029,13 +1029,13 @@ export function AirshipHarborTab() {
               {/* Vessel Rank Badge with Shipwright Dialog Trigger */}
               <button
                 onClick={() => setShowDrydockModal(true)}
-                className="bg-black/75 hover:bg-amber-950/80 border border-amber-500/40 text-amber-300 text-[10px] font-mono px-2.5 py-1 rounded-full backdrop-blur-md transition-all shadow-md flex items-center gap-1.5 group"
+                className="bg-black/75 hover:bg-amber-950/80 border border-amber-500/40 text-amber-300 text-xs font-mono px-2.5 py-1 rounded-full backdrop-blur-md transition-all shadow-md flex items-center gap-1.5 group"
                 title="Open shipwright drydock to upgrade airship hull"
               >
                 <Hammer className="w-3 h-3 text-amber-400 group-hover:rotate-12 transition-transform" />
                 <span className="font-bold">{currentVessel.name}</span>
-                <span className="text-zinc-400 text-[9px]">({currentVessel.badge})</span>
-                <span className="text-[9px] text-amber-400 underline ml-0.5 hidden sm:inline">Drydock</span>
+                <span className="text-zinc-400 text-xs">({currentVessel.badge})</span>
+                <span className="text-xs text-amber-400 underline ml-0.5 hidden sm:inline">Drydock</span>
               </button>
             </div>
           </div>
@@ -1052,7 +1052,7 @@ export function AirshipHarborTab() {
               className="relative flex items-center gap-3 cursor-pointer group shrink-0"
               title="Click quartermaster for navigation report"
             >
-              <div className="relative w-16 h-16 sm:w-20 sm:h-20 rounded-2xl border-2 border-amber-500/60 bg-gradient-to-b from-amber-950/70 via-zinc-900 to-zinc-950 p-1.5 shadow-[0_0_20px_rgba(245,158,11,0.3)] group-hover:scale-105 transition-transform flex items-center justify-center overflow-hidden">
+              <div className="relative w-16 h-16 sm:w-20 sm:h-20 rounded-2xl border-2 border-amber-500/60 bg-gradient-to-b from-amber-950/70 via-zinc-900 to-zinc-950 p-1.5 shadow-[0_0_20px_rgba(245,158,11,0.3)] group-hover:-translate-y-0.5 hover:border-amber-500/50 transition-transform flex items-center justify-center overflow-hidden">
                 <Image
                   src={guardianPet?.image || '/images/creatures/SageOwl.webp'}
                   alt={guardianPet?.name || 'Quartermaster'}
@@ -1077,7 +1077,7 @@ export function AirshipHarborTab() {
                 <h3 className="font-bold text-sm text-amber-300 font-serif">
                   {guardianPet?.name || 'Quartermaster Sage Owl'}
                 </h3>
-                <span className="text-[10px] text-zinc-400 font-mono">Bridge command</span>
+                <span className="text-xs text-zinc-400 font-mono">Bridge command</span>
               </div>
             </div>
 
@@ -1088,11 +1088,11 @@ export function AirshipHarborTab() {
                   <span className="text-xs font-bold text-amber-300 font-serif">
                     {guardianPet?.name || 'Quartermaster Sage Owl'}
                   </span>
-                  <Badge className="bg-amber-500/20 text-amber-400 text-[8px] font-mono px-1.5 py-0 border-amber-500/30">
+                  <Badge className="bg-amber-500/20 text-amber-400 text-xs font-mono px-1.5 py-0 border-amber-500/30">
                     Aviator goggles
                   </Badge>
                 </div>
-                <span className="text-[10px] text-zinc-400 font-mono">Flight deck dispatch</span>
+                <span className="text-xs text-zinc-400 font-mono">Flight deck dispatch</span>
               </div>
               <p className="text-xs text-zinc-200 font-serif leading-relaxed italic">
                 &ldquo;{mascotSpeech}&rdquo;
@@ -1119,7 +1119,7 @@ export function AirshipHarborTab() {
                   {currentJourney.name} &mdash; 4 ether vacuum tubes
                 </h3>
                 <Badge className={cn(
-                  "text-[9px] font-mono font-bold tracking-wide  px-2 py-0.5",
+                  "text-xs font-mono font-bold tracking-wide  px-2 py-0.5",
                   tubesState.hasResonance
                     ? "bg-emerald-500/20 text-emerald-300 border-emerald-500/40 animate-pulse"
                     : tubesState.chargedCount > 0
@@ -1131,7 +1131,7 @@ export function AirshipHarborTab() {
                     : `${tubesState.chargedCount} / 4 tubes pressurized`}
                 </Badge>
               </div>
-              <p className="text-[11px] text-zinc-400 font-sans">
+              <p className="text-xs text-zinc-400 font-sans">
                 Each tube corresponds to a required habit ritual for this voyage. Complete habits IRL to pressurize each chamber and unlock its active perk.
               </p>
             </div>
@@ -1142,7 +1142,7 @@ export function AirshipHarborTab() {
               <span className="text-2xl sm:text-3xl font-mono font-bold text-amber-400 drop-shadow-md">
                 {tubesState.boilerPressurePct}%
               </span>
-              <span className="text-[10px] text-zinc-500 block font-mono">Boiler output</span>
+              <span className="text-xs text-zinc-500 block font-mono">Boiler output</span>
             </div>
           </div>
         </div>
@@ -1163,11 +1163,11 @@ export function AirshipHarborTab() {
                 )}
               >
                 {/* Category Header */}
-                <div className="flex items-center justify-between w-full text-[10px] font-mono pb-2">
+                <div className="flex items-center justify-between w-full text-xs font-mono pb-2">
                   <span className={cn("font-bold capitalize flex items-center gap-1", isCharged ? meta.textColor : "text-zinc-400")}>
                     <span>{meta.emoji}</span> {meta.name}
                   </span>
-                  <Badge className={cn("text-[8px] font-mono px-1 py-0", isCharged ? "bg-emerald-500/20 text-emerald-300" : "bg-zinc-800 text-zinc-500")}>
+                  <Badge className={cn("text-xs font-mono px-1 py-0", isCharged ? "bg-emerald-500/20 text-emerald-300" : "bg-zinc-800 text-zinc-500")}>
                     {count > 0 ? `${count} habits` : "0 / 1"}
                   </Badge>
                 </div>
@@ -1195,10 +1195,10 @@ export function AirshipHarborTab() {
 
                 {/* Mechanical Perk Description */}
                 <div className="pt-2 text-center w-full">
-                  <span className={cn("text-[11px] font-mono font-bold block truncate", isCharged ? meta.textColor : "text-zinc-500")}>
+                  <span className={cn("text-xs font-mono font-bold block truncate", isCharged ? meta.textColor : "text-zinc-500")}>
                     {isCharged ? `✓ ${perkName}` : perkName}
                   </span>
-                  <span className="text-[9px] text-zinc-400 block font-sans line-clamp-1 mt-0.5">
+                  <span className="text-xs text-zinc-400 block font-sans line-clamp-1 mt-0.5">
                     {perkEffect}
                   </span>
                 </div>
@@ -1229,11 +1229,11 @@ export function AirshipHarborTab() {
                   <div className="flex justify-between items-start border-b border-amber-900/30 pb-4">
                     <div>
                       <div className="flex items-center gap-2">
-                        <Badge className="bg-amber-600 text-black font-extrabold text-[9px] tracking-wider ">
+                        <Badge className="bg-amber-600 text-black font-extrabold text-xs tracking-wider ">
                           Active voyage
                         </Badge>
                         <span className="text-xs text-zinc-400 font-mono">Heading: {region.coordinates}</span>
-                        <Badge className="bg-zinc-900 border border-amber-500/30 text-amber-300 text-[9px] font-mono">
+                        <Badge className="bg-zinc-900 border border-amber-500/30 text-amber-300 text-xs font-mono">
                           {currentVessel.name}
                         </Badge>
                       </div>
@@ -1246,7 +1246,7 @@ export function AirshipHarborTab() {
                     </div>
 
                     <Badge className={cn(
-                      "text-[10px] font-mono font-bold tracking-wider px-3 py-1 border shadow-md",
+                      "text-xs font-mono font-bold tracking-wider px-3 py-1 border shadow-md",
                       isFinished
                         ? "bg-emerald-950/80 text-emerald-300 border-emerald-500/50 shadow-[0_0_15px_rgba(16,185,129,0.3)] animate-pulse"
                         : "bg-blue-950/80 text-blue-300 border-blue-500/50"
@@ -1263,24 +1263,24 @@ export function AirshipHarborTab() {
                       fill
                       priority
                       unoptimized
-                      className="object-cover object-center brightness-85 contrast-105 group-hover:scale-105 transition-transform duration-1000 ease-out select-none pointer-events-none"
+                      className="object-cover object-center brightness-85 contrast-105 group-hover:-translate-y-0.5 hover:border-amber-500/50 transition-transform duration-1000 ease-out select-none pointer-events-none"
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/20 to-black/50 z-10" />
 
                     {/* Top Flight Telemetry Instruments */}
                     <div className="relative z-20 flex items-center justify-between gap-2">
                       <div className="flex items-center gap-2">
-                        <Badge className="bg-cyan-950/80 border border-cyan-400/50 text-cyan-200 text-[10px] font-mono font-bold px-2 py-0.5 backdrop-blur-md shadow-lg flex items-center gap-1.5">
+                        <Badge className="bg-cyan-950/80 border border-cyan-400/50 text-cyan-200 text-xs font-mono font-bold px-2 py-0.5 backdrop-blur-md shadow-lg flex items-center gap-1.5">
                           <span className="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-ping" />
                           <span>Altitude: 4,820 ft</span>
                         </Badge>
-                        <Badge className="bg-amber-950/80 border border-amber-500/50 text-amber-300 text-[10px] font-mono font-bold px-2 py-0.5 backdrop-blur-md shadow-lg hidden sm:flex items-center gap-1">
+                        <Badge className="bg-amber-950/80 border border-amber-500/50 text-amber-300 text-xs font-mono font-bold px-2 py-0.5 backdrop-blur-md shadow-lg hidden sm:flex items-center gap-1">
                           <Wind className="w-3 h-3 text-amber-400" />
                           <span>Ether tailwind: +25 kts</span>
                         </Badge>
                       </div>
 
-                      <Badge className="bg-zinc-950/80 border border-zinc-700 text-zinc-300 text-[10px] font-mono px-2 py-0.5 backdrop-blur-md">
+                      <Badge className="bg-zinc-950/80 border border-zinc-700 text-zinc-300 text-xs font-mono px-2 py-0.5 backdrop-blur-md">
                         Port: <span className="text-amber-300 font-bold ml-1">{region.coordinates}</span>
                       </Badge>
                     </div>
@@ -1292,13 +1292,13 @@ export function AirshipHarborTab() {
                         className="relative z-30 self-center cursor-pointer group "
                         title="Click to winch floating sky cache aboard!"
                       >
-                        <div className="p-2.5 rounded-2xl bg-amber-950/90 border-2 border-amber-400 text-amber-200 shadow-[0_0_30px_#f59e0b] backdrop-blur-md flex items-center gap-2.5 group-hover:scale-105 active:scale-95 transition-transform">
+                        <div className="p-2.5 rounded-2xl bg-amber-950/90 border-2 border-amber-400 text-amber-200 shadow-[0_0_30px_#f59e0b] backdrop-blur-md flex items-center gap-2.5 group-hover:-translate-y-0.5 hover:border-amber-500/50 active:scale-95 transition-transform">
                           <span className="text-xl animate-pulse">📦</span>
                           <div className="text-left pr-1">
-                            <span className="text-[10px] font-mono font-bold  text-amber-300 block">
+                            <span className="text-xs font-mono font-bold  text-amber-300 block">
                               Sky cache adrift!
                             </span>
-                            <span className="text-[9px] text-zinc-200 font-sans">
+                            <span className="text-xs text-zinc-200 font-sans">
                               Tap to winch aboard
                             </span>
                           </div>
@@ -1319,7 +1319,7 @@ export function AirshipHarborTab() {
                     {/* Bottom Progress Metrics */}
                     <div className="relative z-20 flex items-end justify-between">
                       <div>
-                        <p className="text-[10px] font-mono  tracking-widest text-amber-400 font-bold">
+                        <p className="text-xs font-mono  tracking-widest text-amber-400 font-bold">
                           Navigation helm &bull; {currentVessel.name}
                         </p>
                         <p className="text-xs text-zinc-200 font-serif font-semibold">
@@ -1330,7 +1330,7 @@ export function AirshipHarborTab() {
                         <span className="text-3xl font-mono font-black text-amber-400 drop-shadow-[0_2px_10px_rgba(245,158,11,0.5)]">
                           {progress}%
                         </span>
-                        <span className="text-[9px] text-zinc-300 block font-mono">Distance completed</span>
+                        <span className="text-xs text-zinc-300 block font-mono">Distance completed</span>
                       </div>
                     </div>
                   </div>
@@ -1340,7 +1340,7 @@ export function AirshipHarborTab() {
                     <div className="flex justify-between items-center text-xs font-bold font-mono">
                       <span className="text-zinc-300 flex items-center gap-1.5 font-serif">
                         <Flame className="w-3.5 h-3.5 text-cyan-400 animate-pulse" /> Ether flight propulsion:
-                        <span className="text-[10px] text-amber-300/80 font-mono font-normal"> (habits generate fuel)</span>
+                        <span className="text-xs text-amber-300/80 font-mono font-normal"> (habits generate fuel)</span>
                       </span>
                       <span className="text-amber-400">{progress}% completed</span>
                     </div>
@@ -1353,7 +1353,7 @@ export function AirshipHarborTab() {
                       />
                     </div>
 
-                    <p className="text-[11px] text-zinc-400 font-sans leading-relaxed pt-1">
+                    <p className="text-xs text-zinc-400 font-sans leading-relaxed pt-1">
                       {isFinished
                         ? "Safe arrival. The airship is secured at port—claim your cargo below."
                         : `Propel this journey forward by completing ${region.category} habits (+30% bonus ether) or any other daily habits (+25% ether).`}
@@ -1363,10 +1363,10 @@ export function AirshipHarborTab() {
                   {/* Guaranteed Voyage Cargo in Sea-Chests */}
                   <div className="space-y-2.5">
                     <div className="flex items-center justify-between">
-                      <h4 className="text-[10px] font-bold text-amber-400 tracking-wider  font-mono">
+                      <h4 className="text-xs font-bold text-amber-400 tracking-wider  font-mono">
                         Guaranteed cargo hold:
                       </h4>
-                      <span className="text-[10px] text-zinc-400 font-mono">
+                      <span className="text-xs text-zinc-400 font-mono">
                         {currentVessel.cargoBonus > 0 ? `+${currentVessel.cargoBonus} extra from ${currentVessel.name}` : "Secured in hold"}
                       </span>
                     </div>
@@ -1381,7 +1381,7 @@ export function AirshipHarborTab() {
                             className="p-3.5 bg-gradient-to-r from-amber-950/20 via-zinc-950/80 to-zinc-900/60 border border-amber-500/20 hover:border-amber-500/40 rounded-2xl flex items-center justify-between gap-3 shadow-md transition-all group"
                           >
                             <div className="flex items-center gap-3 min-w-0">
-                              <div className="w-10 h-10 rounded-xl bg-zinc-900 border border-amber-500/30 flex items-center justify-center text-xl shrink-0 group-hover:scale-105 transition-transform shadow-inner overflow-hidden relative p-1">
+                              <div className="w-10 h-10 rounded-xl bg-zinc-900 border border-amber-500/30 flex items-center justify-center text-xl shrink-0 group-hover:-translate-y-0.5 hover:border-amber-500/50 transition-transform shadow-inner overflow-hidden relative p-1">
                                 {reward.image ? (
                                   <Image
                                     src={reward.image}
@@ -1404,13 +1404,13 @@ export function AirshipHarborTab() {
                                 <p className="font-bold text-white text-xs font-serif truncate group-hover:text-amber-200 transition-colors">
                                   {reward.name}
                                 </p>
-                                <p className="text-[10px] text-zinc-400 font-sans">
+                                <p className="text-xs text-zinc-400 font-sans">
                                   Kingdom crafting material
                                 </p>
                               </div>
                             </div>
 
-                            <Badge className="bg-amber-500/15 text-amber-300 border border-amber-500/30 text-[10px] font-mono font-bold px-2 py-0.5 shrink-0">
+                            <Badge className="bg-amber-500/15 text-amber-300 border border-amber-500/30 text-xs font-mono font-bold px-2 py-0.5 shrink-0">
                               x{totalQty}
                             </Badge>
                           </div>
@@ -1455,7 +1455,7 @@ export function AirshipHarborTab() {
               <h3 className="text-base font-cardo font-bold text-amber-100 flex items-center gap-2">
                 <Users className="w-4 h-4 text-amber-500" /> Slotted crew members
               </h3>
-              <Badge className="bg-zinc-900 border border-zinc-800 text-zinc-400 font-mono text-[9px] px-2 py-0.5">
+              <Badge className="bg-zinc-900 border border-zinc-800 text-zinc-400 font-mono text-xs px-2 py-0.5">
                 {activeVoyage.crew?.length || 0} / 3 active
               </Badge>
             </div>
@@ -1492,7 +1492,7 @@ export function AirshipHarborTab() {
                           width={44}
                           height={44}
                           unoptimized
-                          className="object-contain group-hover:scale-110 transition-transform"
+                          className="object-contain group-hover:-translate-y-0.5 hover:border-amber-500/50 transition-transform"
                           onError={(e) => {
                             (e.target as any).src = '/images/placeholders/creature.webp';
                           }}
@@ -1500,13 +1500,13 @@ export function AirshipHarborTab() {
                       </div>
 
                       <div className="min-w-0 flex-1">
-                        <span className="text-[8px] font-mono text-amber-400 font-bold  tracking-wider block">
+                        <span className="text-xs font-mono text-amber-400 font-bold  tracking-wider block">
                           {stationRole}
                         </span>
                         <h4 className="font-cardo font-bold text-white text-xs sm:text-sm truncate">
                           {citizen.name}
                         </h4>
-                        <div className="flex items-center gap-2 text-[10px] text-zinc-400 font-mono mt-0.5">
+                        <div className="flex items-center gap-2 text-xs text-zinc-400 font-mono mt-0.5">
                           <span className="text-amber-300 font-bold">Level {curLvl}</span>
                           <span className="w-1 h-1 bg-zinc-600 rounded-full" />
                           <span className="capitalize">{citizen.type}</span>
@@ -1516,7 +1516,7 @@ export function AirshipHarborTab() {
 
                     {/* EXP Progress */}
                     <div className="space-y-1 bg-zinc-950/70 p-2 rounded-xl border border-white/5 mt-2.5">
-                      <div className="flex justify-between items-center text-[9px] font-mono">
+                      <div className="flex justify-between items-center text-xs font-mono">
                         <span className="text-zinc-400">Expedition EXP</span>
                         <span className="text-amber-300 font-bold">{curExp} / {reqExp} XP</span>
                       </div>
@@ -1525,7 +1525,7 @@ export function AirshipHarborTab() {
                       </div>
                     </div>
 
-                    <div className="pt-1.5 border-t border-white/5 flex items-center justify-between text-[9px] font-mono text-zinc-400 mt-1.5">
+                    <div className="pt-1.5 border-t border-white/5 flex items-center justify-between text-xs font-mono text-zinc-400 mt-1.5">
                       <span>Arrival bonus:</span>
                       <span className="text-emerald-400 font-bold">+{150 + (currentVessel.expBonus || 0)} XP & +15 Affection</span>
                     </div>
@@ -1540,7 +1540,7 @@ export function AirshipHarborTab() {
                 <Flame className="w-3.5 h-3.5 text-amber-400 shrink-0" />
                 <span>Ether engine</span>
               </span>
-              <div className="flex items-center gap-1.5 font-mono text-[11px]">
+              <div className="flex items-center gap-1.5 font-mono text-xs">
                 <span
                   title="Maintain a 7+ day habit streak for 2.0x flight speed"
                   className="px-2 py-0.5 rounded bg-zinc-950 border border-white/10 text-amber-300 cursor-help"
@@ -1576,7 +1576,7 @@ export function AirshipHarborTab() {
                   variant="outline"
                   size="sm"
                   onClick={() => setShowDrydockModal(true)}
-                  className="h-7 text-[10px] font-mono border-amber-500/30 text-amber-300 bg-amber-950/40 hover:bg-amber-950/80 gap-1.5"
+                  className="h-7 text-xs font-mono border-amber-500/30 text-amber-300 bg-amber-950/40 hover:bg-amber-950/80 gap-1.5"
                 >
                   <Hammer className="w-3 h-3 text-amber-400" />
                   <span>Shipwright drydock</span>
@@ -1618,14 +1618,14 @@ export function AirshipHarborTab() {
                         "p-2 rounded-full border-2 transition-all flex items-center justify-center shadow-2xl backdrop-blur-sm",
                         isSelected
                           ? "bg-amber-500 border-amber-200 text-black scale-125 shadow-[0_0_20px_#f59e0b] "
-                          : "bg-black/75 border-amber-500/50 text-amber-300 hover:scale-110 hover:border-amber-300"
+                          : "bg-black/75 border-amber-500/50 text-amber-300 hover:-translate-y-0.5 hover:border-amber-500/50 hover:border-amber-300"
                       )}>
                         <MapPin className="w-4 h-4" />
                       </div>
 
                       {/* Floating Waypoint Label */}
                       <div className={cn(
-                        "absolute top-full mt-1.5 left-1/2 -translate-x-1/2 px-2.5 py-0.5 rounded-full border text-[9px] font-mono font-bold whitespace-nowrap shadow-lg transition-all",
+                        "absolute top-full mt-1.5 left-1/2 -translate-x-1/2 px-2.5 py-0.5 rounded-full border text-xs font-mono font-bold whitespace-nowrap shadow-lg transition-all",
                         isSelected
                           ? "bg-amber-950/90 border-amber-400 text-amber-200"
                           : "bg-black/75 border-zinc-700 text-zinc-300 opacity-80 group-hover:opacity-100"
@@ -1642,11 +1642,11 @@ export function AirshipHarborTab() {
                 <div className="flex items-center gap-2.5">
                   <Compass className="w-4 h-4 text-amber-400 animate-spin" />
                   <div>
-                    <span className="text-[9px] font-mono  text-amber-400 font-bold block">Plotted heading</span>
+                    <span className="text-xs font-mono  text-amber-400 font-bold block">Plotted heading</span>
                     <span className="text-xs sm:text-sm font-serif font-bold text-white">{currentJourney.name} ({currentJourney.coordinates})</span>
                   </div>
                 </div>
-                <Badge className="bg-amber-500/20 text-amber-300 border border-amber-500/40 text-[9px] font-mono capitalize">
+                <Badge className="bg-amber-500/20 text-amber-300 border border-amber-500/40 text-xs font-mono capitalize">
                   {currentJourney.category} rituals
                 </Badge>
               </div>
@@ -1673,14 +1673,14 @@ export function AirshipHarborTab() {
                     >
                       <div className="flex items-center justify-between pb-1">
                         <h4 className="font-cardo font-bold text-xs text-white truncate">{j.name}</h4>
-                        <Badge variant="outline" className="text-[8px] font-mono  tracking-wider text-amber-400 border-amber-500/30">
+                        <Badge variant="outline" className="text-xs font-mono  tracking-wider text-amber-400 border-amber-500/30">
                           {j.category}
                         </Badge>
                       </div>
-                      <p className="text-[10px] text-zinc-400 font-sans line-clamp-2 leading-relaxed">
+                      <p className="text-xs text-zinc-400 font-sans line-clamp-2 leading-relaxed">
                         {j.description}
                       </p>
-                      <div className="flex items-center justify-between pt-2 mt-1 border-t border-white/5 text-[9px] font-mono text-zinc-500">
+                      <div className="flex items-center justify-between pt-2 mt-1 border-t border-white/5 text-xs font-mono text-zinc-500">
                         <span>Affinities: {j.affinityElements.join(', ')}</span>
                         <span className="text-amber-400 font-bold">{isSelected ? "✓ Course set" : "Plot"}</span>
                       </div>
@@ -1703,9 +1703,9 @@ export function AirshipHarborTab() {
                 <div className="flex items-center justify-between pb-3 border-b border-amber-900/30">
                   <div>
                     <h3 className="font-cardo font-bold text-base text-amber-100">3 bridge crew stations</h3>
-                    <p className="text-[10px] text-zinc-400 font-mono">Assign 3 citizens from the dormitory</p>
+                    <p className="text-xs text-zinc-400 font-mono">Assign 3 citizens from the dormitory</p>
                   </div>
-                  <Badge className="bg-amber-950/60 text-amber-300 border border-amber-500/40 text-[9px] font-mono">
+                  <Badge className="bg-amber-950/60 text-amber-300 border border-amber-500/40 text-xs font-mono">
                     {selectedCrew.length} / 3 ready
                   </Badge>
                 </div>
@@ -1715,7 +1715,7 @@ export function AirshipHarborTab() {
 
                   {/* Station 1: Helmsman */}
                   <div className="bg-zinc-950/80 border border-amber-500/30 rounded-2xl p-2 flex flex-col items-center text-center relative overflow-hidden shadow-md">
-                    <span className="text-[8px] font-mono text-amber-400  font-bold tracking-wider mb-1">
+                    <span className="text-xs font-mono text-amber-400  font-bold tracking-wider mb-1">
                       1. Helmsman
                     </span>
 
@@ -1736,17 +1736,17 @@ export function AirshipHarborTab() {
                               className="object-contain"
                             />
                             {hasAffinity && (
-                              <span className="absolute -top-1 -right-1 text-[8px] bg-amber-500 text-black font-extrabold rounded-full w-3.5 h-3.5 flex items-center justify-center shadow">
+                              <span className="absolute -top-1 -right-1 text-xs bg-amber-500 text-black font-extrabold rounded-full w-3.5 h-3.5 flex items-center justify-center shadow">
                                 ★
                               </span>
                             )}
                           </div>
-                          <span className="text-[11px] font-bold text-white mt-1 text-center leading-tight line-clamp-2 max-w-[110px]">{citizen.name}</span>
-                          <span className="text-[8px] text-zinc-400 font-mono capitalize">{citizen.type}</span>
+                          <span className="text-xs font-bold text-white mt-1 text-center leading-tight line-clamp-2 max-w-[110px]">{citizen.name}</span>
+                          <span className="text-xs text-zinc-400 font-mono capitalize">{citizen.type}</span>
                         </div>
                       );
                     })() : (
-                      <div className="w-12 h-12 rounded-full border-2 border-dashed border-amber-500/30 flex items-center justify-center text-zinc-600 text-[9px] my-1">
+                      <div className="w-12 h-12 rounded-full border-2 border-dashed border-amber-500/30 flex items-center justify-center text-zinc-600 text-xs my-1">
                         Empty
                       </div>
                     )}
@@ -1754,7 +1754,7 @@ export function AirshipHarborTab() {
 
                   {/* Station 2: Machinist / Engineer */}
                   <div className="bg-zinc-950/80 border border-amber-500/30 rounded-2xl p-2 flex flex-col items-center text-center relative overflow-hidden shadow-md">
-                    <span className="text-[8px] font-mono text-amber-400  font-bold tracking-wider mb-1">
+                    <span className="text-xs font-mono text-amber-400  font-bold tracking-wider mb-1">
                       2. Machinist
                     </span>
 
@@ -1775,17 +1775,17 @@ export function AirshipHarborTab() {
                               className="object-contain"
                             />
                             {hasAffinity && (
-                              <span className="absolute -top-1 -right-1 text-[8px] bg-amber-500 text-black font-extrabold rounded-full w-3.5 h-3.5 flex items-center justify-center shadow">
+                              <span className="absolute -top-1 -right-1 text-xs bg-amber-500 text-black font-extrabold rounded-full w-3.5 h-3.5 flex items-center justify-center shadow">
                                 ★
                               </span>
                             )}
                           </div>
-                          <span className="text-[11px] font-bold text-white mt-1 text-center leading-tight line-clamp-2 max-w-[110px]">{citizen.name}</span>
-                          <span className="text-[8px] text-zinc-400 font-mono capitalize">{citizen.type}</span>
+                          <span className="text-xs font-bold text-white mt-1 text-center leading-tight line-clamp-2 max-w-[110px]">{citizen.name}</span>
+                          <span className="text-xs text-zinc-400 font-mono capitalize">{citizen.type}</span>
                         </div>
                       );
                     })() : (
-                      <div className="w-12 h-12 rounded-full border-2 border-dashed border-amber-500/30 flex items-center justify-center text-zinc-600 text-[9px] my-1">
+                      <div className="w-12 h-12 rounded-full border-2 border-dashed border-amber-500/30 flex items-center justify-center text-zinc-600 text-xs my-1">
                         Empty
                       </div>
                     )}
@@ -1793,7 +1793,7 @@ export function AirshipHarborTab() {
 
                   {/* Station 3: Lookout / Quartermaster */}
                   <div className="bg-zinc-950/80 border border-amber-500/30 rounded-2xl p-2 flex flex-col items-center text-center relative overflow-hidden shadow-md">
-                    <span className="text-[8px] font-mono text-amber-400  font-bold tracking-wider mb-1">
+                    <span className="text-xs font-mono text-amber-400  font-bold tracking-wider mb-1">
                       3. Lookout
                     </span>
 
@@ -1814,17 +1814,17 @@ export function AirshipHarborTab() {
                               className="object-contain"
                             />
                             {hasAffinity && (
-                              <span className="absolute -top-1 -right-1 text-[8px] bg-amber-500 text-black font-extrabold rounded-full w-3.5 h-3.5 flex items-center justify-center shadow">
+                              <span className="absolute -top-1 -right-1 text-xs bg-amber-500 text-black font-extrabold rounded-full w-3.5 h-3.5 flex items-center justify-center shadow">
                                 ★
                               </span>
                             )}
                           </div>
-                          <span className="text-[11px] font-bold text-white mt-1 text-center leading-tight line-clamp-2 max-w-[110px]">{citizen.name}</span>
-                          <span className="text-[8px] text-zinc-400 font-mono capitalize">{citizen.type}</span>
+                          <span className="text-xs font-bold text-white mt-1 text-center leading-tight line-clamp-2 max-w-[110px]">{citizen.name}</span>
+                          <span className="text-xs text-zinc-400 font-mono capitalize">{citizen.type}</span>
                         </div>
                       );
                     })() : (
-                      <div className="w-12 h-12 rounded-full border-2 border-dashed border-amber-500/30 flex items-center justify-center text-zinc-600 text-[9px] my-1">
+                      <div className="w-12 h-12 rounded-full border-2 border-dashed border-amber-500/30 flex items-center justify-center text-zinc-600 text-xs my-1">
                         Empty
                       </div>
                     )}
@@ -1834,7 +1834,7 @@ export function AirshipHarborTab() {
 
                 {/* Citizen Dormitory Roster (Selection Grid) */}
                 <div className="space-y-2">
-                  <span className="text-[10px] font-mono text-zinc-400 font-bold  tracking-wider block">
+                  <span className="text-xs font-mono text-zinc-400 font-bold  tracking-wider block">
                     Select citizens from dormitory:
                   </span>
 
@@ -1871,16 +1871,16 @@ export function AirshipHarborTab() {
                                 />
                               </div>
                               <span className="font-bold truncate text-xs">{c.name}</span>
-                              <span className="text-[9px] text-zinc-400 capitalize font-mono">({c.type})</span>
+                              <span className="text-xs text-zinc-400 capitalize font-mono">({c.type})</span>
                             </div>
 
                             <div className="flex items-center gap-1.5 shrink-0">
                               {hasAffinity && (
-                                <Badge className="bg-amber-500/20 text-amber-300 border border-amber-500/40 text-[8px] font-mono px-1">
+                                <Badge className="bg-amber-500/20 text-amber-300 border border-amber-500/40 text-xs font-mono px-1">
                                   +10% ★
                                 </Badge>
                               )}
-                              <Badge className={cn("text-[8px] font-mono font-bold px-1.5 py-0.5", isSelected ? "bg-amber-500 text-black" : "bg-zinc-800 text-zinc-400")}>
+                              <Badge className={cn("text-xs font-mono font-bold px-1.5 py-0.5", isSelected ? "bg-amber-500 text-black" : "bg-zinc-800 text-zinc-400")}>
                                 {isSelected ? "Assigned" : "+ Slot"}
                               </Badge>
                             </div>
@@ -1896,7 +1896,7 @@ export function AirshipHarborTab() {
               {/* TACTILE ENGINE ORDER TELEGRAPH LEVER (3-Crew Throttle) */}
               <div className="mt-auto pt-4 border-t border-amber-900/30 space-y-3">
 
-                <div className="bg-zinc-950/90 border border-amber-500/30 rounded-2xl p-3 flex items-center justify-between text-[10px] font-mono">
+                <div className="bg-zinc-950/90 border border-amber-500/30 rounded-2xl p-3 flex items-center justify-between text-xs font-mono">
                   <span className="text-zinc-400  font-bold">Engine telegraph:</span>
                   <div className="flex items-center gap-1 font-bold">
                     <span className={cn("px-1.5 py-0.5 rounded", selectedCrew.length === 0 ? "bg-zinc-800 text-zinc-400" : "text-zinc-600")}>Standby</span>
@@ -1948,21 +1948,21 @@ export function AirshipHarborTab() {
           </DialogHeader>
 
           {/* Current Player Inventory Summary */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 bg-black/60 p-3 rounded-2xl border border-white/5 text-[11px] font-mono text-center my-2">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 bg-black/60 p-3 rounded-2xl border border-white/5 text-xs font-mono text-center my-2">
             <div>
-              <span className="text-zinc-500 block text-[9px]">Gold</span>
+              <span className="text-zinc-500 block text-xs">Gold</span>
               <span className="text-amber-300 font-bold">{goldBalance} gold</span>
             </div>
             <div>
-              <span className="text-zinc-500 block text-[9px]">Logs</span>
+              <span className="text-zinc-500 block text-xs">Logs</span>
               <span className="text-amber-200 font-bold">{inventoryItemCounts.wood} wood</span>
             </div>
             <div>
-              <span className="text-zinc-500 block text-[9px]">Steel</span>
+              <span className="text-zinc-500 block text-xs">Steel</span>
               <span className="text-zinc-200 font-bold">{inventoryItemCounts.steel} steel</span>
             </div>
             <div>
-              <span className="text-zinc-500 block text-[9px]">Crystals</span>
+              <span className="text-zinc-500 block text-xs">Crystals</span>
               <span className="text-cyan-300 font-bold">{inventoryItemCounts.crystals} crystals</span>
             </div>
           </div>
@@ -1997,25 +1997,25 @@ export function AirshipHarborTab() {
                       <div className="flex items-center gap-2">
                         <h4 className="font-cardo font-bold text-sm text-white">{tier.name}</h4>
                         <Badge className={cn(
-                          "text-[9px] font-mono",
+                          "text-xs font-mono",
                           isCurrent ? "bg-amber-500 text-black font-extrabold" : "bg-zinc-800 text-zinc-400"
                         )}>
                           {tier.badge}
                         </Badge>
                         {isCurrent && (
-                          <Badge className="bg-emerald-500/20 text-emerald-300 border-emerald-500/40 text-[8px] font-mono">
+                          <Badge className="bg-emerald-500/20 text-emerald-300 border-emerald-500/40 text-xs font-mono">
                             Active vessel
                           </Badge>
                         )}
                       </div>
-                      <p className="text-[10px] text-zinc-400 font-sans mt-0.5 leading-relaxed">
+                      <p className="text-xs text-zinc-400 font-sans mt-0.5 leading-relaxed">
                         {tier.description}
                       </p>
                     </div>
                   </div>
 
                   {/* Perks */}
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-1 py-2 text-[10px] font-mono text-zinc-300">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-1 py-2 text-xs font-mono text-zinc-300">
                     {tier.perks.map((p, i) => (
                       <div key={i} className="flex items-center gap-1.5">
                         <span className="text-amber-400">✦</span>
@@ -2027,7 +2027,7 @@ export function AirshipHarborTab() {
                   {/* Upgrade CTA for the next tier */}
                   {isNext && (
                     <div className="pt-3 mt-2 border-t border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                      <div className="flex items-center gap-3 text-[10px] font-mono">
+                      <div className="flex items-center gap-3 text-xs font-mono">
                         <span className={cn(goldBalance >= tier.costs.gold ? "text-emerald-400" : "text-red-400")}>
                           {tier.costs.gold}g
                         </span>

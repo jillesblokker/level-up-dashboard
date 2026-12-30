@@ -182,7 +182,7 @@ export function MorningFocusCard({
             <Link
               href="/quests?tab=recovery"
               className={cn(
-                "flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-xs font-bold font-mono transition-all hover:scale-105 active:scale-95 cursor-pointer",
+                "flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-xs font-bold font-mono transition-all hover:-translate-y-0.5 hover:border-amber-500/50 active:scale-95 cursor-pointer",
                 badgeClass
               )}
               title={`${streakTitle}: ${streakDays} days • Streak recovery`}
@@ -195,7 +195,7 @@ export function MorningFocusCard({
         })() : (
           <Link
             href="/quests?tab=recovery"
-            className="flex items-center gap-1.5 px-2.5 py-1 rounded-full border border-cyan-500/30 bg-cyan-950/40 text-cyan-300 text-xs font-bold font-mono transition-all hover:scale-105"
+            className="flex items-center gap-1.5 px-2.5 py-1 rounded-full border border-cyan-500/30 bg-cyan-950/40 text-cyan-300 text-xs font-bold font-mono transition-all hover:-translate-y-0.5 hover:border-amber-500/50"
             title="Streak recovery"
           >
             <Snowflake className="w-3.5 h-3.5 text-cyan-300" />
@@ -213,7 +213,7 @@ export function MorningFocusCard({
             </div>
             <div>
               <h4 className="font-bold text-red-400 text-xs">Streak warning</h4>
-              <p className="text-[10px] text-zinc-300">Complete 1 quest before midnight.</p>
+              <p className="text-xs text-zinc-300">Complete 1 quest before midnight.</p>
             </div>
           </div>
           <Button
@@ -222,7 +222,7 @@ export function MorningFocusCard({
               const element = document.getElementById("favorites-section");
               if (element) element.scrollIntoView({ behavior: "smooth" });
             }}
-            className="bg-red-700 hover:bg-red-600 text-white font-bold text-[10px] px-2.5 py-1 rounded-lg shrink-0"
+            className="bg-red-700 hover:bg-red-600 text-white font-bold text-xs px-2.5 py-1 rounded-lg shrink-0"
           >
             View quests
           </Button>
@@ -237,7 +237,7 @@ export function MorningFocusCard({
           </div>
           <div className="flex-1">
             <h4 className="text-xs font-bold text-zinc-300">No companion assigned</h4>
-            <p className="text-[10px] text-zinc-500">Visit kingdom citizens to set an active companion.</p>
+            <p className="text-xs text-zinc-500">Visit kingdom citizens to set an active companion.</p>
           </div>
           <Link href="/kingdom">
             <Button size="sm" variant="ghost" className="text-amber-400 text-xs hover:bg-amber-950/30">
@@ -280,13 +280,13 @@ export function MorningFocusCard({
             {/* Living Companion Dispatch */}
             <div className="flex items-start justify-between gap-2 pt-2 border-t border-white/5 shrink-0">
               <div className="min-w-0 space-y-1">
-                <p className="text-[11px] text-zinc-300 italic leading-snug">
+                <p className="text-xs text-zinc-300 italic leading-snug">
                   &ldquo;{activeNudge ? activeNudge.text : companionLine}&rdquo;
                 </p>
                 {activeNudge && (
                   <Link
                     href={activeNudge.href}
-                    className="inline-flex items-center gap-1 text-[10px] font-sans font-semibold text-amber-300 hover:text-amber-200 transition-colors"
+                    className="inline-flex items-center gap-1 text-xs font-sans font-semibold text-amber-300 hover:text-amber-200 transition-colors"
                   >
                     <span>{activeNudge.ctaLabel}</span>
                     <ArrowRight className="w-3 h-3" />
@@ -326,7 +326,7 @@ export function MorningFocusCard({
               style={{ width: `${targetProgress}%` }}
             />
           </div>
-          <div className="flex items-center justify-between gap-2 text-[10px] text-zinc-400">
+          <div className="flex items-center justify-between gap-2 text-xs text-zinc-400">
             <span className="inline-flex items-center gap-1.5 min-w-0 truncate">
               {gateIcon}
               <span className="truncate">{gateStatus}</span>
@@ -347,7 +347,7 @@ export function MorningFocusCard({
                     type="button"
                     onClick={onTakeHonestRestDay}
                     disabled={restingTodaySubmitting}
-                    className="shrink-0 text-emerald-300/90 hover:text-emerald-200 underline underline-offset-2 disabled:opacity-50"
+                    className="shrink-0 text-emerald-300/90 hover:text-emerald-200 underline underline-offset-2 disabled:opacity-100 disabled:bg-zinc-900/90 disabled:text-zinc-300 disabled:border-zinc-700/80"
                   >
                     {restingTodaySubmitting ? "Saving..." : "Honest rest day"}
                   </button>
@@ -370,15 +370,15 @@ export function MorningFocusCard({
                 </div>
                 <div className="min-w-0">
                   <h5 className="font-bold text-xs text-white">{tier.title}</h5>
-                  <p className="text-[11px] text-zinc-300 leading-snug mt-0.5">{tier.desc}</p>
+                  <p className="text-xs text-zinc-300 leading-snug mt-0.5">{tier.desc}</p>
                 </div>
               </div>
-              <span className="px-2 py-0.5 bg-black/40 rounded-full text-[10px] font-mono tabular-nums shrink-0 mt-0.5">
+              <span className="px-2 py-0.5 bg-black/40 rounded-full text-xs font-mono tabular-nums shrink-0 mt-0.5">
                 {completedCount} done
               </span>
             </div>
             {/* Unified daily world impact summary */}
-            <div className="flex flex-wrap items-center gap-1.5 pt-1 border-t border-amber-500/20 text-[11px] font-mono text-zinc-200">
+            <div className="flex flex-wrap items-center gap-1.5 pt-1 border-t border-amber-500/20 text-xs font-mono text-zinc-200">
               <span className="inline-flex items-center gap-1 rounded-md bg-zinc-950/70 border border-amber-900/40 px-2 py-1">
                 <Flame className="w-3 h-3 text-orange-400 shrink-0" />
                 <span>Egg warmed</span>

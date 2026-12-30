@@ -130,7 +130,7 @@ export function FocusPointsModal({
           <button
             onClick={() => handleSpendPoints(5, 'xp_boost')}
             disabled={currentFocusPoints < 5 || isProcessing}
-            className="p-3.5 rounded-xl bg-zinc-900/90 hover:bg-purple-950/30 border border-white/10 hover:border-purple-500/40 text-left flex flex-col justify-between gap-3 transition-all shadow-xs group active:scale-[0.98] disabled:opacity-40"
+            className="p-3.5 rounded-xl bg-zinc-900/90 hover:bg-purple-950/30 border border-white/10 hover:border-purple-500/40 text-left flex flex-col justify-between gap-3 transition-all shadow-xs group active:scale-[0.98] disabled:opacity-100 disabled:bg-zinc-900/90 disabled:text-zinc-300 disabled:border-zinc-700/80"
           >
             <div className="flex items-center justify-between w-full">
               <Sparkles className="w-4 h-4 text-amber-400 group-hover:scale-110 transition-transform" />
@@ -151,7 +151,7 @@ export function FocusPointsModal({
           <button
             onClick={() => handleSpendPoints(10, 'rush_timers')}
             disabled={currentFocusPoints < 10 || isProcessing}
-            className="p-3.5 rounded-xl bg-zinc-900/90 hover:bg-blue-950/30 border border-white/10 hover:border-blue-500/40 text-left flex flex-col justify-between gap-3 transition-all shadow-xs group active:scale-[0.98] disabled:opacity-40"
+            className="p-3.5 rounded-xl bg-zinc-900/90 hover:bg-blue-950/30 border border-white/10 hover:border-blue-500/40 text-left flex flex-col justify-between gap-3 transition-all shadow-xs group active:scale-[0.98] disabled:opacity-100 disabled:bg-zinc-900/90 disabled:text-zinc-300 disabled:border-zinc-700/80"
           >
             <div className="flex items-center justify-between w-full">
               <Zap className="w-4 h-4 text-blue-400 group-hover:scale-110 transition-transform" />
@@ -172,7 +172,7 @@ export function FocusPointsModal({
           <button
             onClick={() => handleSpendPoints(15, 'astral_reward')}
             disabled={currentFocusPoints < 15 || isProcessing}
-            className="p-3.5 rounded-xl bg-zinc-900/90 hover:bg-amber-950/30 border border-white/10 hover:border-amber-500/40 text-left flex flex-col justify-between gap-3 transition-all shadow-xs group active:scale-[0.98] disabled:opacity-40"
+            className="p-3.5 rounded-xl bg-zinc-900/90 hover:bg-amber-950/30 border border-white/10 hover:border-amber-500/40 text-left flex flex-col justify-between gap-3 transition-all shadow-xs group active:scale-[0.98] disabled:opacity-100 disabled:bg-zinc-900/90 disabled:text-zinc-300 disabled:border-zinc-700/80"
           >
             <div className="flex items-center justify-between w-full">
               <CheckCircle2 className="w-4 h-4 text-emerald-400 group-hover:scale-110 transition-transform" />

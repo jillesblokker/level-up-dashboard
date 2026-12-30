@@ -65,7 +65,7 @@ export function MobileQuestActions({
             onClick={onManualReset}
             disabled={manualResetLoading || !token}
             variant="outline"
-            className="w-full border border-red-500/60 bg-red-950/20 text-red-300 hover:bg-red-900/40 hover:text-red-100 hover:border-red-400 px-4 py-3 font-serif font-bold rounded-xl shadow-md min-h-[48px] touch-manipulation disabled:opacity-50"
+            className="w-full border border-red-500/60 bg-red-950/20 text-red-300 hover:bg-red-900/40 hover:text-red-100 hover:border-red-400 px-4 py-3 font-serif font-bold rounded-xl shadow-md min-h-[48px] touch-manipulation disabled:opacity-100 disabled:bg-zinc-900/90 disabled:text-zinc-300 disabled:border-zinc-700/80"
             aria-label="Manually reset today's quests"
           >
             {manualResetLoading ? (

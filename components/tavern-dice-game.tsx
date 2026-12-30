@@ -1047,7 +1047,7 @@ export function TavernDiceGame() {
                     <Button
                       onClick={handlePlayerRaise}
                       disabled={!isValidCurrentRaise}
-                      className="h-14 font-serif font-bold text-sm rounded-xl shadow-lg active:scale-95 disabled:opacity-40"
+                      className="h-14 font-serif font-bold text-sm rounded-xl shadow-lg active:scale-95 disabled:opacity-100 disabled:bg-zinc-900/90 disabled:text-zinc-300 disabled:border-zinc-700/80"
                     >
                       🎲 Raise bid ({selectedRaiseQty} × {selectedRaiseFace}s)
                     </Button>
@@ -1056,7 +1056,7 @@ export function TavernDiceGame() {
                       onClick={handlePlayerChallenge}
                       disabled={!currentBid}
                       variant="destructive"
-                      className="h-14 font-serif font-bold text-sm rounded-xl shadow-lg active:scale-95 disabled:opacity-40"
+                      className="h-14 font-serif font-bold text-sm rounded-xl shadow-lg active:scale-95 disabled:opacity-100 disabled:bg-zinc-900/90 disabled:text-zinc-300 disabled:border-zinc-700/80"
                     >
                       🔥 Call liar
                     </Button>

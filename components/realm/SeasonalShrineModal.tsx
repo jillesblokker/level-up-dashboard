@@ -184,7 +184,7 @@ export function SeasonalShrineModal({ shrine, onClose }: SeasonalShrineModalProp
 
   return (
     <Dialog open={Boolean(shrine)} onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="bg-[#111728] border border-amber-500/45 text-slate-100 max-w-md max-h-[90dvh] overflow-y-auto">
+      <DialogContent className="bg-zinc-950/95 border border-amber-500/45 text-slate-100 max-w-md max-h-[90dvh] overflow-y-auto">
         <DialogHeader className="space-y-3">
           <div className="relative w-32 h-32 mx-auto rounded-2xl overflow-hidden border-2 border-amber-400/60 shadow-[0_0_24px_rgba(245,158,11,0.25)]">
             <Image
@@ -254,7 +254,7 @@ export function SeasonalShrineModal({ shrine, onClose }: SeasonalShrineModalProp
                     type="button"
                     disabled={isRevealing}
                     onClick={handleRevealClue}
-                    className="w-full flex items-center justify-between gap-2 text-[11px] bg-slate-900/80 hover:bg-slate-800/80 border border-slate-700 hover:border-amber-500/40 rounded-lg px-2.5 py-1.5 text-slate-300 transition-colors disabled:opacity-50"
+                    className="w-full flex items-center justify-between gap-2 text-[11px] bg-slate-900/80 hover:bg-slate-800/80 border border-slate-700 hover:border-amber-500/40 rounded-lg px-2.5 py-1.5 text-slate-300 transition-colors disabled:opacity-100 disabled:bg-zinc-900/90 disabled:text-zinc-300 disabled:border-zinc-700/80"
                   >
                     <span className="inline-flex items-center gap-1.5 truncate">
                       <Eye className="w-3.5 h-3.5 text-amber-400 shrink-0" />

@@ -34,7 +34,7 @@ export function MasteryFocusStrip() {
   if (loading || featuredTracks.length === 0) return null;
 
   return (
-    <div className="rounded-2xl p-4 bg-[#111728]/95 border border-amber-500/30 shadow-lg space-y-3">
+    <div className="rounded-2xl p-4 bg-zinc-950/95 border border-amber-500/30 shadow-lg space-y-3">
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2">
           <Target className="w-4 h-4 text-amber-400" />

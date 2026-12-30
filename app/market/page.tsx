@@ -1268,7 +1268,7 @@ export default function MarketPage() {
                       </div>
                       <CardFooter className="relative z-10 pb-5 pt-2">
                         <Button 
-                          className="btn-primary-cta w-full h-11 text-sm font-bold rounded-xl shadow-md transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                          className="btn-primary-cta w-full h-11 text-sm font-bold rounded-xl shadow-md transition-all disabled:opacity-100 disabled:bg-zinc-900/90 disabled:text-zinc-300 disabled:border-zinc-700/80 disabled:cursor-not-allowed"
                           onClick={() => handleBuyPack(pack)}
                           disabled={(pack.currency === 'gems' ? gemBalance < pack.price : goldBalance < pack.price) || isProcessing}
                         >
@@ -1364,13 +1364,13 @@ export default function MarketPage() {
                     <Card
                       key={material.id}
                       style={{ animationDelay: `${index * 40}ms`, animationFillMode: 'backwards' }}
-                      className="relative overflow-hidden rounded-2xl bg-gradient-to-b from-[#161c2d] via-[#111728] to-[#0b0f1a] border border-amber-800/45 hover:border-amber-400/75 hover:shadow-[0_0_28px_rgba(245,158,11,0.18)] transition-all duration-300 shadow-xl group h-full flex flex-col animate-in fade-in slide-in-from-bottom-4"
+                      className="relative overflow-hidden rounded-2xl bg-gradient-to-b from-[#161c2d] via-zinc-950 to-[#0b0f1a] border border-amber-800/45 hover:border-amber-400/75 hover:shadow-[0_0_28px_rgba(245,158,11,0.18)] transition-all duration-300 shadow-xl group h-full flex flex-col animate-in fade-in slide-in-from-bottom-4"
                     >
                       {/* Top gold filigree hairline */}
                       <div className="absolute top-0 inset-x-0 h-[1.5px] bg-gradient-to-r from-transparent via-amber-400/60 to-transparent pointer-events-none z-20" />
 
                       {/* Large RPG Card Artwork Stage */}
-                      <div className="relative h-44 sm:h-48 w-full bg-gradient-to-b from-amber-950/30 via-zinc-950/90 to-[#111728] border-b border-amber-900/35 flex items-center justify-center overflow-hidden p-4">
+                      <div className="relative h-44 sm:h-48 w-full bg-gradient-to-b from-amber-950/30 via-zinc-950/90 to-zinc-900 border-b border-amber-900/35 flex items-center justify-center overflow-hidden p-4">
                         <div className="pointer-events-none absolute inset-0 bg-radial from-amber-500/15 via-transparent to-transparent opacity-80 group-hover:opacity-100 transition-opacity" />
 
                         {/* Corner brass ornaments */}
@@ -1452,7 +1452,7 @@ export default function MarketPage() {
 
                       <CardFooter className="p-4 pt-0">
                         <Button
-                          className="w-full bg-emerald-600 hover:bg-emerald-500 border border-emerald-400/35 text-white font-serif font-bold text-sm h-10 shadow-lg shadow-emerald-950/40 rounded-xl transition-all disabled:opacity-50 disabled:cursor-not-allowed active:scale-95"
+                          className="w-full bg-emerald-600 hover:bg-emerald-500 border border-emerald-400/35 text-white font-serif font-bold text-sm h-10 shadow-lg shadow-emerald-950/40 rounded-xl transition-all disabled:opacity-100 disabled:bg-zinc-900/90 disabled:text-zinc-300 disabled:border-zinc-700/80 disabled:cursor-not-allowed active:scale-95"
                           onClick={() => handleBuy(material)}
                           disabled={goldBalance < (selectedQty || 1) * material.buyPrice || (selectedQty || 1) <= 0 || isProcessing}
                         >
@@ -1565,7 +1565,7 @@ export default function MarketPage() {
                                 className={`text-[10px] font-mono px-2 py-0.5 rounded border transition-all ${
                                   (quantities[material.id] || 0) === qty
                                     ? 'bg-emerald-500 text-black font-extrabold border-emerald-400 shadow-sm'
-                                    : 'bg-zinc-950 text-zinc-400 border-zinc-800 hover:border-emerald-500/40 hover:text-white disabled:opacity-40 disabled:hover:border-zinc-800'
+                                    : 'bg-zinc-950 text-zinc-400 border-zinc-800 hover:border-emerald-500/40 hover:text-white disabled:opacity-100 disabled:bg-zinc-900/90 disabled:text-zinc-300 disabled:border-zinc-700/80 disabled:hover:border-zinc-800'
                                 }`}
                               >
                                 {qty}x
@@ -1606,7 +1606,7 @@ export default function MarketPage() {
                     </CardContent>
                     <CardFooter className="pt-2">
                       <Button
-                        className="w-full bg-emerald-600 hover:bg-emerald-500 border border-emerald-400/30 text-white font-serif font-bold text-sm tracking-wide h-12 shadow-lg shadow-emerald-950/40 rounded-xl transition-all disabled:opacity-50 disabled:cursor-not-allowed active:scale-95"
+                        className="w-full bg-emerald-600 hover:bg-emerald-500 border border-emerald-400/30 text-white font-serif font-bold text-sm tracking-wide h-12 shadow-lg shadow-emerald-950/40 rounded-xl transition-all disabled:opacity-100 disabled:bg-zinc-900/90 disabled:text-zinc-300 disabled:border-zinc-700/80 disabled:cursor-not-allowed active:scale-95"
                         onClick={() => handleSell(material)}
                         disabled={getInventoryQuantity(material.id) < (quantities[material.id] || 1) || (quantities[material.id] || 1) <= 0 || isProcessing}
                       >

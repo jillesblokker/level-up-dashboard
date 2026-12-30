@@ -639,7 +639,7 @@ export function TalesShelfCard({ className }: { className?: string } = {}) {
             onClick={handlePrevEntry}
             disabled={bookEntries.length <= 1}
             aria-label="Previous tale"
-            className="h-9 w-9 p-0 border-amber-800/40 bg-zinc-900/80 text-amber-300 hover:bg-amber-950/50 shrink-0 disabled:opacity-40"
+            className="h-9 w-9 p-0 border-amber-800/40 bg-zinc-900/80 text-amber-300 hover:bg-amber-950/50 shrink-0 disabled:opacity-100 disabled:bg-zinc-900/90 disabled:text-zinc-300 disabled:border-zinc-700/80"
           >
             <ChevronLeft className="w-4 h-4" />
           </Button>
@@ -676,7 +676,7 @@ export function TalesShelfCard({ className }: { className?: string } = {}) {
             onClick={handleNextEntry}
             disabled={bookEntries.length <= 1}
             aria-label="Next tale"
-            className="h-9 w-9 p-0 border-amber-800/40 bg-zinc-900/80 text-amber-300 hover:bg-amber-950/50 shrink-0 disabled:opacity-40"
+            className="h-9 w-9 p-0 border-amber-800/40 bg-zinc-900/80 text-amber-300 hover:bg-amber-950/50 shrink-0 disabled:opacity-100 disabled:bg-zinc-900/90 disabled:text-zinc-300 disabled:border-zinc-700/80"
           >
             <ChevronRight className="w-4 h-4" />
           </Button>

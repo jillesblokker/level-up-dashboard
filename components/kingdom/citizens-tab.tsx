@@ -521,7 +521,7 @@ export function CitizensTab() {
                 <div className="space-y-1">
                   <div className="flex items-center gap-2">
                     <h3 className="text-lg font-serif font-bold text-amber-300">Grand banquet hall</h3>
-                    <Badge className="bg-amber-900/60 border-amber-500/40 text-amber-200 text-[10px] font-mono tracking-wider">
+                    <Badge className="bg-amber-900/60 border-amber-500/40 text-amber-200 text-xs font-mono tracking-wider">
                       Kingdom tile
                     </Badge>
                   </div>
@@ -554,7 +554,7 @@ export function CitizensTab() {
                 <div className="space-y-1">
                   <div className="flex items-center gap-2">
                     <h3 className="text-lg font-serif font-bold text-amber-300">Grand banquet hall</h3>
-                    <Badge className="bg-emerald-950/80 border-emerald-500/40 text-emerald-300 text-[10px] font-mono">
+                    <Badge className="bg-emerald-950/80 border-emerald-500/40 text-emerald-300 text-xs font-mono">
                       Active
                     </Badge>
                   </div>
@@ -568,7 +568,7 @@ export function CitizensTab() {
                     )}
                   </p>
                   {hungryCitizens.length > 0 && (
-                    <div className="flex flex-wrap items-center gap-2 pt-1 text-[11px] text-zinc-400">
+                    <div className="flex flex-wrap items-center gap-2 pt-1 text-xs text-zinc-400">
                       <span className="bg-zinc-900/90 border border-amber-900/40 px-2.5 py-0.5 rounded-full text-amber-300 font-mono">
                         {feastGoldCost.toLocaleString()} gold ({hungryCitizens.length <= 8 ? '200g / citizen' : `scaled per 8 citizens`})
                       </span>
@@ -614,7 +614,7 @@ export function CitizensTab() {
             <div className="space-y-1.5">
               <div className="flex items-center gap-2">
                 <h3 className="text-lg font-serif font-bold text-emerald-300">Kingdom district labor</h3>
-                <Badge className="bg-emerald-950 border-emerald-500/40 text-emerald-300 text-[10px] font-mono">
+                <Badge className="bg-emerald-950 border-emerald-500/40 text-emerald-300 text-xs font-mono">
                   Passive yields
                 </Badge>
               </div>
@@ -735,7 +735,7 @@ export function CitizensTab() {
             <div className="md:hidden space-y-3">
               <div className="flex items-center justify-between px-1 text-xs text-amber-400 font-bold">
                 <span>{filteredCitizens.length} {citizenFilter === 'all' ? 'Kingdom Citizens' : citizenFilter}</span>
-                <span className="text-[10px] text-zinc-500 font-mono tracking-wider">Swipe</span>
+                <span className="text-xs text-zinc-500 font-mono tracking-wider">Swipe</span>
               </div>
               <div className="flex overflow-x-auto snap-x snap-mandatory gap-4 pb-4 scrollbar-none scroll-smooth -mx-3 px-3">
                 {filteredCitizens.map((citizen) => {
@@ -779,15 +779,15 @@ export function CitizensTab() {
                         <CardHeader className="pb-2 pt-4">
                           <CardTitle className="font-serif text-base text-white truncate pr-6">{citizen.name}</CardTitle>
                           {citizen.loreTitle && (
-                            <span className="text-[10px] text-amber-300 font-serif italic block -mt-0.5 mb-1">
+                            <span className="text-xs text-amber-300 font-serif italic block -mt-0.5 mb-1">
                               {citizen.loreTitle}
                             </span>
                           )}
                           <div className="flex items-center gap-1.5 mt-0.5 flex-wrap">
-                            <Badge variant="outline" className="bg-amber-950/60 border-amber-500/40 text-amber-400 text-[10px] font-bold">
+                            <Badge variant="outline" className="bg-amber-950/60 border-amber-500/40 text-amber-400 text-xs font-bold">
                               Lvl {citizen.level || 1}
                             </Badge>
-                            <Badge variant="secondary" className="text-[10px] capitalize">
+                            <Badge variant="secondary" className="text-xs capitalize">
                               {citizen.type}
                             </Badge>
                             {(() => {
@@ -795,7 +795,7 @@ export function CitizensTab() {
                               const group = duplicateGroups.find(([k]) => k === key);
                               if (group && group[1].length > 1) {
                                 return (
-                                  <Badge className="bg-purple-900/80 border-purple-500/40 text-purple-200 text-[9px] font-mono shrink-0">
+                                  <Badge className="bg-purple-900/80 border-purple-500/40 text-purple-200 text-xs font-mono shrink-0">
                                     {group[1].length} copies
                                   </Badge>
                                 );
@@ -826,7 +826,7 @@ export function CitizensTab() {
                           <div className="w-full space-y-1.5 text-xs">
                             <div className="flex justify-between items-center bg-zinc-950/80 p-2 rounded-lg border border-zinc-800/40">
                               <span className="text-zinc-400">Class:</span>
-                              <Badge variant="outline" className="border-amber-500/40 text-amber-300 bg-amber-950/40 font-mono text-[10px] px-1.5 py-0">
+                              <Badge variant="outline" className="border-amber-500/40 text-amber-300 bg-amber-950/40 font-mono text-xs px-1.5 py-0">
                                 {citizen.specialization || 'Tank'}
                               </Badge>
                             </div>
@@ -837,7 +837,7 @@ export function CitizensTab() {
                                 value={citizen.districtRole || 'none'}
                                 onValueChange={(val) => assignDistrictRole(user!.id, citizen.id, val === 'none' ? null : val as any)}
                               >
-                                <SelectTrigger className="w-[130px] h-7 text-[11px] bg-zinc-900 border-zinc-700 text-amber-200">
+                                <SelectTrigger className="w-[130px] h-7 text-xs bg-zinc-900 border-zinc-700 text-amber-200">
                                   <SelectValue placeholder="Assign Role" />
                                 </SelectTrigger>
                                 <SelectContent className="bg-zinc-950 border-amber-900/50 text-amber-100">
@@ -850,7 +850,7 @@ export function CitizensTab() {
                                 </SelectContent>
                               </Select>
                             </div>
-                            <p className="text-[10px] text-zinc-400 italic px-2 py-1 bg-zinc-950/60 rounded border border-zinc-900/60">
+                            <p className="text-xs text-zinc-400 italic px-2 py-1 bg-zinc-950/60 rounded border border-zinc-900/60">
                               {getCitizenDistrictGreeting(citizen)}
                             </p>
 
@@ -887,8 +887,8 @@ export function CitizensTab() {
                               onClick={() => setEquipmentModalCitizen(citizen)}
                               className="w-full flex items-center justify-between bg-zinc-950/70 hover:bg-zinc-900/80 px-2 py-1 rounded border border-zinc-800/30 hover:border-amber-500/40 transition-colors group text-left cursor-pointer"
                             >
-                              <span className="text-[10px] text-zinc-500 group-hover:text-amber-300 font-mono flex items-center gap-1">
-                                Loadout: <span className="text-[9px] text-zinc-600 group-hover:text-amber-400">Manage</span>
+                              <span className="text-xs text-zinc-500 group-hover:text-amber-300 font-mono flex items-center gap-1">
+                                Loadout: <span className="text-xs text-zinc-600 group-hover:text-amber-400">Manage</span>
                               </span>
                               <div className="flex items-center gap-1">
                                 {getCitizenMiniGear(citizen).map((gear, gIdx) => (
@@ -991,7 +991,7 @@ export function CitizensTab() {
                                         <span className="flex items-center gap-2 text-sm text-white min-w-0">
                                           <span className="text-base shrink-0">{f.emoji}</span>
                                           <span className="font-medium truncate">{f.name}</span>
-                                          <span className="text-[10px] text-zinc-400 font-normal shrink-0">
+                                          <span className="text-xs text-zinc-400 font-normal shrink-0">
                                             +{getFoodActiveDays(f.id, f)}d
                                           </span>
                                         </span>
@@ -1091,11 +1091,11 @@ export function CitizensTab() {
                       <div className="min-w-0 flex-grow">
                         <div className="flex items-center gap-1.5 flex-wrap">
                           <CardTitle className="font-serif text-base text-white line-clamp-1">{formattedName}</CardTitle>
-                          <Badge variant="outline" className="bg-amber-950/60 border-amber-500/40 text-amber-400 text-[10px] font-bold px-1.5 py-0">
+                          <Badge variant="outline" className="bg-amber-950/60 border-amber-500/40 text-amber-400 text-xs font-bold px-1.5 py-0">
                             Lvl {citizen.level || 1}
                           </Badge>
                           {citizen.loreTitle && (
-                            <span className="text-[10px] text-amber-300/90 font-serif italic block w-full">
+                            <span className="text-xs text-amber-300/90 font-serif italic block w-full">
                               {citizen.loreTitle}
                             </span>
                           )}
@@ -1104,7 +1104,7 @@ export function CitizensTab() {
                             const group = duplicateGroups.find(([k]) => k === key);
                             if (group && group[1].length > 1) {
                               return (
-                                <Badge className="bg-purple-900/80 border-purple-500/40 text-purple-200 text-[9px] font-mono shrink-0 px-1.5 py-0">
+                                <Badge className="bg-purple-900/80 border-purple-500/40 text-purple-200 text-xs font-mono shrink-0 px-1.5 py-0">
                                   {group[1].length} copies
                                 </Badge>
                               );
@@ -1125,7 +1125,7 @@ export function CitizensTab() {
                               };
                               const elementIcon = elementIcons[citizen.type] || '🐾';
                               return (
-                                <Badge className={isEvolved ? "bg-amber-950/80 border-amber-500/40 text-amber-300 text-[9px] font-bold py-0 shadow-sm" : "bg-zinc-900 border-zinc-700 text-zinc-400 text-[9px] font-medium py-0"}>
+                                <Badge className={isEvolved ? "bg-amber-950/80 border-amber-500/40 text-amber-300 text-xs font-bold py-0 shadow-sm" : "bg-zinc-900 border-zinc-700 text-zinc-400 text-xs font-medium py-0"}>
                                   {elementIcon} {isEvolved ? "Evolved form (+20% yield)" : "Evolves at Lvl 50"}
                                 </Badge>
                               );
@@ -1166,7 +1166,7 @@ export function CitizensTab() {
                     <div className="w-full space-y-2 mt-auto text-xs">
                       <div className="flex justify-between items-center bg-zinc-950 p-2 rounded border border-zinc-800/20">
                         <span className="text-zinc-400">Class:</span>
-                        <Badge variant="outline" className="border-amber-500/40 text-amber-300 bg-amber-950/40 font-mono text-[10px] px-2 py-0.5">
+                        <Badge variant="outline" className="border-amber-500/40 text-amber-300 bg-amber-950/40 font-mono text-xs px-2 py-0.5">
                           {citizen.specialization || 'Tank'}
                         </Badge>
                       </div>
@@ -1177,7 +1177,7 @@ export function CitizensTab() {
                           value={citizen.districtRole || 'none'}
                           onValueChange={(val) => assignDistrictRole(user!.id, citizen.id, val === 'none' ? null : val as any)}
                         >
-                          <SelectTrigger className="w-[125px] h-6 text-[10px] bg-zinc-900 border-zinc-700 text-amber-200 py-0">
+                          <SelectTrigger className="w-[125px] h-6 text-xs bg-zinc-900 border-zinc-700 text-amber-200 py-0">
                             <SelectValue placeholder="Assign Role" />
                           </SelectTrigger>
                           <SelectContent className="bg-zinc-950 border-amber-900/50 text-amber-100">
@@ -1215,7 +1215,7 @@ export function CitizensTab() {
                       
                       <div className="flex justify-between items-center bg-zinc-950 p-2 rounded border border-zinc-800/20">
                         <span className="text-zinc-400 font-serif flex items-center gap-1">
-                          Affection: <span className="text-[10px] text-pink-300 font-mono font-bold">({citizen.affection || 0}% • +{Math.floor((citizen.affection || 0) / 10)}% Yield)</span>
+                          Affection: <span className="text-xs text-pink-300 font-mono font-bold">({citizen.affection || 0}% • +{Math.floor((citizen.affection || 0) / 10)}% Yield)</span>
                         </span>
                         <div className="flex gap-0.5">
                           {Array.from({ length: 5 }).map((_, i) => {
@@ -1254,8 +1254,8 @@ export function CitizensTab() {
                         onClick={() => setEquipmentModalCitizen(citizen)}
                         className="w-full flex items-center justify-between bg-zinc-950/70 hover:bg-zinc-900/80 px-2 py-1 rounded border border-zinc-800/30 hover:border-amber-500/40 transition-colors group text-left cursor-pointer"
                       >
-                        <span className="text-[10px] text-zinc-500 group-hover:text-amber-300 font-mono flex items-center gap-1">
-                          Loadout: <span className="text-[9px] text-zinc-600 group-hover:text-amber-400">Manage</span>
+                        <span className="text-xs text-zinc-500 group-hover:text-amber-300 font-mono flex items-center gap-1">
+                          Loadout: <span className="text-xs text-zinc-600 group-hover:text-amber-400">Manage</span>
                         </span>
                         <div className="flex items-center gap-1">
                           {getCitizenMiniGear(citizen).map((gear, gIdx) => (
@@ -1370,7 +1370,7 @@ export function CitizensTab() {
                                   <span className="flex items-center gap-2 text-sm text-white min-w-0">
                                     <span className="text-base shrink-0">{f.emoji}</span>
                                     <span className="font-medium truncate">{f.name}</span>
-                                    <span className="text-[10px] text-zinc-400 font-normal shrink-0">
+                                    <span className="text-xs text-zinc-400 font-normal shrink-0">
                                       +{getFoodActiveDays(f.id, f)}d
                                     </span>
                                   </span>

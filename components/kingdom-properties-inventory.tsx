@@ -698,7 +698,7 @@ function TileCard({
                 type="button"
                 onClick={(e) => { e.stopPropagation(); setQty(p => Math.max(1, p - 1)); }}
                 disabled={!isLevelUnlocked || qty <= 1}
-                className="w-7 h-7 flex items-center justify-center rounded-md hover:bg-zinc-800 text-amber-300 font-bold text-sm disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+                className="w-7 h-7 flex items-center justify-center rounded-md hover:bg-zinc-800 text-amber-300 font-bold text-sm disabled:opacity-100 disabled:bg-zinc-900/90 disabled:text-zinc-300 disabled:border-zinc-700/80 disabled:cursor-not-allowed transition-colors"
                 aria-label="Decrease quantity"
               >
                 -
@@ -710,7 +710,7 @@ function TileCard({
                 type="button"
                 onClick={(e) => { e.stopPropagation(); setQty(p => p + 1); }}
                 disabled={!isLevelUnlocked}
-                className="w-7 h-7 flex items-center justify-center rounded-md hover:bg-zinc-800 text-amber-300 font-bold text-sm disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+                className="w-7 h-7 flex items-center justify-center rounded-md hover:bg-zinc-800 text-amber-300 font-bold text-sm disabled:opacity-100 disabled:bg-zinc-900/90 disabled:text-zinc-300 disabled:border-zinc-700/80 disabled:cursor-not-allowed transition-colors"
                 aria-label="Increase quantity"
               >
                 +

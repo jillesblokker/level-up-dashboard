@@ -101,7 +101,7 @@ export function AttributeMasteryPanel({
           variant="outline"
           size="sm"
           onClick={onBack}
-          className="w-full sm:w-auto border-amber-900/50 bg-[#111728] text-amber-200 hover:bg-[#161e36] hover:text-amber-100"
+          className="w-full sm:w-auto border-amber-900/50 bg-zinc-950/95 text-amber-200 hover:bg-[#161e36] hover:text-amber-100"
         >
           <ArrowLeft className="w-4 h-4 mr-1.5" />
           Back to strengths
@@ -134,7 +134,7 @@ export function AttributeMasteryPanel({
       </div>
 
       {/* Combined Attribute Mastery Hero Banner */}
-      <div className="rounded-2xl p-5 bg-gradient-to-br from-[#161e36] via-[#111728] to-[#0c111e] border border-amber-500/40 shadow-lg space-y-4">
+      <div className="rounded-2xl p-5 bg-gradient-to-br from-[#161e36] via-zinc-950 to-[#0c111e] border border-amber-500/40 shadow-lg space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
           <div className="space-y-1">
             <div className="flex flex-wrap items-center gap-2">
@@ -208,7 +208,7 @@ export function AttributeMasteryPanel({
 
       {/* Empty state with one-tap starter presets */}
       {subStats.length === 0 ? (
-        <div className="rounded-2xl p-6 bg-[#111728] border border-amber-900/40 text-center space-y-4">
+        <div className="rounded-2xl p-6 bg-zinc-950/95 border border-amber-900/40 text-center space-y-4">
           <div className="w-12 h-12 mx-auto rounded-2xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center">
             <Trophy className="w-6 h-6 text-amber-300" />
           </div>

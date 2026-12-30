@@ -2582,7 +2582,7 @@ export default function DungeonPage() {
               fill
               priority
               sizes="(max-width: 1280px) 100vw, 1280px"
-              className="object-cover transition-transform duration-700 group-hover:scale-105"
+              className="object-cover transition-transform duration-700 group-hover:-translate-y-0.5 hover:border-amber-500/50"
             />
             <div className="absolute inset-0 bg-gradient-to-t from-zinc-950/95 via-zinc-950/35 to-zinc-950/20" />
             <div className="absolute bottom-6 left-6 right-6 flex flex-col sm:flex-row sm:items-end justify-between gap-2">
@@ -2827,7 +2827,7 @@ export default function DungeonPage() {
                                     alt={enemyDef.name}
                                     fill
                                     style={enemyDef.hueFilter ? { filter: enemyDef.hueFilter } : undefined}
-                                    className={(isMythic || Boolean(enemyDef.image)) ? "object-contain p-3 block drop-shadow-2xl transition-transform duration-300 group-hover:scale-105 relative z-10 my-auto mx-auto" : "object-contain block drop-shadow-2xl transition-transform duration-300 group-hover:scale-105"}
+                                    className={(isMythic || Boolean(enemyDef.image)) ? "object-contain p-3 block drop-shadow-2xl transition-transform duration-300 group-hover:-translate-y-0.5 hover:border-amber-500/50 relative z-10 my-auto mx-auto" : "object-contain block drop-shadow-2xl transition-transform duration-300 group-hover:-translate-y-0.5 hover:border-amber-500/50"}
                                     unoptimized
                                   />
                                 </div>

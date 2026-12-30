@@ -168,7 +168,7 @@ export function ShopItemCard({
         <Button
           onClick={() => onPurchase(item)}
           disabled={disabled}
-          className="btn-rpg-emerald w-full h-10 rounded-xl text-xs font-serif font-bold disabled:opacity-40 disabled:cursor-not-allowed"
+          className="btn-rpg-emerald w-full h-10 rounded-xl text-xs font-serif font-bold disabled:opacity-100 disabled:bg-zinc-900/90 disabled:text-zinc-300 disabled:border-zinc-700/80 disabled:cursor-not-allowed"
         >
           {actionLabel}
         </Button>
