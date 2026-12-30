@@ -7,8 +7,9 @@ import { HeaderSection } from "@/components/HeaderSection";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Brain, Award, ArrowLeft, CheckCircle2 } from "lucide-react";
+import { Brain, Award, ArrowLeft, CheckCircle2, Flame, Sparkles } from "lucide-react";
 import { TEXT_CONTENT } from "@/lib/text-content";
+import { getLocalDateKey } from "@/lib/castle-service";
 
 const RIDDLE_TIERS = [
   { key: "novice", threshold: 5, title: TEXT_CONTENT.riddles.titles.novice.title, count: TEXT_CONTENT.riddles.titles.novice.count },
@@ -20,6 +21,8 @@ const RIDDLE_TIERS = [
 
 export default function RiddlesPage() {
   const [solvedCount, setSolvedCount] = useState(0);
+  const [sphinxStreak, setSphinxStreak] = useState(0);
+  const [dailyClaimed, setDailyClaimed] = useState(false);
 
   useEffect(() => {
     const readSolved = () => {
@@ -29,6 +32,8 @@ export default function RiddlesPage() {
           const parsed = JSON.parse(raw);
           setSolvedCount(Number(parsed?.totalSolved || parsed?.solved || 0));
         }
+        setSphinxStreak(parseInt(localStorage.getItem("sphinx_riddle_streak") || "0", 10) || 0);
+        setDailyClaimed(localStorage.getItem("sphinx_daily_riddle_date") === getLocalDateKey());
       } catch {}
     };
     readSolved();
@@ -65,36 +70,35 @@ export default function RiddlesPage() {
           </div>
 
           <div className="space-y-6">
-            <Card className="medieval-card">
-              <CardHeader className="bg-amber-800/10 border-b border-amber-800/20">
-                <CardTitle className="text-lg font-serif flex items-center gap-2 text-amber-200">
-                  <Brain className="h-5 w-5 text-amber-400" />
-                  {TEXT_CONTENT.riddles.rules.title}
+            <Card className="surface-card border-amber-500/35">
+              <CardHeader className="border-b border-amber-800/20 pb-3">
+                <CardTitle className="text-lg font-serif flex items-center justify-between gap-2 text-amber-200">
+                  <span className="flex items-center gap-2">
+                    <Flame className="h-5 w-5 text-amber-400" />
+                    Daily sphinx trial
+                  </span>
+                  <span className="text-xs font-mono text-amber-300">
+                    {sphinxStreak}d streak
+                  </span>
                 </CardTitle>
               </CardHeader>
-              <CardContent className="pt-5">
-                <ul className="space-y-2 text-sm text-amber-100/85">
-                  <li className="flex items-start gap-2">
-                    <span className="text-amber-500">•</span>
-                    <span>
-                      {TEXT_CONTENT.riddles.rules.xpReward} <strong className="text-amber-200">{TEXT_CONTENT.riddles.rules.xpAmount}</strong>
-                    </span>
-                  </li>
-                  <li className="flex items-start gap-2">
-                    <span className="text-amber-500">•</span>
-                    <span>
-                      {TEXT_CONTENT.riddles.rules.goldCost} <strong className="text-amber-200">{TEXT_CONTENT.riddles.rules.goldAmount}</strong>
-                    </span>
-                  </li>
-                  <li className="flex items-start gap-2">
-                    <span className="text-amber-500">•</span>
-                    <span>{TEXT_CONTENT.riddles.rules.requirement}</span>
-                  </li>
-                  <li className="flex items-start gap-2">
-                    <span className="text-amber-500">•</span>
-                    <span>{TEXT_CONTENT.riddles.rules.titles}</span>
-                  </li>
-                </ul>
+              <CardContent className="pt-4 space-y-3">
+                <div className="flex items-center justify-between text-xs">
+                  <span className="text-zinc-400">Daily scroll &amp; virtue bonus</span>
+                  <span className={dailyClaimed ? "text-emerald-400 font-semibold" : "text-amber-300 font-semibold"}>
+                    {dailyClaimed ? "Claimed today" : "Ready"}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between text-xs">
+                  <span className="text-zinc-400">Lifetime riddles solved</span>
+                  <span className="font-mono text-amber-200">{solvedCount}</span>
+                </div>
+                <Link href="/castle?room=throne" className="block pt-1">
+                  <Button variant="outline" size="sm" className="w-full min-h-[40px] text-xs gap-1.5">
+                    <Sparkles className="w-3.5 h-3.5 text-amber-400" />
+                    <span>Visit castle</span>
+                  </Button>
+                </Link>
               </CardContent>
             </Card>
 

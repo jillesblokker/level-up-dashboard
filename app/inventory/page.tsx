@@ -4,7 +4,12 @@ import React, { useEffect, useMemo, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useUser } from '@clerk/nextjs';
-import { getInventory, type InventoryItem } from '@/lib/inventory-manager';
+import { getInventory, removeFromInventory, type InventoryItem } from '@/lib/inventory-manager';
+import { getItemById } from '@/app/lib/comprehensive-items';
+import { gainGold } from '@/lib/gold-manager';
+import { addToCharacterStat } from '@/lib/character-stats-service';
+import { toast } from '@/components/ui/use-toast';
+import { useRouter } from 'next/navigation';
 import {
   RoyalVaultInteractiveScene,
   type VaultCategoryFilter,
@@ -57,23 +62,81 @@ const FILTER_LABELS: Array<{ id: VaultCategoryFilter; label: string }> = [
 
 export default function InventoryPage() {
   const { user } = useUser();
+  const router = useRouter();
   const [items, setItems] = useState<InventoryItem[]>([]);
   const [activeFilter, setActiveFilter] = useState<VaultCategoryFilter>('all');
   const [searchQuery, setSearchQuery] = useState('');
+  const [busyId, setBusyId] = useState<string | null>(null);
+
+  const loadVault = React.useCallback(async () => {
+    try {
+      const raw = await getInventory(user?.id || 'guest');
+      setItems(Array.isArray(raw) ? raw.filter((i) => (i.quantity ?? 1) > 0) : []);
+    } catch {
+      setItems([]);
+    }
+  }, [user?.id]);
 
   useEffect(() => {
-    const load = () => {
-      try {
-        const raw = getInventory(user?.id || 'guest');
-        setItems(Array.isArray(raw) ? raw.filter((i) => (i.quantity ?? 1) > 0) : []);
-      } catch {
-        setItems([]);
-      }
+    loadVault();
+    window.addEventListener('inventory-updated', loadVault);
+    window.addEventListener('character-inventory-update', loadVault);
+    return () => {
+      window.removeEventListener('inventory-updated', loadVault);
+      window.removeEventListener('character-inventory-update', loadVault);
     };
-    load();
-    window.addEventListener('inventory-updated', load);
-    return () => window.removeEventListener('inventory-updated', load);
-  }, [user?.id]);
+  }, [loadVault]);
+
+  const getSellValue = (item: InventoryItem) => {
+    const def = getItemById(item.id);
+    const base = def?.cost && def.cost > 0 ? def.cost : 40;
+    return Math.max(10, Math.floor(base * 0.5));
+  };
+
+  const handleUseItem = async (item: InventoryItem) => {
+    if (!user?.id || busyId) return;
+    setBusyId(item.id);
+    try {
+      await removeFromInventory(user.id, item.id, 1);
+      const idLower = item.id.toLowerCase();
+      let summary = 'Consumed 1x item.';
+      if (idLower.includes('exp') || idLower.includes('scroll')) {
+        await addToCharacterStat('experience', 75, `vault-use-${item.id}`);
+        summary = '+75 XP gained.';
+      } else if (idLower.includes('gold') || idLower.includes('currency')) {
+        await gainGold(120, `vault-use-${item.id}`, { silent: true });
+        summary = '+120 gold added to treasury.';
+      } else {
+        await addToCharacterStat('experience', 30, `vault-use-${item.id}`);
+        summary = 'Restored vitality and +30 XP.';
+      }
+      toast({ title: `Used ${item.name}`, description: summary });
+      window.dispatchEvent(new Event('character-stats-update'));
+      window.dispatchEvent(new Event('character-inventory-update'));
+      await loadVault();
+    } finally {
+      setBusyId(null);
+    }
+  };
+
+  const handleSellOne = async (item: InventoryItem) => {
+    if (!user?.id || busyId) return;
+    const price = getSellValue(item);
+    setBusyId(item.id);
+    try {
+      await removeFromInventory(user.id, item.id, 1);
+      await gainGold(price, `vault-sell-${item.id}`, { silent: true });
+      toast({
+        title: `Sold ${item.name}`,
+        description: `Received +${price.toLocaleString()} gold.`,
+      });
+      window.dispatchEvent(new Event('character-stats-update'));
+      window.dispatchEvent(new Event('character-inventory-update'));
+      await loadVault();
+    } finally {
+      setBusyId(null);
+    }
+  };
 
   const filteredItems = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
@@ -165,24 +228,33 @@ export default function InventoryPage() {
             {filteredItems.map((item) => {
               const bucket = classifyVaultCategory(item);
               const imgSrc = item.image || '/images/items/placeholder.webp';
+              const sellPrice = getSellValue(item);
+              const canUse =
+                bucket === 'potions' ||
+                item.type === 'food' ||
+                item.type === 'scroll' ||
+                item.id.startsWith('fish-') ||
+                item.id.startsWith('food-');
+              const isBusy = busyId === item.id;
+
               return (
                 <Card
                   key={item.id}
-                  className="relative overflow-hidden rounded-2xl bg-gradient-to-b from-[#161c2d] via-zinc-950 to-[#0b0f1a] border border-amber-800/45 hover:border-amber-400/75 hover:shadow-[0_0_24px_rgba(245,158,11,0.16)] transition-all duration-300 group flex flex-col"
+                  className="relative overflow-hidden rounded-2xl surface-card border border-amber-800/40 hover:-translate-y-0.5 hover:border-amber-500/50 hover:shadow-[0_6px_20px_rgba(245,158,11,0.12)] transition-all duration-200 group flex flex-col h-full"
                 >
-                  <div className="relative h-40 w-full bg-gradient-to-b from-amber-950/30 via-zinc-950/90 to-zinc-900 border-b border-amber-900/35 flex items-center justify-center p-4 overflow-hidden">
-                    <span className="absolute top-3 left-3 z-10 px-2.5 py-0.5 rounded-full bg-zinc-950/85 border border-zinc-700/80 text-[11px] font-mono text-amber-200">
+                  <div className="relative h-40 w-full bg-zinc-950/90 border-b border-amber-900/35 flex items-center justify-center p-4 overflow-hidden">
+                    <span className="absolute top-3 left-3 z-10 px-2.5 py-0.5 rounded-full bg-zinc-950/85 border border-zinc-700/80 text-xs font-mono text-amber-200">
                       x{item.quantity ?? 1}
                     </span>
                     {item.rarity && (
                       <Badge
                         variant="outline"
-                        className="absolute top-3 right-3 z-10 text-[10px] capitalize bg-zinc-950/85 border-amber-500/40 text-amber-200"
+                        className="absolute top-3 right-3 z-10 text-xs capitalize bg-zinc-950/85 border-amber-500/40 text-amber-200"
                       >
                         {item.rarity}
                       </Badge>
                     )}
-                    <div className="relative w-28 h-28 transition-transform duration-300 group-hover:scale-110">
+                    <div className="relative w-28 h-28 transition-transform duration-300 group-hover:scale-105">
                       <Image
                         src={imgSrc}
                         alt={item.name}
@@ -193,20 +265,66 @@ export default function InventoryPage() {
                       />
                     </div>
                   </div>
-                  <CardContent className="p-4 space-y-1.5 flex-1">
-                    <div className="flex items-center justify-between gap-2">
-                      <h3 className="font-serif font-bold text-base text-amber-100 truncate">
-                        {item.name}
-                      </h3>
-                      <span className="text-[10px] capitalize text-slate-400 shrink-0">
-                        {bucket}
-                      </span>
+                  <CardContent className="p-4 flex-1 flex flex-col justify-between gap-3">
+                    <div className="space-y-1.5">
+                      <div className="flex items-center justify-between gap-2">
+                        <h3 className="font-serif font-bold text-base text-amber-100 truncate">
+                          {item.name}
+                        </h3>
+                        <span className="text-xs capitalize text-zinc-400 shrink-0">
+                          {bucket}
+                        </span>
+                      </div>
+                      {item.description && (
+                        <p className="text-xs text-zinc-400 line-clamp-2 leading-relaxed">
+                          {item.description}
+                        </p>
+                      )}
                     </div>
-                    {item.description && (
-                      <p className="text-xs text-slate-400 line-clamp-2 leading-relaxed">
-                        {item.description}
-                      </p>
-                    )}
+
+                    <div className="grid grid-cols-2 gap-2 pt-1 mt-auto">
+                      {bucket === 'gear' ? (
+                        <Button
+                          size="sm"
+                          variant="default"
+                          disabled={isBusy}
+                          onClick={() => router.push('/character')}
+                          className="min-h-[38px] text-xs"
+                        >
+                          Equip
+                        </Button>
+                      ) : canUse ? (
+                        <Button
+                          size="sm"
+                          variant="default"
+                          disabled={isBusy}
+                          onClick={() => handleUseItem(item)}
+                          className="min-h-[38px] text-xs"
+                        >
+                          Use
+                        </Button>
+                      ) : (
+                        <Button
+                          size="sm"
+                          variant="secondary"
+                          disabled={isBusy}
+                          onClick={() => router.push('/market')}
+                          className="min-h-[38px] text-xs"
+                        >
+                          Trade
+                        </Button>
+                      )}
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        disabled={isBusy}
+                        onClick={() => handleSellOne(item)}
+                        className="min-h-[38px] text-xs"
+                        title={`Sell 1x for ${sellPrice.toLocaleString()} gold`}
+                      >
+                        Sell ({sellPrice}g)
+                      </Button>
+                    </div>
                   </CardContent>
                 </Card>
               );
