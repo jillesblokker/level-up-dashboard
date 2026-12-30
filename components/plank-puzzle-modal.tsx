@@ -7,19 +7,10 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } f
 import { toast } from "./ui/use-toast"
 import { ToastAction } from "./ui/toast"
 import { getCharacterStats, addToCharacterStat } from "@/lib/character-stats-service"
+import { getLocalDateKey } from "@/lib/castle-service"
+import { PLANK_LABYRINTH_PUZZLES, drawNextLabyrinthPuzzleIndex, type LabyrinthPlank as Plank } from "@/lib/plank-labyrinth-puzzles"
 import { playSFX } from "@/lib/sound-manager"
 import { cn } from "@/lib/utils"
-
-interface Plank {
-  id: string
-  row: number
-  col: number
-  length: number
-  orientation: "horizontal" | "vertical"
-  isTarget: boolean
-  color: string
-  label: string
-}
 
 interface PlankPuzzleModalProps {
   isOpen: boolean
@@ -27,293 +18,10 @@ interface PlankPuzzleModalProps {
   onComplete: (success: boolean, goldEarned: number, xpEarned: number) => void
 }
 
-const PUZZLE_VARIATIONS: Plank[][] = [
-  // Variation 1 (Par: 4)
-  [
-    {
-      id: "target",
-      row: 2,
-      col: 1,
-      length: 2,
-      orientation: "horizontal",
-      isTarget: true,
-      color: "bg-zinc-950 border-red-600/80 shadow-[0_0_15px_rgba(239,68,68,0.5)] text-red-400",
-      label: "Ancient Keystone"
-    },
-    { id: "blocking", row: 0, col: 3, length: 3, orientation: "vertical", isTarget: false, color: "bg-gradient-to-b from-amber-800 to-amber-950 border-amber-700/50", label: "A" },
-    { id: "bot", row: 3, col: 3, length: 2, orientation: "horizontal", isTarget: false, color: "bg-gradient-to-r from-amber-800 to-amber-950 border-amber-700/50", label: "B" },
-    { id: "right", row: 1, col: 5, length: 3, orientation: "vertical", isTarget: false, color: "bg-gradient-to-b from-amber-800 to-amber-950 border-amber-700/50", label: "C" }
-  ],
-  // Variation 2 (Par: 5)
-  [
-    {
-      id: "target",
-      row: 2,
-      col: 0,
-      length: 2,
-      orientation: "horizontal",
-      isTarget: true,
-      color: "bg-zinc-950 border-red-600/80 shadow-[0_0_15px_rgba(239,68,68,0.5)] text-red-400",
-      label: "Ancient Keystone"
-    },
-    { id: "blocking", row: 0, col: 2, length: 2, orientation: "vertical", isTarget: false, color: "bg-gradient-to-b from-amber-800 to-amber-950 border-amber-700/50", label: "A" },
-    { id: "bot", row: 2, col: 2, length: 3, orientation: "vertical", isTarget: false, color: "bg-gradient-to-b from-amber-800 to-amber-950 border-amber-700/50", label: "B" },
-    { id: "horiz", row: 5, col: 2, length: 2, orientation: "horizontal", isTarget: false, color: "bg-gradient-to-r from-amber-800 to-amber-950 border-amber-700/50", label: "C" },
-    { id: "side", row: 1, col: 3, length: 2, orientation: "horizontal", isTarget: false, color: "bg-gradient-to-r from-amber-800 to-amber-950 border-amber-700/50", label: "D" }
-  ],
-  // Variation 3 (Par: 4)
-  [
-    {
-      id: "target",
-      row: 2,
-      col: 1,
-      length: 2,
-      orientation: "horizontal",
-      isTarget: true,
-      color: "bg-zinc-950 border-red-600/80 shadow-[0_0_15px_rgba(239,68,68,0.5)] text-red-400",
-      label: "Ancient Keystone"
-    },
-    { id: "block1", row: 0, col: 3, length: 3, orientation: "vertical", isTarget: false, color: "bg-gradient-to-b from-amber-800 to-amber-950 border-amber-700/50", label: "A" },
-    { id: "block2", row: 3, col: 3, length: 2, orientation: "horizontal", isTarget: false, color: "bg-gradient-to-r from-amber-800 to-amber-950 border-amber-700/50", label: "B" },
-    { id: "block3", row: 4, col: 4, length: 2, orientation: "vertical", isTarget: false, color: "bg-gradient-to-b from-amber-800 to-amber-950 border-amber-700/50", label: "C" }
-  ],
-  // Variation 4 (Par: 5)
-  [
-    {
-      id: "target",
-      row: 2,
-      col: 1,
-      length: 2,
-      orientation: "horizontal",
-      isTarget: true,
-      color: "bg-zinc-950 border-red-600/80 shadow-[0_0_15px_rgba(239,68,68,0.5)] text-red-400",
-      label: "Ancient Keystone"
-    },
-    { id: "block1", row: 0, col: 3, length: 3, orientation: "vertical", isTarget: false, color: "bg-gradient-to-b from-amber-800 to-amber-950 border-amber-700/50", label: "A" },
-    { id: "block2", row: 3, col: 2, length: 2, orientation: "horizontal", isTarget: false, color: "bg-gradient-to-r from-amber-800 to-amber-950 border-amber-700/50", label: "B" },
-    { id: "block3", row: 3, col: 4, length: 2, orientation: "vertical", isTarget: false, color: "bg-gradient-to-b from-amber-800 to-amber-950 border-amber-700/50", label: "C" },
-    { id: "block4", row: 4, col: 2, length: 2, orientation: "vertical", isTarget: false, color: "bg-gradient-to-b from-amber-800 to-amber-950 border-amber-700/50", label: "D" }
-  ],
-  // Variation 5 (Par: 5)
-  [
-    {
-      id: "target",
-      row: 2,
-      col: 0,
-      length: 2,
-      orientation: "horizontal",
-      isTarget: true,
-      color: "bg-zinc-950 border-red-600/80 shadow-[0_0_15px_rgba(239,68,68,0.5)] text-red-400",
-      label: "Ancient Keystone"
-    },
-    { id: "block1", row: 0, col: 2, length: 3, orientation: "vertical", isTarget: false, color: "bg-gradient-to-b from-amber-800 to-amber-950 border-amber-700/50", label: "A" },
-    { id: "block2", row: 3, col: 1, length: 2, orientation: "horizontal", isTarget: false, color: "bg-gradient-to-r from-amber-800 to-amber-950 border-amber-700/50", label: "B" },
-    { id: "block3", row: 4, col: 1, length: 2, orientation: "vertical", isTarget: false, color: "bg-gradient-to-b from-amber-800 to-amber-950 border-amber-700/50", label: "C" },
-    { id: "block4", row: 3, col: 3, length: 2, orientation: "vertical", isTarget: false, color: "bg-gradient-to-b from-amber-800 to-amber-950 border-amber-700/50", label: "D" }
-  ],
-  // Variation 6 (Par: 4)
-  [
-    {
-      id: "target",
-      row: 2,
-      col: 1,
-      length: 2,
-      orientation: "horizontal",
-      isTarget: true,
-      color: "bg-zinc-950 border-red-600/80 shadow-[0_0_15px_rgba(239,68,68,0.5)] text-red-400",
-      label: "Ancient Keystone"
-    },
-    { id: "block1", row: 0, col: 3, length: 3, orientation: "vertical", isTarget: false, color: "bg-gradient-to-b from-amber-800 to-amber-950 border-amber-700/50", label: "A" },
-    { id: "block2", row: 3, col: 2, length: 2, orientation: "horizontal", isTarget: false, color: "bg-gradient-to-r from-amber-800 to-amber-950 border-amber-700/50", label: "B" },
-    { id: "block3", row: 4, col: 2, length: 2, orientation: "vertical", isTarget: false, color: "bg-gradient-to-b from-amber-800 to-amber-950 border-amber-700/50", label: "C" },
-    { id: "block4", row: 1, col: 4, length: 3, orientation: "vertical", isTarget: false, color: "bg-gradient-to-b from-amber-800 to-amber-950 border-amber-700/50", label: "D" }
-  ],
-  // Variation 7 (Novice - Par: 4)
-  [
-    {
-      id: "target",
-      row: 2,
-      col: 1,
-      length: 2,
-      orientation: "horizontal",
-      isTarget: true,
-      color: "bg-zinc-950 border-red-600/80 shadow-[0_0_15px_rgba(239,68,68,0.5)] text-red-400",
-      label: "Ancient Keystone"
-    },
-    { id: "block1", row: 0, col: 3, length: 3, orientation: "vertical", isTarget: false, color: "bg-gradient-to-b from-amber-800 to-amber-950 border-amber-700/50", label: "A" },
-    { id: "block2", row: 3, col: 3, length: 2, orientation: "horizontal", isTarget: false, color: "bg-gradient-to-r from-amber-800 to-amber-950 border-amber-700/50", label: "B" },
-    { id: "block3", row: 4, col: 4, length: 2, orientation: "vertical", isTarget: false, color: "bg-gradient-to-b from-amber-800 to-amber-950 border-amber-700/50", label: "C" },
-    { id: "block4", row: 0, col: 1, length: 2, orientation: "vertical", isTarget: false, color: "bg-gradient-to-b from-amber-800 to-amber-950 border-amber-700/50", label: "D" }
-  ],
-  // Variation 8 (Apprentice - Par: 7)
-  [
-    {
-      id: "target",
-      row: 2,
-      col: 1,
-      length: 2,
-      orientation: "horizontal",
-      isTarget: true,
-      color: "bg-zinc-950 border-red-600/80 shadow-[0_0_15px_rgba(239,68,68,0.5)] text-red-400",
-      label: "Ancient Keystone"
-    },
-    { id: "block1", row: 0, col: 3, length: 3, orientation: "vertical", isTarget: false, color: "bg-gradient-to-b from-amber-800 to-amber-950 border-amber-700/50", label: "A" },
-    { id: "block2", row: 3, col: 3, length: 2, orientation: "horizontal", isTarget: false, color: "bg-gradient-to-r from-amber-800 to-amber-950 border-amber-700/50", label: "B" },
-    { id: "block3", row: 1, col: 5, length: 3, orientation: "vertical", isTarget: false, color: "bg-gradient-to-b from-amber-800 to-amber-950 border-amber-700/50", label: "C" },
-    { id: "block4", row: 0, col: 0, length: 2, orientation: "horizontal", isTarget: false, color: "bg-gradient-to-r from-amber-800 to-amber-950 border-amber-700/50", label: "D" },
-    { id: "block5", row: 4, col: 1, length: 2, orientation: "vertical", isTarget: false, color: "bg-gradient-to-b from-amber-800 to-amber-950 border-amber-700/50", label: "E" }
-  ],
-  // Variation 9 (Apprentice - Par: 8)
-  [
-    {
-      id: "target",
-      row: 2,
-      col: 0,
-      length: 2,
-      orientation: "horizontal",
-      isTarget: true,
-      color: "bg-zinc-950 border-red-600/80 shadow-[0_0_15px_rgba(239,68,68,0.5)] text-red-400",
-      label: "Ancient Keystone"
-    },
-    { id: "block1", row: 1, col: 2, length: 3, orientation: "vertical", isTarget: false, color: "bg-gradient-to-b from-amber-800 to-amber-950 border-amber-700/50", label: "A" },
-    { id: "block2", row: 0, col: 3, length: 2, orientation: "horizontal", isTarget: false, color: "bg-gradient-to-r from-amber-800 to-amber-950 border-amber-700/50", label: "B" },
-    { id: "block3", row: 1, col: 4, length: 2, orientation: "vertical", isTarget: false, color: "bg-gradient-to-b from-amber-800 to-amber-950 border-amber-700/50", label: "C" },
-    { id: "block4", row: 3, col: 3, length: 2, orientation: "horizontal", isTarget: false, color: "bg-gradient-to-r from-amber-800 to-amber-950 border-amber-700/50", label: "D" },
-    { id: "block5", row: 4, col: 2, length: 2, orientation: "vertical", isTarget: false, color: "bg-gradient-to-b from-amber-800 to-amber-950 border-amber-700/50", label: "E" }
-  ],
-  // Variation 10 (Challenger - Par: 11)
-  [
-    {
-      id: "target",
-      row: 2,
-      col: 0,
-      length: 2,
-      orientation: "horizontal",
-      isTarget: true,
-      color: "bg-zinc-950 border-red-600/80 shadow-[0_0_15px_rgba(239,68,68,0.5)] text-red-400",
-      label: "Ancient Keystone"
-    },
-    { id: "block1", row: 0, col: 2, length: 2, orientation: "vertical", isTarget: false, color: "bg-gradient-to-b from-amber-800 to-amber-950 border-amber-700/50", label: "A" },
-    { id: "block2", row: 0, col: 3, length: 3, orientation: "horizontal", isTarget: false, color: "bg-gradient-to-r from-amber-800 to-amber-950 border-amber-700/50", label: "B" },
-    { id: "block3", row: 2, col: 2, length: 3, orientation: "vertical", isTarget: false, color: "bg-gradient-to-b from-amber-800 to-amber-950 border-amber-700/50", label: "C" },
-    { id: "block4", row: 1, col: 5, length: 3, orientation: "vertical", isTarget: false, color: "bg-gradient-to-b from-amber-800 to-amber-950 border-amber-700/50", label: "D" },
-    { id: "block5", row: 4, col: 0, length: 2, orientation: "vertical", isTarget: false, color: "bg-gradient-to-b from-amber-800 to-amber-950 border-amber-700/50", label: "E" },
-    { id: "block6", row: 5, col: 2, length: 3, orientation: "horizontal", isTarget: false, color: "bg-gradient-to-r from-amber-800 to-amber-950 border-amber-700/50", label: "F" }
-  ],
-  // Variation 11 (Challenger - Solvable Par: 6)
-  [
-    {
-      id: "target",
-      row: 2,
-      col: 0,
-      length: 2,
-      orientation: "horizontal",
-      isTarget: true,
-      color: "bg-zinc-950 border-red-600/80 shadow-[0_0_15px_rgba(239,68,68,0.5)] text-red-400",
-      label: "Ancient Keystone"
-    },
-    { id: "block1", row: 0, col: 2, length: 2, orientation: "vertical", isTarget: false, color: "bg-gradient-to-b from-amber-800 to-amber-950 border-amber-700/50", label: "A" },
-    { id: "block2", row: 0, col: 3, length: 3, orientation: "horizontal", isTarget: false, color: "bg-gradient-to-r from-amber-800 to-amber-950 border-amber-700/50", label: "B" },
-    { id: "block3", row: 1, col: 3, length: 2, orientation: "vertical", isTarget: false, color: "bg-gradient-to-b from-amber-800 to-amber-950 border-amber-700/50", label: "C" },
-    { id: "block4", row: 1, col: 4, length: 2, orientation: "horizontal", isTarget: false, color: "bg-gradient-to-r from-amber-800 to-amber-950 border-amber-700/50", label: "D" },
-    { id: "block5", row: 3, col: 2, length: 3, orientation: "horizontal", isTarget: false, color: "bg-gradient-to-r from-amber-800 to-amber-950 border-amber-700/50", label: "E" },
-    { id: "block6", row: 4, col: 0, length: 2, orientation: "vertical", isTarget: false, color: "bg-gradient-to-b from-amber-800 to-amber-950 border-amber-700/50", label: "F" },
-    { id: "block7", row: 4, col: 1, length: 2, orientation: "horizontal", isTarget: false, color: "bg-gradient-to-r from-amber-800 to-amber-950 border-amber-700/50", label: "G" },
-    { id: "block8", row: 4, col: 3, length: 2, orientation: "vertical", isTarget: false, color: "bg-gradient-to-b from-amber-800 to-amber-950 border-amber-700/50", label: "H" }
-  ],
-  // Variation 12 (Veteran - Par: 14)
-  [
-    {
-      id: "target",
-      row: 2,
-      col: 0,
-      length: 2,
-      orientation: "horizontal",
-      isTarget: true,
-      color: "bg-zinc-950 border-red-600/80 shadow-[0_0_15px_rgba(239,68,68,0.5)] text-red-400",
-      label: "Ancient Keystone"
-    },
-    { id: "block1", row: 0, col: 2, length: 3, orientation: "vertical", isTarget: false, color: "bg-gradient-to-b from-amber-800 to-amber-950 border-amber-700/50", label: "A" },
-    { id: "block2", row: 0, col: 3, length: 2, orientation: "horizontal", isTarget: false, color: "bg-gradient-to-r from-amber-800 to-amber-950 border-amber-700/50", label: "B" },
-    { id: "block3", row: 1, col: 5, length: 3, orientation: "vertical", isTarget: false, color: "bg-gradient-to-b from-amber-800 to-amber-950 border-amber-700/50", label: "C" },
-    { id: "block4", row: 3, col: 2, length: 2, orientation: "horizontal", isTarget: false, color: "bg-gradient-to-r from-amber-800 to-amber-950 border-amber-700/50", label: "D" },
-    { id: "block5", row: 3, col: 4, length: 2, orientation: "vertical", isTarget: false, color: "bg-gradient-to-b from-amber-800 to-amber-950 border-amber-700/50", label: "E" },
-    { id: "block6", row: 4, col: 0, length: 3, orientation: "horizontal", isTarget: false, color: "bg-gradient-to-r from-amber-800 to-amber-950 border-amber-700/50", label: "F" }
-  ],
-  // Variation 13 (Veteran - Par: 15)
-  [
-    {
-      id: "target",
-      row: 2,
-      col: 0,
-      length: 2,
-      orientation: "horizontal",
-      isTarget: true,
-      color: "bg-zinc-950 border-red-600/80 shadow-[0_0_15px_rgba(239,68,68,0.5)] text-red-400",
-      label: "Ancient Keystone"
-    },
-    { id: "block1", row: 0, col: 2, length: 3, orientation: "vertical", isTarget: false, color: "bg-gradient-to-b from-amber-800 to-amber-950 border-amber-700/50", label: "A" },
-    { id: "block2", row: 0, col: 3, length: 2, orientation: "horizontal", isTarget: false, color: "bg-gradient-to-r from-amber-800 to-amber-950 border-amber-700/50", label: "B" },
-    { id: "block3", row: 1, col: 3, length: 2, orientation: "horizontal", isTarget: false, color: "bg-gradient-to-r from-amber-800 to-amber-950 border-amber-700/50", label: "C" },
-    { id: "block4", row: 2, col: 3, length: 2, orientation: "vertical", isTarget: false, color: "bg-gradient-to-b from-amber-800 to-amber-950 border-amber-700/50", label: "D" },
-    { id: "block5", row: 1, col: 5, length: 3, orientation: "vertical", isTarget: false, color: "bg-gradient-to-b from-amber-800 to-amber-950 border-amber-700/50", label: "E" },
-    { id: "block6", row: 3, col: 0, length: 2, orientation: "vertical", isTarget: false, color: "bg-gradient-to-b from-amber-800 to-amber-950 border-amber-700/50", label: "F" },
-    { id: "block7", row: 4, col: 2, length: 2, orientation: "horizontal", isTarget: false, color: "bg-gradient-to-r from-amber-800 to-amber-950 border-amber-700/50", label: "G" }
-  ],
-  // Variation 14 (Master - Par: 16)
-  [
-    {
-      id: "target",
-      row: 2,
-      col: 1,
-      length: 2,
-      orientation: "horizontal",
-      isTarget: true,
-      color: "bg-zinc-950 border-red-600/80 shadow-[0_0_15px_rgba(239,68,68,0.5)] text-red-400",
-      label: "Ancient Keystone"
-    },
-    { id: "block1", row: 0, col: 0, length: 2, orientation: "vertical", isTarget: false, color: "bg-gradient-to-b from-amber-800 to-amber-950 border-amber-700/50", label: "A" },
-    { id: "block2", row: 0, col: 3, length: 3, orientation: "vertical", isTarget: false, color: "bg-gradient-to-b from-amber-800 to-amber-950 border-amber-700/50", label: "B" },
-    { id: "block3", row: 1, col: 1, length: 2, orientation: "horizontal", isTarget: false, color: "bg-gradient-to-r from-amber-800 to-amber-950 border-amber-700/50", label: "C" },
-    { id: "block4", row: 1, col: 4, length: 3, orientation: "vertical", isTarget: false, color: "bg-gradient-to-b from-amber-800 to-amber-950 border-amber-700/50", label: "D" },
-    { id: "block5", row: 3, col: 3, length: 2, orientation: "horizontal", isTarget: false, color: "bg-gradient-to-r from-amber-800 to-amber-950 border-amber-700/50", label: "E" },
-    { id: "block6", row: 4, col: 1, length: 2, orientation: "vertical", isTarget: false, color: "bg-gradient-to-b from-amber-800 to-amber-950 border-amber-700/50", label: "F" },
-    { id: "block7", row: 5, col: 2, length: 2, orientation: "horizontal", isTarget: false, color: "bg-gradient-to-r from-amber-800 to-amber-950 border-amber-700/50", label: "G" }
-  ],
-  // Variation 15 (Master - Par: 18)
-  [
-    {
-      id: "target",
-      row: 2,
-      col: 0,
-      length: 2,
-      orientation: "horizontal",
-      isTarget: true,
-      color: "bg-zinc-950 border-red-600/80 shadow-[0_0_15px_rgba(239,68,68,0.5)] text-red-400",
-      label: "Ancient Keystone"
-    },
-    { id: "block1", row: 0, col: 2, length: 3, orientation: "vertical", isTarget: false, color: "bg-gradient-to-b from-amber-800 to-amber-950 border-amber-700/50", label: "A" },
-    { id: "block2", row: 0, col: 3, length: 3, orientation: "horizontal", isTarget: false, color: "bg-gradient-to-r from-amber-800 to-amber-950 border-amber-700/50", label: "B" },
-    { id: "block3", row: 1, col: 0, length: 2, orientation: "horizontal", isTarget: false, color: "bg-gradient-to-r from-amber-800 to-amber-950 border-amber-700/50", label: "C" },
-    { id: "block4", row: 2, col: 2, length: 2, orientation: "horizontal", isTarget: false, color: "bg-gradient-to-r from-amber-800 to-amber-950 border-amber-700/50", label: "D" },
-    { id: "block5", row: 2, col: 4, length: 3, orientation: "vertical", isTarget: false, color: "bg-gradient-to-b from-amber-800 to-amber-950 border-amber-700/50", label: "E" },
-    { id: "block6", row: 3, col: 0, length: 2, orientation: "vertical", isTarget: false, color: "bg-gradient-to-b from-amber-800 to-amber-950 border-amber-700/50", label: "F" },
-    { id: "block7", row: 4, col: 2, length: 2, orientation: "vertical", isTarget: false, color: "bg-gradient-to-b from-amber-800 to-amber-950 border-amber-700/50", label: "G" },
-    { id: "block8", row: 5, col: 0, length: 3, orientation: "horizontal", isTarget: false, color: "bg-gradient-to-r from-amber-800 to-amber-950 border-amber-700/50", label: "H" }
-  ]
-]
-
-const PAR_SCORES = [4, 5, 4, 5, 5, 4, 4, 7, 8, 11, 12, 14, 15, 16, 18]
-const PUZZLE_DIFFICULTIES = [
-  "Novice", "Novice", "Novice", "Novice", "Novice", "Novice", "Novice",
-  "Apprentice", "Apprentice", "Challenger", "Challenger", "Veteran", "Veteran", "Master", "Master"
-]
-
 export function PlankPuzzleModal({ isOpen, onClose, onComplete }: PlankPuzzleModalProps) {
-  const [planks, setPlanks] = useState<Plank[]>(PUZZLE_VARIATIONS[0]!)
+  const [planks, setPlanks] = useState<Plank[]>(() => PLANK_LABYRINTH_PUZZLES[0]!.planks)
   const [selectedId, setSelectedId] = useState<string | null>("target")
   const [moves, setMoves] = useState(0)
-  const [activeVariationIndex, setActiveVariationIndex] = useState<number>(0)
   const [hasWon, setHasWon] = useState(false)
   const [showDpad, setShowDpad] = useState(false)
   const isInitializedRef = useRef(false)
@@ -331,7 +39,7 @@ export function PlankPuzzleModal({ isOpen, onClose, onComplete }: PlankPuzzleMod
   useEffect(() => {
     if (isOpen && !isInitializedRef.current) {
       isInitializedRef.current = true
-      const today = new Date().toISOString().split('T')[0];
+      const today = getLocalDateKey();
       const storage = localStorage.getItem('labyrinth_daily_limit');
       let data = storage ? JSON.parse(storage) : { date: today, count: 0 };
       if (data.date !== today) data = { date: today, count: 0 };
@@ -388,10 +96,9 @@ export function PlankPuzzleModal({ isOpen, onClose, onComplete }: PlankPuzzleMod
         return;
       }
 
-      const randomIndex = Math.floor(Math.random() * PUZZLE_VARIATIONS.length);
-      setActiveVariationIndex(randomIndex);
-      const selectedVariation = PUZZLE_VARIATIONS[randomIndex]!;
-      setPlanks(JSON.parse(JSON.stringify(selectedVariation)));
+      const nextIndex = drawNextLabyrinthPuzzleIndex();
+      const selectedVariation = PLANK_LABYRINTH_PUZZLES[nextIndex]!.planks;
+      setPlanks(selectedVariation.map((p) => ({ ...p })));
       setSelectedId("target");
       setMoves(0);
       setHasWon(false);
@@ -495,7 +202,7 @@ export function PlankPuzzleModal({ isOpen, onClose, onComplete }: PlankPuzzleMod
                 setMoves(m => m + 1)
                 playSFX('success')
                 
-                const today = new Date().toISOString().split('T')[0];
+                const today = getLocalDateKey();
                 localStorage.setItem('labyrinth_daily_limit', JSON.stringify({ date: today, count: 1 }));
 
                 const gold = 500
@@ -701,21 +408,12 @@ export function PlankPuzzleModal({ isOpen, onClose, onComplete }: PlankPuzzleMod
         </DialogHeader>
 
         <div className="flex flex-col items-center gap-2.5 sm:gap-3.5 mt-2">
-          {/* Stats Bar (Streamlined, no master badge, Title Cased) */}
+          {/* Minimal Moves Row (keeps daily puzzle difficulty a surprise) */}
           <div className="flex justify-between items-center w-full px-1 text-xs font-mono text-amber-400/90 font-medium">
-            <div className="flex items-center gap-2">
-              <span>Variation: <strong className="text-white font-bold">{activeVariationIndex + 1}/{PUZZLE_VARIATIONS.length}</strong></span>
-              <span className="text-zinc-600 hidden sm:inline">&bull;</span>
-              <span className="hidden sm:inline text-zinc-400">Target: <strong className="text-white font-bold">{PAR_SCORES[activeVariationIndex]} moves</strong></span>
-            </div>
-            <div className="flex items-center gap-2.5">
-              <span>Moves: <strong className="text-white text-sm font-bold">{moves}</strong></span>
-              {hasWon ? (
-                <span className="text-emerald-400 font-bold flex items-center gap-1"><Trophy className="w-3.5 h-3.5" /> Solved</span>
-              ) : (
-                <span className="text-zinc-500 text-[11px]">Active</span>
-              )}
-            </div>
+            <span>Moves: <strong className="text-white text-sm font-bold">{moves}</strong></span>
+            {hasWon && (
+              <span className="text-emerald-400 font-bold flex items-center gap-1"><Trophy className="w-3.5 h-3.5" /> Solved</span>
+            )}
           </div>
 
           {/* Responsive 6x6 Grid Container with Water Channel Tiles */}
@@ -858,9 +556,9 @@ export function PlankPuzzleModal({ isOpen, onClose, onComplete }: PlankPuzzleMod
               variant="outline"
               size="sm"
               onClick={() => setShowDpad(!showDpad)}
-              className="text-[11px] font-mono border-amber-900/40 text-amber-400 hover:bg-amber-950/40 h-8 px-3 rounded-lg"
+              className="text-xs font-mono h-8 px-3 rounded-lg"
             >
-              {showDpad ? "⌨️ Hide Arrow Keys" : "⌨️ Show Arrow Keys"}
+              {showDpad ? "Hide keys" : "Arrow keys"}
             </Button>
 
             {showDpad && (
