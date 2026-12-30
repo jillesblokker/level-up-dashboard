@@ -18,8 +18,10 @@ import {
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
+  Copy,
   Loader2,
   Search,
+  Send,
   Sprout,
   User,
   Users,
@@ -128,6 +130,22 @@ export default function AdminPage() {
   const [tileForm, setTileForm] = useState({ tileId: '', userId: '' })
   const [isAssigningTile, setIsAssigningTile] = useState(false)
 
+  // Map Seeds / Blueprints State
+  const [mapSeeds, setMapSeeds] = useState<any[]>([])
+  const [isLoadingSeeds, setIsLoadingSeeds] = useState(false)
+  const [isCreatingSeed, setIsCreatingSeed] = useState(false)
+  const [isApplyingSeed, setIsApplyingSeed] = useState(false)
+  const [seedForm, setSeedForm] = useState({
+    name: '',
+    customCode: '',
+    scope: 'both' as 'both' | 'kingdom' | 'realm',
+    usageMode: 'multi' as 'multi' | 'single' | 'custom',
+    customMaxUses: 5,
+    sourceUserId: '',
+  })
+  const [selectedSeedCode, setSelectedSeedCode] = useState('')
+  const [applySeedScope, setApplySeedScope] = useState<'both' | 'kingdom' | 'realm'>('both')
+
   // Inventory State
   const [userInventory, setUserInventory] = useState<any[]>([])
   const [isLoadingInventory, setIsLoadingInventory] = useState(false)
@@ -200,12 +218,32 @@ export default function AdminPage() {
     }
   }, [adminFetch]);
 
+  const fetchMapSeeds = useCallback(async () => {
+    setIsLoadingSeeds(true);
+    try {
+      const res = await adminFetch('/api/admin/map-seeds');
+      const data = await res.json();
+      if (res.ok) {
+        const list = data.seeds || [];
+        setMapSeeds(list);
+        if (list.length > 0 && !selectedSeedCode) {
+          setSelectedSeedCode(list[0].code);
+        }
+      }
+    } catch {
+      toast({ title: "Error", description: "Failed to load map seeds", variant: "destructive" });
+    } finally {
+      setIsLoadingSeeds(false);
+    }
+  }, [adminFetch, selectedSeedCode]);
+
   useEffect(() => {
     if (isLoaded && isAdmin) {
       fetchAnalytics();
       fetchPlayers(0, '');
+      fetchMapSeeds();
     }
-  }, [isLoaded, isAdmin, fetchAnalytics, fetchPlayers]);
+  }, [isLoaded, isAdmin, fetchAnalytics, fetchPlayers, fetchMapSeeds]);
 
   // Security Check
   if (!isLoaded) return <div className="flex h-screen items-center justify-center bg-zinc-950"><Loader2 className="animate-spin text-amber-500 w-8 h-8" /></div>
@@ -511,6 +549,103 @@ export default function AdminPage() {
     }
   }
 
+  // --- MAP SEEDS ---
+  const createMapSeedSnapshot = async () => {
+    setIsCreatingSeed(true);
+    try {
+      const maxUses =
+        seedForm.usageMode === 'single'
+          ? 1
+          : seedForm.usageMode === 'custom'
+            ? Math.max(1, seedForm.customMaxUses || 1)
+            : null;
+
+      const res = await adminFetch('/api/admin/map-seeds', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'create',
+          name: seedForm.name || 'Starter realm',
+          customCode: seedForm.customCode.trim() || undefined,
+          scope: seedForm.scope,
+          maxUses,
+          sourceUserId: seedForm.sourceUserId.trim() || undefined,
+        }),
+      });
+      const data = await res.json();
+      if (res.ok && data.seed) {
+        toast({
+          title: 'Map seed saved',
+          description: `Code ${data.seed.code} (${data.seed.kingdomTileCount} kingdom · ${data.seed.realmTileCount} realm tiles).`,
+        });
+        setSeedForm((prev) => ({ ...prev, name: '', customCode: '' }));
+        setSelectedSeedCode(data.seed.code);
+        fetchMapSeeds();
+      } else {
+        toast({ title: 'Could not save seed', description: data.error || 'Failed', variant: 'destructive' });
+      }
+    } catch {
+      toast({ title: 'Network error', description: 'Could not save seed', variant: 'destructive' });
+    } finally {
+      setIsCreatingSeed(false);
+    }
+  }
+
+  const applySeedToTarget = async (targetUserId: string, code: string, scope: 'both' | 'kingdom' | 'realm') => {
+    if (!targetUserId || !code) {
+      toast({ title: 'Missing details', description: 'Select both a seed and a target player.', variant: 'destructive' });
+      return;
+    }
+    setIsApplyingSeed(true);
+    try {
+      const res = await adminFetch('/api/admin/map-seeds', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'apply',
+          code,
+          targetUserId,
+          scope,
+        }),
+      });
+      const data = await res.json();
+      if (res.ok && data.result) {
+        toast({
+          title: 'Map seed applied',
+          description: `Applied ${data.result.name} (${data.result.code}) to player.`,
+        });
+        fetchMapSeeds();
+      } else {
+        toast({ title: 'Apply failed', description: data.error || 'Could not apply seed', variant: 'destructive' });
+      }
+    } catch {
+      toast({ title: 'Network error', description: 'Could not apply seed', variant: 'destructive' });
+    } finally {
+      setIsApplyingSeed(false);
+    }
+  }
+
+  const deleteSavedSeed = async (code: string) => {
+    try {
+      const res = await adminFetch(`/api/admin/map-seeds?code=${encodeURIComponent(code)}`, { method: 'DELETE' });
+      if (res.ok) {
+        toast({ title: 'Seed removed', description: `Deleted ${code}.` });
+        fetchMapSeeds();
+      }
+    } catch {
+      toast({ title: 'Error', description: 'Failed to delete seed', variant: 'destructive' });
+    }
+  }
+
+  const copySeedCode = async (code: string) => {
+    try {
+      await navigator.clipboard.writeText(code);
+      toast({ title: 'Code copied', description: `${code} copied. Players can redeem it in Settings → Gameplay.` });
+    } catch {
+      toast({ title: 'Seed code', description: code });
+    }
+  }
+
   return (
     <div className="min-h-screen bg-zinc-950 text-zinc-100">
       <div className="container mx-auto p-6 max-w-7xl">
@@ -622,7 +757,7 @@ export default function AdminPage() {
               <ScrollText className="w-4 h-4" /> Quests
             </TabsTrigger>
             <TabsTrigger value="realm" className="h-12 data-[state=active]:bg-amber-600 data-[state=active]:text-white transition-all text-zinc-400 gap-2">
-              <Map className="w-4 h-4" /> Realm map
+              <Map className="w-4 h-4" /> Maps & seeds
             </TabsTrigger>
             <TabsTrigger value="export" className="h-12 data-[state=active]:bg-amber-600 data-[state=active]:text-white transition-all text-zinc-400 gap-2">
               <Database className="w-4 h-4" /> Database
@@ -897,6 +1032,61 @@ export default function AdminPage() {
                         </div>
                       </div>
 
+                      {/* Quick Map Seed Gift */}
+                      {mapSeeds.length > 0 && (
+                        <div className="space-y-3 pt-4 border-t border-zinc-800">
+                          <h4 className="text-lg font-bold flex items-center gap-2 text-amber-300">
+                            <Map className="w-5 h-5 text-amber-400" /> Gift map seed
+                          </h4>
+                          <div className="flex flex-col sm:flex-row gap-3">
+                            <Select value={selectedSeedCode} onValueChange={setSelectedSeedCode}>
+                              <SelectTrigger className="bg-zinc-950 border-zinc-700 flex-1">
+                                <SelectValue placeholder="Choose saved seed..." />
+                              </SelectTrigger>
+                              <SelectContent className="bg-zinc-900 border-zinc-700 text-zinc-200">
+                                {mapSeeds.map((s) => (
+                                  <SelectItem key={s.code} value={s.code}>
+                                    {s.name} ({s.code})
+                                  </SelectItem>
+                                ))}
+                              </SelectContent>
+                            </Select>
+                            <Select value={applySeedScope} onValueChange={(v) => setApplySeedScope(v as any)}>
+                              <SelectTrigger className="bg-zinc-950 border-zinc-700 sm:w-40">
+                                <SelectValue />
+                              </SelectTrigger>
+                              <SelectContent className="bg-zinc-900 border-zinc-700 text-zinc-200">
+                                <SelectItem value="both">Both maps</SelectItem>
+                                <SelectItem value="kingdom">Kingdom only</SelectItem>
+                                <SelectItem value="realm">Realm only</SelectItem>
+                              </SelectContent>
+                            </Select>
+                            <AlertDialog>
+                              <AlertDialogTrigger asChild>
+                                <Button variant="secondary" disabled={!selectedSeedCode || isApplyingSeed} className="shrink-0">
+                                  {isApplyingSeed ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
+                                  Apply
+                                </Button>
+                              </AlertDialogTrigger>
+                              <AlertDialogContent className="bg-zinc-900 border-zinc-800 text-white">
+                                <AlertDialogHeader>
+                                  <AlertDialogTitle>Apply map seed to {editingUser.display_name}?</AlertDialogTitle>
+                                  <AlertDialogDescription>
+                                    This copies seed <span className="font-mono text-amber-300">{selectedSeedCode}</span> ({applySeedScope}) onto their account. Their gold, XP, and quests stay untouched.
+                                  </AlertDialogDescription>
+                                </AlertDialogHeader>
+                                <AlertDialogFooter>
+                                  <AlertDialogCancel className="bg-zinc-800 border-zinc-700 hover:bg-zinc-700 text-white">Cancel</AlertDialogCancel>
+                                  <AlertDialogAction onClick={() => applySeedToTarget(editingUser.user_id, selectedSeedCode, applySeedScope)}>
+                                    Apply
+                                  </AlertDialogAction>
+                                </AlertDialogFooter>
+                              </AlertDialogContent>
+                            </AlertDialog>
+                          </div>
+                        </div>
+                      )}
+
                       {/* Danger Zone */}
                       <div className="space-y-4 pt-4 border-t border-zinc-800">
                         <h4 className="text-lg font-bold flex items-center gap-2 text-red-400"><AlertTriangle className="w-5 h-5" /> Security and danger zone</h4>
@@ -1165,8 +1355,163 @@ export default function AdminPage() {
             </Card>
           </TabsContent>
 
-          {/* REALM TAB */}
-          <TabsContent value="realm" className="animate-in fade-in slide-in-from-bottom-2 duration-300">
+          {/* REALM & MAP SEEDS TAB */}
+          <TabsContent value="realm" className="space-y-8 animate-in fade-in slide-in-from-bottom-2 duration-300">
+            {/* Map Seeds & Blueprints */}
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+              {/* Snapshot / Create Seed */}
+              <Card className="bg-zinc-900/30 border-zinc-800 shadow-xl">
+                <CardHeader>
+                  <CardTitle className="text-2xl flex items-center gap-3">
+                    <Map className="w-6 h-6 text-amber-400" /> Save map seed
+                  </CardTitle>
+                  <CardDescription>
+                    Snapshot your current Kingdom and Realm layouts into a shareable headstart code. Timers reset fresh for recipients.
+                  </CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  <div className="space-y-2">
+                    <Label>Seed name</Label>
+                    <Input
+                      placeholder="e.g. Starter kingdom & realm"
+                      value={seedForm.name}
+                      onChange={(e) => setSeedForm((p) => ({ ...p, name: e.target.value }))}
+                      className="bg-zinc-950 border-zinc-700"
+                    />
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div className="space-y-2">
+                      <Label>Custom code (optional)</Label>
+                      <Input
+                        placeholder="Auto e.g. VAL-8K3P2Q"
+                        value={seedForm.customCode}
+                        onChange={(e) => setSeedForm((p) => ({ ...p, customCode: e.target.value.toUpperCase() }))}
+                        className="bg-zinc-950 border-zinc-700 font-mono"
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <Label>Maps included</Label>
+                      <Select
+                        value={seedForm.scope}
+                        onValueChange={(v) => setSeedForm((p) => ({ ...p, scope: v as any }))}
+                      >
+                        <SelectTrigger className="bg-zinc-950 border-zinc-700">
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent className="bg-zinc-900 border-zinc-700 text-zinc-200">
+                          <SelectItem value="both">Both (Kingdom + Realm)</SelectItem>
+                          <SelectItem value="kingdom">Kingdom only</SelectItem>
+                          <SelectItem value="realm">Realm only</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div className="space-y-2">
+                      <Label>Redemption limit</Label>
+                      <Select
+                        value={seedForm.usageMode}
+                        onValueChange={(v) => setSeedForm((p) => ({ ...p, usageMode: v as any }))}
+                      >
+                        <SelectTrigger className="bg-zinc-950 border-zinc-700">
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent className="bg-zinc-900 border-zinc-700 text-zinc-200">
+                          <SelectItem value="multi">Multi-use (unlimited)</SelectItem>
+                          <SelectItem value="single">Single-use (1 player)</SelectItem>
+                          <SelectItem value="custom">Custom limit</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+                    {seedForm.usageMode === 'custom' && (
+                      <div className="space-y-2">
+                        <Label>Max redemptions</Label>
+                        <Input
+                          type="number"
+                          min={1}
+                          value={seedForm.customMaxUses}
+                          onChange={(e) => setSeedForm((p) => ({ ...p, customMaxUses: parseInt(e.target.value, 10) || 1 }))}
+                          className="bg-zinc-950 border-zinc-700"
+                        />
+                      </div>
+                    )}
+                  </div>
+                </CardContent>
+                <CardFooter className="pt-4 border-t border-zinc-800">
+                  <Button onClick={createMapSeedSnapshot} disabled={isCreatingSeed} className="w-full">
+                    {isCreatingSeed ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
+                    Save seed
+                  </Button>
+                </CardFooter>
+              </Card>
+
+              {/* Saved Seeds Library */}
+              <Card className="bg-zinc-900/30 border-zinc-800 shadow-xl">
+                <CardHeader>
+                  <div className="flex items-center justify-between gap-2">
+                    <CardTitle className="text-xl flex items-center gap-2">
+                      <ScrollText className="w-5 h-5 text-amber-400" /> Saved seeds
+                    </CardTitle>
+                    <Button variant="ghost" size="sm" onClick={fetchMapSeeds} disabled={isLoadingSeeds}>
+                      <RefreshCw className={`w-4 h-4 ${isLoadingSeeds ? 'animate-spin' : ''}`} />
+                    </Button>
+                  </div>
+                  <CardDescription>
+                    Share a code for players to redeem in Settings → Gameplay, or apply it directly from a player&apos;s profile.
+                  </CardDescription>
+                </CardHeader>
+                <CardContent>
+                  {isLoadingSeeds && mapSeeds.length === 0 ? (
+                    <div className="flex justify-center p-8">
+                      <Loader2 className="w-6 h-6 animate-spin text-amber-400" />
+                    </div>
+                  ) : mapSeeds.length === 0 ? (
+                    <div className="flex flex-col items-center justify-center h-44 text-zinc-400 border-2 border-dashed border-zinc-800 rounded-lg p-4 text-center">
+                      <Map className="w-8 h-8 opacity-25 mb-2" />
+                      <p className="text-sm">No saved seeds yet. Save your current maps on the left to generate a code.</p>
+                    </div>
+                  ) : (
+                    <div className="space-y-3 max-h-[380px] overflow-y-auto pr-1">
+                      {mapSeeds.map((seed) => (
+                        <div
+                          key={seed.code}
+                          className="p-4 rounded-xl bg-zinc-950 border border-zinc-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                        >
+                          <div className="min-w-0">
+                            <div className="flex items-center gap-2 flex-wrap">
+                              <p className="font-semibold text-sm text-white truncate">{seed.name}</p>
+                              <span className="font-mono text-xs px-2 py-0.5 rounded bg-amber-950/60 text-amber-200 border border-amber-500/30">
+                                {seed.code}
+                              </span>
+                            </div>
+                            <p className="text-xs text-zinc-400 mt-1">
+                              Kingdom: {seed.kingdomTileCount} tiles · Realm: {seed.realmTileCount} tiles · Uses: {seed.useCount} / {seed.maxUses ?? '∞'}
+                            </p>
+                          </div>
+                          <div className="flex items-center gap-2 shrink-0">
+                            <Button variant="outline" size="sm" onClick={() => copySeedCode(seed.code)}>
+                              <Copy className="w-3.5 h-3.5" /> Copy
+                            </Button>
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              onClick={() => deleteSavedSeed(seed.code)}
+                              aria-label={`Delete seed ${seed.code}`}
+                              className="text-red-400 hover:text-red-300 hover:bg-red-950/40"
+                            >
+                              <Trash2 className="w-4 h-4" />
+                            </Button>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </CardContent>
+              </Card>
+            </div>
+
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
               {/* Tile Assigner */}
               <Card className="bg-zinc-900/30 border-zinc-800 shadow-xl">

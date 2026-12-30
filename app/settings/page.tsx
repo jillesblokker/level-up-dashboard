@@ -23,6 +23,7 @@ import { getAppThemeSync, setAppTheme, AppTheme } from "@/lib/theme-manager"
 import { soundManager } from "@/lib/sound-manager"
 import { DataExportCard } from "@/components/settings/data-export-card"
 import { DailyReminderCard } from "@/components/settings/DailyReminderCard"
+import { RedeemMapSeedCard } from "@/components/settings/RedeemMapSeedCard"
 import { CollectibleRune } from "@/components/runes/collectible-rune"
 
 export default function SettingsPage() {
@@ -511,6 +512,7 @@ export default function SettingsPage() {
                 </div>
               </CardContent>
             </Card>
+            <RedeemMapSeedCard />
           </TabsContent>
 
           <TabsContent value="appearance" className="space-y-6">
@@ -868,6 +870,7 @@ export default function SettingsPage() {
                 </div>
               </CardContent>
             </Card>
+            <RedeemMapSeedCard />
           </TabsContent>
 
           <TabsContent value="account" className="space-y-6">
@@ -1021,6 +1024,7 @@ export default function SettingsPage() {
                 </div>
               </CardContent>
             </Card>
+            <RedeemMapSeedCard />
           </TabsContent>
         </Tabs>
       </main>
