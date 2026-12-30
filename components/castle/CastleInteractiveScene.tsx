@@ -2,6 +2,7 @@
 
 import React from 'react';
 import Image from 'next/image';
+import Link from 'next/link';
 import { cn } from '@/lib/utils';
 import {
   CASTLE_ROOM_UNLOCKS,
@@ -13,6 +14,7 @@ import {
   Crown,
   Lock,
   Sparkles,
+  Vault,
   Wine,
   UtensilsCrossed,
   type LucideIcon,
@@ -144,6 +146,21 @@ export function CastleInteractiveScene({
           );
         })}
 
+        {/* Royal vault orb (positioned in the stone wing directly above the Wine cellar) */}
+        <Link
+          href="/inventory"
+          aria-label="Open Royal vault"
+          style={{ left: '20%', top: '54%' }}
+          className="group absolute -translate-x-1/2 -translate-y-1/2 z-20 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
+        >
+          <span className="relative flex items-center justify-center w-9 h-9 sm:w-10 sm:h-10 rounded-full border-2 transition-all duration-200 bg-zinc-950/85 border-amber-400/90 text-amber-300 shadow-[0_0_20px_rgba(245,158,11,0.55)] group-hover:scale-110 group-hover:bg-amber-500 group-hover:text-zinc-950">
+            <Vault className="w-4 h-4" />
+          </span>
+          <span className="pointer-events-none absolute left-1/2 -translate-x-1/2 -top-11 whitespace-nowrap rounded-lg border border-amber-500/50 bg-zinc-950/95 px-2.5 py-1 text-xs font-serif font-semibold text-amber-100 opacity-0 shadow-xl transition-opacity duration-150 group-hover:opacity-100 group-focus-visible:opacity-100">
+            Royal vault
+          </span>
+        </Link>
+
         {/* Bottom Caption Overlay */}
         <div className="absolute bottom-3 left-4 right-4 flex items-end justify-between gap-2 pointer-events-none">
           <div>
@@ -197,6 +214,13 @@ export function CastleInteractiveScene({
             </button>
           );
         })}
+        <Link
+          href="/inventory"
+          className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border text-xs font-serif font-semibold whitespace-nowrap transition-all min-h-[40px] bg-zinc-950/85 border-zinc-800 text-stone-300 hover:border-amber-500/40 hover:text-amber-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
+        >
+          <Vault className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+          <span>Royal vault</span>
+        </Link>
       </div>
     </div>
   );
