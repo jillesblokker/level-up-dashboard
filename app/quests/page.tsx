@@ -48,6 +48,7 @@ import { ToastContainer, useQuestToasts } from '@/components/enhanced-toast-syst
 import { useQuickAdd } from "@/components/quick-add-provider"
 import { LoadingScreen } from "@/components/loading-screen"
 import { TEXT_CONTENT } from '@/lib/text-content'
+import { getActiveCastleBuffs } from '@/lib/castle-service';
 import { useCitizensStore } from '@/stores/citizensStore'
 import { useGameStore } from '@/stores/game-store'
 import { getUserScopedItem, setUserScopedItem, removeUserScopedItem } from '@/lib/user-scoped-storage'
@@ -1404,8 +1405,9 @@ export default function QuestsPage() {
     const isMidasActive = activeModifiers.some(m => m.name === 'Midas Draught');
     const isSageActive = activeModifiers.some(m => m.name === 'Sage Brew');
 
-    const goldMultiplier = isMidasActive ? 2.0 : (isDreadActive ? 1.50 : 1.0);
-    const xpMultiplier = isSageActive ? 1.50 : (isFocusActive ? 1.25 : 1.0);
+    const castleBuffs = getActiveCastleBuffs();
+    const goldMultiplier = (isMidasActive ? 2.0 : (isDreadActive ? 1.50 : 1.0)) * castleBuffs.questGoldMultiplier;
+    const xpMultiplier = (isSageActive ? 1.50 : (isFocusActive ? 1.25 : 1.0)) * (1 + castleBuffs.atlasXpBonus);
 
     const isKindling = newCompleted && mode === 'kindling';
     const baseGold = Math.floor((questObj.gold || 25) * (isBossHabit ? 3 : 1) * goldMultiplier);

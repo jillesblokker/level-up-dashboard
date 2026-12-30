@@ -7,8 +7,13 @@ import { CastleRoomArtwork } from './CastleRoomArtwork';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { Crown, ScrollText, Flame } from 'lucide-react';
-import { getLocalDateKey, type CastleState } from '@/lib/castle-service';
+import { Crown, ScrollText, Flame, CheckCircle2 } from 'lucide-react';
+import {
+  getLocalDateKey,
+  ROYAL_DECREES,
+  type CastleState,
+  type RoyalDecreeId,
+} from '@/lib/castle-service';
 
 const PetitionsTab = dynamic(
   () => import('@/components/quests/petitions-tab').then((m) => m.PetitionsTab),
@@ -18,6 +23,7 @@ const PetitionsTab = dynamic(
 interface CastleThroneRoomProps {
   castleState: CastleState;
   playerLevel: number;
+  onProclaimDecree: (decreeId: RoyalDecreeId) => void;
   onOpenSecretFireplace: () => void;
   onInspectThrones: () => void;
 }
@@ -25,11 +31,15 @@ interface CastleThroneRoomProps {
 export function CastleThroneRoom({
   castleState,
   playerLevel,
+  onProclaimDecree,
   onOpenSecretFireplace,
   onInspectThrones,
 }: CastleThroneRoomProps) {
   const router = useRouter();
   const [courtOpen, setCourtOpen] = useState(false);
+  const todayKey = getLocalDateKey();
+  const activeDecreeId =
+    castleState.dailyDecree?.date === todayKey ? castleState.dailyDecree.id : null;
 
   return (
     <div className="space-y-5">
@@ -64,15 +74,69 @@ export function CastleThroneRoom({
             y: 56,
             widthPct: 16,
             heightPct: 22,
-            usedToday: castleState.easterEggLastUsed['thrones'] === getLocalDateKey(),
+            usedToday: castleState.easterEggLastUsed['thrones'] === todayKey,
             onActivate: onInspectThrones,
           },
         ]}
       />
 
+      {/* Daily Royal Decree — Choose 1 Realm-Wide Stance per Day */}
+      <Card className="surface-card border-amber-500/35 p-5 rounded-2xl space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <Crown className="w-4 h-4 text-amber-400 shrink-0" />
+            <h3 className="text-base font-serif font-bold text-amber-200">
+              Daily royal decree
+            </h3>
+          </div>
+          <span className="text-xs font-mono text-stone-400">
+            {activeDecreeId ? 'Active today' : 'Choose 1 stance for today'}
+          </span>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          {ROYAL_DECREES.map((decree) => {
+            const isActive = activeDecreeId === decree.id;
+            const lockedOut = Boolean(activeDecreeId && !isActive);
+            return (
+              <div
+                key={decree.id}
+                className={`p-4 rounded-xl border flex flex-col justify-between gap-3 h-full transition-all ${
+                  isActive
+                    ? 'bg-amber-950/35 border-amber-400/70'
+                    : 'bg-zinc-950/70 border-stone-800'
+                }`}
+              >
+                <div className="space-y-1">
+                  <div className="flex items-center justify-between gap-1.5">
+                    <span className="font-serif font-bold text-sm text-stone-100">
+                      {decree.title}
+                    </span>
+                    {isActive && <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />}
+                  </div>
+                  <p className="text-xs text-stone-400 leading-relaxed">
+                    {decree.effect}
+                  </p>
+                </div>
+
+                <Button
+                  type="button"
+                  variant={isActive ? 'secondary' : 'default'}
+                  disabled={Boolean(activeDecreeId)}
+                  onClick={() => onProclaimDecree(decree.id)}
+                  className="w-full min-h-[40px] rounded-xl text-xs mt-auto"
+                >
+                  {isActive ? 'Active' : lockedOut ? 'Sealed' : 'Proclaim'}
+                </Button>
+              </div>
+            );
+          })}
+        </div>
+      </Card>
+
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         {/* Royal Petitions & Governance */}
-        <Card className="bg-zinc-950/85 border-stone-800 p-5 rounded-2xl flex flex-col justify-between gap-4">
+        <Card className="surface-card border-stone-800 p-5 rounded-2xl flex flex-col justify-between gap-4 h-full">
           <div className="space-y-1.5">
             <div className="flex items-center gap-2">
               <ScrollText className="w-4 h-4 text-amber-400 shrink-0" />
@@ -88,14 +152,14 @@ export function CastleThroneRoom({
             type="button"
             variant="default"
             onClick={() => setCourtOpen(true)}
-            className="w-full h-10 rounded-xl"
+            className="w-full min-h-[44px] rounded-xl mt-auto"
           >
-            Hold royal court
+            Hold court
           </Button>
         </Card>
 
         {/* Royal Seal & Hearth Curiosity */}
-        <Card className="bg-zinc-950/85 border-stone-800 p-5 rounded-2xl flex flex-col justify-between gap-4">
+        <Card className="surface-card border-stone-800 p-5 rounded-2xl flex flex-col justify-between gap-4 h-full">
           <div className="space-y-1.5">
             <div className="flex items-center gap-2">
               <Crown className="w-4 h-4 text-amber-400 shrink-0" />
@@ -116,19 +180,19 @@ export function CastleThroneRoom({
               type="button"
               variant="outline"
               onClick={onOpenSecretFireplace}
-              className="w-full h-10 rounded-xl"
+              className="w-full min-h-[44px] rounded-xl mt-auto"
             >
               <Flame className="w-4 h-4" />
-              <span>Enter hidden reading room</span>
+              <span>Enter study</span>
             </Button>
           ) : (
             <Button
               type="button"
               variant="secondary"
               onClick={() => router.push('/character')}
-              className="w-full h-10 rounded-xl"
+              className="w-full min-h-[44px] rounded-xl mt-auto"
             >
-              Inspect royal vault
+              View hero
             </Button>
           )}
         </Card>

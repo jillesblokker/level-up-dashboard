@@ -16,7 +16,7 @@ import { CollectibleRune } from "@/components/runes/collectible-rune";
 import { DungeonInteractiveScene } from "@/components/dungeon/DungeonInteractiveScene";
 import { comprehensiveItems } from '@/app/lib/comprehensive-items';
 import { TEMPER_BONUS_STORAGE_KEY, TemperCombatBonus } from '@/lib/economy-scaling';
-import { getLocalDateKey } from '@/lib/castle-service';
+import { getActiveCastleBuffs, getLocalDateKey } from '@/lib/castle-service';
 import {
   CREATURE_DATA,
   CREATURE_IDS,
@@ -871,9 +871,10 @@ export default function DungeonPage() {
     setDailyCount(data.count);
     setPetStrikerUsed(false);
 
-    // Wire Wellness + Vitality habit HP bonus (up to +25% maxHp, matching pre-run display)
+    // Wire Wellness + Vitality habit HP bonus (up to +25% maxHp) + Castle Royal Decree of Valor
     const wellnessHabits = (habitCategoryCounts['wellness'] || 0) + (habitCategoryCounts['vitality'] || 0);
     const wellnessHpMult = 1 + Math.min(0.25, wellnessHabits * 0.05);
+    const castleBuffs = getActiveCastleBuffs();
 
     // TACTICAL SQUAD: Use the player's chosen 3-being squad (falling back to 3 distinct elemental types)
     const chosenCreatures = selectedSquadIds
@@ -892,7 +893,11 @@ export default function DungeonPage() {
       const persistentHp = typeof savedHpMap[creature.id] === 'number' ? (savedHpMap[creature.id] as number) : boostedMaxHp;
       party.push({
         ...creature,
-        stats: { atk: scaled.atk, def: scaled.def, spd: scaled.spd },
+        stats: {
+          atk: Math.round(scaled.atk * castleBuffs.dungeonAtkMultiplier),
+          def: Math.round(scaled.def * castleBuffs.dungeonDefMultiplier),
+          spd: scaled.spd,
+        },
         hp: Math.min(boostedMaxHp, Math.max(0, persistentHp)),
         maxHp: boostedMaxHp
       });

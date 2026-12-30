@@ -4,7 +4,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { CastleRoomArtwork } from './CastleRoomArtwork';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
-import { Flame, UtensilsCrossed, Sparkles } from 'lucide-react';
+import { Flame, UtensilsCrossed, Sparkles, Star } from 'lucide-react';
 import {
   getLocalDateKey,
   KITCHEN_RECIPES,
@@ -15,14 +15,20 @@ import {
 interface CastleKitchenProps {
   castleState: CastleState;
   playerGold: number;
+  pantryCounts: Record<string, number>;
   hasWellnessOrVitalityToday: boolean;
-  onCookDish: (recipe: KitchenRecipe, isMasterwork: boolean, freeWithWellness: boolean) => void;
+  onCookDish: (
+    recipe: KitchenRecipe,
+    isMasterwork: boolean,
+    paymentMode: 'free' | 'ingredient' | 'gold'
+  ) => void;
   onPeekCauldron: () => void;
 }
 
 export function CastleKitchen({
   castleState,
   playerGold,
+  pantryCounts,
   hasWellnessOrVitalityToday,
   onCookDish,
   onPeekCauldron,
@@ -35,14 +41,28 @@ export function CastleKitchen({
   const posRef = useRef<number>(15);
   const dirRef = useRef<number>(1);
 
+  const todayKey = getLocalDateKey();
   const cookedToday = castleState.kitchen.cookedTodayCount;
   const maxDailyCooks = 3;
+  const hearthDiscount =
+    castleState.dailyDecree?.date === todayKey && castleState.dailyDecree.id === 'hearth'
+      ? 0.5
+      : 1.0;
+
   const isFree =
     selectedRecipe.freeWithWellness &&
     hasWellnessOrVitalityToday &&
     cookedToday === 0;
-  const effectiveCost = isFree ? 0 : selectedRecipe.costGold;
-  const canCook = cookedToday < maxDailyCooks && playerGold >= effectiveCost;
+  const ingredientOwned = pantryCounts[selectedRecipe.ingredientId] || 0;
+  const useIngredient = !isFree && ingredientOwned >= 1;
+  const discountedGold = Math.max(10, Math.round(selectedRecipe.costGold * hearthDiscount));
+  const effectiveCost = isFree || useIngredient ? 0 : discountedGold;
+  const paymentMode: 'free' | 'ingredient' | 'gold' = isFree
+    ? 'free'
+    : useIngredient
+      ? 'ingredient'
+      : 'gold';
+  const canCook = cookedToday < maxDailyCooks && (isFree || useIngredient || playerGold >= effectiveCost);
 
   useEffect(() => {
     if (!isSimmering) return undefined;
@@ -88,11 +108,13 @@ export function CastleKitchen({
     const isMasterwork = pos >= 38 && pos <= 62;
     setLastResult(
       isMasterwork
-        ? `Masterwork ${selectedRecipe.name.toLowerCase()}! Bonus hearth yield earned.`
+        ? `Masterwork feast! ${selectedRecipe.masterworkBonus}.`
         : `Warm ${selectedRecipe.name.toLowerCase()} served cleanly.`
     );
-    onCookDish(selectedRecipe, isMasterwork, isFree);
+    onCookDish(selectedRecipe, isMasterwork, paymentMode);
   };
+
+  const masterworkCounts = castleState.kitchen.masterworkCounts || {};
 
   return (
     <div className="space-y-5">
@@ -116,7 +138,7 @@ export function CastleKitchen({
             y: 62,
             widthPct: 16,
             heightPct: 22,
-            usedToday: castleState.easterEggLastUsed['cauldron'] === getLocalDateKey(),
+            usedToday: castleState.easterEggLastUsed['cauldron'] === todayKey,
             onActivate: onPeekCauldron,
           },
         ]}
@@ -128,6 +150,10 @@ export function CastleKitchen({
           const isSelected = selectedRecipe.id === recipe.id;
           const freeBadge =
             recipe.freeWithWellness && hasWellnessOrVitalityToday && cookedToday === 0;
+          const ownedIng = pantryCounts[recipe.ingredientId] || 0;
+          const goldCost = Math.max(10, Math.round(recipe.costGold * hearthDiscount));
+          const mwCount = masterworkCounts[recipe.id] || 0;
+          const isGolden = mwCount >= 3;
           return (
             <button
               key={recipe.id}
@@ -137,27 +163,39 @@ export function CastleKitchen({
               className={`snap-start shrink-0 w-[78vw] sm:w-auto text-left p-4 rounded-2xl border transition-all flex flex-col justify-between gap-1.5 ${
                 isSelected
                   ? 'bg-amber-950/35 border-amber-400/70 ring-1 ring-amber-400/40'
-                  : 'bg-zinc-950/80 border-stone-800 hover:border-amber-500/45'
+                  : 'surface-card border-stone-800 hover:border-amber-500/45'
               }`}
             >
               <div className="flex items-center justify-between gap-2">
-                <span className="font-serif font-bold text-sm text-stone-100">
-                  {recipe.name}
+                <span className="font-serif font-bold text-sm text-stone-100 flex items-center gap-1.5">
+                  <span>{recipe.name}</span>
+                  {isGolden && (
+                    <Star className="w-3.5 h-3.5 text-amber-400 fill-amber-400 shrink-0" />
+                  )}
                 </span>
-                <span className="text-xs font-mono text-amber-300">
-                  {freeBadge ? 'Free (Wellness)' : `${recipe.costGold}g`}
+                <span className="text-xs font-mono text-amber-300 shrink-0">
+                  {freeBadge
+                    ? 'Free'
+                    : ownedIng >= 1
+                      ? `1x ${recipe.ingredientName}`
+                      : `${goldCost}g`}
                 </span>
               </div>
               <p className="text-xs font-sans text-stone-400">
                 {recipe.rewardSummary}
               </p>
+              <div className="text-xs font-mono text-amber-400/80 pt-0.5">
+                {isGolden
+                  ? 'Golden recipe (+25% yield)'
+                  : `Masterwork ${mwCount} / 3 for Golden star`}
+              </div>
             </button>
           );
         })}
       </div>
 
       {/* Interactive Hearth Simmer Timing Bar */}
-      <Card className="bg-zinc-950/85 border-amber-500/35 p-5 rounded-2xl space-y-4">
+      <Card className="surface-card border-amber-500/35 p-5 rounded-2xl space-y-4">
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <UtensilsCrossed className="w-4 h-4 text-amber-400 shrink-0" />
@@ -166,7 +204,7 @@ export function CastleKitchen({
             </h3>
           </div>
           <span className="text-xs font-mono text-stone-400">
-            {cookedToday} / {maxDailyCooks} dishes today
+            {cookedToday} / {maxDailyCooks} today
           </span>
         </div>
 
@@ -184,10 +222,14 @@ export function CastleKitchen({
               style={{ left: `${markerPos}%` }}
             />
           </div>
-          <div className="flex justify-between text-[11px] font-sans text-stone-400">
-            <span>Tap when the ember reaches the golden center for a Masterwork bonus</span>
+          <div className="flex flex-wrap justify-between gap-2 text-xs font-sans text-stone-400">
+            <span>{selectedRecipe.masterworkBonus}</span>
             <span className="font-mono text-amber-300">
-              {effectiveCost === 0 ? 'Free' : `${effectiveCost} gold`}
+              {isFree
+                ? 'Free (Wellness)'
+                : useIngredient
+                  ? `Uses 1x ${selectedRecipe.ingredientName}`
+                  : `${effectiveCost} gold`}
             </span>
           </div>
         </div>
@@ -204,15 +246,15 @@ export function CastleKitchen({
           variant="default"
           disabled={!isSimmering && !canCook}
           onClick={isSimmering ? handlePullFromHearth : handleStartSimmer}
-          className="w-full h-11 rounded-xl"
+          className="w-full min-h-[44px] rounded-xl"
         >
           <Flame className="w-4 h-4" />
           <span>
             {isSimmering
-              ? 'Pull from hearth now'
+              ? 'Pull now'
               : cookedToday >= maxDailyCooks
-                ? 'Daily hearth limit reached'
-                : `Cook ${selectedRecipe.name.toLowerCase()}`}
+                ? 'Limit reached'
+                : 'Cook dish'}
           </span>
         </Button>
       </Card>

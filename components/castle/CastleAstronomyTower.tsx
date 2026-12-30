@@ -75,7 +75,7 @@ export function CastleAstronomyTower({
       />
 
       {/* Interactive Constellation Star-Chart */}
-      <Card className="bg-gradient-to-b from-[#0b1020] via-[#090d18] to-[#070a12] border-amber-500/35 p-5 rounded-2xl space-y-4 shadow-2xl">
+      <Card className="surface-card border-amber-500/35 p-5 rounded-2xl space-y-4 shadow-2xl">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <div className="text-xs font-mono text-amber-400">
@@ -189,31 +189,60 @@ export function CastleAstronomyTower({
             variant={hasChargeToday ? 'default' : 'secondary'}
             disabled={!hasChargeToday}
             onClick={() => onLightNextStar(constellation.id, litStars + 1)}
-            className="w-full sm:w-auto h-10 px-5 rounded-xl shrink-0"
+            className="w-full sm:w-auto min-h-[44px] px-5 rounded-xl shrink-0"
           >
             {isComplete ? (
               <>
                 <CheckCircle2 className="w-4 h-4 text-emerald-400" />
-                <span>Constellation complete</span>
+                <span>Charted</span>
               </>
             ) : litToday ? (
-              <span>Star lit today</span>
+              <span>Lit today</span>
             ) : hasChargeToday ? (
               <span>Ignite star {litStars + 1}</span>
             ) : (
-              <span>{completedTodayCount} / 5 habits today</span>
+              <span>{completedTodayCount} / 5 habits</span>
             )}
           </Button>
         </div>
 
-        {/* Always-visible 12-Month Celestial Atlas (other months greyed out so player sees what comes next) */}
+        {/* 4 / 8 / 12 Star Celestial Milestone Chests */}
+        <div className="grid grid-cols-3 gap-2 pt-1">
+          {[
+            { stars: 4, label: '4 stars', reward: '+150g · 1 Astral shard' },
+            { stars: 8, label: '8 stars', reward: '+300g · 1 Tactical scroll' },
+            { stars: 12, label: '12 stars', reward: '+600g · +2% Atlas XP' },
+          ].map((m) => {
+            const reached = litStars >= m.stars;
+            return (
+              <div
+                key={m.stars}
+                className={`rounded-xl px-3 py-2 border text-xs ${
+                  reached
+                    ? 'bg-emerald-950/30 border-emerald-500/40 text-emerald-200'
+                    : 'bg-zinc-950/80 border-stone-800 text-stone-400'
+                }`}
+              >
+                <div className="font-serif font-bold flex items-center justify-between">
+                  <span>{m.label}</span>
+                  {reached && <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />}
+                </div>
+                <div className="text-xs text-stone-400 truncate mt-0.5">{m.reward}</div>
+              </div>
+            );
+          })}
+        </div>
+
+        {/* Always-visible 12-Month Celestial Atlas (other months dimmed cleanly so player sees what comes next) */}
         <div className="pt-4 border-t border-white/10 space-y-2.5">
-          <div className="flex items-center justify-between gap-2">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2 text-xs font-serif font-bold text-amber-200">
               <BookMarked className="w-3.5 h-3.5 text-amber-400" />
-              <span>Celestial atlas · 12 monthly constellations</span>
+              <span>
+                Celestial atlas · +{castleState.astronomy.completedAtlas.length * 2}% passive XP
+              </span>
             </div>
-            <span className="text-[11px] font-sans text-stone-400">
+            <span className="text-xs font-sans text-stone-400">
               Next up: <strong className="text-stone-200">{MONTHLY_CONSTELLATIONS[nextMonthIdx]?.name}</strong>
             </span>
           </div>
@@ -235,7 +264,7 @@ export function CastleAstronomyTower({
                       ? 'bg-amber-950/40 border-amber-400/75 ring-1 ring-amber-400/35 text-amber-100'
                       : isCharted
                         ? 'bg-emerald-950/25 border-emerald-500/40 text-emerald-200'
-                        : 'bg-zinc-950/60 border-zinc-800/80 text-zinc-500 grayscale opacity-55'
+                        : 'bg-zinc-900/75 border-zinc-800 text-zinc-400'
                   }`}
                 >
                   {/* Mini Constellation Preview SVG */}

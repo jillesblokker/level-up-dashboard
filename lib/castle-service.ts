@@ -74,6 +74,38 @@ export interface CastleHearthOath {
   sealed: boolean;
 }
 
+export type RoyalDecreeId = 'prosperity' | 'valor' | 'hearth';
+
+export interface RoyalDecreeDef {
+  id: RoyalDecreeId;
+  title: string;
+  effect: string;
+  shortLabel: string;
+}
+
+export const ROYAL_DECREES: RoyalDecreeDef[] = [
+  {
+    id: 'prosperity',
+    title: 'Decree of prosperity',
+    effect: '+15% gold on daily habit completions today.',
+    shortLabel: '+15% habit gold',
+  },
+  {
+    id: 'valor',
+    title: 'Decree of valor',
+    effect: '+15% ATK and +10% DEF in Dungeon runs today.',
+    shortLabel: '+15% ATK · +10% DEF',
+  },
+  {
+    id: 'hearth',
+    title: 'Decree of the hearth',
+    effect: '2x citizen affection gain and 50% off Kitchen dishes today.',
+    shortLabel: '2x affection · 50% kitchen',
+  },
+];
+
+export type CaskQualityTier = 'standard' | 'spiced' | 'royal';
+
 export interface CastleCask {
   id: string;
   tier: 'amber' | 'reserve' | 'vintage';
@@ -86,6 +118,8 @@ export interface CastleCask {
   rewardGold: number;
   rewardEssence: number;
   rewardPotions: number;
+  qualityTier?: CaskQualityTier | undefined;
+  lastTendedDate?: string | null | undefined;
 }
 
 export interface CastleVintageBottle {
@@ -95,11 +129,20 @@ export interface CastleVintageBottle {
   startedAt: string;
   uncorkedAt: string;
   daysAged: number;
+  qualityTier?: CaskQualityTier | undefined;
 }
 
 export interface CastleState {
   discoveredReadingRoom: boolean;
   courtyardBellLastRungDate: string | null;
+  courtyardBellTiersClaimed?: {
+    date: string;
+    tiers: number[];
+  } | undefined;
+  dailyDecree?: {
+    date: string;
+    id: RoyalDecreeId;
+  } | null | undefined;
   hearthOath: CastleHearthOath | null;
   vaultCipher: {
     lastSolvedDate: string | null;
@@ -110,6 +153,7 @@ export interface CastleState {
     litStars: number;
     lastLitDate: string | null;
     completedAtlas: string[];
+    claimedMilestones?: number[] | undefined;
   };
   cellar: {
     activeCasks: CastleCask[];
@@ -119,6 +163,7 @@ export interface CastleState {
     cookedTodayCount: number;
     lastCookedDate: string | null;
     totalDishesCooked: number;
+    masterworkCounts?: Record<string, number> | undefined;
   };
   discoveredSecrets: string[];
   easterEggLastUsed: Record<string, string>;
@@ -152,6 +197,8 @@ export function getDefaultCastleState(): CastleState {
   return {
     discoveredReadingRoom: false,
     courtyardBellLastRungDate: null,
+    courtyardBellTiersClaimed: { date: getLocalDateKey(), tiers: [] },
+    dailyDecree: null,
     hearthOath: null,
     vaultCipher: {
       lastSolvedDate: null,
@@ -162,6 +209,7 @@ export function getDefaultCastleState(): CastleState {
       litStars: 0,
       lastLitDate: null,
       completedAtlas: [],
+      claimedMilestones: [],
     },
     cellar: {
       activeCasks: [],
@@ -171,6 +219,7 @@ export function getDefaultCastleState(): CastleState {
       cookedTodayCount: 0,
       lastCookedDate: null,
       totalDishesCooked: 0,
+      masterworkCounts: {},
     },
     discoveredSecrets: [],
     easterEggLastUsed: {},
@@ -190,9 +239,22 @@ function normalizeCastleState(raw: Partial<CastleState> | null | undefined): Cas
   const cookedTodayCount =
     kitchen.lastCookedDate === todayKey ? kitchen.cookedTodayCount || 0 : 0;
 
+  const rawBellTiers = raw.courtyardBellTiersClaimed;
+  const bellTiersToday =
+    rawBellTiers && rawBellTiers.date === todayKey && Array.isArray(rawBellTiers.tiers)
+      ? rawBellTiers.tiers
+      : raw.courtyardBellLastRungDate === todayKey
+        ? [5]
+        : [];
+
+  const activeDecree =
+    raw.dailyDecree && raw.dailyDecree.date === todayKey ? raw.dailyDecree : null;
+
   return {
     discoveredReadingRoom: Boolean(raw.discoveredReadingRoom),
     courtyardBellLastRungDate: raw.courtyardBellLastRungDate || null,
+    courtyardBellTiersClaimed: { date: todayKey, tiers: bellTiersToday },
+    dailyDecree: activeDecree,
     hearthOath:
       raw.hearthOath && raw.hearthOath.weekKey === getWeekKey()
         ? raw.hearthOath
@@ -208,6 +270,11 @@ function normalizeCastleState(raw: Partial<CastleState> | null | undefined): Cas
       litStars: resetAstro ? 0 : Math.min(12, Math.max(0, astro.litStars || 0)),
       lastLitDate: resetAstro ? null : astro.lastLitDate || null,
       completedAtlas: Array.isArray(astro.completedAtlas) ? astro.completedAtlas : [],
+      claimedMilestones: resetAstro
+        ? []
+        : Array.isArray(astro.claimedMilestones)
+          ? astro.claimedMilestones
+          : [],
     },
     cellar: {
       activeCasks: Array.isArray(raw.cellar?.activeCasks) ? raw.cellar!.activeCasks : [],
@@ -219,12 +286,48 @@ function normalizeCastleState(raw: Partial<CastleState> | null | undefined): Cas
       cookedTodayCount,
       lastCookedDate: kitchen.lastCookedDate || null,
       totalDishesCooked: kitchen.totalDishesCooked || 0,
+      masterworkCounts:
+        kitchen.masterworkCounts && typeof kitchen.masterworkCounts === 'object'
+          ? kitchen.masterworkCounts
+          : {},
     },
     discoveredSecrets: Array.isArray(raw.discoveredSecrets) ? raw.discoveredSecrets : [],
     easterEggLastUsed:
       raw.easterEggLastUsed && typeof raw.easterEggLastUsed === 'object'
         ? raw.easterEggLastUsed
         : {},
+  };
+}
+
+/**
+ * Lightweight synchronous helper for Quests, Dungeon, and Kingdom pages
+ * to read today's active Castle Royal Decree & Astronomy Stargazer buffs.
+ */
+export function getActiveCastleBuffs(): {
+  decreeId: RoyalDecreeId | null;
+  questGoldMultiplier: number;
+  dungeonAtkMultiplier: number;
+  dungeonDefMultiplier: number;
+  affectionMultiplier: number;
+  kitchenDiscount: number;
+  stargazerLitToday: boolean;
+  atlasXpBonus: number;
+} {
+  const state = loadCastleStateLocal();
+  const today = getLocalDateKey();
+  const decreeId = state.dailyDecree?.date === today ? state.dailyDecree.id : null;
+  const stargazerLitToday = state.astronomy.lastLitDate === today;
+  const atlasCount = state.astronomy.completedAtlas.length;
+
+  return {
+    decreeId,
+    questGoldMultiplier: decreeId === 'prosperity' ? 1.15 : 1.0,
+    dungeonAtkMultiplier: decreeId === 'valor' ? 1.15 : 1.0,
+    dungeonDefMultiplier: decreeId === 'valor' ? 1.1 : 1.0,
+    affectionMultiplier: decreeId === 'hearth' ? 2.0 : 1.0,
+    kitchenDiscount: decreeId === 'hearth' ? 0.5 : 1.0,
+    stargazerLitToday,
+    atlasXpBonus: Math.min(0.24, atlasCount * 0.02) + (stargazerLitToday ? 0.1 : 0),
   };
 }
 
@@ -318,11 +421,27 @@ export const CASK_BLUEPRINTS: Array<{
   },
 ];
 
+export const CELLAR_INFUSION_REAGENTS = [
+  { id: 'reagent-feverfew', name: 'Feverfew sprig' },
+  { id: 'reagent-starflower', name: 'Silver starflower' },
+  { id: 'material-deeproot', name: 'Deeproot moss' },
+  { id: 'material-dragon-scale', name: 'Dragon scale' },
+] as const;
+
+export function getCaskQualityMultiplier(tier?: CaskQualityTier): number {
+  if (tier === 'royal') return 2.5;
+  if (tier === 'spiced') return 1.5;
+  return 1.0;
+}
+
 export interface KitchenRecipe {
   id: string;
   name: string;
   costGold: number;
+  ingredientId: string;
+  ingredientName: string;
   rewardSummary: string;
+  masterworkBonus: string;
   effect: 'pet_affection' | 'dungeon_potion' | 'hearth_comfort' | 'fellowship_feast';
   freeWithWellness: boolean;
 }
@@ -332,7 +451,10 @@ export const KITCHEN_RECIPES: KitchenRecipe[] = [
     id: 'honeyed-apple-tart',
     name: 'Honeyed apple tart',
     costGold: 45,
+    ingredientId: 'golden_apple',
+    ingredientName: 'Golden apple',
     rewardSummary: '+12% pet affection & +35 exp',
+    masterworkBonus: 'Masterwork feast: 2x affection & wakes sleepy citizens',
     effect: 'pet_affection',
     freeWithWellness: true,
   },
@@ -340,7 +462,10 @@ export const KITCHEN_RECIPES: KitchenRecipe[] = [
     id: 'travelers-oat-ration',
     name: "Traveler's oat ration",
     costGold: 60,
+    ingredientId: 'food-grain-sack',
+    ingredientName: 'Burlap grain sack',
     rewardSummary: '+1 Health potion for Dungeon',
+    masterworkBonus: 'Masterwork feast: +2 Health potions',
     effect: 'dungeon_potion',
     freeWithWellness: true,
   },
@@ -348,7 +473,10 @@ export const KITCHEN_RECIPES: KitchenRecipe[] = [
     id: 'spiced-hearth-broth',
     name: 'Spiced hearth broth',
     costGold: 35,
+    ingredientId: 'fish-red',
+    ingredientName: 'Red Fish',
     rewardSummary: '+60 exp & +40 gold comfort boost',
+    masterworkBonus: 'Masterwork feast: 2x gold & exp',
     effect: 'hearth_comfort',
     freeWithWellness: false,
   },
@@ -356,7 +484,10 @@ export const KITCHEN_RECIPES: KitchenRecipe[] = [
     id: 'royal-banquet-platter',
     name: 'Royal banquet platter',
     costGold: 80,
+    ingredientId: 'food-salted-beef',
+    ingredientName: 'Salted beef',
     rewardSummary: '+15 Honor virtue energy & +50 exp',
+    masterworkBonus: 'Masterwork feast: +30 Honor virtue & +100 exp',
     effect: 'fellowship_feast',
     freeWithWellness: false,
   },

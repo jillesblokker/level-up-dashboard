@@ -67,10 +67,14 @@ export function CastleHiddenReadingRoom({
     ? activeOath.completedDays.includes(todayKey)
     : false;
   const oathCount = activeOath ? activeOath.completedDays.length : 0;
-
+  const linkedQuestCompletedToday = Boolean(
+    activeOath &&
+      dailyQuests.some((q) => q.id === activeOath.questId && q.completedToday)
+  );
   const unlockedLore = VAULT_CIPHERS.filter((c) =>
     castleState.vaultCipher.unlockedLoreIds.includes(c.id)
   );
+  const keyFragmentsUnlocked = Math.floor(unlockedLore.length / 3);
 
   const handleAnswerCipher = (idx: number) => {
     setSelectedOption(idx);
@@ -170,15 +174,19 @@ export function CastleHiddenReadingRoom({
                       variant={oathLoggedToday ? 'secondary' : 'default'}
                       disabled={oathLoggedToday}
                       onClick={onLogHearthOathDay}
-                      className="w-full sm:flex-1 h-10 rounded-xl"
+                      className="w-full sm:flex-1 min-h-[44px] rounded-xl"
                     >
-                      {oathLoggedToday ? 'Logged today' : 'Seal today’s oath'}
+                      {oathLoggedToday
+                        ? 'Claimed today'
+                        : linkedQuestCompletedToday
+                          ? 'Claim oath (+35g)'
+                          : 'Seal day'}
                     </Button>
                     <Button
                       type="button"
                       variant="outline"
                       onClick={() => setPickingOath(true)}
-                      className="w-full sm:w-auto h-10 rounded-xl"
+                      className="w-full sm:w-auto min-h-[44px] rounded-xl"
                     >
                       Change
                     </Button>
@@ -237,7 +245,7 @@ export function CastleHiddenReadingRoom({
                 </h3>
               </div>
               <span className="text-xs font-mono text-stone-400">
-                {unlockedLore.length} / {VAULT_CIPHERS.length} pages
+                {unlockedLore.length} / {VAULT_CIPHERS.length} pages · {keyFragmentsUnlocked} key{keyFragmentsUnlocked === 1 ? '' : 's'}
               </span>
             </div>
 

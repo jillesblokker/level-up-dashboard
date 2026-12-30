@@ -18,16 +18,23 @@ import {
   applyDailyHabitAgingToCasks,
   CASK_BLUEPRINTS,
   CASTLE_ROOM_UNLOCKS,
+  getCaskQualityMultiplier,
   getDefaultCastleState,
   getLocalDateKey,
   getWeekKey,
   isCastleRoomUnlocked,
   loadCastleState,
+  ROYAL_DECREES,
   saveCastleState,
+  type CaskQualityTier,
   type CastleRoomId,
   type CastleState,
   type KitchenRecipe,
+  type RoyalDecreeId,
 } from '@/lib/castle-service';
+import { getInventory, removeFromInventory } from '@/lib/inventory-manager';
+import { useCitizensStore } from '@/stores/citizensStore';
+import { getUserPreference, setUserPreference } from '@/lib/user-preferences-manager';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
@@ -50,7 +57,7 @@ const PUBLIC_ROOMS: Array<Exclude<CastleRoomId, 'reading-room'>> = [
 function CastlePageContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const { getToken } = useAuth();
+  const { getToken, userId } = useAuth();
   const { toast } = useToast();
 
   const initialParam = searchParams.get('room') as CastleRoomId | null;
@@ -71,6 +78,23 @@ function CastlePageContent() {
   const [dailyQuests, setDailyQuests] = useState<SimpleQuestOption[]>([]);
   const [playerGold, setPlayerGold] = useState<number>(0);
   const [playerLevel, setPlayerLevel] = useState<number>(1);
+  const [pantryCounts, setPantryCounts] = useState<Record<string, number>>({});
+
+  const refreshPantry = useCallback(async () => {
+    if (!userId) return;
+    try {
+      const inv = await getInventory(userId);
+      const map: Record<string, number> = {};
+      if (Array.isArray(inv)) {
+        inv.forEach((it: any) => {
+          if (it?.id) map[it.id] = (map[it.id] || 0) + (it.quantity || 0);
+        });
+      }
+      setPantryCounts(map);
+    } catch {
+      // ignore
+    }
+  }, [userId]);
 
   const refreshPlayerStats = useCallback(() => {
     try {
@@ -84,7 +108,8 @@ function CastlePageContent() {
 
   useEffect(() => {
     refreshPlayerStats();
-  }, [refreshPlayerStats]);
+    refreshPantry();
+  }, [refreshPlayerStats, refreshPantry]);
 
   // Load castle state + today's strict-calendar-date quest completions
   useEffect(() => {
@@ -373,24 +398,76 @@ function CastlePageContent() {
     router.replace(`/castle?room=${room}`, { scroll: false });
   };
 
-  // Courtyard: Ring Dawn Rally Bell
-  const handleRingBell = async () => {
+  // Courtyard: Tiered Daily Rally Bell (5 / 10 / 15 habits)
+  const handleRingBell = async (tier: 5 | 10 | 15) => {
     const todayKey = getLocalDateKey();
-    if (completedTodayCount < 5 || castleState.courtyardBellLastRungDate === todayKey) {
+    const claimed =
+      castleState.courtyardBellTiersClaimed?.date === todayKey
+        ? castleState.courtyardBellTiersClaimed.tiers
+        : [];
+    if (completedTodayCount < tier || claimed.includes(tier)) {
       return;
     }
-    await addToCharacterStat('gold', 75, 'castle-dawn-bell');
-    await addToCharacterStat('experience', 25, 'castle-dawn-bell');
-    refreshPlayerStats();
 
+    const levelScale = 1 + Math.max(0, playerLevel - 1) * 0.02;
+    const baseGold = tier === 5 ? 100 : tier === 10 ? 200 : 350;
+    const goldEarned = Math.round(baseGold * levelScale);
+    const xpEarned = tier === 5 ? 30 : tier === 10 ? 60 : 100;
+
+    await addToCharacterStat('gold', goldEarned, `castle-bell-${tier}`);
+    await addToCharacterStat('experience', xpEarned, `castle-bell-${tier}`);
+
+    if (tier === 5 && userId) {
+      // Wake sleepy citizens across the Keep
+      useCitizensStore.setState({ isSleepy: false });
+    }
+    if (tier >= 10) {
+      const virtues =
+        ((await getUserPreference('house_cup_virtues')) as Record<string, number> | null) || {};
+      virtues['honor'] = (virtues['honor'] || 0) + (tier === 10 ? 10 : 15);
+      await setUserPreference('house_cup_virtues', virtues);
+    }
+    if (tier === 15) {
+      try {
+        await fetchWithAuth('/api/inventory', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ itemId: 'potion-health', quantity: 1 }),
+        });
+      } catch {
+        // ignore
+      }
+    }
+
+    refreshPlayerStats();
     await updateAndPersist({
       ...castleState,
       courtyardBellLastRungDate: todayKey,
+      courtyardBellTiersClaimed: {
+        date: todayKey,
+        tiers: [...claimed, tier],
+      },
     });
 
+    const label = tier === 5 ? 'Dawn bell rung' : tier === 10 ? 'Midday chime rung' : 'Sovereign peal rung';
     toast({
-      title: 'Dawn bell rung',
-      description: 'The courtyard cheers your 5-habit streak: +75 gold and +25 exp.',
+      title: label,
+      description: `Earned +${goldEarned} gold and +${xpEarned} exp${tier === 15 ? ' plus +1 Health potion' : ''}.`,
+    });
+  };
+
+  // Throne Room: Proclaim Daily Royal Decree
+  const handleProclaimDecree = async (decreeId: RoyalDecreeId) => {
+    const todayKey = getLocalDateKey();
+    if (castleState.dailyDecree?.date === todayKey) return;
+    const def = ROYAL_DECREES.find((d) => d.id === decreeId);
+    await updateAndPersist({
+      ...castleState,
+      dailyDecree: { date: todayKey, id: decreeId },
+    });
+    toast({
+      title: def ? def.title : 'Royal decree proclaimed',
+      description: def ? def.effect : 'Your decree is active across the realm today.',
     });
   };
 
@@ -458,27 +535,40 @@ function CastlePageContent() {
     });
 
     if (nowSealed) {
-      await addToCharacterStat('gold', 150, 'castle-hearth-oath');
-      await addToCharacterStat('experience', 75, 'castle-hearth-oath');
+      await addToCharacterStat('gold', 250, 'castle-hearth-oath');
+      await addToCharacterStat('experience', 150, 'castle-hearth-oath');
+      try {
+        await fetchWithAuth('/api/inventory', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ itemId: 'scroll-tactical', quantity: 1 }),
+        });
+      } catch {
+        // ignore
+      }
       refreshPlayerStats();
       toast({
         title: 'Weekly oath sealed',
-        description: 'Completed 5 days of your keystone habit: +150 gold and +75 exp.',
+        description: '5 days of your keystone habit: +250 gold, +150 exp & +1 Tactical scroll.',
       });
     } else {
+      await addToCharacterStat('gold', 35, 'castle-hearth-oath-day');
+      await addToCharacterStat('experience', 25, 'castle-hearth-oath-day');
+      refreshPlayerStats();
       toast({
-        title: 'Oath day logged',
-        description: `${updatedDays.length} / 5 days completed this week.`,
+        title: 'Oath day claimed',
+        description: `${updatedDays.length} / 5 days sealed this week (+35 gold, +25 exp).`,
       });
     }
   };
 
-  // Hidden Reading Room: Solve Daily Vault Cipher
+  // Hidden Reading Room: Solve Daily Vault Cipher + Seven Keys Milestones (every 3 pages)
   const handleSolveVaultCipher = async (cipherId: string) => {
     const todayKey = getLocalDateKey();
-    const unlocked = castleState.vaultCipher.unlockedLoreIds.includes(cipherId)
-      ? castleState.vaultCipher.unlockedLoreIds
-      : [...castleState.vaultCipher.unlockedLoreIds, cipherId];
+    const isNewPage = !castleState.vaultCipher.unlockedLoreIds.includes(cipherId);
+    const unlocked = isNewPage
+      ? [...castleState.vaultCipher.unlockedLoreIds, cipherId]
+      : castleState.vaultCipher.unlockedLoreIds;
 
     await updateAndPersist({
       ...castleState,
@@ -488,17 +578,22 @@ function CastlePageContent() {
       },
     });
 
-    await addToCharacterStat('gold', 50, 'castle-vault-cipher');
-    await addToCharacterStat('experience', 25, 'castle-vault-cipher');
+    const hitKeyFragment = isNewPage && unlocked.length % 3 === 0;
+    const goldGain = hitKeyFragment ? 200 : 50;
+    const xpGain = hitKeyFragment ? 100 : 25;
+    await addToCharacterStat('gold', goldGain, 'castle-vault-cipher');
+    await addToCharacterStat('experience', xpGain, 'castle-vault-cipher');
     refreshPlayerStats();
 
     toast({
-      title: 'Cipher solved',
-      description: 'Unlocked a hidden ledger fragment: +50 gold and +25 exp.',
+      title: hitKeyFragment ? 'Key fragment unlocked' : 'Cipher solved',
+      description: hitKeyFragment
+        ? `Solved ${unlocked.length} ciphers: +200 gold and +100 exp.`
+        : 'Unlocked a hidden ledger fragment: +50 gold and +25 exp.',
     });
   };
 
-  // Astronomy Tower: Light Next Star
+  // Astronomy Tower: Light Next Star + 4 / 8 / 12 Star Milestone Chests
   const handleLightNextStar = async (constellationId: string, newStarCount: number) => {
     const todayKey = getLocalDateKey();
     const clamped = Math.min(12, newStarCount);
@@ -508,6 +603,40 @@ function CastlePageContent() {
         ? [...castleState.astronomy.completedAtlas, constellationId]
         : castleState.astronomy.completedAtlas;
 
+    const claimedMilestones = [...(castleState.astronomy.claimedMilestones || [])];
+    let milestoneNote = '';
+
+    if (clamped >= 4 && !claimedMilestones.includes(4)) {
+      claimedMilestones.push(4);
+      await addToCharacterStat('gold', 150, 'castle-star-milestone-4');
+      try {
+        await fetchWithAuth('/api/inventory', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ itemId: 'material-astral-shard', quantity: 1 }),
+        });
+      } catch {}
+      milestoneNote = '4-star chest: +150g & 1 Astral shard.';
+    } else if (clamped >= 8 && !claimedMilestones.includes(8)) {
+      claimedMilestones.push(8);
+      await addToCharacterStat('gold', 300, 'castle-star-milestone-8');
+      try {
+        await fetchWithAuth('/api/inventory', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ itemId: 'scroll-tactical', quantity: 1 }),
+        });
+      } catch {}
+      milestoneNote = '8-star chest: +300g & 1 Tactical scroll.';
+    } else if (completedNow && !claimedMilestones.includes(12)) {
+      claimedMilestones.push(12);
+      await addToCharacterStat('gold', 600, 'castle-constellation-complete');
+      await addToCharacterStat('experience', 150, 'castle-constellation-complete');
+      milestoneNote = '12-star constellation charted: +600g, +150 exp & +2% permanent Atlas XP.';
+    } else {
+      await addToCharacterStat('experience', 25, 'castle-star-lit');
+    }
+
     await updateAndPersist({
       ...castleState,
       astronomy: {
@@ -515,25 +644,15 @@ function CastlePageContent() {
         litStars: clamped,
         lastLitDate: todayKey,
         completedAtlas: nextAtlas,
+        claimedMilestones,
       },
     });
+    refreshPlayerStats();
 
-    if (completedNow) {
-      await addToCharacterStat('gold', 250, 'castle-constellation-complete');
-      await addToCharacterStat('experience', 100, 'castle-constellation-complete');
-      refreshPlayerStats();
-      toast({
-        title: 'Constellation charted',
-        description: 'Added to your Celestial Atlas: +250 gold and +100 exp.',
-      });
-    } else {
-      await addToCharacterStat('experience', 20, 'castle-star-lit');
-      refreshPlayerStats();
-      toast({
-        title: `Star ${clamped} ignited`,
-        description: 'Stargazer blessing active for today (+20 exp).',
-      });
-    }
+    toast({
+      title: completedNow ? 'Constellation charted' : `Star ${clamped} ignited`,
+      description: milestoneNote || 'Stargazer blessing active today (+25 exp & +10% habit XP).',
+    });
   };
 
   // Wine Cellar: Seal & Uncork Casks
@@ -582,11 +701,71 @@ function CastlePageContent() {
     });
   };
 
+  // Wine Cellar: Daily Aerate (+1 bonus day on 5+ habits) & Infuse (upgrade quality tier)
+  const handleAerateCask = async (caskId: string) => {
+    const todayKey = getLocalDateKey();
+    if (completedTodayCount < 5) return;
+    const updated = castleState.cellar.activeCasks.map((c) => {
+      if (c.id !== caskId || c.lastTendedDate === todayKey || c.agedDays >= c.targetDays) {
+        return c;
+      }
+      return {
+        ...c,
+        agedDays: Math.min(c.targetDays, c.agedDays + 1),
+        lastTendedDate: todayKey,
+      };
+    });
+    await updateAndPersist({
+      ...castleState,
+      cellar: { ...castleState.cellar, activeCasks: updated },
+    });
+    toast({
+      title: 'Cask aerated',
+      description: 'Fresh cellar air accelerated aging by +1 bonus day.',
+    });
+  };
+
+  const handleInfuseCask = async (caskId: string, reagentId: string) => {
+    if (!userId) return;
+    const target = castleState.cellar.activeCasks.find((c) => c.id === caskId);
+    if (!target || target.qualityTier === 'royal') return;
+
+    if ((pantryCounts[reagentId] || 0) < 1) {
+      toast({ title: 'Missing reagent', description: 'You need 1 alchemy reagent to infuse.', variant: 'destructive' });
+      return;
+    }
+    await removeFromInventory(userId, reagentId, 1);
+
+    const nextQuality: CaskQualityTier =
+      target.qualityTier === 'spiced' ? 'royal' : 'spiced';
+    const updated = castleState.cellar.activeCasks.map((c) =>
+      c.id === caskId ? { ...c, qualityTier: nextQuality } : c
+    );
+    await updateAndPersist({
+      ...castleState,
+      cellar: { ...castleState.cellar, activeCasks: updated },
+    });
+    await refreshPantry();
+
+    toast({
+      title: nextQuality === 'royal' ? 'Royal vintage infused' : 'Spiced reserve infused',
+      description:
+        nextQuality === 'royal'
+          ? 'Cask upgraded to Royal vintage (2.5x gold payout on uncork).'
+          : 'Cask upgraded to Spiced reserve (1.5x gold payout on uncork).',
+    });
+  };
+
   const handleUncorkCask = async (caskId: string) => {
     const cask = castleState.cellar.activeCasks.find((c) => c.id === caskId);
     if (!cask || cask.agedDays < cask.targetDays) return;
 
-    await addToCharacterStat('gold', cask.rewardGold, 'castle-uncork-cask');
+    const levelScale = 1 + Math.max(0, playerLevel - 1) * 0.04;
+    const qMult = getCaskQualityMultiplier(cask.qualityTier);
+    const finalGold = Math.round(cask.rewardGold * qMult * levelScale);
+    const scrollBonus = cask.tier === 'vintage' ? 3 : cask.tier === 'reserve' ? 1 : 0;
+
+    await addToCharacterStat('gold', finalGold, 'castle-uncork-cask');
     await addToCharacterStat('build_tokens', cask.rewardEssence, 'castle-uncork-cask');
     try {
       await fetchWithAuth('/api/inventory', {
@@ -594,6 +773,13 @@ function CastlePageContent() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ itemId: 'potion-health', quantity: cask.rewardPotions }),
       });
+      if (scrollBonus > 0) {
+        await fetchWithAuth('/api/inventory', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ itemId: 'scroll-tactical', quantity: scrollBonus }),
+        });
+      }
     } catch {
       // ignore
     }
@@ -607,6 +793,7 @@ function CastlePageContent() {
       startedAt: cask.startedAt,
       uncorkedAt: todayKey,
       daysAged: cask.targetDays,
+      qualityTier: cask.qualityTier,
     };
 
     await updateAndPersist({
@@ -619,31 +806,41 @@ function CastlePageContent() {
 
     toast({
       title: 'Vintage uncorked',
-      description: `Claimed +${cask.rewardGold} gold, +${cask.rewardEssence} essences, and +${cask.rewardPotions} health potions.`,
+      description: `Claimed +${finalGold.toLocaleString()} gold, +${cask.rewardEssence} essences, +${cask.rewardPotions} potions${scrollBonus > 0 ? ` & +${scrollBonus} Tactical scroll${scrollBonus > 1 ? 's' : ''}` : ''}.`,
     });
   };
 
-  // Kitchen: Cook Dish
+  // Kitchen: Cook Dish (with real pantry ingredients, Masterwork Feasts & Golden Recipe Stars)
   const handleCookDish = async (
     recipe: KitchenRecipe,
     isMasterwork: boolean,
-    freeWithWellness: boolean
+    paymentMode: 'free' | 'ingredient' | 'gold'
   ) => {
-    const cost = freeWithWellness ? 0 : recipe.costGold;
-    if (cost > 0 && playerGold < cost) {
-      toast({
-        title: 'Insufficient gold',
-        description: `You need ${cost} gold for ingredients.`,
-        variant: 'destructive',
-      });
-      return;
+    const todayKey = getLocalDateKey();
+    const hearthDiscount =
+      castleState.dailyDecree?.date === todayKey && castleState.dailyDecree.id === 'hearth'
+        ? 0.5
+        : 1.0;
+    const goldCost = Math.max(10, Math.round(recipe.costGold * hearthDiscount));
+
+    if (paymentMode === 'ingredient' && userId) {
+      await removeFromInventory(userId, recipe.ingredientId, 1);
+      await refreshPantry();
+    } else if (paymentMode === 'gold') {
+      if (playerGold < goldCost) {
+        toast({
+          title: 'Insufficient gold',
+          description: `You need ${goldCost} gold for ingredients.`,
+          variant: 'destructive',
+        });
+        return;
+      }
+      await addToCharacterStat('gold', -goldCost, 'castle-kitchen-cook');
     }
 
-    if (cost > 0) {
-      await addToCharacterStat('gold', -cost, 'castle-kitchen-cook');
-    }
-
-    const bonusMult = isMasterwork ? 1.5 : 1;
+    const prevMasterwork = castleState.kitchen.masterworkCounts?.[recipe.id] || 0;
+    const goldenMult = prevMasterwork >= 3 ? 1.25 : 1.0;
+    const bonusMult = (isMasterwork ? 2.0 : 1.0) * goldenMult;
 
     if (recipe.effect === 'dungeon_potion') {
       const qty = isMasterwork ? 2 : 1;
@@ -653,9 +850,7 @@ function CastlePageContent() {
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ itemId: 'potion-health', quantity: qty }),
         });
-      } catch {
-        // ignore
-      }
+      } catch {}
       toast({
         title: isMasterwork ? 'Masterwork ration packed' : 'Ration packed',
         description: `Added +${qty} Health ${qty === 1 ? 'potion' : 'potions'} to your Dungeon pack.`,
@@ -672,28 +867,41 @@ function CastlePageContent() {
     } else if (recipe.effect === 'pet_affection') {
       const xpGain = Math.round(35 * bonusMult);
       await addToCharacterStat('experience', xpGain, 'castle-kitchen-tart');
+      if (isMasterwork) {
+        useCitizensStore.setState({ isSleepy: false });
+      }
       toast({
         title: isMasterwork ? 'Masterwork tart baked' : 'Apple tart baked',
-        description: `Your guardian pet loved it: +${isMasterwork ? 18 : 12}% affection and +${xpGain} exp.`,
+        description: `Your guardian pet loved it: +${isMasterwork ? 24 : 12}% affection and +${xpGain} exp.`,
       });
     } else {
       const xpGain = Math.round(50 * bonusMult);
+      const virtueGain = Math.round(15 * bonusMult);
       await addToCharacterStat('experience', xpGain, 'castle-kitchen-feast');
+      const virtues =
+        ((await getUserPreference('house_cup_virtues')) as Record<string, number> | null) || {};
+      virtues['honor'] = (virtues['honor'] || 0) + virtueGain;
+      await setUserPreference('house_cup_virtues', virtues);
       toast({
         title: isMasterwork ? 'Masterwork feast shared' : 'Feast shared',
-        description: `Fellowship cheered the banquet: +${xpGain} exp.`,
+        description: `Fellowship cheered: +${virtueGain} Honor virtue and +${xpGain} exp.`,
       });
     }
 
     refreshPlayerStats();
 
-    const todayKey = getLocalDateKey();
+    const nextMasterworkCounts = {
+      ...(castleState.kitchen.masterworkCounts || {}),
+      ...(isMasterwork ? { [recipe.id]: prevMasterwork + 1 } : {}),
+    };
+
     await updateAndPersist({
       ...castleState,
       kitchen: {
         cookedTodayCount: castleState.kitchen.cookedTodayCount + 1,
         lastCookedDate: todayKey,
         totalDishesCooked: castleState.kitchen.totalDishesCooked + 1,
+        masterworkCounts: nextMasterworkCounts,
       },
     });
   };
@@ -765,6 +973,7 @@ function CastlePageContent() {
               <CastleCourtyardRoom
                 castleState={castleState}
                 completedTodayCount={completedTodayCount}
+                hasWellnessOrVitalityToday={hasWellnessOrVitalityToday}
                 onRingBell={handleRingBell}
                 onNavigateRoom={handleSelectPublicRoom}
                 onTossFountainCoin={handleTossFountainCoin}
@@ -775,6 +984,7 @@ function CastlePageContent() {
               <CastleThroneRoom
                 castleState={castleState}
                 playerLevel={playerLevel}
+                onProclaimDecree={handleProclaimDecree}
                 onOpenSecretFireplace={handleOpenSecretFireplace}
                 onInspectThrones={handleInspectThrones}
               />
@@ -806,9 +1016,13 @@ function CastlePageContent() {
               <CastleWineCellar
                 castleState={castleState}
                 playerGold={playerGold}
+                playerLevel={playerLevel}
                 completedTodayCount={completedTodayCount}
+                pantryCounts={pantryCounts}
                 onSealCask={handleSealCask}
                 onUncorkCask={handleUncorkCask}
+                onAerateCask={handleAerateCask}
+                onInfuseCask={handleInfuseCask}
                 onKnockOldBarrel={handleKnockOldBarrel}
               />
             )}
@@ -817,6 +1031,7 @@ function CastlePageContent() {
               <CastleKitchen
                 castleState={castleState}
                 playerGold={playerGold}
+                pantryCounts={pantryCounts}
                 hasWellnessOrVitalityToday={hasWellnessOrVitalityToday}
                 onCookDish={handleCookDish}
                 onPeekCauldron={handlePeekCauldron}
