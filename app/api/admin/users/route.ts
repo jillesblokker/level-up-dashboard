@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { auth, clerkClient } from '@clerk/nextjs/server';
+import { clerkClient } from '@clerk/nextjs/server';
 import { createClient } from "@supabase/supabase-js";
 import { apiLogger } from '@/lib/logger';
+import { getVerifiedAdminUserId } from '@/lib/admin-auth';
 
 export const dynamic = 'force-dynamic';
 
@@ -23,39 +24,9 @@ interface GameStats {
     [key: string]: unknown;
 }
 
-// Helper to verify admin status and return admin userId
-async function getAdminUserId(): Promise<string | null> {
-    try {
-        const { userId } = await auth();
-
-        if (!userId) {
-            apiLogger.debug('Admin check failed: No userId from auth()');
-            return null;
-        }
-
-        const client = await clerkClient();
-        const user = await client.users.getUser(userId);
-
-        const adminEmail = (process.env['ADMIN_EMAIL'] || 'jillesblokker@gmail.com').toLowerCase();
-        const userEmails = user.emailAddresses.map(e => e.emailAddress.toLowerCase());
-
-        const isMatch = userEmails.includes(adminEmail);
-
-        if (!isMatch) {
-            apiLogger.warn('Admin check failed: Email mismatch');
-            return null;
-        }
-
-        return userId;
-    } catch (e) {
-        apiLogger.error('Exception in admin check:', e);
-        return null;
-    }
-}
-
 // List or Search Users
 export async function GET(req: NextRequest) {
-    const adminUserId = await getAdminUserId();
+    const adminUserId = await getVerifiedAdminUserId(req);
     if (!adminUserId) {
         return NextResponse.json({ error: 'Unauthorized' }, { status: 403 });
     }
@@ -198,7 +169,7 @@ export async function GET(req: NextRequest) {
 
 // Update User Stats, Preferences, or Ban/Unban Status
 export async function PUT(req: NextRequest) {
-    const adminUserId = await getAdminUserId();
+    const adminUserId = await getVerifiedAdminUserId(req);
     if (!adminUserId) {
         return NextResponse.json({ error: 'Unauthorized' }, { status: 403 });
     }
@@ -264,7 +235,7 @@ export async function PUT(req: NextRequest) {
 
 // Delete / Reset User
 export async function DELETE(req: NextRequest) {
-    const adminUserId = await getAdminUserId();
+    const adminUserId = await getVerifiedAdminUserId(req);
     if (!adminUserId) {
         return NextResponse.json({ error: 'Unauthorized' }, { status: 403 });
     }

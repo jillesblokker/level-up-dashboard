@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useCallback } from 'react'
 import { useAuth, useUser } from '@clerk/nextjs'
+import { fetchWithAuth } from '@/lib/fetchWithAuth'
 import { toast } from '@/components/ui/use-toast'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from "@/components/ui/card"
@@ -137,23 +138,37 @@ export default function AdminPage() {
   const [announcementForm, setAnnouncementForm] = useState({ message: '', type: 'info', expiresAt: '' })
   const [isPostingAnnouncement, setIsPostingAnnouncement] = useState(false)
 
-  const isAdmin = user?.primaryEmailAddress?.emailAddress?.toLowerCase() === 'jillesblokker@gmail.com';
+  const isAdmin =
+    (user?.publicMetadata as Record<string, unknown> | undefined)?.['role'] === 'admin' ||
+    user?.primaryEmailAddress?.emailAddress?.toLowerCase() === 'jillesblokker@gmail.com';
+
+  // Authenticated fetch helper that always attaches the live Clerk Bearer token
+  const adminFetch = useCallback(async (url: string, init: RequestInit = {}) => {
+    const token = await getToken();
+    const headers = new Headers(init.headers || {});
+    if (token) {
+      headers.set('Authorization', `Bearer ${token}`);
+    }
+    return fetchWithAuth(url, { ...init, headers });
+  }, [getToken]);
 
   // --- ANALYTICS FUNCTIONS ---
   const fetchAnalytics = useCallback(async () => {
     setIsLoadingAnalytics(true);
     try {
-      const res = await fetch('/api/admin/analytics');
+      const res = await adminFetch('/api/admin/analytics');
       const data = await res.json();
       if (res.ok) {
         setAnalyticsData(data);
+      } else {
+        toast({ title: "Analytics error", description: data.error || `HTTP ${res.status}`, variant: "destructive" });
       }
     } catch {
       toast({ title: "Error", description: "Failed to fetch analytics", variant: "destructive" });
     } finally {
       setIsLoadingAnalytics(false);
     }
-  }, []);
+  }, [adminFetch]);
 
   const fetchPlayers = useCallback(async (page = 0, query = '') => {
     setIsSearching(true);
@@ -169,7 +184,7 @@ export default function AdminPage() {
         params.set('list', 'true');
       }
 
-      const res = await fetch(`/api/admin/users?${params.toString()}`);
+      const res = await adminFetch(`/api/admin/users?${params.toString()}`);
       const data = await res.json();
       if (res.ok) {
         setFoundUsers(data.users || []);
@@ -183,7 +198,7 @@ export default function AdminPage() {
     } finally {
       setIsSearching(false);
     }
-  }, []);
+  }, [adminFetch]);
 
   useEffect(() => {
     if (isLoaded && isAdmin) {
@@ -209,7 +224,7 @@ export default function AdminPage() {
   const postAnnouncement = async () => {
     setIsPostingAnnouncement(true);
     try {
-      const res = await fetch('/api/admin/analytics', {
+      const res = await adminFetch('/api/admin/analytics', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(announcementForm)
@@ -230,7 +245,7 @@ export default function AdminPage() {
 
   const deleteAnnouncement = async (id: string) => {
     try {
-      await fetch(`/api/admin/analytics?id=${id}`, { method: 'DELETE' });
+      await adminFetch(`/api/admin/analytics?id=${id}`, { method: 'DELETE' });
       fetchAnalytics();
       toast({ title: "Announcement Removed" });
     } catch {
@@ -276,7 +291,7 @@ export default function AdminPage() {
     setUserInventory([]);
 
     try {
-      const res = await fetch(`/api/admin/users?userId=${u.user_id}`);
+      const res = await adminFetch(`/api/admin/users?userId=${u.user_id}`);
       const data = await res.json();
 
       if (res.ok && data.user) {
@@ -305,7 +320,7 @@ export default function AdminPage() {
     setIsUpdatingBan(true);
     const nextAction = editingUser.banned ? 'unban' : 'ban';
     try {
-      const res = await fetch('/api/admin/users', {
+      const res = await adminFetch('/api/admin/users', {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -338,7 +353,7 @@ export default function AdminPage() {
     if (!editingUser) return;
     setIsSaving(true);
     try {
-      const res = await fetch('/api/admin/users', {
+      const res = await adminFetch('/api/admin/users', {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -365,7 +380,7 @@ export default function AdminPage() {
     setPreferencesForm(prev => ({ ...prev, [key]: value }));
 
     try {
-      await fetch('/api/admin/users', {
+      await adminFetch('/api/admin/users', {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -384,7 +399,7 @@ export default function AdminPage() {
     setIsProcessingAction(true);
 
     try {
-      const res = await fetch(`/api/admin/users?userId=${editingUser.user_id}&action=${actionType}`, {
+      const res = await adminFetch(`/api/admin/users?userId=${editingUser.user_id}&action=${actionType}`, {
         method: 'DELETE'
       });
       const data = await res.json();
