@@ -23,6 +23,17 @@
 | `particle-burst-fly` | Quest completion wax seal (`QuestCard`) | Click | `400ms` | `cubic-bezier(0.25, 1, 0.5, 1)` | Radial burst `20px` | `50% 50%` | Contained inside checkbox slot |
 | Quest reward drift | Quest completion floating `+gold / +XP` (`QuestCard`) | Click | `750ms` | `ease-out` | Slide up from bottom | — | `pointer-events-none` |
 
-## 3. Accessibility
+## 3. Roaming Being Movement (`components/creature-layer.tsx` & `components/creature-sprite.tsx`)
+
+| Motion | Where Used | Trigger | Duration / Interval | Easing | Transform / Offset | Notes |
+|---|---|---|---|---|---|---|
+| Tile-to-tile glide | Kingdom & Realm beings (`CreatureLayer`) | Independent staggered timer (`2.8s–8.5s` Kingdom, `3.2s–8.5s` Realm; `1.8s–2.8s` quick step off action tiles) | `2400ms` | `ease-in-out` | `top` / `left` grid interpolation | Occupancy-aware, anti-ping-pong momentum, paused when tab hidden |
+| Indoors fade-out / emerge | Entering/exiting Kingdom houses/taverns or Realm settlements | 16% chance next to shelter (if no `!` quest or pending harvest) | `600ms` fade; `12s–26s` indoors | `ease-in-out` | `opacity: 0`, `scale(0.75)` | `pointer-events-none` while indoors so buildings stay 100% clickable |
+| Action-tile corner offset | Being transiting an interactive building/landmark tile | Automatic while on interactive tile | `500ms` | `ease-out` | `translate(-22%, 18%) scale(0.82)` | Hitbox tightened to `36% × 36%` over sprite (vs `48% × 48%` on open tiles) |
+| Walking waddle (`@keyframes waddle`) | `CreatureSprite` while `isWalking` | Active during `2400ms` glide | `900ms` | `ease-in-out` | `translateY(-2px) translateX(±1.5px) rotate(±2.5deg)` | Disabled under `prefers-reduced-motion` |
+| Idle breathe (`@keyframes idle-breathe`) | `CreatureSprite` while `idle` | Resting between steps | `3400ms` | `ease-in-out` | `translateY(-1px) scaleY(1.03)` | Disabled under `prefers-reduced-motion` |
+| Facing flip | `CreatureSprite` | Horizontal direction change | `300ms` | `ease` | `scaleX(-1)` / `scaleX(1)` | Applied only to sprite wrapper (never flips speech bubbles) |
+
+## 4. Accessibility
 
 - All decorative hover animations (`.hover-egg-wobble`, `.hover-whelp-scale`, etc.) are automatically disabled under `@media (prefers-reduced-motion: reduce)`.

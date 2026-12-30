@@ -35,8 +35,11 @@ interface ActiveCreature {
     instanceId: string;
     definitionId: string;
     position: { row: number; col: number };
+    lastPosition?: { row: number; col: number } | undefined;
     targetPosition: { row: number; col: number };
-    state: 'idle' | 'walking';
+    state: 'idle' | 'walking' | 'indoors';
+    facing: 'left' | 'right';
+    indoorsUntil?: number | undefined;
 }
 
 const CITIZEN_TITLES: Record<string, string> = {
@@ -390,6 +393,8 @@ function CitizenWithChatter({
                     isFavorite={citizen?.favorite || false}
                     isHarvestReady={isHarvestReady}
                     isSleepy={isSleepy}
+                    facing={creature.facing}
+                    isWalking={creature.state === 'walking'}
                 />
             </div>
         </div>
@@ -616,33 +621,45 @@ export function CreatureLayer({ grid, mapType, playerPosition, onCreatureClick }
             // Keep existing creatures that are still active/fed/capped
             const next = prev.filter(c => cappedIds.has(c.definitionId));
 
+            // Track already-occupied tiles so newly spawned beings never stack
+            const occupied = new Set<string>(
+                next.map(c => `${c.position.row},${c.position.col}`)
+            );
+            if (playerPosition) {
+                occupied.add(`${playerPosition.y},${playerPosition.x}`);
+            }
+
             // Find which capped citizens are NOT yet spawned
             const spawnedIds = new Set(next.map(c => c.definitionId));
             const toSpawn = capped.filter(c => !spawnedIds.has(c.id));
 
             toSpawn.forEach(c => {
-                const spawnPoint = findRandomSpawnPoint(grid, c.type, c.districtRole);
+                const spawnPoint = findRandomSpawnPoint(grid, c.type, c.districtRole, occupied, mapType);
                 if (spawnPoint) {
+                    occupied.add(`${spawnPoint.row},${spawnPoint.col}`);
                     next.push({
                         instanceId: `${c.id}-${Date.now()}-${Math.random()}`,
                         definitionId: c.id,
                         position: spawnPoint,
                         targetPosition: spawnPoint,
-                        state: 'idle'
+                        state: 'idle',
+                        facing: Math.random() < 0.5 ? 'left' : 'right',
                     });
                 }
             });
 
             // Spawn Queen Valandriel on the Realm map once the player reaches Level 50
             if (shouldSpawnValandriel && !spawnedIds.has('020')) {
-                const royalSpawn = findRandomSpawnPoint(grid, 'nature');
+                const royalSpawn = findRandomSpawnPoint(grid, 'nature', undefined, occupied, mapType);
                 if (royalSpawn) {
+                    occupied.add(`${royalSpawn.row},${royalSpawn.col}`);
                     next.push({
                         instanceId: `020-${Date.now()}-${Math.random()}`,
                         definitionId: '020',
                         position: royalSpawn,
                         targetPosition: royalSpawn,
-                        state: 'idle'
+                        state: 'idle',
+                        facing: 'right',
                     });
                 }
             }
@@ -651,109 +668,254 @@ export function CreatureLayer({ grid, mapType, playerPosition, onCreatureClick }
         });
     }, [citizens, grid, isLoaded, user, mapType]);
 
-    // Wandering Logic - Different for Kingdom vs Realm
+    // Natural Wandering Logic (Kingdom & Realm) — occupancy-aware, anti-ping-pong,
+    // worksite perimeter patrolling, and living-world indoors/visiting cycles
+    const dailyEncounterRef = useRef(dailyEncounter);
+    dailyEncounterRef.current = dailyEncounter;
+    const playerPosRef = useRef(playerPosition);
+    playerPosRef.current = playerPosition;
+
     useEffect(() => {
         if (activeCreatures.length === 0) return;
 
-        const moveCreature = (creature: ActiveCreature) => {
-            const def = citizens.find(c => c.id === creature.definitionId) || CREATURE_DEFINITIONS[creature.definitionId];
+        const moveCreature = (creature: ActiveCreature, allCreatures: ActiveCreature[]): ActiveCreature => {
+            const citizen = citizens.find(c => c.id === creature.definitionId);
+            const def = citizen || CREATURE_DEFINITIONS[creature.definitionId];
             if (!def) return creature;
 
+            const now = Date.now();
+            const occupied = new Set<string>();
+            for (const other of allCreatures) {
+                if (other.instanceId !== creature.instanceId && other.state !== 'indoors') {
+                    occupied.add(`${other.position.row},${other.position.col}`);
+                }
+            }
+            if (mapType === 'realm' && playerPosRef.current) {
+                occupied.add(`${playerPosRef.current.y},${playerPosRef.current.x}`);
+            }
+
             const neighbors = getNeighbors(creature.position, grid);
+
+            // 1. Handle creatures currently resting indoors / visiting a settlement
+            if (creature.state === 'indoors') {
+                if (creature.indoorsUntil && now < creature.indoorsUntil) {
+                    return creature;
+                }
+                // Time to step back outside onto an unoccupied adjacent tile
+                const exitCandidates = neighbors.filter(n => n.tile && !occupied.has(`${n.row},${n.col}`));
+                const preferredExit = exitCandidates.filter(n => n.tile && !isInteractiveActionTile(n.tile, mapType));
+                const pool = preferredExit.length > 0 ? preferredExit : exitCandidates;
+                if (pool.length > 0) {
+                    const exitTile = pool[Math.floor(Math.random() * pool.length)]!;
+                    const facing: 'left' | 'right' =
+                        exitTile.col < creature.position.col ? 'left' :
+                        exitTile.col > creature.position.col ? 'right' : creature.facing;
+                    return {
+                        ...creature,
+                        lastPosition: creature.position,
+                        position: { row: exitTile.row, col: exitTile.col },
+                        targetPosition: { row: exitTile.row, col: exitTile.col },
+                        state: 'walking',
+                        facing,
+                        indoorsUntil: undefined,
+                    };
+                }
+                // All adjacent tiles temporarily full — wait a moment inside
+                return { ...creature, indoorsUntil: now + 4000 };
+            }
+
+            // 2. Living-world indoors/visiting check (go home to rest or visit a settlement)
+            const hasActiveQuest =
+                dailyEncounterRef.current &&
+                !dailyEncounterRef.current.completed &&
+                dailyEncounterRef.current.citizenId === def.id;
+            const harvestPending = citizen ? isHarvestReady(citizen) : false;
+
+            if (!hasActiveQuest && !harvestPending) {
+                const shelterNeighbor = neighbors.find(n => n.tile && isRestShelterTile(n.tile, mapType));
+                if (shelterNeighbor && Math.random() < 0.16) {
+                    const restMs = 12000 + Math.random() * 14000; // 12–26s indoors
+                    const facing: 'left' | 'right' =
+                        shelterNeighbor.col < creature.position.col ? 'left' :
+                        shelterNeighbor.col > creature.position.col ? 'right' : creature.facing;
+                    return {
+                        ...creature,
+                        lastPosition: creature.position,
+                        position: { row: shelterNeighbor.row, col: shelterNeighbor.col },
+                        targetPosition: { row: shelterNeighbor.row, col: shelterNeighbor.col },
+                        state: 'indoors',
+                        facing,
+                        indoorsUntil: now + restMs,
+                    };
+                }
+            }
+
+            // 3. Collect unoccupied walkable neighbors
             const districtRole = 'districtRole' in def ? def.districtRole : undefined;
-            // Prioritize assigned district worksites & commute paths on the Kingdom map
-            if (districtRole && mapType === 'kingdom') {
-                const worksiteNeighbors = neighbors.filter(n => n.tile && isDistrictWorksiteMatch(n.tile.type, districtRole));
-                if (worksiteNeighbors.length > 0 && Math.random() < 0.75) {
-                    const chosen = worksiteNeighbors[Math.floor(Math.random() * worksiteNeighbors.length)]!;
-                    return {
-                        ...creature,
-                        position: { row: chosen.row, col: chosen.col },
-                        state: 'walking' as const
-                    };
-                }
-                const targetWorksite = findNearestDistrictWorksite(grid, creature.position, districtRole);
-                if (targetWorksite && !isDistrictWorksiteMatch(grid[creature.position.row]?.[creature.position.col]?.type, districtRole)) {
-                    const walkable = neighbors.filter(n => n.tile && (isDistrictWorksiteMatch(n.tile.type, districtRole) || isHabitatMatch(n.tile, def.type) || isCommutableTile(n.tile)));
-                    if (walkable.length > 0) {
-                        walkable.sort((a, b) => {
-                            const da = Math.abs(a.row - targetWorksite.row) + Math.abs(a.col - targetWorksite.col);
-                            const db = Math.abs(b.row - targetWorksite.row) + Math.abs(b.col - targetWorksite.col);
-                            return da - db;
-                        });
-                        if (Math.random() < 0.85) {
-                            const step = walkable[0]!;
-                            return {
-                                ...creature,
-                                position: { row: step.row, col: step.col },
-                                state: 'walking' as const
-                            };
-                        }
-                    }
-                }
+            const walkable = neighbors.filter(n => {
+                if (!n.tile) return false;
+                if (occupied.has(`${n.row},${n.col}`)) return false;
+                return (
+                    isHabitatMatch(n.tile, def.type) ||
+                    isCommutableTile(n.tile) ||
+                    (districtRole && mapType === 'kingdom' && isDistrictWorksiteMatch(n.tile.type, districtRole))
+                );
+            });
+
+            if (walkable.length === 0) {
+                return { ...creature, state: 'idle' };
             }
 
-            const validNeighbors = neighbors.filter(n => n.tile && isHabitatMatch(n.tile, def.type));
+            const targetWorksite =
+                districtRole && mapType === 'kingdom'
+                    ? findNearestDistrictWorksite(grid, creature.position, districtRole)
+                    : null;
 
-            if (validNeighbors.length > 0) {
-                const nextTile = validNeighbors[Math.floor(Math.random() * validNeighbors.length)];
-                if (nextTile) {
-                    return {
-                        ...creature,
-                        position: { row: nextTile.row, col: nextTile.col },
-                        state: 'walking' as const
-                    };
+            // 4. Score candidates: prefer open non-action tiles, avoid ping-pong & crowding,
+            //    and patrol the perimeter around assigned Kingdom worksites
+            const scored = walkable.map(n => {
+                let score = Math.random() * 12; // natural organic jitter
+                const isAction = isInteractiveActionTile(n.tile!, mapType);
+
+                // Strongly prefer resting on roads/meadows/ambient terrain rather than camping on modal tiles
+                score += isAction ? -24 : 26;
+
+                // Anti-ping-pong momentum: avoid stepping straight back to the previous tile
+                if (creature.lastPosition && n.row === creature.lastPosition.row && n.col === creature.lastPosition.col) {
+                    score -= 22;
                 }
-            }
-            return creature;
+
+                // Soft personal-space repulsion from nearby beings
+                let nearbyOthers = 0;
+                for (const other of allCreatures) {
+                    if (other.instanceId === creature.instanceId || other.state === 'indoors') continue;
+                    const dist = Math.abs(other.position.row - n.row) + Math.abs(other.position.col - n.col);
+                    if (dist <= 1) nearbyOthers++;
+                }
+                score -= nearbyOthers * 14;
+
+                // Kingdom district patrol: hang out on roads/meadows adjacent to worksite (distance 1-2)
+                if (targetWorksite) {
+                    const d = Math.abs(n.row - targetWorksite.row) + Math.abs(n.col - targetWorksite.col);
+                    if (d === 1 && !isAction) score += 22;
+                    else if (d === 2 && !isAction) score += 12;
+                    else if (d === 0) score -= 10; // don't camp dead-center on the building
+                    else score -= Math.min(d * 3, 18);
+                }
+
+                // Habitat affinity bonus
+                if (isHabitatMatch(n.tile!, def.type)) score += 8;
+
+                return { neighbor: n, score };
+            });
+
+            scored.sort((a, b) => b.score - a.score);
+            const topPick = scored[0]?.neighbor;
+            if (!topPick) return { ...creature, state: 'idle' };
+
+            const facing: 'left' | 'right' =
+                topPick.col < creature.position.col ? 'left' :
+                topPick.col > creature.position.col ? 'right' : creature.facing;
+
+            return {
+                ...creature,
+                lastPosition: creature.position,
+                position: { row: topPick.row, col: topPick.col },
+                targetPosition: { row: topPick.row, col: topPick.col },
+                state: 'walking',
+                facing,
+            };
         };
 
-        if (mapType === 'kingdom') {
-            // Kingdom: Each creature moves independently at random intervals (2-10 seconds)
-            const timers: NodeJS.Timeout[] = [];
+        // Independent staggered timers on BOTH Kingdom and Realm
+        const timers = new Set<NodeJS.Timeout>();
+        let cancelled = false;
 
-            activeCreatures.forEach((creature, index) => {
-                const scheduleNextMove = () => {
-                    // Game Design juice: Link citizen walk speed to streak & Chaos Rifts
+        activeCreatures.forEach((initialCreature) => {
+            const targetId = initialCreature.instanceId;
+
+            const scheduleNextMove = (initialStagger = false) => {
+                if (cancelled) return;
+
+                let speedMultiplier = 1;
+                if (mapType === 'kingdom') {
                     const stats = typeof window !== 'undefined' ? JSON.parse(localStorage.getItem('character-stats') || '{}') : {};
                     const streak = stats.streak || 0;
                     const hasChaosRift = (stats.missedHabits || stats.uncompletedQuestsCount || 0) > 10;
-                    
-                    let speedMultiplier = Math.min(Math.max(1 + (streak * 0.15), 0.5), 2.5);
-                    if (hasChaosRift) {
-                        speedMultiplier = 0.35; // Slow down significantly during Chaos Rifts
+                    speedMultiplier = Math.min(Math.max(1 + (streak * 0.12), 0.6), 2.2);
+                    if (hasChaosRift) speedMultiplier = 0.4;
+                }
+
+                const minDelay = (mapType === 'kingdom' ? 2800 : 3200) / speedMultiplier;
+                const maxDelay = (mapType === 'kingdom' ? 8500 : 8500) / speedMultiplier;
+                const delay = initialStagger
+                    ? 800 + Math.random() * 4500
+                    : Math.random() * (maxDelay - minDelay) + minDelay;
+
+                const timer = setTimeout(() => {
+                    timers.delete(timer);
+                    if (cancelled) return;
+
+                    if (typeof document !== 'undefined' && document.hidden) {
+                        scheduleNextMove();
+                        return;
                     }
-                    
-                    const minDelay = 2000 / speedMultiplier;
-                    const maxDelay = 10000 / speedMultiplier;
-                    const delay = Math.random() * (maxDelay - minDelay) + minDelay;
 
-                    const timer = setTimeout(() => {
-                        setActiveCreatures(prev => {
-                            const newCreatures = [...prev];
-                            if (newCreatures[index]) {
-                                newCreatures[index] = moveCreature(newCreatures[index]);
-                            }
-                            return newCreatures;
-                        });
-                        scheduleNextMove(); // Schedule next move
-                    }, delay);
-                    timers.push(timer);
-                };
-                scheduleNextMove();
-            });
+                    let landedOnActionTile = false;
+                    let didWalk = false;
 
-            return () => {
-                timers.forEach(timer => clearTimeout(timer));
+                    setActiveCreatures(prev => {
+                        const idx = prev.findIndex(c => c.instanceId === targetId);
+                        if (idx === -1) return prev;
+                        const current = prev[idx]!;
+                        const updated = moveCreature(current, prev);
+                        didWalk = updated.state === 'walking';
+                        const tile = grid[updated.position.row]?.[updated.position.col];
+                        landedOnActionTile = updated.state !== 'indoors' && !!tile && isInteractiveActionTile(tile, mapType);
+                        const copy = [...prev];
+                        copy[idx] = updated;
+                        return copy;
+                    });
+
+                    // Return to calm idle breathing once the 2.4s glide completes
+                    if (didWalk) {
+                        const idleTimer = setTimeout(() => {
+                            timers.delete(idleTimer);
+                            if (cancelled) return;
+                            setActiveCreatures(prev =>
+                                prev.map(c =>
+                                    c.instanceId === targetId && c.state === 'walking'
+                                        ? { ...c, state: 'idle' }
+                                        : c
+                                )
+                            );
+                        }, 2400);
+                        timers.add(idleTimer);
+                    }
+
+                    // If a being briefly transited an action tile, nudge it off quickly
+                    if (landedOnActionTile) {
+                        const quickStep = setTimeout(() => {
+                            timers.delete(quickStep);
+                            scheduleNextMove(false);
+                        }, 1800 + Math.random() * 1000);
+                        timers.add(quickStep);
+                    } else {
+                        scheduleNextMove();
+                    }
+                }, delay);
+
+                timers.add(timer);
             };
-        } else {
-            // Realm: All creatures move together every 5 seconds (like animals)
-            const interval = setInterval(() => {
-                setActiveCreatures(prev => prev.map(moveCreature));
-            }, 5000);
 
-            return () => clearInterval(interval);
-        }
+            scheduleNextMove(true);
+        });
+
+        return () => {
+            cancelled = true;
+            timers.forEach(t => clearTimeout(t));
+            timers.clear();
+        };
     }, [grid, activeCreatures.length, mapType, citizens]);
 
     // Track Player Position (Kingdom Mouse Hover or Realm playerPosition)
@@ -945,13 +1107,19 @@ export function CreatureLayer({ grid, mapType, playerPosition, onCreatureClick }
         const tile = grid[creature.position.row]?.[creature.position.col];
         if (!tile) return { multiplier: 1, elementMatch: false, roadMatch: false, tileName: 'Vacant' };
 
-        const elementMatch = isHabitatMatch(tile, citizen.type);
-        
         const neighbors = getNeighbors(creature.position, grid);
-        const roadMatch = neighbors.some(n => n.tile && (
-            n.tile.type?.toLowerCase()?.includes('road') || 
-            n.tile.type?.toLowerCase()?.includes('path')
-        ));
+        const adjacentWorksiteMatch = Boolean(
+            citizen.districtRole &&
+            neighbors.some(n => n.tile && isDistrictWorksiteMatch(n.tile.type, citizen.districtRole))
+        );
+        const elementMatch = isHabitatMatch(tile, citizen.type) || adjacentWorksiteMatch;
+        const roadMatch =
+            tile.type?.toLowerCase()?.includes('road') ||
+            tile.type?.toLowerCase()?.includes('path') ||
+            neighbors.some(n => n.tile && (
+                n.tile.type?.toLowerCase()?.includes('road') ||
+                n.tile.type?.toLowerCase()?.includes('path')
+            ));
 
         let multiplier = 1;
         if (elementMatch) multiplier += 0.25;
@@ -1167,41 +1335,65 @@ export function CreatureLayer({ grid, mapType, playerPosition, onCreatureClick }
 
                 const isPlayerOnTile = !!playerTile && playerTile.row === creature.position.row && playerTile.col === creature.position.col;
 
-                return (
-                    <div
-                        key={creature.instanceId}
-                        className="absolute transition-all ease-in-out pointer-events-none z-20"
-                        style={{
-                            top: `${(creature.position.row / rows) * 100}%`,
-                            left: `${(creature.position.col / cols) * 100}%`,
-                            width: `${(1 / cols) * 100}%`,
-                            height: `${(1 / rows) * 100}%`,
-                            transitionDuration: '3000ms'
-                        }}
-                    >
-                        {/* Smaller Hit Area for Interaction */}
-                        <div 
-                            className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[60%] h-[60%] pointer-events-auto cursor-pointer hover:scale-125 transition-transform z-30 flex items-center justify-center rounded-full"
+        const isIndoors = creature.state === 'indoors';
+        const currentTile = grid[creature.position.row]?.[creature.position.col];
+        const isOnActionTile = !isIndoors && !!currentTile && isInteractiveActionTile(currentTile, mapType);
+
+        return (
+            <div
+                key={creature.instanceId}
+                className={cn(
+                    "absolute transition-all ease-in-out pointer-events-none z-20",
+                    isIndoors ? "opacity-0 scale-75" : "opacity-100 scale-100"
+                )}
+                style={{
+                    top: `${(creature.position.row / rows) * 100}%`,
+                    left: `${(creature.position.col / cols) * 100}%`,
+                    width: `${(1 / cols) * 100}%`,
+                    height: `${(1 / rows) * 100}%`,
+                    transitionDuration: isIndoors ? '600ms' : '2400ms'
+                }}
+            >
+                <div
+                    className={cn(
+                        "relative w-full h-full transition-transform duration-500 ease-out",
+                        isOnActionTile ? "-translate-x-[22%] translate-y-[18%] scale-[0.82]" : ""
+                    )}
+                >
+                    {/* Compact Non-Blocking Hit Area — never swallows clicks meant for an action tile's center */}
+                    {!isIndoors && (
+                        <div
+                            className={cn(
+                                "group absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 pointer-events-auto cursor-pointer z-30 flex items-center justify-center rounded-full transition-transform duration-200 hover:scale-110",
+                                isOnActionTile ? "w-[36%] h-[36%]" : "w-[48%] h-[48%]"
+                            )}
+                            title={def.name}
                             onClick={(e) => {
                                 e.stopPropagation();
                                 handleCreatureClick(creature);
                             }}
-                        />
+                        >
+                            <span className="pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity duration-150 absolute -top-5 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-md bg-zinc-950/95 border border-amber-500/40 px-1.5 py-0.5 text-xs font-serif text-amber-200 shadow-lg">
+                                {def.name}
+                            </span>
+                        </div>
+                    )}
 
-                        <CitizenWithChatter
-                            creature={creature}
-                            def={def}
-                            isPlayerOnTile={isPlayerOnTile}
-                            isSleepy={isSleepy}
-                            questStats={questStats}
-                            citizen={citizen}
-                            isHarvestReady={citizen ? isHarvestReady(citizen) : false}
-                            totalRows={rows}
-                            totalCols={cols}
-                            dailyEncounter={dailyEncounter}
-                        />
-                    </div>
-                );
+                    <CitizenWithChatter
+                        creature={creature}
+                        def={def}
+                        isPlayerOnTile={isPlayerOnTile}
+                        isSleepy={isSleepy}
+                        questStats={questStats}
+                        citizen={citizen}
+                        isHarvestReady={citizen ? isHarvestReady(citizen) : false}
+                        totalRows={rows}
+                        totalCols={cols}
+                        dailyEncounter={dailyEncounter}
+                    />
+                </div>
+            </div>
+        );
             })}
 
             {/* Citizen Interaction Modal */}
@@ -1552,6 +1744,63 @@ function isCommutableTile(tile: Tile): boolean {
     return t === 'vacant' || t.includes('road') || t.includes('path') || t.includes('grass') || t.includes('cobble');
 }
 
+/**
+ * Returns true if clicking this tile opens a modal, event, or settlement view.
+ * Beings prefer not to camp on these tiles and automatically offset to the corner
+ * with a tighter hitbox when transiting through them.
+ */
+function isInteractiveActionTile(tile: Tile, mapType: 'kingdom' | 'realm'): boolean {
+    const t = tile.type?.toLowerCase() || 'vacant';
+    if (
+        t === 'vacant' ||
+        t === 'empty' ||
+        t === 'grass' ||
+        t === 'plain' ||
+        t === 'dirt' ||
+        t === 'forest' ||
+        t === 'mountain' ||
+        t === 'water' ||
+        t === 'desert' ||
+        t === 'snow' ||
+        t === 'ice' ||
+        t.includes('road') ||
+        t.includes('path') ||
+        t.includes('cobble') ||
+        t.includes('bridge') ||
+        t.includes('canal')
+    ) {
+        return false;
+    }
+    return mapType === 'kingdom' || mapType === 'realm';
+}
+
+/**
+ * Returns true for cozy buildings / settlements where beings can duck inside
+ * for a short rest or visit with friends, making the world feel alive.
+ */
+function isRestShelterTile(tile: Tile, mapType: 'kingdom' | 'realm'): boolean {
+    const t = tile.type?.toLowerCase() || '';
+    if (mapType === 'kingdom') {
+        return (
+            t.includes('house') ||
+            t.includes('cottage') ||
+            t.includes('mansion') ||
+            t.includes('inn') ||
+            t.includes('tavern') ||
+            t.includes('bakery') ||
+            t.includes('home')
+        );
+    }
+    return (
+        t === 'city' ||
+        t === 'town' ||
+        t === 'village' ||
+        t.includes('settlement') ||
+        t.includes('inn') ||
+        t.includes('tavern')
+    );
+}
+
 function findNearestDistrictWorksite(
     grid: Tile[][],
     origin: { row: number; col: number },
@@ -1575,43 +1824,68 @@ function findNearestDistrictWorksite(
     return best;
 }
 
-function findRandomSpawnPoint(grid: Tile[][], habitatType: string, districtRole?: Citizen['districtRole']): { row: number; col: number } | null {
+function findRandomSpawnPoint(
+    grid: Tile[][],
+    habitatType: string,
+    districtRole?: Citizen['districtRole'],
+    occupied?: Set<string>,
+    mapType: 'kingdom' | 'realm' = 'kingdom'
+): { row: number; col: number } | null {
     if (!grid) return null;
+    const isFree = (r: number, c: number) => !occupied || !occupied.has(`${r},${c}`);
     let validTiles: { row: number; col: number }[] = [];
 
-    // Zeroeth pass: Spawn at matching district worksite if assigned
-    if (districtRole) {
+    // Zeroeth pass: Spawn on open road/meadow tiles ADJACENT to matching district worksite
+    if (districtRole && mapType === 'kingdom') {
+        const worksites: { row: number; col: number }[] = [];
         grid.forEach((row, r) => {
             if (!row) return;
             row.forEach((tile, c) => {
                 if (tile && isDistrictWorksiteMatch(tile.type, districtRole)) {
+                    worksites.push({ row: r, col: c });
+                }
+            });
+        });
+        for (const ws of worksites) {
+            const adj = getNeighbors(ws, grid);
+            for (const n of adj) {
+                if (n.tile && isFree(n.row, n.col) && !isInteractiveActionTile(n.tile, mapType)) {
+                    validTiles.push({ row: n.row, col: n.col });
+                }
+            }
+        }
+    }
+
+    // First pass: Strict habitat match on non-action, unoccupied tiles
+    if (validTiles.length === 0) {
+        grid.forEach((row, r) => {
+            if (!row) return;
+            row.forEach((tile, c) => {
+                if (tile && isFree(r, c) && isHabitatMatch(tile, habitatType) && !isInteractiveActionTile(tile, mapType)) {
                     validTiles.push({ row: r, col: c });
                 }
             });
         });
     }
 
-    // First pass: Try strict habitat match
+    // Second pass: Unoccupied open grass/vacant/road tiles
     if (validTiles.length === 0) {
         grid.forEach((row, r) => {
             if (!row) return;
             row.forEach((tile, c) => {
-                if (tile && isHabitatMatch(tile, habitatType)) {
+                if (tile && isFree(r, c) && isCommutableTile(tile)) {
                     validTiles.push({ row: r, col: c });
                 }
             });
         });
     }
 
-    // Second pass: If no tiles found, try 'vacant' or 'grass' as fallback for ANY creature
-    // This ensures creatures appear even if their specific habitat isn't built yet
+    // Final fallback: Any unoccupied habitat match
     if (validTiles.length === 0) {
-        // logger.debug(`[CreatureLayer] No specific habitat found for ${habitatType}, trying fallback to grass/vacant`);
         grid.forEach((row, r) => {
             if (!row) return;
             row.forEach((tile, c) => {
-                const type = tile?.type?.toLowerCase() || 'vacant';
-                if (type === 'vacant' || type.includes('grass') || type.includes('dirt') || type.includes('plain')) {
+                if (tile && isFree(r, c) && isHabitatMatch(tile, habitatType)) {
                     validTiles.push({ row: r, col: c });
                 }
             });

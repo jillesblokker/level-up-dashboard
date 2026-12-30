@@ -12,9 +12,21 @@ interface CreatureSpriteProps {
     isFavorite?: boolean;
     isHarvestReady?: boolean;
     isSleepy?: boolean;
+    facing?: 'left' | 'right';
+    isWalking?: boolean;
 }
 
-export function CreatureSprite({ creature, isPlayerOnTile, tileSize, className, isFavorite = false, isHarvestReady = false, isSleepy = false }: CreatureSpriteProps) {
+export function CreatureSprite({
+    creature,
+    isPlayerOnTile,
+    tileSize,
+    className,
+    isFavorite = false,
+    isHarvestReady = false,
+    isSleepy = false,
+    facing = 'right',
+    isWalking = false,
+}: CreatureSpriteProps) {
     const [showGreeting, setShowGreeting] = useState(false);
     const [greetingText, setGreetingText] = useState('');
     const [isJumping, setIsJumping] = useState(false);
@@ -139,34 +151,59 @@ export function CreatureSprite({ creature, isPlayerOnTile, tileSize, className, 
             {/* Creature Image */}
             <div 
                 className={cn(
-                    "relative transition-all duration-300 z-20",
+                    "relative transition-transform duration-300 z-20",
                     isJumping ? "animate-bounce scale-110" : ""
                 )}
                 style={{
                     width: `${creature.scale * 70}%`,
                     height: `${creature.scale * 70}%`,
-                    animation: isJumping ? undefined : 'waddle 2s ease-in-out infinite',
+                    animation: isJumping
+                        ? undefined
+                        : isWalking
+                            ? 'waddle 0.9s ease-in-out infinite'
+                            : 'idle-breathe 3.4s ease-in-out infinite',
                 }}
             >
-                <Image
-                    src={currentImageSrc}
-                    alt={creature.name}
-                    fill
-                    sizes="100px"
-                    className="object-contain"
-                    onError={handleImageError}
-                />
+                <div
+                    className="relative w-full h-full transition-transform duration-300"
+                    style={{ transform: facing === 'left' ? 'scaleX(-1)' : 'scaleX(1)' }}
+                >
+                    <Image
+                        src={currentImageSrc}
+                        alt={creature.name}
+                        fill
+                        sizes="100px"
+                        className="object-contain"
+                        onError={handleImageError}
+                    />
+                </div>
             </div>
             <style jsx>{`
                 @keyframes waddle {
                     0%, 100% {
-                        transform: translateX(0) rotate(0deg);
+                        transform: translateY(0) translateX(0) rotate(0deg);
                     }
                     25% {
-                        transform: translateX(-2px) rotate(-2deg);
+                        transform: translateY(-2px) translateX(-1.5px) rotate(-2.5deg);
+                    }
+                    50% {
+                        transform: translateY(0) translateX(0) rotate(0deg);
                     }
                     75% {
-                        transform: translateX(2px) rotate(2deg);
+                        transform: translateY(-2px) translateX(1.5px) rotate(2.5deg);
+                    }
+                }
+                @keyframes idle-breathe {
+                    0%, 100% {
+                        transform: translateY(0) scaleY(1);
+                    }
+                    50% {
+                        transform: translateY(-1px) scaleY(1.03);
+                    }
+                }
+                @media (prefers-reduced-motion: reduce) {
+                    div {
+                        animation: none !important;
                     }
                 }
                 @keyframes zzz-float {
