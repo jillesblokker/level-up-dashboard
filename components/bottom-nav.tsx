@@ -106,7 +106,6 @@ export function BottomNav() {
         { href: "/worldmap", label: "World map", icon: Globe, color: "text-indigo-400 border-indigo-500/30 bg-indigo-950/40" },
         { action: () => window.dispatchEvent(new CustomEvent('open-inventory-bag')), label: "Bag", icon: Backpack, color: "text-amber-400 border-amber-500/30 bg-amber-950/40" },
         { action: () => window.dispatchEvent(new CustomEvent('open-notification-center')), label: "Notifications", icon: Bell, color: "text-amber-400 border-amber-500/30 bg-amber-950/40", badge: unreadCount > 0 ? unreadCount : undefined },
-        { href: "/profile", label: "Profile", icon: User, color: "text-amber-300 border-amber-500/30 bg-amber-950/40" },
         { href: "/settings", label: "Settings", icon: Settings, color: "text-zinc-300 border-zinc-500/30 bg-zinc-900/60" },
     ]
 

@@ -145,12 +145,6 @@ export function UserNav() {
                 <span className="text-sm font-medium text-zinc-100">Royal vault</span>
               </DropdownMenuItem>
             </Link>
-            <Link href="/profile" onClick={() => setIsOpen(false)}>
-              <DropdownMenuItem className="cursor-pointer rounded-lg hover:bg-amber-500/10 focus:bg-amber-500/10 min-h-[40px] flex items-center gap-3 px-3">
-                <User className="h-4 w-4 text-amber-400 shrink-0" />
-                <span className="text-sm font-medium text-zinc-100">Profile</span>
-              </DropdownMenuItem>
-            </Link>
           </DropdownMenuGroup>
 
           <DropdownMenuSeparator className="bg-amber-800/20 my-2" />

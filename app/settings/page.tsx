@@ -3,7 +3,7 @@
 import { logger } from "@/lib/logger";
 
 import { useState, useEffect } from "react"
-import { ArrowLeft, Save, User, Shield, Play, Palette, Bell, HeartPulse, Gamepad2, LogOut, KeyRound, Trash2, AlertTriangle, ShieldCheck, Sparkles } from "lucide-react"
+import { ArrowLeft, Save, User, Shield, Play, Palette, Bell, HeartPulse, Gamepad2, LogOut, KeyRound, Trash2, AlertTriangle, ShieldCheck, Sparkles, Moon, Sword, ScrollText } from "lucide-react"
 import { setUserPreference, getUserPreference } from "@/lib/user-preferences-manager"
 import Link from "next/link"
 import { useClerk, useUser } from "@clerk/nextjs"
@@ -24,6 +24,7 @@ import { soundManager } from "@/lib/sound-manager"
 import { DataExportCard } from "@/components/settings/data-export-card"
 import { DailyReminderCard } from "@/components/settings/DailyReminderCard"
 import { RedeemMapSeedCard } from "@/components/settings/RedeemMapSeedCard"
+import { AvatarCustomizerCard } from "@/components/settings/AvatarCustomizerCard"
 import { CollectibleRune } from "@/components/runes/collectible-rune"
 
 export default function SettingsPage() {
@@ -291,13 +292,13 @@ export default function SettingsPage() {
       <main className="flex-1 p-4 md:p-6 space-y-6">
         <div className="flex items-center justify-between mb-6">
           <div>
-            <h1 className="text-2xl font-bold tracking-tight font-serif text-white">Global Application Settings</h1>
-            <p className="text-zinc-400">Manage Your Hero Profile, Gameplay Features, Theme Aesthetics, And Security Preferences</p>
+            <h1 className="text-2xl font-bold tracking-tight font-serif text-white">Profile and settings</h1>
+            <p className="text-sm text-zinc-400">Manage your avatar, gameplay preferences, theme, and account.</p>
           </div>
           <Link href="/kingdom">
-            <Button variant="outline" className="text-white border-amber-800/20 hover:bg-amber-900/20 flex items-center gap-2.5">
+            <Button variant="outline" className="text-white border-amber-800/20 hover:bg-amber-900/20 flex items-center gap-2">
               <ArrowLeft className="h-4 w-4 shrink-0" />
-              Back To Kingdom
+              Back
             </Button>
           </Link>
         </div>
@@ -305,81 +306,79 @@ export default function SettingsPage() {
         <Tabs defaultValue="profile" value={activeTab} onValueChange={setActiveTab} className="space-y-6">
           {/* Mobile tab selector */}
           <div className="mb-4 md:hidden">
-            <label htmlFor="settings-tab-select" className="sr-only">Select Settings Tab</label>
+            <label htmlFor="settings-tab-select" className="sr-only">Select settings tab</label>
             <select
               id="settings-tab-select"
-              aria-label="Settings Tab Selector"
+              aria-label="Settings tab selector"
               className="w-full rounded-md border border-amber-800/20 bg-black text-white p-2 font-bold text-sm"
               value={activeTab}
               onChange={e => setActiveTab(e.target.value)}
             >
-              <option value="profile">Hero Profile</option>
-              <option value="gameplay">Gameplay Features</option>
-              <option value="appearance">Theme & Aesthetics</option>
-              <option value="account">Account Security</option>
+              <option value="profile">Avatar & profile</option>
+              <option value="gameplay">Gameplay</option>
+              <option value="appearance">Appearance</option>
+              <option value="account">Account</option>
             </select>
           </div>
           <TabsList className="bg-zinc-900 border-amber-800/20 hidden md:flex gap-2 p-1">
-            <TabsTrigger value="profile" className="text-white data-[state=active]:bg-amber-900/20 flex items-center gap-2.5 px-4 py-2 font-bold text-xs">
+            <TabsTrigger value="profile" className="text-white data-[state=active]:bg-amber-900/20 flex items-center gap-2 px-4 py-2 font-bold text-xs">
               <User className="h-4 w-4 shrink-0 text-amber-400" />
-              Hero Profile
+              Avatar & profile
             </TabsTrigger>
-            <TabsTrigger value="gameplay" className="text-white data-[state=active]:bg-amber-900/20 flex items-center gap-2.5 px-4 py-2 font-bold text-xs">
+            <TabsTrigger value="gameplay" className="text-white data-[state=active]:bg-amber-900/20 flex items-center gap-2 px-4 py-2 font-bold text-xs">
               <Gamepad2 className="h-4 w-4 shrink-0 text-amber-400" />
-              Gameplay Features
+              Gameplay
             </TabsTrigger>
-            <TabsTrigger value="appearance" className="text-white data-[state=active]:bg-amber-900/20 flex items-center gap-2.5 px-4 py-2 font-bold text-xs">
+            <TabsTrigger value="appearance" className="text-white data-[state=active]:bg-amber-900/20 flex items-center gap-2 px-4 py-2 font-bold text-xs">
               <Palette className="h-4 w-4 shrink-0 text-amber-400" />
-              Theme & Aesthetics
+              Appearance
             </TabsTrigger>
-            <TabsTrigger value="account" className="text-white data-[state=active]:bg-amber-900/20 flex items-center gap-2.5 px-4 py-2 font-bold text-xs">
+            <TabsTrigger value="account" className="text-white data-[state=active]:bg-amber-900/20 flex items-center gap-2 px-4 py-2 font-bold text-xs">
               <Shield className="h-4 w-4 shrink-0 text-amber-400" />
-              Account Security
+              Account
             </TabsTrigger>
           </TabsList>
 
           <TabsContent value="profile" className="space-y-6">
-            <Card className="bg-gradient-to-b from-black to-zinc-900 border-amber-800/20">
+            <AvatarCustomizerCard />
+            <Card className="bg-zinc-950/90 border-amber-800/30">
               <CardHeader>
-                <CardTitle className="font-serif text-white flex items-center gap-3">
-                  <User className="w-5 h-5 text-amber-500 shrink-0" />
-                  Hero Character Profile
+                <CardTitle className="font-serif text-white flex items-center gap-3 text-lg">
+                  <User className="w-5 h-5 text-amber-400 shrink-0" />
+                  Hero profile
                 </CardTitle>
-                <CardDescription className="text-zinc-400">Update Your Hero Name And Primary Account Email Address.</CardDescription>
+                <CardDescription className="text-zinc-400">Update your hero name and email address.</CardDescription>
               </CardHeader>
               <CardContent className="space-y-4">
                 <div className="space-y-2">
-                  <Label htmlFor="name" className="text-white font-bold">Hero Character Name</Label>
+                  <Label htmlFor="name" className="text-white font-semibold">Hero name</Label>
                   <Input
                     id="name"
-                    placeholder="Enter Character Name"
+                    placeholder="Enter hero name"
                     value={userName}
                     onChange={(e) => setUserName(e.target.value)}
                     className="bg-zinc-900 border-amber-800/20 text-white"
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="email" className="text-white font-bold">Primary Email Address</Label>
+                  <Label htmlFor="email" className="text-white font-semibold">Email address</Label>
                   <Input
                     id="email"
                     type="email"
-                    placeholder="Enter Primary Email Address"
+                    placeholder="Enter email address"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     className="bg-zinc-900 border-amber-800/20 text-white"
                   />
-                  <p className="text-xs text-zinc-400">
-                    Used for kingdom recovery and reward milestone receipts.
-                  </p>
                 </div>
               </CardContent>
               <CardFooter>
                 <Button
-                  className="font-serif font-bold flex items-center gap-2.5"
+                  className="font-serif font-bold flex items-center gap-2"
                   onClick={handleSaveProfile}
                 >
                   <Save className="h-4 w-4 shrink-0" />
-                  Save profile changes
+                  Save
                 </Button>
               </CardFooter>
             </Card>
@@ -554,10 +553,10 @@ export default function SettingsPage() {
                           : 'border-zinc-800 bg-zinc-950/60 text-zinc-400 hover:border-zinc-700'
                       }`}
                     >
-                      <div className="text-2xl shrink-0">🌑</div>
+                      <div className="p-2 rounded-lg bg-zinc-900 border border-zinc-800 shrink-0"><Moon className="w-5 h-5 text-zinc-300" /></div>
                       <div>
-                        <div className="font-bold text-sm text-white">Classic Dark Mode</div>
-                        <div className="text-[11px] text-zinc-400">Clean modern dark interface</div>
+                        <div className="font-bold text-sm text-white">Classic dark</div>
+                        <div className="text-xs text-zinc-400">Clean dark interface</div>
                       </div>
                     </button>
 
@@ -567,7 +566,7 @@ export default function SettingsPage() {
                         setSelectedTheme('medieval');
                         setAppTheme('medieval');
                         toast({
-                          title: "Theme Set to Medieval RPG ⚔️",
+                          title: "Theme set to Medieval RPG",
                           description: "Rich Sword & Staff aesthetic with gold filigree active."
                         });
                       }}
@@ -577,10 +576,10 @@ export default function SettingsPage() {
                           : 'border-zinc-800 bg-zinc-950/60 text-zinc-400 hover:border-zinc-700'
                       }`}
                     >
-                      <div className="text-2xl shrink-0">⚔️</div>
+                      <div className="p-2 rounded-lg bg-amber-950/60 border border-amber-500/30 shrink-0"><Sword className="w-5 h-5 text-amber-400" /></div>
                       <div>
-                        <div className="font-bold text-sm text-amber-300">Medieval RPG Theme (Default)</div>
-                        <div className="text-[11px] text-amber-400/80">Sword & Staff gold filigree style</div>
+                        <div className="font-bold text-sm text-amber-200">Medieval RPG</div>
+                        <div className="text-xs text-amber-300/80">Default gold filigree style</div>
                       </div>
                     </button>
 
@@ -590,8 +589,8 @@ export default function SettingsPage() {
                         setSelectedTheme('oldskool');
                         setAppTheme('oldskool');
                         toast({
-                          title: "Theme Set to Oldskool RPG 📜",
-                          description: "Classic 90s/00s RPG style with Cinzel typography & 3D bevelled plates active."
+                          title: "Theme set to Oldskool RPG",
+                          description: "Classic RPG style with Cinzel typography active."
                         });
                       }}
                       className={`p-3.5 rounded-xl border text-left flex items-center gap-3.5 transition-all cursor-pointer ${
@@ -600,10 +599,10 @@ export default function SettingsPage() {
                           : 'border-zinc-800 bg-zinc-950/60 text-zinc-400 hover:border-zinc-700'
                       }`}
                     >
-                      <div className="text-2xl shrink-0">📜</div>
+                      <div className="p-2 rounded-lg bg-amber-950/60 border border-amber-500/30 shrink-0"><ScrollText className="w-5 h-5 text-amber-400" /></div>
                       <div>
-                        <div className="font-bold text-sm text-amber-300">Oldskool RPG Theme</div>
-                        <div className="text-[11px] text-amber-400/80">3D plates, wax seals & Cinzel font</div>
+                        <div className="font-bold text-sm text-amber-200">Oldskool RPG</div>
+                        <div className="text-xs text-amber-300/80">Bevelled plates & Cinzel font</div>
                       </div>
                     </button>
                   </div>

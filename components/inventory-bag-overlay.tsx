@@ -214,17 +214,59 @@ export function InventoryBagOverlay({ open, onClose }: InventoryBagOverlayProps)
         }
       }
 
+      const LEGACY_BAG_ALIASES: Record<string, string> = {
+        blanko: 'armor-blanko',
+        'armor-blanko': 'armor-blanko',
+        sunblade: 'sword-sunblade',
+        'sword-sunblade': 'sword-sunblade',
+        logs: 'material-logs',
+        wood: 'material-logs',
+        crystal: 'material-crystal',
+        crystals: 'material-crystal',
+        cobblestone: 'material-cobblestone',
+        stone: 'material-stone-block',
+        iron: 'material-iron',
+        'iron-ore': 'material-iron',
+        steel: 'material-steel',
+        gold: 'material-gold',
+        silver: 'material-silver',
+        planks: 'material-planks',
+        'draft-horse': 'horse-stelony',
+        'ancient-artifact': 'artifact-chalice',
+        'blue-fish': 'food-blue-fish',
+        'scroll-of-perkament': 'scroll-perkamento',
+        'scroll-of-scrolly': 'scroll-scrolly',
+      };
+
+      const EXTRA_NON_ITEM_TILE_IDS = new Set([
+        'cornerroad', 'straightroad', 'crossroad', 'tsplitroad',
+        'crystal-cavern', 'crystal_cavern', 'blacksmith', 'coral-reef', 'coral_reef',
+        'floating-island', 'floating_island', 'whispering-well', 'sphinx-gates',
+        'whispering-canopy', 'frostfire-obelisk', 'fairy-ring', 'sword-in-stone',
+        'mystic-obelisk', 'golden-pantheon', 'plank-labyrinth', 'settlement', 'megapolis',
+      ]);
+
       const normalize = (items: any[]) => {
         const mapped = (Array.isArray(items) ? items : []).map(item => {
-          // Map legacy DB names to their comprehensive IDs
-          let lookupId = item.id;
-          if (lookupId.toLowerCase() === 'blanko') lookupId = 'armor-blanko';
-          else if (lookupId.toLowerCase() === 'sunblade') lookupId = 'sword-sunblade';
-          else if (lookupId.toLowerCase() === 'logs') lookupId = 'material-logs';
-          else if (lookupId.toLowerCase() === 'scroll of perkament') lookupId = 'scroll-perkamento';
-          else if (lookupId.toLowerCase() === 'scroll of scrolly') lookupId = 'scroll-scrolly';
-          
-          const comp = comprehensiveItems.find(i => i.id === lookupId || i.id.toLowerCase() === lookupId.toLowerCase() || i.name.toLowerCase() === item.name?.toLowerCase());
+          const rawId = String(item.id || '').trim();
+          const normalizedKey = rawId.toLowerCase().replace(/[_\s]+/g, '-');
+          if (EXTRA_NON_ITEM_TILE_IDS.has(rawId.toLowerCase()) || EXTRA_NON_ITEM_TILE_IDS.has(normalizedKey)) {
+            return null;
+          }
+          if (KINGDOM_TILES.some(t => t.id.toLowerCase() === rawId.toLowerCase() || t.id.toLowerCase() === normalizedKey)) {
+            return null;
+          }
+
+          const lookupId = LEGACY_BAG_ALIASES[normalizedKey] || normalizedKey;
+          const rawNameLower = String(item.name || '').trim().toLowerCase();
+
+          const comp = comprehensiveItems.find(
+            i =>
+              i.id === lookupId ||
+              i.id.toLowerCase() === lookupId ||
+              i.id.toLowerCase() === rawId.toLowerCase() ||
+              i.name.toLowerCase() === rawNameLower
+          );
           
           // Completely ignore and hide items that don't match the compendium
           if (!comp) return null;
@@ -240,7 +282,7 @@ export function InventoryBagOverlay({ open, onClose }: InventoryBagOverlayProps)
           const dbStats = item.stats || {};
           const mergedStats = { ...(comp.stats || {}), ...dbStats };
           
-          let itemName = item.name || comp.name;
+          let itemName = comp.name;
           const upgradeLvl = dbStats.upgradeLevel || 0;
           if (upgradeLvl > 0 && !itemName.includes('+')) {
             itemName = `${itemName} +${upgradeLvl}`;
@@ -258,14 +300,7 @@ export function InventoryBagOverlay({ open, onClose }: InventoryBagOverlayProps)
             image: comp.image,
             emoji: comp.emoji,
           } as KingdomInventoryItem;
-        }).filter(item => {
-          if (!item) return false;
-          // Strict Tile Filter: if it's in KINGDOM_TILES, it doesn't belong in the item bag!
-          if (KINGDOM_TILES.some(t => t.id === item.id)) return false;
-          // Also explicitly catch 'cornerroad' or other generic tile names
-          if (['cornerroad', 'straightroad', 'crossroad', 'tsplitroad'].includes(item.id)) return false;
-          return true;
-        }) as KingdomInventoryItem[];
+        }).filter(Boolean) as KingdomInventoryItem[];
 
         // Combine duplicates
         const combined = new Map<string, KingdomInventoryItem>();
