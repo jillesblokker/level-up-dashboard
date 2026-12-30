@@ -934,7 +934,7 @@ export const comprehensiveItems: ComprehensiveItem[] = [
     rarity: 'uncommon',
     stats: {},
     emoji: '🔩',
-    image: '/images/items/materials/material-damascus-steel.webp',
+    image: '/images/items/materials/material-steel.webp',
     cost: 200,
     isDefault: false,
     isEquippable: false,
