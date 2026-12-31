@@ -3,6 +3,7 @@ import { NextResponse } from 'next/server';
 import { auth } from '@clerk/nextjs/server';
 import { createClient } from '@supabase/supabase-js';
 import { comprehensiveItems } from '@/app/lib/comprehensive-items';
+import { resolveCanonicalItem } from '@/lib/item-id-canonicalizer';
 
 export const dynamic = 'force-dynamic';
 
@@ -160,10 +161,19 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: 'Failed to retrieve inventory items' }, { status: 500 });
     }
 
-    // Check each required material
+    // Check each required material (summing across canonical + legacy DB rows)
+    const rowsByCanonical = new Map<string, any[]>();
+    for (const row of inventory || []) {
+      const { canonicalId } = resolveCanonicalItem(row.item_id, row.name);
+      const bucket = rowsByCanonical.get(canonicalId) || [];
+      bucket.push(row);
+      rowsByCanonical.set(canonicalId, bucket);
+    }
+
     for (const req of recipe.materials) {
-      const match = (inventory || []).find(i => i.item_id === req.itemId);
-      const quantityOwned = match ? match.quantity : 0;
+      const { canonicalId } = resolveCanonicalItem(req.itemId);
+      const matches = rowsByCanonical.get(canonicalId) || [];
+      const quantityOwned = matches.reduce((sum, r) => sum + (r.quantity || 0), 0);
       if (quantityOwned < req.quantity) {
         return NextResponse.json({ 
           error: `Not enough materials. Required: ${req.quantity}x ${req.itemId}, Owned: ${quantityOwned}` 
@@ -183,21 +193,29 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: 'Failed to deduct gold' }, { status: 500 });
     }
 
-    // B. Deduct Materials
+    // B. Deduct Materials across all matching canonical/legacy rows
     for (const req of recipe.materials) {
-      const match = (inventory || []).find(i => i.item_id === req.itemId)!;
-      if (match.quantity > req.quantity) {
-        // Decrement quantity
-        await supabase
-          .from('inventory_items')
-          .update({ quantity: match.quantity - req.quantity })
-          .eq('id', match.id);
-      } else {
-        // Delete row
-        await supabase
-          .from('inventory_items')
-          .delete()
-          .eq('id', match.id);
+      const { canonicalId } = resolveCanonicalItem(req.itemId);
+      const matches = rowsByCanonical.get(canonicalId) || [];
+      let remaining = req.quantity;
+      for (const match of matches) {
+        if (remaining <= 0) break;
+        const rowQty = match.quantity || 0;
+        if (rowQty > remaining) {
+          await supabase
+            .from('inventory_items')
+            .update({ quantity: rowQty - remaining })
+            .eq('id', match.id);
+          match.quantity = rowQty - remaining;
+          remaining = 0;
+        } else {
+          await supabase
+            .from('inventory_items')
+            .delete()
+            .eq('id', match.id);
+          match.quantity = 0;
+          remaining -= rowQty;
+        }
       }
     }
 

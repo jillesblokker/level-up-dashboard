@@ -9,6 +9,8 @@ import { toast } from "@/components/ui/use-toast"
 import { fetchFreshCharacterStats, getCharacterStats } from "@/lib/character-stats-service"
 import { CollectibleRune } from "@/components/runes/collectible-rune"
 import { unwrapApiResponse } from "@/lib/api-response-unwrapper"
+import { fetchWithAuth } from "@/lib/fetchWithAuth"
+import { resolveCanonicalItem } from "@/lib/item-id-canonicalizer"
 
 interface ApothecaModalProps {
   open: boolean
@@ -40,7 +42,7 @@ export function ApothecaModal({ open, onOpenChange, onComplete }: ApothecaModalP
 
   const loadReagents = async () => {
     try {
-      const res = await fetch('/api/inventory');
+      const res = await fetchWithAuth('/api/inventory');
       if (res && res.ok) {
         const raw = await res.json();
         const unwrapped = unwrapApiResponse<any>(raw);
@@ -49,11 +51,16 @@ export function ApothecaModal({ open, onOpenChange, onComplete }: ApothecaModalP
           : Array.isArray(unwrapped?.items)
             ? unwrapped.items
             : [];
+        const sumByCanonical = (targetId: string) =>
+          items.reduce((sum, i) => {
+            const { canonicalId } = resolveCanonicalItem(i?.id, i?.name);
+            return canonicalId === targetId ? sum + (i?.quantity || 0) : sum;
+          }, 0);
         setReagentCounts({
-          deeproot: items.find((i: any) => i.id === 'material-deeproot')?.quantity || 0,
-          astral: items.find((i: any) => i.id === 'material-astral-shard')?.quantity || 0,
-          abyssal: items.find((i: any) => i.id === 'material-abyssal-pearl')?.quantity || 0,
-          dragon: items.find((i: any) => i.id === 'material-dragon-scale')?.quantity || 0,
+          deeproot: sumByCanonical('material-deeproot'),
+          astral: sumByCanonical('material-astral-shard'),
+          abyssal: sumByCanonical('material-abyssal-pearl'),
+          dragon: sumByCanonical('material-dragon-scale'),
         });
       }
     } catch {}

@@ -10,6 +10,8 @@ import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { useToast } from "@/components/ui/use-toast"
 import { comprehensiveItems } from "@/app/lib/comprehensive-items"
+import { resolveCanonicalItem } from "@/lib/item-id-canonicalizer"
+import { fetchWithAuth } from "@/lib/fetchWithAuth"
 import { Tooltip, TooltipTrigger, TooltipContent, TooltipProvider } from "@/components/ui/tooltip"
 
 interface InventoryItem {
@@ -78,7 +80,7 @@ const RECIPES: Recipe[] = [
     color: "from-amber-500 to-yellow-600",
     ingredients: [
       { id: "crystal-emerald", name: "Emerald crystal", emoji: "💎", qty: 1 },
-      { id: "material-stone", name: "Cobblestone", emoji: "🪨", qty: 2 },
+      { id: "material-cobblestone", name: "Cobblestone", emoji: "🪨", qty: 2 },
       { id: "material-water", name: "Water", emoji: "💧", qty: 1 }
     ],
     hint: "An emerald crystal bound with solid stone and pure water",
@@ -182,22 +184,41 @@ export function AlchemyLab() {
 
   const fetchLabData = async () => {
     try {
-      const token = await getToken({ template: 'supabase' })
-      if (!token) return
+      const token = await getToken({ template: 'supabase' }).catch(() => null)
+      const authHeaders: Record<string, string> = token ? { Authorization: `Bearer ${token}` } : {}
 
-      // Fetch Inventory
-      const invRes = await fetch("/api/inventory", {
-        headers: { Authorization: `Bearer ${token}` }
+      // Fetch Inventory (canonicalized & stacked via /api/inventory + client safeguard)
+      const invRes = await fetchWithAuth("/api/inventory", {
+        headers: authHeaders
       })
       if (invRes.ok) {
         const invData = await invRes.json()
-        const items = (invData && invData.success && Array.isArray(invData.data)) ? invData.data : (Array.isArray(invData) ? invData : []);
-        setInventory(items)
+        const rawItems = (invData && invData.success && Array.isArray(invData.data)) ? invData.data : (Array.isArray(invData) ? invData : []);
+        const merged = new Map<string, InventoryItem>();
+        for (const it of rawItems) {
+          const { canonicalId, catalogItem } = resolveCanonicalItem(it?.id, it?.name);
+          if (!canonicalId) continue;
+          const qty = typeof it?.quantity === 'number' ? it.quantity : 1;
+          const prev = merged.get(canonicalId);
+          if (prev) {
+            prev.quantity += qty;
+          } else {
+            merged.set(canonicalId, {
+              id: canonicalId,
+              name: catalogItem?.name || it?.name || canonicalId,
+              emoji: catalogItem?.emoji || it?.emoji || '📦',
+              quantity: qty,
+              description: catalogItem?.description || it?.description || '',
+              rarity: catalogItem?.rarity || it?.rarity || 'common',
+            });
+          }
+        }
+        setInventory(Array.from(merged.values()))
       }
 
       // Fetch Active Modifiers
-      const modRes = await fetch("/api/active-modifiers", {
-        headers: { Authorization: `Bearer ${token}` }
+      const modRes = await fetchWithAuth("/api/active-modifiers", {
+        headers: authHeaders
       })
       if (modRes.ok) {
         const modData = await modRes.json()
@@ -206,8 +227,8 @@ export function AlchemyLab() {
       }
 
       // Fetch Guardian and Unlocked Recipes state
-      const prefRes = await fetch("/api/user-preferences", {
-        headers: { Authorization: `Bearer ${token}` }
+      const prefRes = await fetchWithAuth("/api/user-preferences", {
+        headers: authHeaders
       })
       if (prefRes.ok) {
         const prefData = await prefRes.json()
@@ -240,6 +261,11 @@ export function AlchemyLab() {
     if (userId) {
       fetchLabData()
     }
+    const onInventoryChange = () => {
+      if (userId) fetchLabData()
+    }
+    window.addEventListener('inventory-updated', onInventoryChange)
+    return () => window.removeEventListener('inventory-updated', onInventoryChange)
   }, [userId])
 
   const addIngredient = (id: string) => {

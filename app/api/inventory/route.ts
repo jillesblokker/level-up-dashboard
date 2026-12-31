@@ -3,42 +3,9 @@ import { NextResponse } from 'next/server';
 import { auth } from '@clerk/nextjs/server';
 import { supabaseServer } from '@/lib/supabase/server-client';
 import { comprehensiveItems } from '@/app/lib/comprehensive-items';
+import { resolveCanonicalItem } from '@/lib/item-id-canonicalizer';
 
 export const dynamic = 'force-dynamic';
-
-function findCompendiumItem(itemId: string, name: string | null | undefined = '') {
-  const cleanId = (itemId || '').toLowerCase();
-  
-  // Try exact match
-  let match = comprehensiveItems.find(i => i.id === itemId);
-  if (match) return match;
-
-  // Try case-insensitive ID match
-  match = comprehensiveItems.find(i => i.id.toLowerCase() === cleanId);
-  if (match) return match;
-
-  // Try legacy mapping translation
-  let lookupId = cleanId;
-  if (lookupId === 'blanko') lookupId = 'armor-blanko';
-  else if (lookupId === 'sunblade') lookupId = 'sword-sunblade';
-  else if (lookupId === 'twigsword' || lookupId === 'sword-twig') lookupId = 'sword-twig';
-  else if (lookupId === 'ironsword' || lookupId === 'sword-irony') lookupId = 'sword-irony';
-  else if (lookupId === 'logs') lookupId = 'material-logs';
-  else if (lookupId === 'scroll of perkament') lookupId = 'scroll-perkamento';
-  else if (lookupId === 'scroll of scrolly') lookupId = 'scroll-scrolly';
-
-  match = comprehensiveItems.find(i => i.id === lookupId || i.id.toLowerCase() === lookupId);
-  if (match) return match;
-
-  // Try matching by item name (case-insensitive)
-  if (name) {
-    const cleanName = ((name || '').toLowerCase().split(' +')[0] || '').trim();
-    match = comprehensiveItems.find(i => i.name.toLowerCase() === cleanName);
-    if (match) return match;
-  }
-
-  return undefined;
-}
 
 export async function GET(request: Request) {
   try {
@@ -58,7 +25,6 @@ export async function GET(request: Request) {
       .select('*')
       .eq('user_id', userId);
 
-    if (itemId) query = query.eq('item_id', itemId);
     if (type) query = query.eq('type', type);
     if (category) query = query.eq('category', category);
     if (equipped === 'true') query = query.eq('equipped', true);
@@ -70,37 +36,51 @@ export async function GET(request: Request) {
       return NextResponse.json({ error: 'Database error' }, { status: 500 });
     }
 
-    // Format items for the frontend
-    const formattedData = (data || []).map((row: any) => {
-      const sourceOfTruth = findCompendiumItem(row.item_id, row.name);
-      
+    // Format & stack items by canonical compendium ID so every page sees identical counts
+    const stacked = new Map<string, any>();
+    for (const row of data || []) {
+      const { canonicalId, catalogItem: sourceOfTruth } = resolveCanonicalItem(row.item_id, row.name);
       const dbStats = row.stats || {};
       const baseStats = sourceOfTruth ? (sourceOfTruth.stats || {}) : {};
       const mergedStats = { ...baseStats, ...dbStats };
 
-      let itemName = row.name || (sourceOfTruth ? sourceOfTruth.name : row.item_id);
+      let itemName = sourceOfTruth ? sourceOfTruth.name : (row.name || canonicalId);
       const upgradeLvl = dbStats.upgradeLevel || 0;
       if (upgradeLvl > 0 && !itemName.includes('+')) {
         itemName = `${itemName} +${upgradeLvl}`;
       }
 
-      return {
-        ...row,
-        dbId: row.id, // Primary database row UUID
-        id: row.item_id, // Frontend expects standard compendium item_id
-        name: itemName,
-        description: sourceOfTruth ? sourceOfTruth.description : row.description,
-        type: sourceOfTruth ? sourceOfTruth.type : row.type,
-        category: sourceOfTruth ? sourceOfTruth.category : row.category,
-        image: sourceOfTruth ? sourceOfTruth.image : row.image,
-        emoji: sourceOfTruth ? sourceOfTruth.emoji : row.emoji,
-        rarity: sourceOfTruth ? sourceOfTruth.rarity : row.rarity,
-        stats: mergedStats,
-      };
-    });
+      const stackKey = `${canonicalId}::lvl:${upgradeLvl}::eq:${Boolean(row.equipped)}`;
+      const existing = stacked.get(stackKey);
+      const qty = typeof row.quantity === 'number' ? row.quantity : 1;
 
-    if (itemId && formattedData.length > 0) {
-      return NextResponse.json({ success: true, data: formattedData[0] });
+      if (existing) {
+        existing.quantity += qty;
+      } else {
+        stacked.set(stackKey, {
+          ...row,
+          dbId: row.id,
+          id: canonicalId,
+          rawItemId: row.item_id,
+          name: itemName,
+          quantity: qty,
+          description: sourceOfTruth ? sourceOfTruth.description : row.description,
+          type: sourceOfTruth ? sourceOfTruth.type : row.type,
+          category: sourceOfTruth ? sourceOfTruth.category : row.category,
+          image: sourceOfTruth ? sourceOfTruth.image : row.image,
+          emoji: sourceOfTruth ? sourceOfTruth.emoji : row.emoji,
+          rarity: sourceOfTruth ? sourceOfTruth.rarity : row.rarity,
+          stats: mergedStats,
+        });
+      }
+    }
+
+    const formattedData = Array.from(stacked.values());
+
+    if (itemId) {
+      const { canonicalId: targetId } = resolveCanonicalItem(itemId);
+      const matched = formattedData.find((i) => i.id === targetId || i.rawItemId === itemId);
+      return NextResponse.json({ success: true, data: matched || null });
     }
 
     return NextResponse.json({ success: true, data: formattedData });
@@ -124,12 +104,22 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: 'Item ID is required' }, { status: 400 });
     }
 
-    // 1. Check if item exists to handle quantity increment
+    // Always store under the canonical compendium ID to prevent split legacy rows
+    const { canonicalId, catalogItem } = resolveCanonicalItem(item.id, item.name);
+    const storeId = canonicalId || item.id;
+    const storeName = catalogItem?.name || item.name || 'Unknown Item';
+    const storeType = catalogItem?.type || item.type || 'item';
+    const storeCategory = catalogItem?.category || item.category || storeType || 'misc';
+    const storeImage = catalogItem?.image || item.image || '';
+    const storeEmoji = catalogItem?.emoji || item.emoji || '📦';
+    const storeDesc = catalogItem?.description || item.description || `Found: ${storeName}`;
+
+    // 1. Check if item exists under canonical ID to handle quantity increment
     const { data: existing, error: fetchError } = await supabaseServer
       .from('inventory_items')
       .select('*')
       .eq('user_id', userId)
-      .eq('item_id', item.id)
+      .eq('item_id', storeId)
       .maybeSingle();
 
     if (fetchError) {
@@ -145,8 +135,7 @@ export async function POST(request: Request) {
           quantity: existing.quantity + (item.quantity || 1),
           updated_at: new Date().toISOString()
         })
-        .eq('user_id', userId)
-        .eq('item_id', item.id)
+        .eq('id', existing.id)
         .select()
         .single();
 
@@ -161,14 +150,14 @@ export async function POST(request: Request) {
         .from('inventory_items')
         .insert({
           user_id: userId,
-          item_id: item.id,
-          name: item.name || 'Unknown Item',
-          type: item.type || 'item',
-          category: item.category || item.type || 'misc',
-          description: item.description || `Found: ${item.name}`,
-          emoji: item.emoji || '📦',
-          image: item.image || '',
-          stats: item.stats || {},
+          item_id: storeId,
+          name: storeName,
+          type: storeType,
+          category: storeCategory,
+          description: storeDesc,
+          emoji: storeEmoji,
+          image: storeImage,
+          stats: item.stats || catalogItem?.stats || {},
           quantity: item.quantity || 1,
           equipped: item.equipped || false,
           is_default: false,
@@ -294,42 +283,52 @@ export async function DELETE(request: Request) {
 
     if (!itemId) return NextResponse.json({ error: 'itemId is required' }, { status: 400 });
 
-    const { data: existing, error: fetchError } = await supabaseServer
+    const { canonicalId: targetCanonicalId } = resolveCanonicalItem(itemId);
+
+    // Fetch all rows for this user and match by canonical ID (handles legacy rows like "water" for "material-water")
+    const { data: userRows, error: fetchError } = await supabaseServer
       .from('inventory_items')
       .select('*')
-      .eq('user_id', userId)
-      .eq('item_id', itemId)
-      .maybeSingle();
+      .eq('user_id', userId);
 
     if (fetchError) throw fetchError;
-    if (!existing) return NextResponse.json({ error: 'Item not found' }, { status: 404 });
 
-    const removeQuantity = quantity || 1;
+    const matchingRows = (userRows || []).filter((row: any) => {
+      if (row.item_id === itemId) return true;
+      const { canonicalId } = resolveCanonicalItem(row.item_id, row.name);
+      return canonicalId === targetCanonicalId;
+    });
 
-    if (existing.quantity > removeQuantity) {
-      const { data, error } = await supabaseServer
-        .from('inventory_items')
-        .update({ 
-          quantity: existing.quantity - removeQuantity,
-          updated_at: new Date().toISOString()
-        })
-        .eq('user_id', userId)
-        .eq('item_id', itemId)
-        .select()
-        .single();
-
-      if (error) throw error;
-      return NextResponse.json(data);
-    } else {
-      const { error } = await supabaseServer
-        .from('inventory_items')
-        .delete()
-        .eq('user_id', userId)
-        .eq('item_id', itemId);
-
-      if (error) throw error;
-      return NextResponse.json({ success: true, message: 'Item removed' });
+    if (matchingRows.length === 0) {
+      return NextResponse.json({ error: 'Item not found' }, { status: 404 });
     }
+
+    let remainingToRemove = Math.max(1, quantity || 1);
+
+    for (const row of matchingRows) {
+      if (remainingToRemove <= 0) break;
+      const rowQty = typeof row.quantity === 'number' ? row.quantity : 1;
+      if (rowQty > remainingToRemove) {
+        const { error } = await supabaseServer
+          .from('inventory_items')
+          .update({
+            quantity: rowQty - remainingToRemove,
+            updated_at: new Date().toISOString(),
+          })
+          .eq('id', row.id);
+        if (error) throw error;
+        remainingToRemove = 0;
+      } else {
+        const { error } = await supabaseServer
+          .from('inventory_items')
+          .delete()
+          .eq('id', row.id);
+        if (error) throw error;
+        remainingToRemove -= rowQty;
+      }
+    }
+
+    return NextResponse.json({ success: true, message: 'Item removed' });
   } catch (error: any) {
     logger.error('[Inventory API] DELETE Error:', error);
     return NextResponse.json({ error: error.message }, { status: 500 });

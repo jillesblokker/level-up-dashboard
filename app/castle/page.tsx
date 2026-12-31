@@ -33,6 +33,7 @@ import {
   type RoyalDecreeId,
 } from '@/lib/castle-service';
 import { getInventory, removeFromInventory } from '@/lib/inventory-manager';
+import { resolveCanonicalItem } from '@/lib/item-id-canonicalizer';
 import { useCitizensStore } from '@/stores/citizensStore';
 import { getUserPreference, setUserPreference } from '@/lib/user-preferences-manager';
 import { Card } from '@/components/ui/card';
@@ -87,7 +88,13 @@ function CastlePageContent() {
       const map: Record<string, number> = {};
       if (Array.isArray(inv)) {
         inv.forEach((it: any) => {
-          if (it?.id) map[it.id] = (map[it.id] || 0) + (it.quantity || 0);
+          if (!it?.id) return;
+          const qty = it.quantity || 0;
+          const { canonicalId } = resolveCanonicalItem(it.id, it.name);
+          map[canonicalId] = (map[canonicalId] || 0) + qty;
+          if (canonicalId !== it.id) {
+            map[it.id] = (map[it.id] || 0) + qty;
+          }
         });
       }
       setPantryCounts(map);
