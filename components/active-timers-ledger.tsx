@@ -9,6 +9,7 @@ import { Clock, Castle, Compass, Flame, Sparkles, CheckCircle2, ChevronRight, Za
 import Link from 'next/link';
 import Image from 'next/image';
 import { getUserPreference } from '@/lib/user-preferences-manager';
+import { fetchWithAuth } from '@/lib/fetchWithAuth';
 
 interface ActiveTimerItem {
   id: string;
@@ -30,7 +31,7 @@ export function ActiveTimersLedger() {
         const items: ActiveTimerItem[] = [];
 
         // 1. Fetch kingdom property timers
-        const kingdomRes = await fetch('/api/property-timers');
+        const kingdomRes = await fetchWithAuth('/api/property-timers');
         if (kingdomRes.ok) {
           const data = await kingdomRes.json();
           const timersMap = data.timers || {};
@@ -73,7 +74,7 @@ export function ActiveTimersLedger() {
               iconKey: 'expedition',
               endTime: endMs,
               location: 'Airship harbor',
-              linkHref: '/kingdom?tab=airship'
+              linkHref: '/airship-harbor'
             });
           }
         }
@@ -135,8 +136,8 @@ export function ActiveTimersLedger() {
           </CardDescription>
         </div>
         <Link href="/kingdom" className="shrink-0">
-          <Button size="sm" variant="outline" className="text-xs border-amber-500/40 text-amber-200 bg-amber-950/40 hover:bg-amber-900/60 rounded-xl gap-1">
-            <span>Manage kingdom</span>
+          <Button size="sm" variant="outline" className="text-xs rounded-xl gap-1">
+            <span>Kingdom</span>
             <ChevronRight className="w-3.5 h-3.5" />
           </Button>
         </Link>
@@ -146,7 +147,7 @@ export function ActiveTimersLedger() {
         {loading ? (
           <div className="py-6 text-center text-xs text-amber-500/60 font-serif animate-pulse">Reading kingdom sundials...</div>
         ) : activeTimers.length === 0 ? (
-          <div className="py-5 px-4 text-center bg-zinc-900/60 rounded-xl border border-white/5 space-y-2.5">
+          <div className="py-5 px-4 text-center bg-zinc-900/60 rounded-xl border border-white/5 space-y-3">
             <div className="flex items-center justify-center">
               <div className="relative w-12 h-12 rounded-xl border border-blue-500/30 bg-zinc-950 overflow-hidden shrink-0">
                 <Image
@@ -161,8 +162,20 @@ export function ActiveTimersLedger() {
             <div className="space-y-1 max-w-sm mx-auto">
               <div className="text-sm font-serif font-bold text-amber-200">All timers ready or inactive</div>
               <p className="text-xs text-zinc-400 leading-relaxed font-sans">
-                Divero inspects the harbor slips: &quot;All airships are moored and workshops quiet. Open your kingdom to place tiles or dispatch a crew.&quot;
+                All airships are moored and workshops are quiet.
               </p>
+            </div>
+            <div className="flex flex-col sm:flex-row items-center justify-center gap-2 pt-1">
+              <Link href="/airship-harbor" className="w-full sm:w-auto">
+                <Button size="sm" className="w-full sm:w-auto">
+                  Airship harbor
+                </Button>
+              </Link>
+              <Link href="/kingdom" className="w-full sm:w-auto">
+                <Button size="sm" variant="outline" className="w-full sm:w-auto">
+                  Kingdom
+                </Button>
+              </Link>
             </div>
           </div>
         ) : (

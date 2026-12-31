@@ -100,7 +100,7 @@ export function BottomNav() {
         { href: "/inventory", label: "Royal vault", icon: Vault, color: "text-amber-400 border-amber-500/30 bg-amber-950/40" },
         { href: "/market", label: "Market", icon: ShoppingBag, color: "text-emerald-400 border-emerald-500/30 bg-emerald-950/40" },
         { href: "/achievements", label: "Trophies", icon: Trophy, color: "text-yellow-400 border-yellow-500/30 bg-yellow-950/40" },
-        { href: "/kingdom?tab=airship", label: "Airship", icon: Ship, color: "text-cyan-400 border-cyan-500/30 bg-cyan-950/40" },
+        { href: "/airship-harbor", label: "Airship", icon: Ship, color: "text-cyan-400 border-cyan-500/30 bg-cyan-950/40" },
         { href: "/tales", label: "Chronicle", icon: BookOpen, color: "text-blue-400 border-blue-500/30 bg-blue-950/40" },
         { href: "/riddles", label: "Riddles", icon: Puzzle, color: "text-pink-400 border-pink-500/30 bg-pink-950/40" },
         { href: "/worldmap", label: "World map", icon: Globe, color: "text-indigo-400 border-indigo-500/30 bg-indigo-950/40" },
