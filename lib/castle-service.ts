@@ -104,6 +104,144 @@ export const ROYAL_DECREES: RoyalDecreeDef[] = [
   },
 ];
 
+export interface ThroneDilemmaDef {
+  id: string;
+  title: string;
+  prompt: string;
+  safeLabel: string;
+  safeHint: string;
+  safeRewardGold: number;
+  safeRewardXp: number;
+  safeOutcome: string;
+  boldLabel: string;
+  boldHint: string;
+  boldWinGold: number;
+  boldWinXp: number;
+  boldWinOutcome: string;
+  boldTwistGold: number;
+  boldTwistXp: number;
+  boldTwistOutcome: string;
+}
+
+export const THRONE_DILEMMAS: ThroneDilemmaDef[] = [
+  {
+    id: 'haunted-sourdough',
+    title: 'The whispering sourdough',
+    prompt: 'Turtoisy claims the kitchen starter began humming royal anthems at dawn. The bakers want to know whether to bake it or seal it in the cellar.',
+    safeLabel: 'Bake ordinary loaves',
+    safeHint: '+60 gold · +25 XP',
+    safeRewardGold: 60,
+    safeRewardXp: 25,
+    safeOutcome: 'Crisp, sensible loaves feed the courtyard guard. Nobody hears a single haunting note.',
+    boldLabel: 'Bake the singing loaf',
+    boldHint: 'High-stakes surprise',
+    boldWinGold: 165,
+    boldWinXp: 65,
+    boldWinOutcome: 'The golden crust rings like a cathedral bell! Visiting merchants pay triple for a slice.',
+    boldTwistGold: 20,
+    boldTwistXp: 35,
+    boldTwistOutcome: 'The loaf floated two feet off the table and serenaded a pigeon. Entertaining, at least.',
+  },
+  {
+    id: 'goblin-auditors',
+    title: 'Goblin tax auditors',
+    prompt: 'Three goblins in oversized spectacles arrived at the gate with clipboards, claiming they are "licensed imperial auditors" inspecting your grain bins.',
+    safeLabel: 'Politely turn them away',
+    safeHint: '+55 gold · +30 XP',
+    safeRewardGold: 55,
+    safeRewardXp: 30,
+    safeOutcome: 'Your guards escort them back down the road. They drop a spare pouch of copper on the drawbridge.',
+    boldLabel: 'Let them audit the cellar',
+    boldHint: 'High-stakes surprise',
+    boldWinGold: 175,
+    boldWinXp: 60,
+    boldWinOutcome: 'Surprisingly thorough! They find a misfiled crate of antique coins behind the vinegar barrels.',
+    boldTwistGold: 15,
+    boldTwistXp: 40,
+    boldTwistOutcome: 'They billed you "three turnips for emotional distress" and left a surprisingly neat spreadsheet.',
+  },
+  {
+    id: 'traveling-bard',
+    title: 'The overly dramatic bard',
+    prompt: 'A lute player insists on composing a ballad about your morning habits — if you let him improvise the chorus in the town square.',
+    safeLabel: 'Approve a modest verse',
+    safeHint: '+50 gold · +35 XP',
+    safeRewardGold: 50,
+    safeRewardXp: 35,
+    safeOutcome: 'A tasteful tune lifts citizen spirits without exaggerating your duel with a rogue broomstick.',
+    boldLabel: 'Give him full creative freedom',
+    boldHint: 'High-stakes surprise',
+    boldWinGold: 160,
+    boldWinXp: 75,
+    boldWinOutcome: 'The ballad goes tavern-viral! Travelers toss silver into the fountain just to hear the encore.',
+    boldTwistGold: 25,
+    boldTwistXp: 35,
+    boldTwistOutcome: 'He rhymed "Valoreth" with "bad breath" twice, yet somehow the crowd cheered anyway.',
+  },
+  {
+    id: 'sky-merchant-crate',
+    title: 'The unlabeled airship crate',
+    prompt: 'A stray parcel parachuted into the courtyard stamped "FRAGILE — PROBABLY NOT EXPLOSIVE." The quartermaster awaits your word.',
+    safeLabel: 'Auction it unopened',
+    safeHint: '+65 gold · +20 XP',
+    safeRewardGold: 65,
+    safeRewardXp: 20,
+    safeOutcome: 'A daring collector buys the mystery box on sight, leaving your eyebrows completely intact.',
+    boldLabel: 'Pry it open yourself',
+    boldHint: 'High-stakes surprise',
+    boldWinGold: 185,
+    boldWinXp: 55,
+    boldWinOutcome: 'Velvet-wrapped sunstone goblets and a polite apology note from a clumsy sky-captain!',
+    boldTwistGold: 20,
+    boldTwistXp: 40,
+    boldTwistOutcome: 'Confetti cannons and forty matching left-foot wool socks. Your guards look oddly cozy.',
+  },
+  {
+    id: 'sleepy-dragon-toll',
+    title: 'The bridge nap',
+    prompt: 'A miniature ember-drake curled up right in the middle of the east bridge, snoring tiny smoke rings and blocking the cheese cart.',
+    safeLabel: 'Route carts over the ford',
+    safeHint: '+55 gold · +30 XP',
+    safeRewardGold: 55,
+    safeRewardXp: 30,
+    safeOutcome: 'The cheese arrives on time and the drake finishes its nap undisturbed.',
+    boldLabel: 'Offer it a wheel of aged cheddar',
+    boldHint: 'High-stakes surprise',
+    boldWinGold: 170,
+    boldWinXp: 65,
+    boldWinOutcome: 'Delighted, the drake sneezes out a cluster of fire-polished amber nuggets as payment!',
+    boldTwistGold: 15,
+    boldTwistXp: 45,
+    boldTwistOutcome: 'It ate the entire wheel, burped a heart-shaped smoke ring, and fell right back asleep.',
+  },
+  {
+    id: 'astrologer-wager',
+    title: 'Dolphio’s comet wager',
+    prompt: 'Dolphio swears a lucky emerald comet will cross the spire tonight and wants to bet the royal tea fund on its exact minute.',
+    safeLabel: 'Keep the tea fund safe',
+    safeHint: '+60 gold · +25 XP',
+    safeRewardGold: 60,
+    safeRewardXp: 25,
+    safeOutcome: 'Wise stewardship keeps the kettle full and the treasury ledger spotless.',
+    boldLabel: 'Back Dolphio’s prediction',
+    boldHint: 'High-stakes surprise',
+    boldWinGold: 180,
+    boldWinXp: 70,
+    boldWinOutcome: 'Down to the second! Visiting scholars shower the observatory with patronage gold.',
+    boldTwistGold: 20,
+    boldTwistXp: 35,
+    boldTwistOutcome: 'Turned out to be a very shiny firefly on the lens. Dolphio insists it still counts.',
+  },
+];
+
+export function getDailyThroneDilemma(dateKey: string): ThroneDilemmaDef {
+  let hash = 0;
+  for (let i = 0; i < dateKey.length; i++) {
+    hash = (hash * 31 + dateKey.charCodeAt(i)) >>> 0;
+  }
+  return THRONE_DILEMMAS[hash % THRONE_DILEMMAS.length]!;
+}
+
 export type CaskQualityTier = 'standard' | 'spiced' | 'royal';
 
 export interface CastleCask {
@@ -142,6 +280,14 @@ export interface CastleState {
   dailyDecree?: {
     date: string;
     id: RoyalDecreeId;
+  } | null | undefined;
+  dailyDilemma?: {
+    date: string;
+    dilemmaId: string;
+    choice: 'safe' | 'bold';
+    wasTwist: boolean;
+    outcomeText: string;
+    rewardSummary: string;
   } | null | undefined;
   hearthOath: CastleHearthOath | null;
   vaultCipher: {

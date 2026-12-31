@@ -8,6 +8,7 @@ import { FriendDareModal } from '@/components/social/FriendDareModal';
 import {
   HOUSE_CUP_VIRTUES,
   HOUSE_CUP_VIRTUE_ORDER,
+  fillNpcHouseCupRivals,
   getLeadingVirtueIdentity,
   getNextVirtueNotch,
   getSeasonCountdown,
@@ -87,7 +88,7 @@ function AllyCarouselCard({
               {ally.display_name}
             </div>
             <div className="text-xs font-sans text-zinc-400 truncate">
-              {leadingIdentity?.epithet || ally.title}
+              {ally.is_npc ? ally.title : leadingIdentity?.epithet || ally.title}
             </div>
           </div>
         </div>
@@ -138,6 +139,12 @@ function AllyCarouselCard({
                   </div>
                 )}
 
+                {ally.npc_banter && (
+                  <p className="text-xs text-stone-300 italic leading-relaxed px-1">
+                    {ally.npc_banter}
+                  </p>
+                )}
+
                 <div className="p-3 rounded-xl bg-stone-950/60 border border-stone-800/80 space-y-2">
                   <div className="text-xs font-sans font-medium text-zinc-400">
                     Strongest virtues
@@ -166,25 +173,27 @@ function AllyCarouselCard({
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-2 pt-1">
+              <div className={ally.is_npc ? 'pt-1' : 'grid grid-cols-2 gap-2 pt-1'}>
                 <Button
                   type="button"
                   variant="secondary"
                   size="sm"
                   onClick={() => onSelect(ally)}
-                  className="h-9 rounded-lg text-xs"
+                  className="w-full h-9 rounded-lg text-xs"
                 >
                   Inspect virtues
                 </Button>
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  onClick={() => onSendDare(ally)}
-                  className="h-9 rounded-lg text-xs"
-                >
-                  Send dare
-                </Button>
+                {!ally.is_npc && (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={() => onSendDare(ally)}
+                    className="h-9 rounded-lg text-xs"
+                  >
+                    Send dare
+                  </Button>
+                )}
               </div>
             </motion.div>
           ) : (
@@ -311,13 +320,18 @@ export function HouseCupPanel() {
     loadStandings();
   }, []);
 
-  const rankedStandings = useMemo(
-    () => [...standings].sort((a, b) => b.total_points - a.total_points),
+  const effectiveStandings = useMemo(
+    () => fillNpcHouseCupRivals(standings, 5),
     [standings]
   );
 
+  const rankedStandings = useMemo(
+    () => [...effectiveStandings].sort((a, b) => b.total_points - a.total_points),
+    [effectiveStandings]
+  );
+
   const viewerStanding =
-    standings.find((s) => s.is_viewer) || rankedStandings[0] || null;
+    effectiveStandings.find((s) => s.is_viewer) || rankedStandings[0] || null;
   const alliesStandings = rankedStandings.filter((s) => !s.is_viewer);
   const currentYear = new Date().getFullYear();
 
@@ -331,10 +345,10 @@ export function HouseCupPanel() {
   // Per-virtue circle leader map (only shown as rivalry crowns when 2+ players exist)
   const circleVirtueLeaders = useMemo(() => {
     const map: Record<string, { userId: string; name: string; points: number }> = {};
-    if (standings.length < 2) return map;
+    if (effectiveStandings.length < 2) return map;
     for (const key of HOUSE_CUP_VIRTUE_ORDER) {
       let best: { userId: string; name: string; points: number } | null = null;
-      for (const s of standings) {
+      for (const s of effectiveStandings) {
         const pts = s.categories?.[key]?.points || 0;
         if (!best || pts > best.points) {
           best = { userId: s.user_id, name: s.display_name, points: pts };
@@ -345,7 +359,7 @@ export function HouseCupPanel() {
       }
     }
     return map;
-  }, [standings]);
+  }, [effectiveStandings]);
 
   const viewerRank = viewerStanding
     ? rankedStandings.findIndex((s) => s.user_id === viewerStanding.user_id) + 1

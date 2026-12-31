@@ -7,8 +7,9 @@ import { CastleRoomArtwork } from './CastleRoomArtwork';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { Crown, ScrollText, Flame, CheckCircle2 } from 'lucide-react';
+import { Crown, ScrollText, Flame, CheckCircle2, Scale, Sparkles } from 'lucide-react';
 import {
+  getDailyThroneDilemma,
   getLocalDateKey,
   ROYAL_DECREES,
   type CastleState,
@@ -24,6 +25,7 @@ interface CastleThroneRoomProps {
   castleState: CastleState;
   playerLevel: number;
   onProclaimDecree: (decreeId: RoyalDecreeId) => void;
+  onResolveDilemma: (choice: 'safe' | 'bold') => void;
   onOpenSecretFireplace: () => void;
   onInspectThrones: () => void;
 }
@@ -32,6 +34,7 @@ export function CastleThroneRoom({
   castleState,
   playerLevel,
   onProclaimDecree,
+  onResolveDilemma,
   onOpenSecretFireplace,
   onInspectThrones,
 }: CastleThroneRoomProps) {
@@ -40,6 +43,9 @@ export function CastleThroneRoom({
   const todayKey = getLocalDateKey();
   const activeDecreeId =
     castleState.dailyDecree?.date === todayKey ? castleState.dailyDecree.id : null;
+  const todaysDilemma = getDailyThroneDilemma(todayKey);
+  const resolvedDilemma =
+    castleState.dailyDilemma?.date === todayKey ? castleState.dailyDilemma : null;
 
   return (
     <div className="space-y-5">
@@ -132,6 +138,81 @@ export function CastleThroneRoom({
             );
           })}
         </div>
+      </Card>
+
+      {/* Daily Throne Dilemma — Safe Steady Reward vs. Bold Medieval Twist */}
+      <Card className="surface-card border-amber-500/30 p-5 rounded-2xl space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <Scale className="w-4 h-4 text-amber-400 shrink-0" />
+            <h3 className="text-base font-serif font-bold text-amber-200">
+              {todaysDilemma.title}
+            </h3>
+          </div>
+          <span className="text-xs font-mono text-stone-400">
+            {resolvedDilemma ? 'Resolved today' : 'Daily court dilemma'}
+          </span>
+        </div>
+
+        <p className="text-xs sm:text-sm text-stone-300 leading-relaxed">
+          {todaysDilemma.prompt}
+        </p>
+
+        {resolvedDilemma ? (
+          <div className="p-4 rounded-xl surface-well border border-amber-500/25 space-y-1.5">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-xs font-semibold text-amber-300 inline-flex items-center gap-1.5">
+                <Sparkles className="w-3.5 h-3.5 shrink-0" />
+                {resolvedDilemma.choice === 'bold'
+                  ? resolvedDilemma.wasTwist
+                    ? 'Unexpected twist'
+                    : 'Bold gamble paid off'
+                  : 'Steady judgment'}
+              </span>
+              <span className="text-xs font-mono text-emerald-300">
+                {resolvedDilemma.rewardSummary}
+              </span>
+            </div>
+            <p className="text-xs text-stone-300 leading-relaxed">
+              {resolvedDilemma.outcomeText}
+            </p>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div className="p-3.5 rounded-xl surface-well flex flex-col justify-between gap-3 h-full">
+              <div className="space-y-1">
+                <p className="text-xs font-semibold text-stone-100">
+                  {todaysDilemma.safeLabel}
+                </p>
+                <p className="text-xs text-stone-400">{todaysDilemma.safeHint}</p>
+              </div>
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => onResolveDilemma('safe')}
+                className="w-full min-h-[40px] rounded-xl text-xs mt-auto"
+              >
+                Play safe
+              </Button>
+            </div>
+            <div className="p-3.5 rounded-xl surface-well border border-amber-500/30 flex flex-col justify-between gap-3 h-full">
+              <div className="space-y-1">
+                <p className="text-xs font-semibold text-amber-200">
+                  {todaysDilemma.boldLabel}
+                </p>
+                <p className="text-xs text-amber-300/80">{todaysDilemma.boldHint}</p>
+              </div>
+              <Button
+                type="button"
+                variant="default"
+                onClick={() => onResolveDilemma('bold')}
+                className="w-full min-h-[40px] rounded-xl text-xs mt-auto"
+              >
+                Take gamble
+              </Button>
+            </div>
+          </div>
+        )}
       </Card>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">

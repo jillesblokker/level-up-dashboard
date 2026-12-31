@@ -208,7 +208,22 @@ export function getUnifiedChatterPool(
             break;
     }
 
-    return [...base, ...progressQuotes];
+    const contextualQuotes: string[] = [];
+    const now = new Date();
+    const hour = now.getHours();
+    if (hour >= 5 && hour < 10) {
+        contextualQuotes.push(`Early start, ${playerName}. Even the courtyard pigeons are still yawning.`);
+    } else if (hour >= 22 || hour < 5) {
+        contextualQuotes.push(`Still up at this hour, ${playerTitle}? Do not forget to save some energy for tomorrow.`);
+    }
+    if (now.getDay() === 0) {
+        contextualQuotes.push(`Quiet Sunday in Valoreth, ${playerName}. Good day to glance at the weekly chronicle.`);
+    }
+    if (questStats.completed >= 10) {
+        contextualQuotes.push(`${questStats.completed} habits already today, ${playerTitle}? The scribes can barely keep ink in the quill.`);
+    }
+
+    return [...base, ...progressQuotes, ...contextualQuotes];
 }
 
 interface CitizenWithChatterProps {

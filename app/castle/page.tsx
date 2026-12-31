@@ -21,6 +21,7 @@ import {
   CASK_BLUEPRINTS,
   CASTLE_ROOM_UNLOCKS,
   getCaskQualityMultiplier,
+  getDailyThroneDilemma,
   getDefaultCastleState,
   getLocalDateKey,
   getWeekKey,
@@ -477,6 +478,51 @@ function CastlePageContent() {
     toast({
       title: def ? def.title : 'Royal decree proclaimed',
       description: def ? def.effect : 'Your decree is active across the realm today.',
+    });
+  };
+
+  // Throne Room: Resolve Daily Court Dilemma (safe vs. bold twist)
+  const handleResolveDilemma = async (choice: 'safe' | 'bold') => {
+    const todayKey = getLocalDateKey();
+    if (castleState.dailyDilemma?.date === todayKey) return;
+    const dilemma = getDailyThroneDilemma(todayKey);
+
+    let rewardGold = dilemma.safeRewardGold;
+    let rewardXp = dilemma.safeRewardXp;
+    let outcomeText = dilemma.safeOutcome;
+    let wasTwist = false;
+
+    if (choice === 'bold') {
+      const won = Math.random() < 0.65;
+      if (won) {
+        rewardGold = dilemma.boldWinGold;
+        rewardXp = dilemma.boldWinXp;
+        outcomeText = dilemma.boldWinOutcome;
+      } else {
+        wasTwist = true;
+        rewardGold = dilemma.boldTwistGold;
+        rewardXp = dilemma.boldTwistXp;
+        outcomeText = dilemma.boldTwistOutcome;
+      }
+    }
+
+    const rewardSummary = `+${rewardGold} gold · +${rewardXp} XP`;
+    await updateAndPersist({
+      ...castleState,
+      dailyDilemma: {
+        date: todayKey,
+        dilemmaId: dilemma.id,
+        choice,
+        wasTwist,
+        outcomeText,
+        rewardSummary,
+      },
+    });
+    await addToCharacterStat('gold', rewardGold, 'castle-throne-dilemma');
+    await addToCharacterStat('experience', rewardXp, 'castle-throne-dilemma');
+    toast({
+      title: choice === 'bold' ? (wasTwist ? 'Unexpected twist' : 'Bold gamble paid off') : dilemma.title,
+      description: `${outcomeText} (${rewardSummary})`,
     });
   };
 
@@ -1000,6 +1046,7 @@ function CastlePageContent() {
                 castleState={castleState}
                 playerLevel={playerLevel}
                 onProclaimDecree={handleProclaimDecree}
+                onResolveDilemma={handleResolveDilemma}
                 onOpenSecretFireplace={handleOpenSecretFireplace}
                 onInspectThrones={handleInspectThrones}
               />

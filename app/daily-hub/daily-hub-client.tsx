@@ -25,6 +25,7 @@ import { motion } from "framer-motion"
 import { TEXT_CONTENT } from "@/lib/text-content"
 import { MorningFocusCard } from "@/components/daily-hub/MorningFocusCard"
 import { MasteryFocusStrip } from "@/components/daily-hub/MasteryFocusStrip"
+import { SundayRealmChronicleCard } from "@/components/chronicle/SundayRealmChronicleCard"
 import { DailyHubInteractiveScene } from "@/components/daily-hub/DailyHubInteractiveScene"
 import { PageGuide } from "@/components/page-guide"
 import { getPageGuideProps } from "@/lib/page-guides-content"
@@ -977,6 +978,7 @@ export function DailyHubClient() {
 
                 {/* BENTO ROW 1 — Expedition command & core momentum */}
                 <MasteryFocusStrip />
+                <SundayRealmChronicleCard onlyOnSunday showChronicleLink />
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 md:gap-5 items-stretch">
                     {/* Bento Tile 1A: Hero companion & morning focus */}
                     <MorningFocusCard

@@ -232,13 +232,16 @@ export function RandomEncounterModal() {
     }
   };
 
-  // 2. Queen's Gala Claim (250 EXP, 10 Gems)
-  const handleClaimQueenGala = async () => {
+  // 2. Queen's Gala Choice (Safe royal toast vs. Bold speech gamble)
+  const handleClaimQueenGala = async (mode: 'safe' | 'bold' = 'safe') => {
     if (!user?.id || isClaiming) return;
     setIsClaiming(true);
     try {
-      await updateCharacterStats({ experience: 250 });
-      // Fetch current gems & update
+      const wonBold = mode === 'bold' && Math.random() < 0.65;
+      const expGain = mode === 'safe' ? 250 : wonBold ? 450 : 140;
+      const gemGain = mode === 'safe' ? 10 : wonBold ? 20 : 6;
+
+      await updateCharacterStats({ experience: expGain });
       const statsRes = await fetchWithAuth('/api/character-stats');
       if (statsRes.ok) {
         const statsData = await statsRes.json();
@@ -246,22 +249,32 @@ export function RandomEncounterModal() {
         await fetchWithAuth('/api/character-stats', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ stats: { gems: curGems + 10 } }),
+          body: JSON.stringify({ stats: { gems: curGems + gemGain } }),
         });
       }
 
-      toast.success('Royal Celebration Concluded! 👑✨', {
-        description: 'Gained +250 EXP and +10 Royal Gems!',
-      });
+      const outcomeTitle =
+        mode === 'safe'
+          ? 'Royal celebration concluded'
+          : wonBold
+            ? 'Standing ovation at Sunspire'
+            : 'An unforgettable toast';
+      const outcomeDesc =
+        mode === 'safe'
+          ? 'Queen Valandriel honored your castle with steady imperial gifts.'
+          : wonBold
+            ? 'Your improvised speech moved the entire banquet hall! The Queen doubled the royal purse.'
+            : 'You accidentally toasted the royal chandelier instead of the Crown. Queen Valandriel laughed so hard she still sent a gift.';
+
       setRevealedReward({
-        title: 'Royal Celebration Concluded! 👑✨',
-        desc: 'Queen Valandriel honored your castle with imperial gifts.',
+        title: outcomeTitle,
+        desc: outcomeDesc,
         items: [
-          { name: '+250 EXP', icon: '⭐' },
-          { name: '+10 Royal Gems', icon: '💎' }
-        ]
+          { name: `+${expGain} EXP`, icon: '' },
+          { name: `+${gemGain} Royal gems`, icon: '' },
+        ],
       });
-    } catch (e) {
+    } catch {
       toast.error('Failed to claim gala rewards.');
     } finally {
       setIsClaiming(false);
@@ -299,31 +312,80 @@ export function RandomEncounterModal() {
     }
   };
 
-  // 4. Harvest Elk / Glutton Slime Claim
-  const handleClaimGeneralEncounter = async () => {
+  // 4. Harvest Elk / Glutton Slime Dilemma (Safe vs. Bold twist)
+  const handleClaimGeneralEncounter = async (mode: 'safe' | 'bold' = 'safe') => {
     if (!user?.id || isClaiming) return;
     setIsClaiming(true);
     try {
+      const wonBold = mode === 'bold' && Math.random() < 0.65;
       if (currentType === 'harvest') {
-        await updateCharacterStats({ gold: 500 });
-        toast.success('Soil Blessed by the Harvest Elk! 🦌🌾', {
-          description: 'Harvest yields surged! Gained +500 Gold.',
+        const goldGain = mode === 'safe' ? 500 : wonBold ? 950 : 250;
+        const xpGain = mode === 'safe' ? 0 : wonBold ? 120 : 80;
+        await updateCharacterStats(xpGain > 0 ? { gold: goldGain, experience: xpGain } : { gold: goldGain });
+        setRevealedReward({
+          title:
+            mode === 'safe'
+              ? 'Soil blessed by the Harvest Elk'
+              : wonBold
+                ? 'Golden truffle windfall'
+                : 'A very stubborn elk',
+          desc:
+            mode === 'safe'
+              ? 'Seqoio’s steady blessing filled your granaries with golden grain.'
+              : wonBold
+                ? 'Following the elk’s glowing trail uncovered a hidden grove of royal truffles!'
+                : 'The elk led you in a solemn circle around a cabbage patch, then nodded mysteriously and vanished.',
+          items: [
+            { name: `+${goldGain} Gold`, icon: '' },
+            ...(xpGain > 0 ? [{ name: `+${xpGain} EXP`, icon: '' }] : []),
+          ],
         });
       } else if (currentType === 'feed') {
-        await addToInventory(user.id, {
-          id: 'key-golden',
-          name: 'Golden Chest Key',
-          quantity: 1,
-          type: 'key',
-          category: 'consumable',
-          rarity: 'epic',
-        } as any);
-        toast.success('Slime Burped Up Treasure! 🟢🔑', {
-          description: 'Found 1x Golden Chest Key.',
-        });
+        if (mode === 'safe') {
+          await addToInventory(user.id, {
+            id: 'key-golden',
+            name: 'Golden Chest Key',
+            quantity: 1,
+            type: 'key',
+            category: 'consumable',
+            rarity: 'epic',
+          } as any);
+          setRevealedReward({
+            title: 'Slime burped up treasure',
+            desc: 'Buldour happily spat out a gleaming key from the old keep.',
+            items: [{ name: '1x Golden chest key', icon: '' }],
+          });
+        } else if (wonBold) {
+          await addToInventory(user.id, {
+            id: 'key-golden',
+            name: 'Golden Chest Key',
+            quantity: 2,
+            type: 'key',
+            category: 'consumable',
+            rarity: 'epic',
+          } as any);
+          await updateCharacterStats({ gold: 300 });
+          setRevealedReward({
+            title: 'Double slime jackpot',
+            desc: 'Tickling Buldour’s belly triggered a triumphant sneeze of keys and antique coins!',
+            items: [
+              { name: '2x Golden chest key', icon: '' },
+              { name: '+300 Gold', icon: '' },
+            ],
+          });
+        } else {
+          await updateCharacterStats({ experience: 120, gold: 120 });
+          setRevealedReward({
+            title: 'Sticky surprise',
+            desc: 'Buldour hugged your boots for ten seconds and bounced away leaving a shiny pocket of silver.',
+            items: [
+              { name: '+120 Gold', icon: '' },
+              { name: '+120 EXP', icon: '' },
+            ],
+          });
+        }
       }
-      handleClose();
-    } catch (e) {
+    } catch {
       toast.error('Failed to claim rewards.');
     } finally {
       setIsClaiming(false);
@@ -480,24 +542,56 @@ export function RandomEncounterModal() {
             </div>
           )}
 
-          {/* B. Queen's Gala / Harvest Elk / Glutton Slime Direct Claim */}
+          {/* B. Queen's Gala / Harvest Elk / Glutton Slime 2-Option Dilemma */}
           {data.actionType === 'claim_direct' && (
-            <Button
-              onClick={
-                currentType === 'quest_completion'
-                  ? handleClaimQueenGala
-                  : handleClaimGeneralEncounter
-              }
-              disabled={isClaiming}
-              className="w-full bg-amber-600 hover:bg-amber-700 text-white font-bold text-sm py-3 rounded-xl shadow-lg flex items-center justify-center gap-2"
-            >
-              <Gift className="w-4 h-4" />
-              {currentType === 'quest_completion'
-                ? 'Join royal ball (+250 EXP & +10 Gems)'
-                : currentType === 'harvest'
-                ? 'Bow to harvest elk (+500 Gold)'
-                : 'Take slime treasure (1x Golden key)'}
-            </Button>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <Button
+                variant="outline"
+                onClick={() =>
+                  currentType === 'quest_completion'
+                    ? handleClaimQueenGala('safe')
+                    : handleClaimGeneralEncounter('safe')
+                }
+                disabled={isClaiming}
+                className="w-full min-h-[60px] rounded-xl flex flex-col items-center justify-center gap-0.5 py-3"
+              >
+                <span className="text-xs font-semibold text-zinc-100">
+                  {currentType === 'quest_completion'
+                    ? 'Raise a royal toast'
+                    : currentType === 'harvest'
+                      ? 'Bow to harvest elk'
+                      : 'Take the golden key'}
+                </span>
+                <span className="text-xs font-normal text-zinc-400">
+                  {currentType === 'quest_completion'
+                    ? '+250 EXP · +10 Gems'
+                    : currentType === 'harvest'
+                      ? '+500 Gold guaranteed'
+                      : '1x Golden key'}
+                </span>
+              </Button>
+
+              <Button
+                onClick={() =>
+                  currentType === 'quest_completion'
+                    ? handleClaimQueenGala('bold')
+                    : handleClaimGeneralEncounter('bold')
+                }
+                disabled={isClaiming}
+                className="w-full min-h-[60px] rounded-xl flex flex-col items-center justify-center gap-0.5 py-3"
+              >
+                <span className="text-xs font-semibold">
+                  {currentType === 'quest_completion'
+                    ? 'Improvise a speech'
+                    : currentType === 'harvest'
+                      ? 'Follow its glowing trail'
+                      : 'Tickle the slime'}
+                </span>
+                <span className="text-xs font-normal opacity-80">
+                  Playful gamble
+                </span>
+              </Button>
+            </div>
           )}
 
           {/* C. Forge Choice */}

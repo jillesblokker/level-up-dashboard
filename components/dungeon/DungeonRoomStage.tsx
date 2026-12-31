@@ -16,8 +16,10 @@ import {
   Coins,
   Footprints,
   Heart,
+  LogOut,
   Search,
   ShieldAlert,
+  Skull,
   Sparkles,
   Wrench,
 } from 'lucide-react';
@@ -42,7 +44,9 @@ interface DungeonRoomStageProps {
   habitPerks: DungeonHabitPerks;
   healthPotionsCount?: number;
   maxPotionsCount?: number;
+  lootMultiplier?: number | undefined;
   onDrinkPotion?: () => void;
+  onExtractRun?: (() => void) | undefined;
   onResolveRoom: (result: RoomResolutionResult) => void;
   onAdvanceNext: (descendFloor?: boolean) => void;
 }
@@ -56,7 +60,9 @@ export function DungeonRoomStage({
   habitPerks,
   healthPotionsCount = 0,
   maxPotionsCount = 0,
+  lootMultiplier = 1,
   onDrinkPotion,
+  onExtractRun,
   onResolveRoom,
   onAdvanceNext,
 }: DungeonRoomStageProps) {
@@ -175,6 +181,32 @@ export function DungeonRoomStage({
         goldDelta: doubleGold,
         xpDelta: bonusXp,
         damagePercent: 15,
+      });
+    }
+  };
+
+  const handleBreakCursedSeal = () => {
+    if (resolution) return;
+    const tripleGold = (60 + floor * 35 + Math.floor(Math.random() * 45)) * 3;
+    const tripleXp = (30 + floor * 15) * 3;
+    const won = Math.random() < 0.65;
+    if (won) {
+      triggerResolution({
+        outcomeTitle: 'Cursed seal shattered!',
+        outcomeText: `The hex dissolved into golden mist! Claimed +${tripleGold} gold and +${tripleXp} exp.`,
+        tone: 'amber',
+        goldDelta: tripleGold,
+        xpDelta: tripleXp,
+      });
+    } else {
+      const salvageGold = Math.round(tripleGold * 0.35);
+      triggerResolution({
+        outcomeTitle: 'Cursed backlash!',
+        outcomeText: `A dark shockwave singed your lead fighter (20% HP), though you still grabbed +${salvageGold} gold.`,
+        tone: 'rose',
+        goldDelta: salvageGold,
+        xpDelta: Math.round(tripleXp * 0.4),
+        damagePercent: 20,
       });
     }
   };
@@ -391,30 +423,37 @@ export function DungeonRoomStage({
           )}
 
           {activeRoom.kind === 'chest' && (
-            <>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 w-full">
               <Button
                 type="button"
                 variant="default"
                 onClick={handleOpenChest}
-                className="w-full sm:flex-1 h-11 rounded-xl gap-2"
+                className="w-full h-11 rounded-xl gap-2 text-xs"
               >
                 <Coins className="w-4 h-4 shrink-0" />
-                <span>Open chest safely</span>
+                <span>Open safely</span>
               </Button>
               <Button
                 type="button"
                 variant="outline"
                 onClick={handlePryHiddenCompartment}
-                className="w-full sm:flex-1 h-11 rounded-xl gap-2"
+                className="w-full h-11 rounded-xl gap-2 text-xs"
               >
                 <Sparkles className="w-4 h-4 shrink-0 text-amber-400" />
                 <span>
-                  {habitPerks.hasMight
-                    ? 'Force false bottom (2x · Might 100%)'
-                    : 'Pry false bottom (2x spoils · risk 15% HP)'}
+                  {habitPerks.hasMight ? 'False bottom (2x)' : 'Pry latch (2x · risk)'}
                 </span>
               </Button>
-            </>
+              <Button
+                type="button"
+                variant="outline"
+                onClick={handleBreakCursedSeal}
+                className="w-full h-11 rounded-xl gap-2 text-xs border-rose-500/40 text-rose-200 hover:bg-rose-950/40"
+              >
+                <Skull className="w-4 h-4 shrink-0 text-rose-400" />
+                <span>Break cursed seal (3x)</span>
+              </Button>
+            </div>
           )}
 
           {activeRoom.kind === 'empty' && (
@@ -441,30 +480,41 @@ export function DungeonRoomStage({
           )}
 
           {activeRoom.kind === 'stairs' && (
-            <>
+            <div className="flex flex-col sm:flex-row gap-2.5 w-full">
               <Button
                 type="button"
                 variant="default"
                 onClick={() => onAdvanceNext(true)}
                 className="w-full sm:flex-1 h-11 rounded-xl"
               >
-                Descend to floor {floor + 1}
+                Push to floor {floor + 1} ({(lootMultiplier + 0.25).toFixed(2)}x loot)
               </Button>
+              {onExtractRun && (
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={onExtractRun}
+                  className="w-full sm:w-auto h-11 px-4 rounded-xl gap-2"
+                >
+                  <LogOut className="w-4 h-4 shrink-0 text-amber-400" />
+                  <span>Extract safely</span>
+                </Button>
+              )}
               {onDrinkPotion && (
                 <Button
                   type="button"
                   variant="secondary"
                   disabled={healthPotionsCount <= 0}
                   onClick={onDrinkPotion}
-                  className="w-full sm:flex-1 h-11 px-4 flex items-center justify-between rounded-xl"
+                  className="w-full sm:w-auto h-11 px-4 flex items-center justify-between gap-2 rounded-xl"
                 >
-                  <span>Drink health potion</span>
+                  <span>Potion</span>
                   <span className="text-xs font-mono font-bold px-2 py-0.5 rounded bg-black/50 border border-zinc-700 text-zinc-300">
                     {healthPotionsCount}/{Math.max(maxPotionsCount, healthPotionsCount)}
                   </span>
                 </Button>
               )}
-            </>
+            </div>
           )}
         </div>
       )}

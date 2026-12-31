@@ -16,6 +16,7 @@ import { PageGuide } from '@/components/page-guide'
 import { getPageGuideProps } from '@/lib/page-guides-content'
 import { TalesInteractiveScene, type TalesTabId } from '@/components/chronicle/TalesInteractiveScene'
 import { WeeklyGrowthInsightsCard } from '@/components/chronicle/WeeklyGrowthInsightsCard'
+import { SundayRealmChronicleCard } from '@/components/chronicle/SundayRealmChronicleCard'
 import { TalesShelfCard } from '@/components/storybook/tales-shelf-card'
 import { ChronicleMoodRingsCard } from '@/components/chronicle/ChronicleMoodRingsCard'
 import { EmptyState } from '@/components/ui/empty-state'
@@ -402,6 +403,7 @@ export default function ChroniclePage() {
 
                     {/* TAB 4: REFLECTION (Monthly reflection balance + Weekly growth intelligence) */}
                     <TabsContent value="reflection" className="space-y-6 mt-0">
+                        <SundayRealmChronicleCard />
                         <ChronicleMoodRingsCard
                             energizedCount={energizedCount}
                             focusedCount={focusedCount}

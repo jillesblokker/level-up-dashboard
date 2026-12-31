@@ -3,6 +3,8 @@ export interface HouseCupStandings {
   display_name: string;
   title: string;
   is_viewer: boolean;
+  is_npc?: boolean | undefined;
+  npc_banter?: string | undefined;
   categories: Record<string, { points: number; fill: number }>;
   total_points: number;
   categories_won: number;
@@ -253,4 +255,127 @@ export function getSeasonCountdown(date: Date = new Date()): {
     Math.ceil((endOfYear.getTime() - date.getTime()) / (1000 * 60 * 60 * 24)) + 1
   );
   return { monthName, daysLeftInMonth, daysLeftInYear };
+}
+
+interface NpcRivalBlueprint {
+  id: string;
+  name: string;
+  title: string;
+  banter: string;
+  isPacesetter: boolean;
+  scaleFactor: number;
+  floorPoints: number;
+  weights: Record<string, number>;
+}
+
+const NPC_RIVAL_BLUEPRINTS: NpcRivalBlueprint[] = [
+  {
+    id: 'npc-sir-rowan',
+    name: 'Sir Rowan of Briarford',
+    title: 'Pacesetter rival',
+    banter: '“Catch my hourglass by Sunday and the first round at the Tavern is on Briarford.”',
+    isPacesetter: true,
+    scaleFactor: 1.25,
+    floorPoints: 450,
+    weights: { might: 0.24, honor: 0.22, vitality: 0.16, castle: 0.14, knowledge: 0.1, craft: 0.08, wellness: 0.06 },
+  },
+  {
+    id: 'npc-bram-hearth',
+    name: 'Bram the Hearthkeeper',
+    title: 'Realm rival',
+    banter: '“Slow and steady keeps the kettle boiling — though I suspect you’ll pass me soon.”',
+    isPacesetter: false,
+    scaleFactor: 0.65,
+    floorPoints: 110,
+    weights: { castle: 0.26, craft: 0.24, wellness: 0.18, honor: 0.12, might: 0.08, knowledge: 0.06, vitality: 0.06 },
+  },
+  {
+    id: 'npc-lady-maren',
+    name: 'Lady Maren of Millbrook',
+    title: 'Realm rival',
+    banter: '“I’m mostly here for the Knowledge hourglass and the scones.”',
+    isPacesetter: false,
+    scaleFactor: 0.45,
+    floorPoints: 65,
+    weights: { knowledge: 0.3, wellness: 0.22, craft: 0.18, honor: 0.1, castle: 0.08, vitality: 0.06, might: 0.06 },
+  },
+  {
+    id: 'npc-pip-lantern',
+    name: 'Pip of Lantern Lane',
+    title: 'Realm rival',
+    banter: '“Just started my first daily habit list — don’t laugh at my tiny hourglass!”',
+    isPacesetter: false,
+    scaleFactor: 0.25,
+    floorPoints: 35,
+    weights: { vitality: 0.28, wellness: 0.22, craft: 0.16, might: 0.12, knowledge: 0.1, castle: 0.06, honor: 0.06 },
+  },
+];
+
+/**
+ * Ensures at least 5 total participants in the House Cup by adding charming NPC
+ * rival houses when fewer than 5 real players are present.
+ * 1 pacesetter sets a reachable bar above the player; the rest stay low enough
+ * for real players to comfortably overtake.
+ */
+export function fillNpcHouseCupRivals(
+  realStandings: HouseCupStandings[],
+  minParticipants: number = 5
+): HouseCupStandings[] {
+  if (realStandings.length === 0 || realStandings.length >= minParticipants) {
+    return realStandings;
+  }
+
+  const needed = minParticipants - realStandings.length;
+  const viewer = realStandings.find((s) => s.is_viewer) || realStandings[0]!;
+  const maxRealPoints = Math.max(
+    viewer.total_points || 0,
+    ...realStandings.map((s) => s.total_points || 0)
+  );
+
+  const npcs: HouseCupStandings[] = NPC_RIVAL_BLUEPRINTS.slice(0, needed).map((bp) => {
+    const targetTotal = bp.isPacesetter
+      ? Math.max(bp.floorPoints, Math.round(maxRealPoints * bp.scaleFactor) + 180)
+      : Math.max(bp.floorPoints, Math.round((viewer.total_points || 0) * bp.scaleFactor));
+
+    const categories: Record<string, { points: number; fill: number }> = {};
+    let allocated = 0;
+    for (const key of HOUSE_CUP_VIRTUE_ORDER) {
+      const weight = bp.weights[key] ?? 0;
+      const pts = Math.round(targetTotal * weight);
+      allocated += pts;
+      categories[key] = { points: pts, fill: calculateFillCurve(pts) };
+    }
+
+    return {
+      user_id: bp.id,
+      display_name: bp.name,
+      title: bp.title,
+      is_viewer: false,
+      is_npc: true,
+      npc_banter: bp.banter,
+      categories,
+      total_points: allocated,
+      categories_won: 0,
+    };
+  });
+
+  const merged = [...realStandings.map((s) => ({ ...s, categories_won: 0 })), ...npcs];
+
+  // Recalculate virtues led across all merged houses
+  for (const key of HOUSE_CUP_VIRTUE_ORDER) {
+    let bestScore = 0;
+    let bestIdx = -1;
+    merged.forEach((entry, idx) => {
+      const pts = entry.categories?.[key]?.points || 0;
+      if (pts > bestScore) {
+        bestScore = pts;
+        bestIdx = idx;
+      }
+    });
+    if (bestIdx >= 0 && bestScore > 0) {
+      merged[bestIdx]!.categories_won += 1;
+    }
+  }
+
+  return merged;
 }

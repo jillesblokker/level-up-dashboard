@@ -152,6 +152,37 @@ function normalizeCreatureLevel(rawLevel: number = 1): number {
   return Math.min(100, Math.max(1, rawLevel));
 }
 
+type BossStanceId = 'guarded' | 'channeling' | 'enraged';
+
+interface BossStanceInfo {
+  id: BossStanceId;
+  label: string;
+  hint: string;
+}
+
+function getBossStance(turn: number): BossStanceInfo {
+  const mod = ((turn - 1) % 3 + 3) % 3;
+  if (mod === 0) {
+    return {
+      id: 'guarded',
+      label: 'Guarded stance',
+      hint: 'Elemental / Signature +35% DMG · Strikes -25%',
+    };
+  }
+  if (mod === 1) {
+    return {
+      id: 'channeling',
+      label: 'Channeling stance',
+      hint: 'Strike or Signature interrupts (+30% DMG)',
+    };
+  }
+  return {
+    id: 'enraged',
+    label: 'Enraged stance',
+    hint: 'Counter Guard triggers heavy riposte (+60% DMG)',
+  };
+}
+
 function isMythicCreature(id?: string, filename?: string, isMythic?: boolean): boolean {
   return !!(isMythic || id?.startsWith('mythic-') || filename?.startsWith('Mythic'));
 }
@@ -1316,6 +1347,29 @@ export default function DungeonPage() {
       }
     }
 
+    // Boss Stance tactical multiplier
+    if (isBossRoom && playerFinalDmg > 0 && actionType !== 'potion' && actionType !== 'status') {
+      const stance = getBossStance(turnNumber);
+      if (stance.id === 'guarded') {
+        if (actionType === 'elemental' || actionType === 'signature') {
+          const bonus = Math.max(3, Math.round(playerFinalDmg * 0.35));
+          playerFinalDmg += bonus;
+          logEntries.push(`Stance counter! Elemental power pierced Guarded stance (+${bonus} DMG).`);
+        } else if (actionType === 'strike') {
+          playerFinalDmg = Math.max(1, Math.round(playerFinalDmg * 0.75));
+          logEntries.push(`Guarded stance blunted the physical strike (-25% DMG).`);
+        }
+      } else if (stance.id === 'channeling' && (actionType === 'strike' || actionType === 'signature')) {
+        const bonus = Math.max(3, Math.round(playerFinalDmg * 0.3));
+        playerFinalDmg += bonus;
+        logEntries.push(`Interrupted Channeling stance for +${bonus} stagger DMG!`);
+      } else if (stance.id === 'enraged' && actionType === 'counter') {
+        const bonus = Math.max(4, Math.round(playerFinalDmg * 0.6));
+        playerFinalDmg += bonus;
+        logEntries.push(`Riposte! Counter Guard turned Enraged stance back for +${bonus} DMG!`);
+      }
+    }
+
     // Boss Phase 2 Shield absorption / break mechanic
     if (playerFinalDmg > 0 && (nextStatusState.bossShieldHits || 0) > 0) {
       const breaksInstantly = playerTypeMult > 1 || actionType === 'elemental' || actionType === 'signature';
@@ -1822,20 +1876,22 @@ export default function DungeonPage() {
       setPlayerFortify(false);
       setMonsterStatus({ burnTurns: 0, sleepTurns: 0, confusionTurns: 0, soakTurns: 0, chillTurns: 0, leechTurns: 0, statusImmuneTurns: 0, bossShieldHits: 0, bossPhase2: false });
       setNextEnemyIntent(rollNextEnemyIntent(nextEncounter.difficulty || 1, nextEnemyDef.type, 1, false, false, selectedCreature?.type));
+      const nextMult = Number(((sourceRun.rewardMultiplier || 1) + 0.25).toFixed(2));
       setRun({
         ...sourceRun,
         party: updatedParty,
         currentHp: totalTeamHp,
         currentRoom: sourceRun.currentRoom + 1,
         lootCollected: updatedLoot,
+        rewardMultiplier: nextMult,
         currentFloor: nextFloor,
         totalFloors,
         floorRooms: nextFloorRooms,
         floorRoomIndex: 0,
         currentEncounter: nextEncounter,
       });
-      setBattleLog((prev) => [...prev, `Descended the spiral stone stairs to Floor ${nextFloor}!`]);
-      setMessage(`Floor ${nextFloor}: ${nextEnemyDef.name} guards the entrance chamber!`);
+      setBattleLog((prev) => [...prev, `Pushed deeper to Floor ${nextFloor}! Loot multiplier is now ${nextMult.toFixed(2)}x.`]);
+      setMessage(`Floor ${nextFloor} (${nextMult.toFixed(2)}x loot): ${nextEnemyDef.name} guards the entrance chamber!`);
       return;
     }
 
@@ -1887,6 +1943,17 @@ export default function DungeonPage() {
       currentEncounter: { type: 'room_event' },
     });
     setMessage(DUNGEON_ROOM_META[nextRoom.kind].subtitle);
+  };
+
+  const handleExtractRun = () => {
+    if (!run) return;
+    const totalTeamHp = run.party.reduce((sum, m) => sum + m.hp, 0);
+    setBattleLog((prev) => [...prev, 'Extracted safely to camp with all collected spoils!']);
+    completeRun({
+      ...run,
+      currentHp: totalTeamHp,
+      status: 'completed',
+    });
   };
 
   const handleResolveDungeonRoom = (res: RoomResolutionResult) => {
@@ -2660,7 +2727,9 @@ export default function DungeonPage() {
             }}
             healthPotionsCount={healthPotionsCount}
             maxPotionsCount={Math.max(initialPotionsCount, healthPotionsCount)}
+            lootMultiplier={run.rewardMultiplier || 1}
             onDrinkPotion={() => handleUseHealthPotionOutside()}
+            onExtractRun={handleExtractRun}
             onResolveRoom={handleResolveDungeonRoom}
             onAdvanceNext={(descendFloor) => {
               advanceFloorRoom(run, run.party, run.lootCollected, Boolean(descendFloor));
@@ -2810,6 +2879,15 @@ export default function DungeonPage() {
                                   Boss shield active ({monsterStatus.bossShieldHits} hits)
                                 </div>
                               )}
+                              {run.currentRoom % 5 === 0 && (() => {
+                                const stance = getBossStance(turnNumber);
+                                return (
+                                  <div className="w-full max-w-[290px] bg-amber-950/60 border border-amber-500/40 px-3 py-1.5 rounded-lg text-center space-y-0.5">
+                                    <p className="text-xs font-semibold text-amber-200">{stance.label}</p>
+                                    <p className="text-xs text-zinc-300">{stance.hint}</p>
+                                  </div>
+                                );
+                              })()}
 
                               <div className="relative group w-full flex justify-center py-1">
                                 <div className={`absolute inset-0 bg-gradient-to-tr ${(getTypeColor(enemyDef.type).split(' ')[0] || 'text-zinc-500').replace('text-', 'from-')}/25 to-transparent blur-2xl rounded-full opacity-60 group-hover:opacity-85 transition-opacity`} />
