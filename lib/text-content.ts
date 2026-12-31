@@ -1356,7 +1356,7 @@ export const TEXT_CONTENT = {
     },
     achievements: {
         header: {
-            title: "Creature Collection",
+            title: "Trophy room",
             guide: {
                 title: "Adventurer's Guide",
                 subtitle: "Build your legacy in Thrivehaven",
