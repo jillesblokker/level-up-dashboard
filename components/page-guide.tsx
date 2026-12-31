@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import Link from 'next/link';
 import {
   Dialog,
   DialogContent,
@@ -12,7 +13,7 @@ import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/components/ui/use-toast';
 import { fetchWithAuth } from '@/lib/fetchWithAuth';
-import { HelpCircle, Loader2, MessageSquarePlus, Send, type LucideIcon } from 'lucide-react';
+import { ArrowUpRight, HelpCircle, Loader2, MessageSquarePlus, Send, type LucideIcon } from 'lucide-react';
 import { renderSafeNode } from '@/lib/utils';
 
 export interface GuideSection {
@@ -239,8 +240,24 @@ export function PageGuide({ pageKey, title, subtitle, sections, faqs = [] }: Pag
             </div>
           </div>
 
-          <div className="pt-3 border-t border-amber-900/40 shrink-0">
-            <Button onClick={() => setIsOpen(false)} className="w-full">
+          <div className="pt-3 border-t border-amber-900/40 shrink-0 flex flex-col sm:flex-row gap-2">
+            <Button
+              variant="outline"
+              asChild
+              className="w-full sm:w-auto min-h-[44px] sm:min-h-[40px]"
+            >
+              <Link
+                href={resolvedKey ? `/faq?page=${encodeURIComponent(resolvedKey)}` : '/faq'}
+                onClick={() => setIsOpen(false)}
+              >
+                All FAQs
+                <ArrowUpRight className="h-4 w-4" />
+              </Link>
+            </Button>
+            <Button
+              onClick={() => setIsOpen(false)}
+              className="w-full sm:flex-1 min-h-[44px] sm:min-h-[40px]"
+            >
               Got it
             </Button>
           </div>

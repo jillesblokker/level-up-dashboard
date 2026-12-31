@@ -540,6 +540,27 @@ export const PAGE_GUIDES: Record<string, PageGuideConfig> = {
   },
 };
 
+export const PAGE_GUIDE_ROUTES: Record<string, string> = {
+  'daily-hub': '/daily-hub',
+  quests: '/quests',
+  kingdom: '/kingdom',
+  castle: '/castle',
+  realm: '/realm',
+  dungeon: '/dungeon',
+  character: '/character',
+  achievements: '/achievements',
+  inventory: '/inventory',
+  market: '/market',
+  'airship-harbor': '/airship-harbor',
+  social: '/social',
+  'house-cup': '/house-cup',
+  chronicle: '/chronicle',
+  riddles: '/riddles',
+  worldmap: '/worldmap',
+};
+
+export const ORDERED_PAGE_GUIDES: PageGuideConfig[] = Object.values(PAGE_GUIDES);
+
 export function getPageGuideProps(pageKey: keyof typeof PAGE_GUIDES) {
   const cfg = PAGE_GUIDES[pageKey] || PAGE_GUIDES['daily-hub']!;
   return {

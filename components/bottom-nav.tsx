@@ -3,7 +3,7 @@
 import Link from "next/link"
 import { usePathname, useRouter } from "next/navigation"
 import { useUser } from "@clerk/nextjs"
-import { Crown, Compass, MapIcon, User, Users, LayoutGrid, X, Trophy, Shield, ShieldAlert, Sword, ShoppingBag, Sun, Ship, BookOpen, Globe, Bell, Settings, Backpack, Puzzle, Castle, Vault, Volume2, VolumeX, LogOut } from "lucide-react"
+import { Crown, Compass, MapIcon, User, Users, LayoutGrid, X, Trophy, Shield, ShieldAlert, Sword, ShoppingBag, Sun, Ship, BookOpen, Globe, Bell, Settings, Backpack, Puzzle, Castle, Vault, Volume2, VolumeX, LogOut, HelpCircle } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { notificationService } from "@/lib/notification-service"
 import { NotificationCenter } from "@/components/notification-center"
@@ -106,6 +106,7 @@ export function BottomNav() {
         { href: "/worldmap", label: "World map", icon: Globe, color: "text-indigo-400 border-indigo-500/30 bg-indigo-950/40" },
         { action: () => window.dispatchEvent(new CustomEvent('open-inventory-bag')), label: "Bag", icon: Backpack, color: "text-amber-400 border-amber-500/30 bg-amber-950/40" },
         { action: () => window.dispatchEvent(new CustomEvent('open-notification-center')), label: "Notifications", icon: Bell, color: "text-amber-400 border-amber-500/30 bg-amber-950/40", badge: unreadCount > 0 ? unreadCount : undefined },
+        { href: "/faq", label: "Help & FAQ", icon: HelpCircle, color: "text-amber-300 border-amber-500/30 bg-amber-950/40" },
         { href: "/settings", label: "Settings", icon: Settings, color: "text-zinc-300 border-zinc-500/30 bg-zinc-900/60" },
     ]
 

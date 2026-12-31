@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useUser } from '@clerk/nextjs';
 import {
   Database,
+  HelpCircle,
   Keyboard,
   LogOut,
   Palette,
@@ -180,6 +181,13 @@ export function UserNav() {
                 </DropdownMenuItem>
               }
             />
+
+            <Link href="/faq" onClick={() => setIsOpen(false)}>
+              <DropdownMenuItem className="cursor-pointer rounded-lg hover:bg-amber-500/10 focus:bg-amber-500/10 min-h-[40px] flex items-center gap-3 px-3">
+                <HelpCircle className="h-4 w-4 text-amber-400 shrink-0" />
+                <span className="text-sm font-medium text-zinc-100">Help &amp; FAQ</span>
+              </DropdownMenuItem>
+            </Link>
 
             <Link href="/settings" onClick={() => setIsOpen(false)}>
               <DropdownMenuItem className="cursor-pointer rounded-lg hover:bg-amber-500/10 focus:bg-amber-500/10 min-h-[40px] flex items-center gap-3 px-3">

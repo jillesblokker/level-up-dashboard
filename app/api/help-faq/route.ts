@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { auth, clerkClient, verifyToken } from '@clerk/nextjs/server';
-import { getPublishedFaqs, submitPlayerQuestion } from '@/lib/help-faq-service';
+import { getAllPublishedFaqs, getPublishedFaqs, submitPlayerQuestion } from '@/lib/help-faq-service';
 
 export const dynamic = 'force-dynamic';
 
@@ -32,13 +32,15 @@ export async function GET(req: NextRequest) {
   try {
     const { searchParams } = new URL(req.url);
     const pageKey = searchParams.get('pageKey');
-    if (!pageKey) {
-      return NextResponse.json({ faqs: [] });
+    const all = searchParams.get('all');
+    if (all === 'true' || !pageKey) {
+      const faqsByPage = await getAllPublishedFaqs();
+      return NextResponse.json({ faqsByPage, faqs: [] });
     }
     const faqs = await getPublishedFaqs(pageKey);
     return NextResponse.json({ faqs });
   } catch {
-    return NextResponse.json({ faqs: [] });
+    return NextResponse.json({ faqs: [], faqsByPage: {} });
   }
 }
 

@@ -3,7 +3,7 @@
 import { logger } from "@/lib/logger";
 
 import { useState, useEffect } from "react"
-import { ArrowLeft, Save, User, Shield, Play, Palette, Bell, HeartPulse, Gamepad2, LogOut, KeyRound, Trash2, AlertTriangle, ShieldCheck, Sparkles, Moon, Sword, ScrollText } from "lucide-react"
+import { ArrowLeft, Save, User, Shield, Play, Palette, Bell, HeartPulse, Gamepad2, LogOut, KeyRound, Trash2, AlertTriangle, ShieldCheck, Sparkles, Moon, Sword, ScrollText, HelpCircle } from "lucide-react"
 import { setUserPreference, getUserPreference } from "@/lib/user-preferences-manager"
 import Link from "next/link"
 import { useClerk, useUser } from "@clerk/nextjs"
@@ -290,17 +290,25 @@ export default function SettingsPage() {
   return (
     <div className="flex min-h-screen flex-col bg-black text-white">
       <main className="flex-1 p-4 md:p-6 space-y-6">
-        <div className="flex items-center justify-between mb-6">
-          <div>
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
+          <div className="min-w-0">
             <h1 className="text-2xl font-bold tracking-tight font-serif text-white">Profile and settings</h1>
             <p className="text-sm text-zinc-400">Manage your avatar, gameplay preferences, theme, and account.</p>
           </div>
-          <Link href="/kingdom">
-            <Button variant="outline" className="text-white border-amber-800/20 hover:bg-amber-900/20 flex items-center gap-2">
-              <ArrowLeft className="h-4 w-4 shrink-0" />
-              Back
+          <div className="flex items-center gap-2 shrink-0">
+            <Button variant="outline" asChild className="min-h-[40px]">
+              <Link href="/faq">
+                <HelpCircle className="h-4 w-4 text-amber-400 shrink-0" />
+                Help &amp; FAQ
+              </Link>
             </Button>
-          </Link>
+            <Button variant="outline" asChild className="min-h-[40px]">
+              <Link href="/kingdom">
+                <ArrowLeft className="h-4 w-4 shrink-0" />
+                Back
+              </Link>
+            </Button>
+          </div>
         </div>
 
         <Tabs defaultValue="profile" value={activeTab} onValueChange={setActiveTab} className="space-y-6">
