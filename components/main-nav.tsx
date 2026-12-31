@@ -70,7 +70,7 @@ export function MainNav() {
   const items: NavLinkItem[] = [
     {
       href: '/daily-hub',
-      label: 'Daily hub',
+      label: 'Daily',
       match: (p) => p === '/daily-hub',
     },
     {
@@ -107,7 +107,7 @@ export function MainNav() {
     },
     {
       href: '/achievements',
-      label: 'Achievements',
+      label: 'Trophies',
       match: (p) => Boolean(p?.startsWith('/achievements')),
     },
     {
