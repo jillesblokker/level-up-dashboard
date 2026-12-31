@@ -2155,6 +2155,68 @@ export function getLocalTodayDate(): string {
   return `${year}-${month}-${day}`;
 }
 
+function getPetitionStoryKey(p: Petition): string {
+  const baseTitle = (p.title || '').split(/\s+in\s+/i)[0]?.trim().toLowerCase() || '';
+  const descKey = (p.description || '').trim().toLowerCase().slice(0, 80);
+  return `${baseTitle}::${descKey}`;
+}
+
+function shufflePool<T>(items: T[]): T[] {
+  const arr = [...items];
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    const tmp = arr[i]!;
+    arr[i] = arr[j]!;
+    arr[j] = tmp;
+  }
+  return arr;
+}
+
+/**
+ * Replaces any duplicate story/petitioner entries in an already-loaded batch
+ * while preserving petitions the player has already enacted today.
+ */
+function deduplicateBatch(batch: Petition[]): { petitions: Petition[]; changed: boolean } {
+  const usedStories = new Set<string>();
+  const usedRequesters = new Set<string>();
+  const result: Petition[] = [];
+  const toReplaceIndices: number[] = [];
+
+  batch.forEach((p, idx) => {
+    const storyKey = getPetitionStoryKey(p);
+    const reqKey = (p.requesterRole || '').trim().toLowerCase();
+    const isDup = usedStories.has(storyKey) || (Boolean(reqKey) && usedRequesters.has(reqKey));
+    if (isDup && !p.completed) {
+      toReplaceIndices.push(idx);
+      result.push(p);
+    } else {
+      usedStories.add(storyKey);
+      if (reqKey) usedRequesters.add(reqKey);
+      result.push(p);
+    }
+  });
+
+  if (toReplaceIndices.length === 0) {
+    return { petitions: result, changed: false };
+  }
+
+  const candidates = shufflePool(ALL_100_PETITIONS);
+  for (const idx of toReplaceIndices) {
+    const replacement = candidates.find((c) => {
+      const sk = getPetitionStoryKey(c);
+      const rk = (c.requesterRole || '').trim().toLowerCase();
+      return !usedStories.has(sk) && (!rk || !usedRequesters.has(rk));
+    });
+    if (replacement) {
+      usedStories.add(getPetitionStoryKey(replacement));
+      if (replacement.requesterRole) usedRequesters.add(replacement.requesterRole.trim().toLowerCase());
+      result[idx] = { ...replacement, completed: false };
+    }
+  }
+
+  return { petitions: result, changed: true };
+}
+
 export function getActivePetitions(): Petition[] {
   const today = getLocalTodayDate();
   try {
@@ -2178,15 +2240,20 @@ export function getActivePetitions(): Petition[] {
         parsed.every(p => p && p.optionA && Array.isArray(p.optionA.outcomes) && p.requesterImage && !p.title?.includes('('))
       ) {
         const healed = healPetitionOutcomes(parsed as Petition[]);
+        const { petitions: deduped, changed } = deduplicateBatch(healed);
+        if (changed) {
+          try { localStorage.setItem('pref:active-petitions-list', JSON.stringify(deduped)); } catch {}
+          setUserPreference('active-petitions-list', deduped);
+        }
         // 2. Migration guard for existing sessions without a date saved:
         if (!storedDate) {
-          if (healed.some(p => p.completed)) {
+          if (deduped.some(p => p.completed)) {
             return refreshAllPetitions();
           }
           try { localStorage.setItem('pref:petitions-date', JSON.stringify(today)); } catch {}
           setUserPreference('petitions-date', today);
         }
-        return healed;
+        return deduped;
       }
     }
   } catch {}
@@ -2213,11 +2280,15 @@ export async function syncPetitionsFromCloud(): Promise<Petition[]> {
       cloudList.every(p => p && p.optionA && Array.isArray(p.optionA.outcomes) && p.requesterImage && !p.title?.includes('('))
     ) {
       const healed = healPetitionOutcomes(cloudList);
+      const { petitions: deduped, changed } = deduplicateBatch(healed);
       try {
-        localStorage.setItem('pref:active-petitions-list', JSON.stringify(healed));
+        localStorage.setItem('pref:active-petitions-list', JSON.stringify(deduped));
         localStorage.setItem('pref:petitions-date', JSON.stringify(today));
       } catch {}
-      return healed;
+      if (changed) {
+        setUserPreference('active-petitions-list', deduped);
+      }
+      return deduped;
     }
   } catch {}
   return getActivePetitions();
@@ -2320,8 +2391,22 @@ export function resolvePetition(
 
 export function refreshAllPetitions(): Petition[] {
   const today = getLocalTodayDate();
-  const shuffled = [...ALL_100_PETITIONS].sort(() => Math.random() - 0.5);
-  const selected = shuffled.slice(0, 4);
+  const shuffled = shufflePool(ALL_100_PETITIONS);
+  const selected: Petition[] = [];
+  const usedStories = new Set<string>();
+  const usedRequesters = new Set<string>();
+
+  for (const p of shuffled) {
+    if (selected.length >= 4) break;
+    const storyKey = getPetitionStoryKey(p);
+    const reqKey = (p.requesterRole || '').trim().toLowerCase();
+    if (usedStories.has(storyKey)) continue;
+    if (reqKey && usedRequesters.has(reqKey)) continue;
+    usedStories.add(storyKey);
+    if (reqKey) usedRequesters.add(reqKey);
+    selected.push({ ...p, completed: false });
+  }
+
   try {
     localStorage.setItem('pref:active-petitions-list', JSON.stringify(selected));
     localStorage.setItem('pref:petitions-date', JSON.stringify(today));
