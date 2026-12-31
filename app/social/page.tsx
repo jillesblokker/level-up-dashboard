@@ -23,6 +23,7 @@ import { Badge } from "@/components/ui/badge"
 import { useToast } from "@/components/ui/use-toast"
 import { HeaderSection } from "@/components/HeaderSection"
 import { PageGuide } from "@/components/page-guide"
+import { getPageGuideProps } from "@/lib/page-guides-content"
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog"
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
@@ -469,32 +470,7 @@ export default function AlliesPage() {
                         {TEXT_CONTENT.social.header.title}
                     </h1>
                     <div className="shrink-0">
-                        <PageGuide
-                            title={TEXT_CONTENT.social.header.guide.title}
-                            subtitle="A warm lantern at the edge of the kingdom, where fellow builders gather to share streaks, friendly dares, and House Cup honors."
-                            sections={[
-                                {
-                                    title: "Fellowships",
-                                    icon: Shield,
-                                    content: TEXT_CONTENT.social.header.guide.sections.alliances
-                                },
-                                {
-                                    title: "Sending quests",
-                                    icon: Scroll,
-                                    content: TEXT_CONTENT.social.header.guide.sections.sendingQuests
-                                },
-                                {
-                                    title: "Leaderboards",
-                                    icon: Trophy,
-                                    content: TEXT_CONTENT.social.header.guide.sections.leaderboards
-                                },
-                                {
-                                    title: "Chronicles",
-                                    icon: Book,
-                                    content: TEXT_CONTENT.social.header.guide.sections.chronicles
-                                }
-                            ]}
-                        />
+                        <PageGuide {...getPageGuideProps('social')} />
                     </div>
                 </div>
 

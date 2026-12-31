@@ -6,6 +6,8 @@ import { ArrowLeft, Anchor, Compass } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { AirshipHarborTab } from "@/components/kingdom/airship-harbor-tab";
 import { CollectibleRune } from "@/components/runes/collectible-rune";
+import { PageGuide } from "@/components/page-guide";
+import { getPageGuideProps } from "@/lib/page-guides-content";
 
 export default function AirshipHarborPage() {
   return (
@@ -43,6 +45,7 @@ export default function AirshipHarborPage() {
           </div>
 
           <div className="flex items-center gap-2">
+            <PageGuide {...getPageGuideProps('airship-harbor')} />
             <Link href="/worldmap">
               <Button
                 variant="ghost"

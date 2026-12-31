@@ -19,6 +19,8 @@ import { getCharacterStats } from '@/lib/character-stats-service';
 import { getLocalDateKey, loadCastleState } from '@/lib/castle-service';
 import { fetchWithAuth } from '@/lib/fetchWithAuth';
 import { unwrapApiResponse } from '@/lib/api-response-unwrapper';
+import { PageGuide } from '@/components/page-guide';
+import { getPageGuideProps } from '@/lib/page-guides-content';
 
 interface ProvinceDef {
   id: 'castle' | 'kingdom' | 'quests' | 'realm' | 'harbor' | 'market';
@@ -201,12 +203,15 @@ export default function WorldMapPage() {
               Live status across your castle, kingdom, frontier, and market.
             </p>
           </div>
-          <Link href="/realm" className="shrink-0">
-            <Button variant="outline" size="sm">
-              <ArrowLeft className="h-4 w-4" />
-              Back
-            </Button>
-          </Link>
+          <div className="flex items-center gap-2 shrink-0">
+            <PageGuide {...getPageGuideProps('worldmap')} />
+            <Link href="/realm" className="shrink-0">
+              <Button variant="outline" size="sm">
+                <ArrowLeft className="h-4 w-4" />
+                Back
+              </Button>
+            </Link>
+          </div>
         </div>
 
         {/* Territory Grid */}

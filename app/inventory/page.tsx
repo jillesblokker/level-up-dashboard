@@ -15,6 +15,8 @@ import {
   RoyalVaultInteractiveScene,
   type VaultCategoryFilter,
 } from '@/components/inventory/RoyalVaultInteractiveScene';
+import { PageGuide } from '@/components/page-guide';
+import { getPageGuideProps } from '@/lib/page-guides-content';
 import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
@@ -440,6 +442,12 @@ export default function InventoryPage() {
   return (
     <div className="min-h-screen bg-black text-white pb-24 md:pb-12">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4 sm:pt-6 space-y-6">
+        <div className="flex items-center justify-between gap-3">
+          <h1 className="text-2xl sm:text-3xl font-serif font-bold text-amber-300 tracking-tight">
+            Royal vault
+          </h1>
+          <PageGuide {...getPageGuideProps('inventory')} />
+        </div>
         <RoyalVaultInteractiveScene
           activeFilter={activeFilter}
           onSelectFilter={setActiveFilter}

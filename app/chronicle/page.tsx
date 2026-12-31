@@ -13,6 +13,7 @@ import { SeasonArchivalModal } from '@/components/chronicle/SeasonArchivalModal'
 import { Badge } from '@/components/ui/badge'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { PageGuide } from '@/components/page-guide'
+import { getPageGuideProps } from '@/lib/page-guides-content'
 import { TalesInteractiveScene, type TalesTabId } from '@/components/chronicle/TalesInteractiveScene'
 import { WeeklyGrowthInsightsCard } from '@/components/chronicle/WeeklyGrowthInsightsCard'
 import { TalesShelfCard } from '@/components/storybook/tales-shelf-card'
@@ -182,32 +183,7 @@ export default function ChroniclePage() {
                             <PenTool className="w-3.5 h-3.5" />
                             <span>Reflect</span>
                         </Button>
-                        <PageGuide
-                            title="Tales of the realm"
-                            subtitle="Interactive creature stories, your unfolding Thrivehaven story arc, and your private reflection library."
-                            sections={[
-                                {
-                                    title: 'The story',
-                                    icon: ScrollText,
-                                    content: 'Follow the Rebuilding Thrivehaven story arc as your hero level unlocks new chapters across the frontier.',
-                                },
-                                {
-                                    title: 'Book of tales',
-                                    icon: BookOpen,
-                                    content: 'Read the creature tales you have discovered while exploring your Realm.',
-                                },
-                                {
-                                    title: 'Archive',
-                                    icon: Library,
-                                    content: 'Browse your saved reflection entries on the royal shelves and revisit past House Cup champions.',
-                                },
-                                {
-                                    title: 'Reflection',
-                                    icon: Sparkles,
-                                    content: 'Review your monthly mood balance, weekly growth insights, and monthly reflection digest.',
-                                },
-                            ]}
-                        />
+                        <PageGuide {...getPageGuideProps('chronicle')} />
                     </div>
                 </div>
 

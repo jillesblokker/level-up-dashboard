@@ -14,6 +14,8 @@ import { unwrapApiResponse } from '@/lib/api-response-unwrapper';
 import { PerimeterFuseBorder } from "@/components/ui/perimeter-fuse-border";
 import { CollectibleRune } from "@/components/runes/collectible-rune";
 import { DungeonInteractiveScene } from "@/components/dungeon/DungeonInteractiveScene";
+import { PageGuide } from "@/components/page-guide";
+import { getPageGuideProps } from "@/lib/page-guides-content";
 import { comprehensiveItems } from '@/app/lib/comprehensive-items';
 import { TEMPER_BONUS_STORAGE_KEY, TemperCombatBonus } from '@/lib/economy-scaling';
 import { getActiveCastleBuffs, getLocalDateKey } from '@/lib/castle-service';
@@ -2198,6 +2200,12 @@ export default function DungeonPage() {
     return (
       <div className="min-h-screen bg-gradient-to-b from-zinc-950 via-[#0b0d10] to-black p-4 sm:p-6 lg:p-8 text-white font-sans">
         <div className="max-w-6xl mx-auto space-y-6">
+          <div className="flex items-center justify-between gap-3">
+            <h1 className="text-2xl sm:text-3xl font-serif font-bold text-amber-300 tracking-tight">
+              Dungeon
+            </h1>
+            <PageGuide {...getPageGuideProps('dungeon')} />
+          </div>
 
           {/* Interactive 16:9 Dungeon Keep Antechamber Scene */}
           <DungeonInteractiveScene

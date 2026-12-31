@@ -10,6 +10,8 @@ import { Badge } from "@/components/ui/badge";
 import { Brain, Award, ArrowLeft, CheckCircle2, Flame, Sparkles } from "lucide-react";
 import { TEXT_CONTENT } from "@/lib/text-content";
 import { getLocalDateKey } from "@/lib/castle-service";
+import { PageGuide } from "@/components/page-guide";
+import { getPageGuideProps } from "@/lib/page-guides-content";
 
 const RIDDLE_TIERS = [
   { key: "novice", threshold: 5, title: TEXT_CONTENT.riddles.titles.novice.title, count: TEXT_CONTENT.riddles.titles.novice.count },
@@ -50,16 +52,19 @@ export default function RiddlesPage() {
         defaultBgColor="bg-amber-950"
         shouldRevealImage={true}
         topLeftAction={
-          <Link href="/daily-hub">
-            <Button
-              variant="outline"
-              size="sm"
-              className="bg-black/65 hover:bg-black/80 border-amber-500/40 text-amber-200 gap-1.5 backdrop-blur-sm"
-            >
-              <ArrowLeft className="h-4 w-4" />
-              Daily hub
-            </Button>
-          </Link>
+          <div className="flex items-center gap-2">
+            <Link href="/daily-hub">
+              <Button
+                variant="outline"
+                size="sm"
+                className="bg-black/65 hover:bg-black/80 border-amber-500/40 text-amber-200 gap-1.5 backdrop-blur-sm"
+              >
+                <ArrowLeft className="h-4 w-4" />
+                Daily
+              </Button>
+            </Link>
+            <PageGuide {...getPageGuideProps('riddles')} />
+          </div>
         }
       />
 

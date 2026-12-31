@@ -51,6 +51,7 @@ import { AnimatedCounter } from '@/components/ui/animated-counter'
 
 import { HeaderSection } from '@/components/HeaderSection'
 import { PageGuide } from '@/components/page-guide'
+import { getPageGuideProps } from '@/lib/page-guides-content'
 import { TEXT_CONTENT } from '@/lib/text-content'
 import { gainGold } from '@/lib/gold-manager'
 import { FocusPointsModal } from '@/components/focus-points-modal'
@@ -986,32 +987,7 @@ export default function CharacterPage() {
             {TEXT_CONTENT.character.header.title}
           </h1>
           <div className="shrink-0">
-            <PageGuide
-              title={TEXT_CONTENT.character.header.guide.title}
-              subtitle={TEXT_CONTENT.character.header.guide.subtitle}
-              sections={[
-                {
-                  title: TEXT_CONTENT.character.header.guide.sections.titles.title,
-                  icon: Crown,
-                  content: TEXT_CONTENT.character.header.guide.sections.titles.content
-                },
-                {
-                  title: TEXT_CONTENT.character.header.guide.sections.perks.title,
-                  icon: Heart,
-                  content: TEXT_CONTENT.character.header.guide.sections.perks.content
-                },
-                {
-                  title: TEXT_CONTENT.character.header.guide.sections.strengths.title,
-                  icon: Sword,
-                  content: TEXT_CONTENT.character.header.guide.sections.strengths.content
-                },
-                {
-                  title: TEXT_CONTENT.character.header.guide.sections.inventory.title,
-                  icon: Crown,
-                  content: TEXT_CONTENT.character.header.guide.sections.inventory.content
-                }
-              ]}
-            />
+            <PageGuide {...getPageGuideProps('character')} />
           </div>
         </div>
 

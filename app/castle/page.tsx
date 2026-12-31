@@ -5,6 +5,8 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { useAuth } from '@clerk/nextjs';
 import { useToast } from '@/components/ui/use-toast';
 import { CastleInteractiveScene } from '@/components/castle/CastleInteractiveScene';
+import { PageGuide } from '@/components/page-guide';
+import { getPageGuideProps } from '@/lib/page-guides-content';
 import { CastleCourtyardRoom } from '@/components/castle/CastleCourtyardRoom';
 import { CastleThroneRoom } from '@/components/castle/CastleThroneRoom';
 import {
@@ -920,6 +922,12 @@ function CastlePageContent() {
   return (
     <div className="min-h-screen bg-[#08090c] text-stone-100 pb-24">
       <div className="max-w-6xl mx-auto px-3 sm:px-6 pt-4 sm:pt-6 space-y-6">
+        <div className="flex items-center justify-between gap-3">
+          <h1 className="text-2xl sm:text-3xl font-serif font-bold text-amber-300 tracking-tight">
+            Castle of Valoreth
+          </h1>
+          <PageGuide {...getPageGuideProps('castle')} />
+        </div>
         <CastleInteractiveScene
           activeRoom={activeRoom}
           playerLevel={playerLevel}

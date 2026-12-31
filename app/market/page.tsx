@@ -11,6 +11,8 @@ import { Skeleton } from "@/components/ui/skeleton"
 import { AnimatedNumber } from "@/components/ui/animated-number"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card"
+import { PageGuide } from "@/components/page-guide"
+import { getPageGuideProps } from "@/lib/page-guides-content"
 import { Input } from "@/components/ui/input"
 import { Badge } from "@/components/ui/badge"
 import { toast } from "@/components/ui/use-toast"
@@ -802,6 +804,7 @@ export default function MarketPage() {
               <Coins className="w-3.5 h-3.5 text-amber-400" />
               <span>{formatGold(goldBalance)} gold</span>
             </div>
+            <PageGuide {...getPageGuideProps('market')} />
             {/* Gems balance pill */}
             <div className="flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-pink-950/40 border border-pink-500/30 text-xs font-mono tabular-nums font-bold text-pink-300 shadow-inner">
               <Gem className="w-3.5 h-3.5 text-pink-400" />

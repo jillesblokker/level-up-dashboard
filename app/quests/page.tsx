@@ -54,6 +54,7 @@ import { useGameStore } from '@/stores/game-store'
 import { getUserScopedItem, setUserScopedItem, removeUserScopedItem } from '@/lib/user-scoped-storage'
 
 const PageGuide = dynamic(() => import('@/components/page-guide').then(m => m.PageGuide), { ssr: false })
+import { getPageGuideProps } from '@/lib/page-guides-content'
 const EmptyQuests = dynamic(() => import('@/components/empty-states').then(m => m.EmptyQuests), { ssr: false })
 const AddMilestoneForm = dynamic(() => import('@/components/add-milestone-form').then(m => m.AddMilestoneForm), { ssr: false });
 const AddChallengeForm = dynamic(() => import('@/components/add-challenge-form').then(m => m.AddChallengeForm), { ssr: false });
@@ -2996,37 +2997,7 @@ export default function QuestsPage() {
                   {TEXT_CONTENT.questBoard.header.title}
                 </h1>
                 <div className="shrink-0">
-                  <PageGuide
-                    title={TEXT_CONTENT.questBoard.header.guide.title}
-                    subtitle={TEXT_CONTENT.questBoard.header.subtitle || TEXT_CONTENT.questBoard.header.guide.subtitle}
-                    sections={[
-                      {
-                        title: TEXT_CONTENT.questBoard.header.guide.sections.daily.title,
-                        icon: CheckCircle2,
-                        content: TEXT_CONTENT.questBoard.header.guide.sections.daily.content
-                      },
-                      {
-                        title: TEXT_CONTENT.questBoard.header.guide.sections.epic.title,
-                        icon: Zap,
-                        content: TEXT_CONTENT.questBoard.header.guide.sections.epic.content
-                      },
-                      {
-                        title: TEXT_CONTENT.questBoard.header.guide.sections.milestones.title,
-                        icon: Trophy,
-                        content: TEXT_CONTENT.questBoard.header.guide.sections.milestones.content
-                      },
-                      {
-                        title: TEXT_CONTENT.questBoard.header.guide.sections.habits.title,
-                        icon: CheckCircle2,
-                        content: TEXT_CONTENT.questBoard.header.guide.sections.habits.content
-                      },
-                      {
-                        title: (TEXT_CONTENT.questBoard.header.guide.sections as any).categories.title,
-                        icon: Sword,
-                        content: (TEXT_CONTENT.questBoard.header.guide.sections as any).categories.content
-                      }
-                    ]}
-                  />
+                  <PageGuide {...getPageGuideProps('quests')} />
                 </div>
               </div>
 

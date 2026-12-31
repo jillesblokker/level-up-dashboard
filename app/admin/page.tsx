@@ -19,6 +19,7 @@ import {
   ChevronLeft,
   ChevronRight,
   Copy,
+  HelpCircle,
   Loader2,
   Search,
   Send,
@@ -65,6 +66,7 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog"
 import { TEXT_CONTENT } from "@/lib/text-content"
+import { AdminFaqManagerTab } from "@/components/admin/AdminFaqManagerTab"
 
 const PAGE_SIZE = 25;
 
@@ -155,6 +157,7 @@ export default function AdminPage() {
   const [isLoadingAnalytics, setIsLoadingAnalytics] = useState(false)
   const [announcementForm, setAnnouncementForm] = useState({ message: '', type: 'info', expiresAt: '' })
   const [isPostingAnnouncement, setIsPostingAnnouncement] = useState(false)
+  const [openFaqQuestionsCount, setOpenFaqQuestionsCount] = useState<number>(0)
 
   const isAdmin =
     (user?.publicMetadata as Record<string, unknown> | undefined)?.['role'] === 'admin' ||
@@ -746,7 +749,7 @@ export default function AdminPage() {
         <Tabs value={selectedTab} onValueChange={setSelectedTab} className="space-y-8">
 
           {/* Navigation */}
-          <TabsList className="grid w-full grid-cols-2 lg:grid-cols-5 h-auto p-1 bg-zinc-900 border border-zinc-800 rounded-lg gap-2">
+          <TabsList className="grid w-full grid-cols-2 lg:grid-cols-6 h-auto p-1 bg-zinc-900 border border-zinc-800 rounded-lg gap-2">
             <TabsTrigger value="stats" className="h-12 data-[state=active]:bg-amber-600 data-[state=active]:text-white transition-all text-zinc-400 gap-2">
               <Users className="w-4 h-4" /> Players
             </TabsTrigger>
@@ -758,6 +761,14 @@ export default function AdminPage() {
             </TabsTrigger>
             <TabsTrigger value="realm" className="h-12 data-[state=active]:bg-amber-600 data-[state=active]:text-white transition-all text-zinc-400 gap-2">
               <Map className="w-4 h-4" /> Maps & seeds
+            </TabsTrigger>
+            <TabsTrigger value="faq" className="h-12 data-[state=active]:bg-amber-600 data-[state=active]:text-white transition-all text-zinc-400 gap-2">
+              <HelpCircle className="w-4 h-4" /> FAQ
+              {openFaqQuestionsCount > 0 && (
+                <span className="px-1.5 py-0.5 rounded-full bg-amber-400 text-zinc-950 font-mono text-[10px] font-bold">
+                  {openFaqQuestionsCount}
+                </span>
+              )}
             </TabsTrigger>
             <TabsTrigger value="export" className="h-12 data-[state=active]:bg-amber-600 data-[state=active]:text-white transition-all text-zinc-400 gap-2">
               <Database className="w-4 h-4" /> Database
@@ -1590,6 +1601,14 @@ export default function AdminPage() {
                 </CardContent>
               </Card>
             </div>
+          </TabsContent>
+
+          {/* FAQ & PLAYER QUESTIONS TAB */}
+          <TabsContent value="faq" className="animate-in fade-in slide-in-from-bottom-2 duration-300">
+            <AdminFaqManagerTab
+              adminFetch={adminFetch}
+              onOpenCountChange={setOpenFaqQuestionsCount}
+            />
           </TabsContent>
 
           {/* SEEDING TAB */}

@@ -12,6 +12,7 @@ import Link from 'next/link'
 import { HeaderSection } from '@/components/HeaderSection'
 import { AchievementsInteractiveScene } from '@/components/achievements/AchievementsInteractiveScene'
 import { PageGuide } from '@/components/page-guide'
+import { getPageGuideProps } from '@/lib/page-guides-content'
 import { Trophy, Users, Sword, Crosshair, Coins, Star, Shield, Zap, Sparkles, CheckCircle2, ArrowRight, X, Award } from 'lucide-react'
 import { CollectorCard } from '@/components/achievements/CollectorCard'
 import { getCreatureDiscoveryHint, getCreatureDiscoveryProgress, type CreatureProgressInput } from '@/lib/creature-discovery-hints'
@@ -545,27 +546,7 @@ export default function Page() {
               {TEXT_CONTENT.achievements.header.title}
             </h1>
             <div className="shrink-0">
-              <PageGuide
-                title={TEXT_CONTENT.achievements.header.guide.title}
-                subtitle={TEXT_CONTENT.achievements.header.guide.subtitle}
-                sections={[
-                  {
-                    title: TEXT_CONTENT.achievements.header.guide.sections.collection.title,
-                    icon: Crosshair,
-                    content: TEXT_CONTENT.achievements.header.guide.sections.collection.content
-                  },
-                  {
-                    title: TEXT_CONTENT.achievements.header.guide.sections.battles.title,
-                    icon: Sword,
-                    content: TEXT_CONTENT.achievements.header.guide.sections.battles.content
-                  },
-                  {
-                    title: TEXT_CONTENT.achievements.header.guide.sections.social.title,
-                    icon: Users,
-                    content: TEXT_CONTENT.achievements.header.guide.sections.social.content
-                  }
-                ]}
-              />
+              <PageGuide {...getPageGuideProps('achievements')} />
             </div>
           </div>
 

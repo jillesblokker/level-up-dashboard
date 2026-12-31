@@ -26,6 +26,8 @@ import { TEXT_CONTENT } from "@/lib/text-content"
 import { MorningFocusCard } from "@/components/daily-hub/MorningFocusCard"
 import { MasteryFocusStrip } from "@/components/daily-hub/MasteryFocusStrip"
 import { DailyHubInteractiveScene } from "@/components/daily-hub/DailyHubInteractiveScene"
+import { PageGuide } from "@/components/page-guide"
+import { getPageGuideProps } from "@/lib/page-guides-content"
 import { NewcomerChecklistCard } from "@/components/daily-hub/NewcomerChecklistCard"
 import { WelcomeBackBanner } from "@/components/daily-hub/WelcomeBackBanner"
 import { OfflineSyncBanner } from "@/components/offline-sync-banner"
@@ -905,6 +907,7 @@ export function DailyHubClient() {
                         Kingdom
                     </Button>
                 </Link>
+                <PageGuide {...getPageGuideProps('daily-hub')} />
             </div>
 
             {/* Interactive Morning Overlook Scene */}
