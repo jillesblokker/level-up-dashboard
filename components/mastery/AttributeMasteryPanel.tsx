@@ -22,8 +22,10 @@ import { TierAscensionModal } from '@/components/mastery/TierAscensionModal';
 import {
   ArrowLeft,
   Compass,
+  Pencil,
   Plus,
   Sparkles,
+  TrendingUp,
   Trophy,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
@@ -64,6 +66,10 @@ export function AttributeMasteryPanel({
   const [editingSubStat, setEditingSubStat] = useState<SubStat | null>(null);
   const [loggingSubStat, setLoggingSubStat] = useState<SubStat | null>(null);
   const [ascendingSubStat, setAscendingSubStat] = useState<SubStat | null>(null);
+  const [selectedId, setSelectedId] = useState<string | null>(subStats[0]?.id ?? null);
+
+  const selectedSubStat =
+    subStats.find((s) => s.id === selectedId) || subStats[0] || null;
 
   const meta = ATTRIBUTE_META[attributeId];
   const summary = computeAttributeMastery(subStats);
@@ -260,19 +266,201 @@ export function AttributeMasteryPanel({
           </div>
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {subStats.map((subStat) => (
-            <SubStatMasteryCard
-              key={subStat.id}
-              subStat={subStat}
-              onLog={(s) => setLoggingSubStat(s)}
-              onEdit={(s) => {
-                setEditingSubStat(s);
-                setFormOpen(true);
-              }}
-              onAscend={(s) => setAscendingSubStat(s)}
-            />
-          ))}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+          {/* Left Master List */}
+          <div className="lg:col-span-5 space-y-2.5 min-w-0">
+            {subStats.map((subStat) => {
+              const pct = computeMasteryLevel(subStat.currentValue, subStat.tierTargetValue);
+              const isSelected = selectedSubStat?.id === subStat.id;
+              return (
+                <button
+                  key={subStat.id}
+                  type="button"
+                  onClick={() => setSelectedId(subStat.id)}
+                  className={cn(
+                    'w-full text-left rounded-2xl p-4 border transition-all space-y-2.5 min-w-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400',
+                    isSelected
+                      ? 'surface-card border-amber-500/60 shadow-[0_6px_20px_rgba(245,158,11,0.12)]'
+                      : 'surface-well border-zinc-800 hover:border-amber-500/35'
+                  )}
+                >
+                  <div className="flex items-center justify-between gap-2 min-w-0">
+                    <span className="text-sm font-serif font-semibold text-stone-100 truncate">
+                      {subStat.name}
+                    </span>
+                    <span className="text-xs font-mono font-bold text-amber-300 shrink-0">
+                      {pct}%
+                    </span>
+                  </div>
+
+                  <div className="h-2 w-full rounded-full bg-zinc-950 overflow-hidden">
+                    <div
+                      className={cn('h-full rounded-full bg-gradient-to-r transition-all duration-300', meta.barClass)}
+                      style={{ width: `${Math.min(100, pct)}%` }}
+                    />
+                  </div>
+
+                  <div className="flex items-center justify-between gap-2 text-xs text-zinc-400 min-w-0">
+                    <span className="truncate font-mono">
+                      {subStat.currentValue} of {subStat.tierTargetValue} {subStat.unit}
+                    </span>
+                    <span className="shrink-0 font-mono text-zinc-300">
+                      Tier {subStat.currentTier}
+                    </span>
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Right Detail Inspector */}
+          {selectedSubStat && (() => {
+            const pct = computeMasteryLevel(
+              selectedSubStat.currentValue,
+              selectedSubStat.tierTargetValue
+            );
+            const canAscend = pct >= 100;
+            const recentUpdates = [...(selectedSubStat.recentLogs || [])]
+              .sort((a, b) => (b.timestamp || '').localeCompare(a.timestamp || ''))
+              .slice(0, 5);
+
+            return (
+              <div className="lg:col-span-7 surface-card rounded-2xl border border-amber-500/35 p-5 sm:p-6 space-y-5 min-w-0">
+                <div className="flex items-start justify-between gap-3 min-w-0">
+                  <div className="min-w-0 space-y-0.5">
+                    <span className="text-xs font-mono text-amber-300">
+                      {meta.label} · Tier {selectedSubStat.currentTier}
+                    </span>
+                    <h4 className="text-xl sm:text-2xl font-serif font-bold text-stone-100 break-words">
+                      {selectedSubStat.name}
+                    </h4>
+                    {selectedSubStat.customRuleText && (
+                      <p className="text-xs text-zinc-400 break-words">
+                        {selectedSubStat.customRuleText}
+                      </p>
+                    )}
+                  </div>
+
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="icon"
+                    aria-label={`Edit ${selectedSubStat.name}`}
+                    onClick={() => {
+                      setEditingSubStat(selectedSubStat);
+                      setFormOpen(true);
+                    }}
+                    className="h-9 w-9 rounded-xl shrink-0"
+                  >
+                    <Pencil className="w-4 h-4" />
+                  </Button>
+                </div>
+
+                {/* Heroic Metric Readout */}
+                <div className="space-y-2.5">
+                  <div className="flex items-baseline justify-between gap-3 flex-wrap">
+                    <div className="flex items-baseline gap-2 min-w-0">
+                      <span className="text-4xl sm:text-5xl font-mono font-bold text-amber-300 leading-none">
+                        {selectedSubStat.currentValue}
+                      </span>
+                      <span className="text-sm text-zinc-400 truncate">
+                        of {selectedSubStat.tierTargetValue} {selectedSubStat.unit}
+                      </span>
+                    </div>
+                    <span className="text-lg font-mono font-bold text-stone-200 shrink-0">
+                      {pct}%
+                    </span>
+                  </div>
+
+                  <div className="h-2.5 w-full rounded-full bg-zinc-950 overflow-hidden">
+                    <div
+                      className={cn('h-full rounded-full bg-gradient-to-r transition-all duration-500', meta.barClass)}
+                      style={{ width: `${Math.min(100, pct)}%` }}
+                    />
+                  </div>
+
+                  <div className="flex items-center justify-between gap-2 text-xs">
+                    <span className="inline-flex items-center gap-1.5 text-emerald-400 font-medium">
+                      <TrendingUp className="w-3.5 h-3.5 shrink-0" />
+                      {recentUpdates.length > 0 ? 'Improving' : 'Ready to log'}
+                    </span>
+                    <span className="text-zinc-400 font-mono">
+                      {canAscend
+                        ? 'Tier complete'
+                        : `${Math.max(0, selectedSubStat.tierTargetValue - selectedSubStat.currentValue)} ${selectedSubStat.unit} left`}
+                    </span>
+                  </div>
+                </div>
+
+                {/* Primary CTA */}
+                <div className="flex flex-col sm:flex-row gap-2.5">
+                  <Button
+                    type="button"
+                    variant="default"
+                    onClick={() => setLoggingSubStat(selectedSubStat)}
+                    className="w-full sm:flex-1 min-h-[44px] rounded-xl"
+                  >
+                    Log progress
+                  </Button>
+                  {canAscend && (
+                    <Button
+                      type="button"
+                      variant="secondary"
+                      onClick={() => setAscendingSubStat(selectedSubStat)}
+                      className="w-full sm:w-auto min-h-[44px] rounded-xl"
+                    >
+                      <Trophy className="w-4 h-4 text-amber-400 shrink-0" />
+                      Ascend tier
+                    </Button>
+                  )}
+                </div>
+
+                {/* Recent Updates */}
+                <div className="pt-3 border-t border-zinc-800/80 space-y-2.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <h5 className="text-xs font-semibold text-zinc-300">
+                      Recent updates
+                    </h5>
+                    <span className="text-xs font-mono text-zinc-500">
+                      {recentUpdates.length} logged
+                    </span>
+                  </div>
+
+                  {recentUpdates.length === 0 ? (
+                    <p className="text-xs text-zinc-500">
+                      No progress logged yet. Record your first check-in above.
+                    </p>
+                  ) : (
+                    <div className="space-y-2">
+                      {recentUpdates.map((entry) => {
+                        const dateLabel = entry.timestamp
+                          ? new Date(entry.timestamp).toLocaleDateString('en-US', {
+                              month: 'short',
+                              day: 'numeric',
+                              year: 'numeric',
+                            })
+                          : '';
+                        return (
+                          <div
+                            key={entry.id}
+                            className="flex items-center justify-between gap-3 text-xs py-1.5 px-3 rounded-xl surface-well min-w-0"
+                          >
+                            <span className="font-mono font-semibold text-stone-200 truncate">
+                              {entry.recordedValue} {selectedSubStat.unit}
+                              {entry.valueDelta ? ` (+${entry.valueDelta})` : ''}
+                            </span>
+                            <span className="text-zinc-400 shrink-0 font-mono">
+                              {dateLabel}
+                            </span>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+              </div>
+            );
+          })()}
         </div>
       )}
 

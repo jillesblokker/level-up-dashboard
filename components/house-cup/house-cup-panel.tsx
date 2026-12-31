@@ -600,6 +600,91 @@ export function HouseCupPanel() {
         </Button>
       </div>
 
+      {/* TOP-3 VISUAL PODIUM & PINNED GAP BAR */}
+      {!loading && rankedStandings.length >= 3 && (() => {
+        const first = rankedStandings[0]!;
+        const second = rankedStandings[1]!;
+        const third = rankedStandings[2]!;
+        const podiumOrder = [
+          { entry: second, rank: 2, heightClass: 'pt-4', ringClass: 'border-stone-400/60 bg-stone-900/80', badgeClass: 'bg-stone-300 text-zinc-950' },
+          { entry: first, rank: 1, heightClass: 'pt-0', ringClass: 'border-amber-400 bg-amber-950/50 shadow-[0_0_24px_rgba(245,158,11,0.22)]', badgeClass: 'bg-amber-400 text-zinc-950' },
+          { entry: third, rank: 3, heightClass: 'pt-6', ringClass: 'border-amber-700/60 bg-amber-950/30', badgeClass: 'bg-amber-700 text-amber-50' },
+        ];
+        const nextHouseAbove = viewerRank > 1 ? rankedStandings[viewerRank - 2] : null;
+        const ptsToPass =
+          nextHouseAbove && viewerStanding
+            ? Math.max(1, nextHouseAbove.total_points - viewerStanding.total_points + 1)
+            : 0;
+
+        return (
+          <section className="surface-card rounded-2xl border border-stone-700/70 p-4 sm:p-6 space-y-5 overflow-hidden">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2 min-w-0">
+                <Trophy className="w-4 h-4 text-amber-400 shrink-0" />
+                <h3 className="text-base font-serif font-bold text-amber-200 truncate">
+                  House Cup podium
+                </h3>
+              </div>
+              <span className="text-xs font-mono text-zinc-400 shrink-0">
+                {rankedStandings.length} houses competing
+              </span>
+            </div>
+
+            {/* 3-Column Podium — responsive from mobile to desktop with zero overflow */}
+            <div className="grid grid-cols-3 items-end gap-2 sm:gap-4">
+              {podiumOrder.map(({ entry, rank, heightClass, ringClass, badgeClass }) => (
+                <button
+                  key={entry.user_id}
+                  type="button"
+                  onClick={() => setSelectedUser(entry)}
+                  className={`group flex flex-col items-center text-center min-w-0 ${heightClass} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 rounded-xl p-1.5 transition-transform hover:-translate-y-0.5`}
+                >
+                  <div
+                    className={`relative flex items-center justify-center rounded-full border-2 font-serif font-bold text-amber-100 shrink-0 ${
+                      rank === 1 ? 'w-14 h-14 sm:w-18 sm:h-18 text-base sm:text-lg' : 'w-11 h-11 sm:w-14 sm:h-14 text-sm sm:text-base'
+                    } ${ringClass}`}
+                  >
+                    {entry.display_name.slice(0, 2).toUpperCase()}
+                    <span
+                      className={`absolute -bottom-1.5 -right-1.5 w-6 h-6 rounded-full text-xs font-mono font-bold flex items-center justify-center border border-zinc-950 ${badgeClass}`}
+                    >
+                      {rank}
+                    </span>
+                  </div>
+                  <p className="mt-2.5 text-xs sm:text-sm font-serif font-semibold text-stone-100 group-hover:text-amber-200 w-full truncate">
+                    {entry.is_viewer ? 'You' : entry.display_name}
+                  </p>
+                  <p className="text-xs font-mono text-amber-300 font-semibold">
+                    {entry.total_points.toLocaleString()} pts
+                  </p>
+                </button>
+              ))}
+            </div>
+
+            {/* Pinned "Your Rank & Gap" Strip */}
+            {viewerStanding && (
+              <div className="rounded-xl surface-well border border-amber-500/35 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <span className="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-amber-500/20 border border-amber-500/40 text-xs font-mono font-bold text-amber-200 shrink-0">
+                    #{viewerRank}
+                  </span>
+                  <div className="min-w-0">
+                    <p className="text-xs sm:text-sm font-serif font-semibold text-stone-100 truncate">
+                      You · {viewerStanding.total_points.toLocaleString()} pts
+                    </p>
+                  </div>
+                </div>
+                <p className="text-xs font-mono text-amber-300 sm:text-right">
+                  {nextHouseAbove
+                    ? `${ptsToPass.toLocaleString()} pts to pass ${nextHouseAbove.display_name}`
+                    : 'Leading the House Cup'}
+                </p>
+              </div>
+            )}
+          </section>
+        );
+      })()}
+
       {/* FRIENDS RANKINGS OR SOLO PACE TRACKER */}
       <div className="space-y-4">
         <div className="flex items-center justify-between">

@@ -33,11 +33,12 @@ interface MilestoneLite {
 interface QuestYearViewProps {
   year: number;
   onYearChange: (year: number) => void;
-  quests: QuestLite[];
+  quests: Array<QuestLite & { completed?: boolean | undefined }>;
   completions: QuestCompletionRecord[];
   milestones: MilestoneLite[];
   selectedQuestId: string | 'all';
   onSelectQuestId: (id: string | 'all') => void;
+  onToggleToday?: ((questId: string, completed: boolean) => void) | undefined;
   loading?: boolean | undefined;
 }
 
@@ -62,6 +63,7 @@ export function QuestYearView({
   milestones,
   selectedQuestId,
   onSelectQuestId,
+  onToggleToday,
   loading = false,
 }: QuestYearViewProps) {
   const [hoveredCell, setHoveredCell] = useState<{
@@ -433,6 +435,121 @@ export function QuestYearView({
           </div>
         </div>
       </div>
+
+      {/* Per-Habit Contribution Cards (2-col on iPad/desktop, 1-col on mobile) */}
+      {selectedQuestId === 'all' && quests.length > 0 && (() => {
+        const todayKey = toLocalDateKey(new Date());
+        // Last 22 weeks (154 days) ending today or Dec 31 of selected year
+        const endDate = year === currentYear ? new Date() : new Date(year, 11, 31);
+        const totalDays = 22 * 7;
+        const dates: string[] = [];
+        for (let i = totalDays - 1; i >= 0; i--) {
+          const d = new Date(endDate.getFullYear(), endDate.getMonth(), endDate.getDate() - i);
+          dates.push(toLocalDateKey(d));
+        }
+
+        const countByQuest = new Map<string, Set<string>>();
+        for (const rec of completions) {
+          if (!rec.completed_at) continue;
+          const d = new Date(rec.completed_at);
+          if (d.getFullYear() !== year) continue;
+          const qId = String(rec.quest_id);
+          let set = countByQuest.get(qId);
+          if (!set) {
+            set = new Set<string>();
+            countByQuest.set(qId, set);
+          }
+          set.add(toLocalDateKey(d));
+        }
+
+        return (
+          <div className="space-y-3">
+            <div className="flex items-center justify-between gap-2">
+              <h4 className="font-serif font-bold text-sm text-amber-100">
+                Per-habit year cards
+              </h4>
+              <span className="text-xs font-mono text-slate-400">
+                {quests.length} {quests.length === 1 ? 'habit' : 'habits'}
+              </span>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+              {quests.map((q) => {
+                const qId = String(q.id);
+                const catKey = (q.category || 'honor').toLowerCase();
+                const dotColor = CATEGORY_PILL_DOT[catKey] || 'bg-amber-400';
+                const set = new Set<string>(countByQuest.get(qId) || []);
+                if (year === currentYear) {
+                  if (q.completed) set.add(todayKey);
+                  else set.delete(todayKey);
+                }
+                const label = q.title || q.name || 'Daily quest';
+                const isDoneToday = Boolean(q.completed);
+
+                return (
+                  <div
+                    key={`card-${qId}`}
+                    className="surface-card rounded-2xl p-4 space-y-3 min-w-0 hover:border-amber-500/40 transition-colors"
+                  >
+                    <div className="flex items-center justify-between gap-3 min-w-0">
+                      <button
+                        type="button"
+                        onClick={() => onSelectQuestId(qId)}
+                        className="min-w-0 flex-1 text-left group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 rounded"
+                      >
+                        <div className="flex items-center gap-2 min-w-0">
+                          <span className={cn('w-2.5 h-2.5 rounded-full shrink-0', dotColor)} />
+                          <span className="text-sm font-serif font-semibold text-stone-100 group-hover:text-amber-200 truncate">
+                            {label}
+                          </span>
+                        </div>
+                        <p className="text-xs text-zinc-400 mt-0.5 pl-4">
+                          {set.size} {set.size === 1 ? 'day' : 'days'} in {year}
+                        </p>
+                      </button>
+
+                      {onToggleToday && year === currentYear && (
+                        <button
+                          type="button"
+                          onClick={() => onToggleToday(qId, !isDoneToday)}
+                          aria-label={`${isDoneToday ? 'Undo' : 'Complete'} ${label} today`}
+                          className={cn(
+                            'w-10 h-10 rounded-full border shrink-0 flex items-center justify-center transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400',
+                            isDoneToday
+                              ? cn(dotColor, 'text-zinc-950 border-transparent')
+                              : 'bg-zinc-950 border-zinc-700 text-zinc-400 hover:border-amber-400/60'
+                          )}
+                        >
+                          <CheckCircle2 className="w-5 h-5" />
+                        </button>
+                      )}
+                    </div>
+
+                    {/* Fluid 22-week mini heatmap */}
+                    <div className="overflow-x-auto pb-0.5">
+                      <div className="grid grid-flow-col grid-rows-7 gap-[3px] min-w-[260px]">
+                        {dates.map((dk) => {
+                          const hit = set.has(dk);
+                          return (
+                            <span
+                              key={dk}
+                              title={`${dk}${hit ? ' · Completed' : ''}`}
+                              className={cn(
+                                'w-2.5 h-2.5 rounded-[2px] transition-colors',
+                                hit ? dotColor : 'bg-zinc-800/75'
+                              )}
+                            />
+                          );
+                        })}
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        );
+      })()}
 
       {/* Bottom Milestones & Mastery Trophies Strip */}
       <div className="rounded-2xl p-4 sm:p-5 bg-zinc-950/90 border border-amber-900/40 space-y-3">

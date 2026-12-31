@@ -105,6 +105,10 @@ const QuestYearView = dynamic(
   () => import("@/components/quests/QuestYearView").then((m) => m.QuestYearView),
   { ssr: false }
 )
+const QuestWeekView = dynamic(
+  () => import("@/components/quests/QuestWeekView").then((m) => m.QuestWeekView),
+  { ssr: false }
+)
 const QuestInsightsView = dynamic(
   () => import("@/components/quests/QuestInsightsView").then((m) => m.QuestInsightsView),
   { ssr: false }
@@ -252,7 +256,7 @@ export default function QuestsPage() {
     subStat: SubStat;
     questId: string;
   } | null>(null);
-  const [questSubView, setQuestSubView] = useState<'today' | 'year' | 'insights'>('today');
+  const [questSubView, setQuestSubView] = useState<'today' | 'week' | 'year' | 'insights'>('today');
   const [yearViewYear, setYearViewYear] = useState<number>(() => new Date().getFullYear());
   const [yearSelectedQuestId, setYearSelectedQuestId] = useState<string | 'all'>('all');
   const [questHistoryCompletions, setQuestHistoryCompletions] = useState<QuestCompletionRecord[]>([]);
@@ -297,11 +301,13 @@ export default function QuestsPage() {
         ? `year:${yearViewYear}`
         : questSubView === 'insights'
           ? 'days:366'
-          : 'days:7';
+          : questSubView === 'week'
+            ? 'days:90'
+            : 'days:7';
 
-    // Avoid redundant fetches if full-year data for current year is already loaded and user switches back to Today
+    // Avoid redundant fetches if full-year data for current year is already loaded and user switches back to Today/Week
     if (
-      scope === 'days:7' &&
+      (scope === 'days:7' || scope === 'days:90') &&
       (loadedHistoryScope === 'days:366' || loadedHistoryScope === `year:${new Date().getFullYear()}`)
     ) {
       return;
@@ -315,7 +321,9 @@ export default function QuestsPage() {
         ? `/api/quests/history?year=${yearViewYear}`
         : questSubView === 'insights'
           ? '/api/quests/history?days=366'
-          : '/api/quests/history?days=7';
+          : questSubView === 'week'
+            ? '/api/quests/history?days=90'
+            : '/api/quests/history?days=7';
 
     fetchWithAuth(url)
       .then((res) => (res.ok ? res.json() : null))
@@ -3192,13 +3200,14 @@ export default function QuestsPage() {
                     </Button>
                   </div>
 
-                  {/* Compact Today | Year | Insights Switcher inside Daily Quests */}
+                  {/* Compact Today | Week | Year | Insights Switcher inside Daily Quests */}
                   <div className="flex flex-wrap items-center justify-between gap-3">
-                    <div className="inline-flex items-center p-1 rounded-xl bg-zinc-950/95 border border-amber-900/40">
+                    <div className="inline-flex items-center p-1 rounded-xl bg-zinc-950/95 border border-amber-900/40 overflow-x-auto max-w-full">
                       {(
                         [
                           { id: 'today', label: 'Today', icon: CheckCircle2 },
-                          { id: 'year', label: 'Year', icon: Calendar },
+                          { id: 'week', label: 'Week', icon: Calendar },
+                          { id: 'year', label: 'Year', icon: Flame },
                           { id: 'insights', label: 'Insights', icon: BarChart3 },
                         ] as const
                       ).map((viewOpt) => {
@@ -3210,13 +3219,13 @@ export default function QuestsPage() {
                             type="button"
                             onClick={() => setQuestSubView(viewOpt.id)}
                             className={cn(
-                              'inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-medium transition-colors',
+                              'inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-2 rounded-lg text-xs font-medium whitespace-nowrap transition-colors',
                               active
                                 ? 'bg-amber-500 text-slate-950 font-semibold shadow-sm'
                                 : 'text-slate-300 hover:text-amber-200'
                             )}
                           >
-                            <IconComp className="w-3.5 h-3.5" />
+                            <IconComp className="w-3.5 h-3.5 shrink-0" />
                             <span>{viewOpt.label}</span>
                           </button>
                         );
@@ -3233,7 +3242,19 @@ export default function QuestsPage() {
                     />
                   </div>
 
-                  {questSubView === 'year' ? (
+                  {questSubView === 'week' ? (
+                    <QuestWeekView
+                      quests={quests}
+                      completions={questHistoryCompletions}
+                      loading={questHistoryLoading}
+                      onToggleToday={(qId, completed) => handleQuestToggle(qId, completed)}
+                      onOpenQuestYear={(qId) => {
+                        setYearSelectedQuestId(qId);
+                        setYearViewYear(new Date().getFullYear());
+                        setQuestSubView('year');
+                      }}
+                    />
+                  ) : questSubView === 'year' ? (
                     <QuestYearView
                       year={yearViewYear}
                       onYearChange={setYearViewYear}
@@ -3242,6 +3263,7 @@ export default function QuestsPage() {
                       milestones={milestones}
                       selectedQuestId={yearSelectedQuestId}
                       onSelectQuestId={setYearSelectedQuestId}
+                      onToggleToday={(qId, completed) => handleQuestToggle(qId, completed)}
                       loading={questHistoryLoading}
                     />
                   ) : questSubView === 'insights' ? (
