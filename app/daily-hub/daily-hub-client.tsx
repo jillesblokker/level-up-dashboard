@@ -394,7 +394,7 @@ export function DailyHubClient() {
         const loadRivalStats = async () => {
             if (!user?.id || !stats.experience) return;
             try {
-                const res = await fetch('/api/leaderboard?sortBy=experience&limit=100');
+                const res = await fetchWithAuth('/api/leaderboard?sortBy=experience&limit=100');
                 if (res.ok) {
                     const json = await res.json();
                     if (json.success && Array.isArray(json.data)) {
@@ -485,7 +485,7 @@ export function DailyHubClient() {
 
             if (lastSeenDay !== todayStr) {
                 try {
-                    const res = await fetch('/api/daily-report');
+                    const res = await fetchWithAuth('/api/daily-report');
                     if (res.ok) {
                         const data = await res.json();
                         setYesterdayReport(data);
@@ -505,11 +505,48 @@ export function DailyHubClient() {
 
     const loadActivePerks = async () => {
         try {
-            const response = await fetch('/api/active-perks')
-            if (response.ok) {
-                const json = await response.json()
-                setActivePerks(json.data || [])
+            const [perksRes, modsRes] = await Promise.all([
+                fetchWithAuth('/api/active-perks').catch(() => null),
+                fetchWithAuth('/api/active-modifiers').catch(() => null),
+            ])
+
+            const merged: any[] = []
+            const seenIds = new Set<string>()
+            const now = Date.now()
+
+            if (perksRes?.ok) {
+                const json = await perksRes.json()
+                for (const p of json.data || []) {
+                    const key = String(p.perk_id || p.id || p.name || '')
+                    if (key) seenIds.add(key)
+                    merged.push(p)
+                }
             }
+
+            if (modsRes?.ok) {
+                const modJson = await modsRes.json()
+                const mods: any[] = Array.isArray(modJson?.modifiers)
+                    ? modJson.modifiers
+                    : Array.isArray(modJson)
+                        ? modJson
+                        : []
+                for (const m of mods) {
+                    const expMs = m.expires_at ? new Date(m.expires_at).getTime() : 0
+                    if (expMs <= now) continue
+                    const modKey = String(m.modifier_type || m.id || m.name || '')
+                    if (modKey && seenIds.has(modKey)) continue
+                    if (modKey) seenIds.add(modKey)
+                    merged.push({
+                        id: m.id || modKey,
+                        perk_id: modKey,
+                        name: m.name || modKey,
+                        expires_at: m.expires_at,
+                        active: true,
+                    })
+                }
+            }
+
+            setActivePerks(merged)
         } catch (error) {
             logger.error('Failed to load active perks on daily hub:', error)
         }
@@ -517,7 +554,7 @@ export function DailyHubClient() {
 
     const loadPotionInventory = async () => {
         try {
-            const invRes = await fetch('/api/inventory')
+            const invRes = await fetchWithAuth('/api/inventory')
             if (!invRes.ok) return
             const invJson = await invRes.json()
             const invData: any = unwrapApiResponse(invJson) || []
@@ -564,7 +601,7 @@ export function DailyHubClient() {
             }
             const keys = matchers[buff.id] || [buff.id, buff.name.toLowerCase()]
             try {
-                const invRes = await fetch('/api/inventory')
+                const invRes = await fetchWithAuth('/api/inventory')
                 if (invRes.ok) {
                     const invJson = await invRes.json()
                     const invData: any = unwrapApiResponse(invJson) || []
@@ -575,7 +612,7 @@ export function DailyHubClient() {
                         return Number(i.quantity || 0) > 0 && keys.some((k) => idLower === k || idLower.includes(k) || nameLower.includes(k))
                     })
                     if (match) {
-                        await fetch('/api/inventory', {
+                        await fetchWithAuth('/api/inventory', {
                             method: 'DELETE',
                             headers: { 'Content-Type': 'application/json' },
                             body: JSON.stringify({ itemId: match.id, quantity: 1 })
@@ -588,7 +625,7 @@ export function DailyHubClient() {
 
             // Post to active perks
             const expiresAt = new Date(Date.now() + buff.durationHours * 60 * 60 * 1000).toISOString()
-            await fetch('/api/active-perks', {
+            await fetchWithAuth('/api/active-perks', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
@@ -650,7 +687,7 @@ export function DailyHubClient() {
 
     const loadWeeklyGoldStats = async () => {
         try {
-            const response = await fetch('/api/gold-transactions?limit=100')
+            const response = await fetchWithAuth('/api/gold-transactions?limit=100')
             if (response.ok) {
                 const result = await response.json()
                 const data: any = unwrapApiResponse(result)

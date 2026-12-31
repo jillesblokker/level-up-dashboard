@@ -603,18 +603,6 @@ export default function CharacterPage() {
     }
   }, [user?.id])
 
-  // Polling for character data changes instead of real-time sync - DISABLED TO PREVENT INFINITE LOOPS
-  useEffect(() => {
-    const userId = typeof window !== 'undefined' ? localStorage.getItem('userId') : undefined;
-    if (!userId) return;
-
-    // Disable polling to prevent infinite loops and page reloads
-    // logger.debug('[Character Page] Polling disabled to prevent infinite loops');
-
-    // Only load data once on mount
-    // Data will be updated via event listeners instead
-  }, []);
-
   // Auto-unlock titles when level changes
   useEffect(() => {
     const unlockTitles = async () => {

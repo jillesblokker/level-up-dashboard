@@ -68,7 +68,7 @@ export function ApothecaModal({ open, onOpenChange, onComplete }: ApothecaModalP
 
   const fetchStatus = async () => {
     try {
-      const res = await fetch('/api/kingdom/apotheca', {
+      const res = await fetchWithAuth('/api/kingdom/apotheca', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ action: 'get_status' })
@@ -85,7 +85,7 @@ export function ApothecaModal({ open, onOpenChange, onComplete }: ApothecaModalP
   const handleDrink = async () => {
     setLoading(true)
     try {
-      const res = await fetch('/api/kingdom/apotheca', {
+      const res = await fetchWithAuth('/api/kingdom/apotheca', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ action: 'drink_brew' })
@@ -132,7 +132,7 @@ export function ApothecaModal({ open, onOpenChange, onComplete }: ApothecaModalP
 
     setLoading(true)
     try {
-      const res = await fetch('/api/kingdom/apotheca', {
+      const res = await fetchWithAuth('/api/kingdom/apotheca', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ action: 'craft_boss_elixir', elixirId })
@@ -166,7 +166,7 @@ export function ApothecaModal({ open, onOpenChange, onComplete }: ApothecaModalP
   const handleTrade = async (item: string) => {
     setLoading(true)
     try {
-      const res = await fetch('/api/kingdom/apotheca', {
+      const res = await fetchWithAuth('/api/kingdom/apotheca', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ action: 'botanical_trade', tradeItem: item })

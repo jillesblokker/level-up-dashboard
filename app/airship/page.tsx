@@ -1,5 +1,5 @@
 import { redirect } from 'next/navigation';
 
-export default function AirshipAliasPage() {
+export default function LegacyAirshipRedirect() {
   redirect('/airship-harbor');
 }

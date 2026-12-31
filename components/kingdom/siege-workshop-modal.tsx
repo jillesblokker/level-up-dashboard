@@ -9,6 +9,7 @@ import { ShieldAlert, Sword, Zap, Trophy, CheckCircle2, Hammer, Flame, Lock, Spa
 import { toast } from "@/components/ui/use-toast"
 import Image from "next/image"
 import { addTileToInventory } from "@/lib/tile-inventory-manager"
+import { fetchWithAuth } from "@/lib/fetchWithAuth"
 
 interface SiegeWorkshopModalProps {
   open: boolean
@@ -166,7 +167,7 @@ export function SiegeWorkshopModal({ open, onOpenChange, onComplete }: SiegeWork
     })();
 
     try {
-      const res = await fetch('/api/kingdom/siege-workshop')
+      const res = await fetchWithAuth('/api/kingdom/siege-workshop')
       if (res.ok) {
         const data = await res.json()
         setProgress(data.progress || { Might: 0, Knowledge: 0, Honor: 0, Vitality: 0 })
@@ -236,7 +237,7 @@ export function SiegeWorkshopModal({ open, onOpenChange, onComplete }: SiegeWork
 
     setLoading(true)
     try {
-      const res = await fetch('/api/kingdom/siege-workshop', {
+      const res = await fetchWithAuth('/api/kingdom/siege-workshop', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ action: 'claim_weapon', weaponId: weapon.id })

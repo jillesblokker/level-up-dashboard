@@ -770,7 +770,7 @@ export function AirshipHarborTab() {
       } else {
         const salvageMaterials = ['material-water', 'material-crystal', 'material-silver'];
         const chosenMat = salvageMaterials[Math.floor(Math.random() * salvageMaterials.length)]!;
-        await fetch('/api/inventory', {
+        await fetchWithAuth('/api/inventory', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ item: { id: chosenMat, quantity: 1 } })
@@ -835,21 +835,21 @@ export function AirshipHarborTab() {
 
       // Deduct materials from inventory
       if (targetTier.costs.wood > 0) {
-        await fetch('/api/inventory', {
+        await fetchWithAuth('/api/inventory', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ item: { id: 'material-logs', quantity: -targetTier.costs.wood } })
         });
       }
       if (targetTier.costs.steel > 0) {
-        await fetch('/api/inventory', {
+        await fetchWithAuth('/api/inventory', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ item: { id: 'material-steel', quantity: -targetTier.costs.steel } })
         });
       }
       if (targetTier.costs.crystals > 0) {
-        await fetch('/api/inventory', {
+        await fetchWithAuth('/api/inventory', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ item: { id: 'material-crystal', quantity: -targetTier.costs.crystals } })

@@ -321,7 +321,7 @@ export function HabitGuardian({ favoritedQuests }: HabitGuardianProps) {
       const reagents = ['material-steel', 'material-crystal', 'material-planks', 'material-water', 'material-stone', 'material-gold', 'material-silver'];
       for (let i = 0; i < reagentCount; i++) {
         const reward = reagents[Math.floor(Math.random() * reagents.length)]!;
-        await fetch('/api/inventory', {
+        await fetchWithAuth('/api/inventory', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ item: { id: reward, quantity: 1 } })

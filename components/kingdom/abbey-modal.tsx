@@ -8,6 +8,7 @@ import { toast } from "@/components/ui/use-toast"
 import { fetchFreshCharacterStats, getCharacterStats } from "@/lib/character-stats-service"
 import { getSettlementLore } from "@/lib/settlement-lore"
 import { getResolvedLocationName } from "@/lib/location-names"
+import { fetchWithAuth } from "@/lib/fetchWithAuth"
 
 interface AbbeyModalProps {
   open: boolean
@@ -37,7 +38,7 @@ export function AbbeyModal({ open, onOpenChange, onComplete, abbeyName, coordina
 
   const fetchVow = async () => {
     try {
-      const res = await fetch('/api/kingdom/abbey', {
+      const res = await fetchWithAuth('/api/kingdom/abbey', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ action: 'get_vow' })
@@ -54,7 +55,7 @@ export function AbbeyModal({ open, onOpenChange, onComplete, abbeyName, coordina
   const handleClaimBenediction = async () => {
     setLoading(true)
     try {
-      const res = await fetch('/api/kingdom/abbey', {
+      const res = await fetchWithAuth('/api/kingdom/abbey', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ action: 'claim_benediction' })
@@ -82,7 +83,7 @@ export function AbbeyModal({ open, onOpenChange, onComplete, abbeyName, coordina
   const handleGiveAlms = async () => {
     setLoading(true)
     try {
-      const res = await fetch('/api/kingdom/abbey', {
+      const res = await fetchWithAuth('/api/kingdom/abbey', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ action: 'give_alms' })

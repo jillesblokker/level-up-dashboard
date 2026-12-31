@@ -96,7 +96,7 @@ export function HabitFocusCard({ locationName, locationType }: HabitFocusCardPro
       }
 
       // 2. Fetch quests
-      const qRes = await fetch('/api/quests');
+      const qRes = await fetchWithAuth('/api/quests');
       if (qRes.ok) {
         const list = await qRes.json();
         if (Array.isArray(list)) {
@@ -222,7 +222,7 @@ export function HabitFocusCard({ locationName, locationType }: HabitFocusCardPro
 
       // Award Reagent
       if (reagentReward) {
-        await fetch('/api/inventory', {
+        await fetchWithAuth('/api/inventory', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ item: { id: reagentReward, quantity: 1 } })
@@ -345,7 +345,7 @@ export function HabitFocusCard({ locationName, locationType }: HabitFocusCardPro
       setIsCollecting(true);
 
       // Award 500 gold
-      await fetch('/api/character-stats', {
+      await fetchWithAuth('/api/character-stats', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ gold: 500 })
@@ -353,7 +353,7 @@ export function HabitFocusCard({ locationName, locationType }: HabitFocusCardPro
 
       // Award chests
       for (const item of rewards) {
-        await fetch('/api/inventory', {
+        await fetchWithAuth('/api/inventory', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ item: { id: item.id, quantity: item.quantity } })

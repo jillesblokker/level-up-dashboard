@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button"
 import { ShieldAlert, Key, Pickaxe, UserCheck, Search, Loader2, Sparkles } from "lucide-react"
 import { toast } from "@/components/ui/use-toast"
 import { fetchFreshCharacterStats } from "@/lib/character-stats-service"
+import { fetchWithAuth } from "@/lib/fetchWithAuth"
 
 interface PrisonModalProps {
   open: boolean
@@ -34,7 +35,7 @@ export function PrisonModal({ open, onOpenChange, onComplete }: PrisonModalProps
 
   const fetchInmate = async () => {
     try {
-      const res = await fetch('/api/kingdom/prison', {
+      const res = await fetchWithAuth('/api/kingdom/prison', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ action: 'get_inmate', localDate: getLocalDate() })
@@ -53,7 +54,7 @@ export function PrisonModal({ open, onOpenChange, onComplete }: PrisonModalProps
   const handleAction = async (action: 'recruit' | 'interrogate' | 'labor' | 'claim_boss_bounty') => {
     setLoading(true)
     try {
-      const res = await fetch('/api/kingdom/prison', {
+      const res = await fetchWithAuth('/api/kingdom/prison', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ action, localDate: getLocalDate() })
